@@ -27,6 +27,8 @@
 	"temper": {"max": 3, "power": 0.12, "iron": [3, 5, 8], "stones": [20, 35, 50]},
 	"qi": {"per_ko": 0.33, "per_officer": 14, "sister_share": 0.6},
 	"replay_share": 0.5,
+	"vows": {"alone": 0.25, "unhealed": 0.3, "second": 0.2, "archers": 0.2, "wounded": 0.2},
+	"returns": {"cache": {"herbs": 6, "iron": 6}},
 	"defeat_share": 0.3,
 	"battle": {
 		"combo_window": 0.55,
@@ -85,6 +87,7 @@
 			"jar": {"radius": 4.6, "soldier": 60, "officer": 0.09, "hero": 0.13, "push": 10.0, "lift": 7.0, "fire": 2.8, "seconds": 6.0},
 			"brazier": {"radius": 2.6, "soldier": 30, "officer": 0.04, "hero": 0.06, "push": 4.0, "lift": 2.0, "fire": 2.6, "seconds": 8.0}
 		},
+		"vow_health": 0.7,
 		"bloom": {"count": 40, "light": 0.5, "gap": 3.0, "reach": 1.35},
 		"holds": {"march": 22, "sight": 1.35, "alarm": 1.6, "guard": 1.4, "drive": 1.3, "captives": 12},
 		"reactions": {

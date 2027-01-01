@@ -12,6 +12,7 @@ const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Openings = preload("res://scripts/rules/battle/openings.gd")
 const SisterFaces = preload("res://scripts/presentation/battle/sister_faces.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
+const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 
@@ -249,8 +250,9 @@ func _draw_goals() -> void:
 				words += "  " + (Text.format("goal_left", {"count": camp.hold}) if int(camp.hold) > 0 else Text.format("goal_captain", {"name": camp.captain.name}) if held else "")
 		_words(_plain, at, words, 22, tone)
 		at.y += 30
-		if not camp.taken and not str(camp.holds).is_empty():
-			var held: String = Text.label("holds_%s_%s" % [sim.land.id, camp.id])
+		var key: String = "" if camp.taken or camp.commander else Holdings.words(sim.land.id, camp, sim.returns)
+		if not key.is_empty():
+			var held: String = Text.format(key, {"name": camp.captain.name if camp.captain != null else ""})
 			draw_string_outline(_plain, at + Vector2(16, -5), held, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 4, Color(0.05, 0.04, 0.08, 0.9))
 			draw_string(_plain, at + Vector2(16, -5), held, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("f3d9ae"))
 			at.y += 22

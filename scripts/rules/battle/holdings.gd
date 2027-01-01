@@ -23,6 +23,13 @@ static func factor(sim: RefCounted, effect: String) -> float:
 	return float(sim.rules.holds[effect]) if sim.held.has(effect) else 1.0
 
 
+## The text key for what a stronghold holds, or "" when there is nothing to say.
+static func words(land: String, hold: Dictionary, returns: String) -> String:
+	if not returns.is_empty() and hold.get("optional", false):
+		return "returns_" + (returns if returns in ["cache", "prisoners"] else "rival")
+	return "" if str(hold.holds).is_empty() else "holds_%s_%s" % [land, hold.id]
+
+
 static func count(sim: RefCounted) -> void:
 	sim.held = {}
 	for camp: Dictionary in sim.camps:

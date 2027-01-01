@@ -3,19 +3,23 @@ extends RefCounted
 ## and the circles over buildings that nobody can walk through.
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const Returns = preload("res://scripts/rules/returns.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 
 
 static func add_camp(sim: RefCounted, entry: Dictionary, seat: bool) -> void:
+	var returns: String = sim.returns if entry.get("optional", false) else ""
+	if not returns.is_empty():
+		entry = _as_found_again(entry, returns)
 	var index: int = sim.camps.size()
 	var at: Vector2 = Balance.vec(entry.pos)
 	sim.camps.append({
 		"id": entry.id, "name": entry.name, "pos": at, "radius": float(entry.radius), "troops": int(entry.troops),
 		# How many must fall before the rest throw down their arms.
-		"hold": ceili(int(entry.troops) * float(sim.rules.break_share)), "archers": int(entry.get("archers", 0)),
+		"hold": ceili(int(entry.troops) * float(sim.rules.break_share)), "archers": int(entry.get("archers", 0)) if not sim.vows.has("archers") else maxi(int(entry.get("archers", 0)) * 2, 3),
 		"shields": int(entry.get("shields", 0)), "drummers": int(entry.get("drummers", 0)), "taken": false, "awake": false,
 		"optional": bool(entry.get("optional", false)), "commander": seat, "captain": null,
-		"treasure": entry.get("treasure", ""), "holds": entry.get("holds", ""),
+		"treasure": entry.get("treasure", ""), "returns": returns, "holds": entry.get("holds", ""),
 		# A ring garrison waits round its court, then closes on her from all sides.
 		"ring": bool(entry.get("ring", false)), "sprung": false, "spurned": false, "honour": false, "full": ceili(int(entry.troops) * float(sim.rules.break_share)),
 	})
@@ -35,6 +39,12 @@ static func add_camp(sim: RefCounted, entry: Dictionary, seat: bool) -> void:
 	one.speed = float(info.speed)
 	one.max_hp = float(info.hp)
 	one.hp = one.max_hp
+	if not returns.is_empty():
+		# One from a harder land, or an easier, is made a match for this one.
+		var match_here: float = sim.level / Returns.home_level(one.id)
+		one.max_hp *= match_here
+		one.hp = one.max_hp
+		one.power *= match_here
 	one.poise = float(info.poise)
 	one.max_poise = one.poise
 	one.radius = 0.6 * float(info.scale)
@@ -49,6 +59,17 @@ static func add_camp(sim: RefCounted, entry: Dictionary, seat: bool) -> void:
 	sim.fighters.append(one)
 	if seat:
 		sim.commander = one
+
+
+## The optional camp on a return: no treasure a second time, captives only when
+## it holds prisoners, and a captain only when one has come.
+static func _as_found_again(entry: Dictionary, returns: String) -> Dictionary:
+	var made: Dictionary = entry.duplicate()
+	made.erase("treasure")
+	made.holds = "captives" if returns == Returns.PRISONERS else ""
+	if returns not in [Returns.CACHE, Returns.PRISONERS]:
+		made.captain = returns
+	return made
 
 
 ## The same land always has the same rocks, whatever the battle's seed.

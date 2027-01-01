@@ -12,7 +12,7 @@ const Patches = preload("res://scripts/rules/battle/patches.gd")
 
 ## Starts the change if it is due. A broken guard or a throw is seen out first.
 static func due(sim: RefCounted, one: Fighter) -> bool:
-	if one.turned or not one.info.has("second") or one.hp > one.max_hp * float(one.info.second.at) or one.state in ["stunned", "thrown"]:
+	if one.turned or not one.info.has("second") or (one.hp > one.max_hp * float(one.info.second.at) and not (sim.vows.has("second") and not one.shielded)) or one.state in ["stunned", "thrown"]:
 		return false
 	one.turned = true
 	one.chain = 0

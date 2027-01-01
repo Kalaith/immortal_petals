@@ -142,9 +142,9 @@ func show_sect(gains: Dictionary = {}) -> void:
 
 ## An expedition. The sect is saved before it leaves, so a battle left half
 ## way is a battle not yet fought.
-func start_battle(land: String, leader: String) -> void:
+func start_battle(land: String, leader: String, vows: Array = []) -> void:
 	save()
-	_show_play(BattleScreen.new(self, run.battle_setup(land, leader)))
+	_show_play(BattleScreen.new(self, run.battle_setup(land, leader, vows)))
 
 
 func battle_over(result: Dictionary) -> void:

@@ -44,6 +44,11 @@ var ticks: int = 0
 ## Who is played now, and who set out (see Calls.change_places).
 var hero: Fighter
 var leader: String = ""
+## Vows taken for this expedition, and what the optional camp holds on a return
+## (rules/returns.gd): "" the first time.
+var vows: Array = []
+var returns: String = ""
+var cache: bool = false
 var commander: Fighter
 var fighters: Array[Fighter] = []
 var troops: Array[Trooper] = []
@@ -107,10 +112,15 @@ func _init(setup: Dictionary) -> void:
 	level = float(land.level)
 	_meet = setup.meet
 	_meet_stats = setup.meet_stats
+	vows = setup.get("vows", [])
+	returns = setup.get("returns", "")
 	var start: Vector2 = Balance.vec(land.start)
 	hero = add_disciple(setup.leader, setup.stats, start)
 	hero.is_hero = true
 	leader = hero.id
+	if vows.has("wounded"):
+		hero.max_hp *= float(rules.vow_health)
+		hero.hp = hero.max_hp
 	var place: int = 0
 	for sister: Dictionary in setup.sisters:
 		place += 1
@@ -229,7 +239,7 @@ func _drive_hero() -> void:
 		if hero.combo_left <= 0.0:
 			hero.combo = 0
 	if hero.since_hurt > float(rules.heal_seconds) and duel.is_empty():
-		hero.hp = minf(hero.hp + hero.max_hp * float(rules.heal_rate) * STEP, hero.max_hp)
+		heal(float(rules.heal_rate) * STEP)
 	match hero.state:
 		"free":
 			hero.velocity = _steer * hero.speed * Patches.pace(self)
@@ -425,7 +435,13 @@ func _reward(one: Fighter, gained: float) -> void:
 	if one.move_kind in PLAIN_ATTACKS:
 		add_spirit(minf(gained, float(rules.spirit_strike_cap)))
 	if duel.is_empty():
-		one.hp = minf(one.hp + one.max_hp * float(one.stats.lifesteal), one.max_hp)
+		heal(float(one.stats.lifesteal))
+
+
+## Gives back a share of her health, unless she has vowed to do without.
+func heal(share: float) -> void:
+	if not vows.has("unhealed"):
+		hero.hp = minf(hero.hp + hero.max_hp * share, hero.max_hp)
 
 
 func add_spirit(amount: float) -> void:
@@ -656,7 +672,7 @@ func _take_camp(index: int) -> void:
 	var camp: Dictionary = camps[index]
 	camp.taken = true
 	Crowd.rout(self, index)
-	hero.hp = minf(hero.hp + hero.max_hp * float(rules.capture_heal), hero.max_hp)
+	heal(float(rules.capture_heal))
 	add_spirit(25.0)
 	# More of the sect come in from the near edge of the field.
 	Crowd.muster_allies(self, int(rules.capture_allies), Vector2(half.x * (1.0 if camp.pos.x > 0.0 else -1.0), camp.pos.y))
@@ -664,6 +680,8 @@ func _take_camp(index: int) -> void:
 	emit("captured", {"camp": index})
 	if not str(camp.treasure).is_empty():
 		treasures.append(camp.treasure)
+	if camp.returns == "cache":
+		cache = true
 	var plan: Dictionary = land.get("recruit", {})
 	if not _meet.is_empty() and plan.get("how") == "rescue" and plan.stronghold == camp.id:
 		recruit = _meet
@@ -671,7 +689,7 @@ func _take_camp(index: int) -> void:
 	if camps_left() == 0 and commander.shielded:
 		commander.shielded = false
 		# She gathers herself before the last duel.
-		hero.hp = minf(hero.hp + hero.max_hp * float(rules.last_camp_heal), hero.max_hp)
+		heal(float(rules.last_camp_heal))
 		emit("shield_down", {"who": commander})
 
 
@@ -687,6 +705,7 @@ func result() -> Dictionary:
 		"territory": land.id, "leader": leader, "won": outcome == "won", "kos": kos, "officers": officers_beaten,
 		"treasures": treasures.duplicate(), "recruit": recruit if outcome == "won" else "",
 		"seconds": clock, "best_streak": best_streak, "honour": honour,
+		"vows": vows.duplicate(), "cache": cache,
 	}
 
 

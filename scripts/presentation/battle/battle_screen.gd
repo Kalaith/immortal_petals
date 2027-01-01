@@ -8,6 +8,7 @@ const Hud = preload("res://scripts/presentation/battle/hud.gd")
 const Threats = preload("res://scripts/presentation/battle/threats.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
+const Catalog = preload("res://scripts/core/catalog.gd")
 const Text = preload("res://scripts/core/text.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Display = preload("res://addons/hatchery/settings/display.gd")
@@ -81,6 +82,10 @@ func _exit_tree() -> void:
 ## The territory's own words for a moment in the fight, if it has any.
 func _speak(moment: String) -> void:
 	var key: String = "say_%s_%s" % [sim.land.id, moment]
+	# A captain from another land says what they said there.
+	for land: Dictionary in Catalog.territories():
+		if not Text.has(key):
+			key = "say_%s_%s" % [land.id, moment] if not sim.returns.is_empty() and moment.ends_with(sim.returns) else key
 	if not Text.has(key):
 		return
 	for line in Text.label(key).split("\n"):
@@ -332,6 +337,8 @@ func _teach(what: String) -> void:
 func _taken_note(camp: Dictionary) -> String:
 	if camp.honour:
 		return Text.label("duel_won")
+	if camp.returns == "cache":
+		return Text.label("returned_cache")
 	if not str(camp.treasure).is_empty():
-		return Text.format("battle_treasure", {"name": load("res://scripts/core/catalog.gd").treasure(camp.treasure).name})
+		return Text.format("battle_treasure", {"name": Catalog.treasure(camp.treasure).name})
 	return Text.label("battle_last_camp") if sim.camps_left() == 0 else Text.format("battle_camps_left", {"count": sim.camps_left()})

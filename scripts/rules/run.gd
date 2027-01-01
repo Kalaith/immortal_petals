@@ -7,6 +7,7 @@ const Det = preload("res://addons/hatchery/core/det.gd")
 const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const Returns = preload("res://scripts/rules/returns.gd")
 
 const MAX_COUNT: int = 100000000
 const STORES: Array[String] = ["stones", "herbs", "iron", "pills"]
@@ -31,6 +32,10 @@ var treasures: Array = []
 var works: Array = []
 ## Conversations and lessons already shown.
 var seen: Array = []
+## Land -> the best vows kept there, and land -> what waits in its optional camp
+## on the next return (returns.gd).
+var vows_kept: Dictionary = {}
+var returns: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 
 
@@ -270,10 +275,11 @@ func finished() -> bool:
 
 
 ## Everything battle_sim needs to play this expedition.
-func battle_setup(land: String, leader: String) -> Dictionary:
+func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionary:
+	var vows: Array = Returns.allowed(self, land, wanted)
 	var sisters: Array = []
 	for id: String in roster:
-		if id != leader:
+		if id != leader and not vows.has("alone"):
 			sisters.append({"id": id, "stats": stats(id)})
 	var met: String = Catalog.territory(land).get("recruit", {}).get("id", "")
 	var to_meet: bool = not met.is_empty() and not roster.has(met) and not guests.has(met)
@@ -281,6 +287,7 @@ func battle_setup(land: String, leader: String) -> Dictionary:
 		"territory": land, "leader": leader, "stats": stats(leader), "sisters": sisters,
 		"allies": Balance.integer("battle.allies") + int(buildings.lodge) * Balance.integer("battle.lodge_allies"),
 		"meet": met if to_meet else "", "meet_stats": stats(met) if to_meet else {},
+		"vows": vows, "returns": Returns.waiting(self, land),
 		"seed": rng.randi(),
 	}
 
@@ -296,7 +303,14 @@ func finish_battle(result: Dictionary) -> Dictionary:
 	var gains: Dictionary = {"won": won, "first": first, "honour": int(result.get("honour", 0)), "stones": 0, "herbs": 0, "iron": 0, "qi": 0, "treasures": [], "recruit": "", "guest": ""}
 	var qi: float = float(result.kos) * Balance.number("qi.per_ko") + float(result.officers) * Balance.number("qi.per_officer")
 	if won:
-		var share: float = 1.0 if first else Balance.number("replay_share")
+		var vows: Array = result.get("vows", [])
+		var share: float = Returns.share(not first, vows)
+		if not first:
+			Returns.keep(self, land.id, vows)
+		if result.get("cache", false):
+			gains["cache"] = Returns.cache_of(land.id)
+			herbs += int(gains.cache.herbs)
+			iron += int(gains.cache.iron)
 		for key in ["stones", "herbs", "iron"]:
 			gains[key] = roundi(float(land.rewards[key]) * share)
 			set(key, int(get(key)) + int(gains[key]))
@@ -325,6 +339,7 @@ func finish_battle(result: Dictionary) -> Dictionary:
 				gains.recruit = met
 		if first:
 			captured.append(land.id)
+		Returns.choose(self, land.id)
 	return gains
 
 
@@ -353,6 +368,7 @@ func snapshot() -> Dictionary:
 		"stones": stones, "herbs": herbs, "iron": iron, "pills": pills, "battles": battles,
 		"buildings": buildings.duplicate(), "roster": roster.duplicate(true), "guests": guests.duplicate(),
 		"captured": captured.duplicate(), "treasures": treasures.duplicate(), "works": works.duplicate(), "seen": seen.duplicate(),
+		"vows_kept": vows_kept.duplicate(true), "returns": returns.duplicate(),
 		"rng": Det.save_state(rng),
 	}
 
@@ -362,7 +378,7 @@ static func from_snapshot(data: Dictionary) -> RefCounted:
 	var run: RefCounted = load("res://scripts/rules/run.gd").new()
 	for key in STORES + ["battles"]:
 		run.set(key, int(data[key]))
-	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen"]:
+	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns"]:
 		run.set(key, data[key].duplicate(true))
 	Det.load_state(run.rng, data.rng)
 	return run
@@ -397,6 +413,7 @@ static func problems(data: Dictionary) -> Array[String]:
 	_known(rules, data, "treasures", Catalog.treasure_ids())
 	_known(rules, data, "works", Catalog.works().map(func(w: Dictionary) -> String: return w.id))
 	rules.list(data, "seen")
+	Returns.problems(rules, data)
 	if not data.get("rng") is Dictionary or not Det.load_state(RandomNumberGenerator.new(), data.rng):
 		rules.fail("rng must be a saved generator state")
 	return errors

@@ -125,6 +125,9 @@ static func problems() -> Array[String]:
 	var errors: Array[String] = data.errors.duplicate()
 	if not errors.is_empty():
 		return errors
+	for vow: String in Balance.dict("vows"):
+		if not Text.has("vow_" + vow) or not Text.has("vow_%s_note" % vow):
+			errors.append("balance.json vows: no words for " + vow)
 	_check_disciples(errors)
 	_check_officers(errors)
 	_check_territories(errors)

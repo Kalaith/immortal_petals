@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Three improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Two improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -9,26 +9,26 @@ When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and del
 What the code and the history show today:
 
 - **The lands are small.** Each is one open rectangle with four or five camps in sight of each other, over in a minute and a half. There is no road to choose and nothing to come upon.
-- **The end runs out.** Core Formation needs the third land, which is the last, so its doubled strength has nothing to meet. The new lands answer most of this. A held land is the same battle for half the spoils, and its optional camp yields nothing new.
+- **The end runs out.** Core Formation needs the third land, which is the last, so its doubled strength has nothing to meet. The new lands answer most of this.
 
 ## Rules for all of it
 
-- **Size limits.** `battle_sim.gd` is at about 720 of 800 lines. New rules go in new files under `scripts/rules/battle/`, as static functions that take `sim`, as `crowd.gd` and `duelists.gd` do. The simulation gets a field and a call.
+- **Size limits.** `battle_sim.gd` is at about 720 of 800 lines; `layout.gd` lays a battle out. New rules go in new files under `scripts/rules/battle/`, as static functions that take `sim`, as `crowd.gd` and `duelists.gd` do. The simulation gets a field and a call.
 - **Numbers and words** go in `data/`. New keys are validated in `Catalog.problems()`.
 - **A new button** needs: an action in `project.godot`; `KEY_ACTIONS` and `PAD_ACTIONS` in `game_settings.gd`; a label; `BUTTONS` in `battle_screen.gd` or its own branch. A control hint needs a line in both `battle_controls` texts and the same place in `names` in `hud.gd` `_draw_hints`, which pairs them by position.
-- **Saves** are at version 2. A new saved field means `VERSION`, a step in `STEPS`, `snapshot`, `from_snapshot`, `problems`, and a check that a version 2 save loads.
+- **Saves** are at version 3. A new saved field means `VERSION`, a step in `STEPS`, `snapshot`, `from_snapshot`, `problems`, and a check that a version 3 save loads.
 - **Same seed, same battle.** Use `sim.rng` for anything random in the rules, never `randf()`.
 - **The bot** (`tools/battle_bot.gd`) must learn any choice that changes results, or the balance figures mean nothing.
 
 ### Balance to hold
 
-`tools/battle_spread.gd`, leader Lian, default care, measured on 2 January 2027 at `034dd28`:
+`tools/battle_spread.gd`, leader Lian, default care, measured on 2 January 2027 after the bloom:
 
 | Land | Won | Seconds | Health lost to foot / arrows / officers |
 | --- | --- | --- | --- |
-| Willow Ford | 9 of 9 | 70 to 93 | 0.15 / 0.07 / 0.30 |
-| Mist Bamboo Vale | 9 of 9 | 80 to 100 | 0.06 / 0.25 / 0.72 |
-| Crimson Gate Pass | 6 of 7 | 76 to 90 | 0.03 / 0.17 / 0.96 |
+| Willow Ford | 8 of 8 | 71 to 86 | 0.04 / 0.01 / 0.69 |
+| Mist Bamboo Vale | 8 of 8 | 83 to 99 | 0.13 / 0.03 / 0.62 |
+| Crimson Gate Pass | 7 of 8 | 77 to 89 | 0.03 / 0.04 / 0.81 |
 
 These are small samples, on the fields as they are before F9 to F11. Measure before and after each milestone marked **Balance**. The ford and the vale should still be won most of the time, and the gate should stay the hardest. Put a new effect right by its own number, not by changing every officer.
 
@@ -45,24 +45,6 @@ timeout 55 "$GODOT" --path . --headless --audio-driver Dummy --script res://tool
 Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools/<tour>.gd` and looked at. Run `--only=limits` after adding files.
 
 ---
-
-## 11. Held lands are worth going back to
-
-### 11.1 Vows before setting out
-
-- **Player does:** on the map table, for a land already held, takes up to three vows: no sisters, no healing, officers in their second half from the start, twice the archers, a wound carried in. Each raises the spoils from today's half towards the whole and beyond.
-- **Change:** `vows` in `balance.json`, chosen in `map_panel.gd` and passed through `battle_setup`. They are read where the numbers are already used. They replace `replay_share` as the reason to return. The best set kept in each land is saved. **Save.**
-- **Depends on:** nothing.
-- **Done when:** the spoils change on the page as vows are taken. Keyboard, mouse and pad can all choose. A first battle for a land never offers them.
-- **Verify:** `check_vows` for each effect, spoils and the version 2 save. Capture the page with two taken.
-
-### 11.2 The optional camp changes each time
-
-- **Player sees:** a treasure already found is not "found" again. On a return, the optional camp holds one of three things: a cache of iron or herbs, a rival captain from another land, or prisoners who join as allies.
-- **Change:** `battle_setup` passes the treasures already held, and `_take_camp` stops announcing them. The choice comes from the run's own saved generator, and the map table says which it is, so it is a reason to go and not a surprise.
-- **Depends on:** nothing. Best after 11.1.
-- **Done when:** the first visit to each land is unchanged, Su's rescue included. What the map says is always what is there.
-- **Verify:** `check_returns` for all three, no repeat treasure, and the rescue.
 
 ## 12. Heaven answers: the tribulation
 
@@ -90,7 +72,7 @@ The last page of the story, after the fifteenth land: a disciple strong enough i
 - **Change:** `ascended` in the run. She leaves the roster for battles, and her gift is an effect like a treasure's. Words for each disciple in `scenes.json`, and the closing page names them. The last disciple able to lead cannot ascend. **Save.**
 - **Depends on:** 12.1.
 - **Done when:** both choices can be made for all three, the page says what each means before it is made, and no save can be left with nobody to lead.
-- **Verify:** `check_ascension` for both choices, the gift in `stats`, the last disciple, and the version 2 save. Capture the sect after one has gone.
+- **Verify:** `check_ascension` for both choices, the gift in `stats`, the last disciple, and the version 3 save. Capture the sect after one has gone.
 
 ## 13. She learns from each way of losing
 
@@ -198,7 +180,7 @@ The fight itself keeps its density. No more soldiers are awake round her than no
 
 - **Player sees:** a side valley with a shrine, a broken cart, a spring or someone hiding, marked on the map only once seen.
 - **Change:** `finds` in a land: a place and one of four kinds: stones, herbs, a spring that fills health or spirit once, or a traveller who joins as an ally or says one line. Picked up by walking there. Add what was found to `result()` and to the page of gains. Nothing is saved: on a return they pay half like the rest.
-- **Depends on:** F1. Use 11.2 for the optional camp when it is in.
+- **Depends on:** F1. What the optional camp holds on a return is in `returns.gd`.
 - **Done when:** every dead end in every land has one. Together they are worth no more than a quarter of the land's own spoils.
 - **Verify:** `check_finds` for each kind, once only, and a lost battle bringing none home. `Catalog.problems()` refuses a dead end with nothing in it.
 
@@ -244,7 +226,7 @@ At 1.2 to 1.3 ms a tick a battle of five minutes takes the bot over 20 seconds, 
 
 Playtests went well and the three lands read clearly, so the campaign grows from three to fifteen in four chapters, with the tribulation (12) as its last page. The three that exist are Chapter One: F9 to F11 redraw their ground, and their story does not change.
 
-**When:** do 1 to 3 of the battle list first, since every land gains from them. Then the larger lands, F1 to F11. Then M1 to M3, then the lands in order. Each land names the battle milestones it needs, so the two lists can be worked in turn: a chapter, then a few from the battle.
+**When:** do the battle list first, since every land gains from them. Then the larger lands, F1 to F11. Then M1 to M3, then the lands in order. Each land names the battle milestones it needs, so the two lists can be worked in turn: a chapter, then a few from the battle.
 
 ## What happened ten years ago
 
@@ -507,7 +489,7 @@ The sisters live together and hardly speak. This gives the sect a reason to be v
 - **Change:** `bonds` in the run, by pair, and whether tea has been taken since the last battle. A short page to choose the pair, opened by Interact at an empty table beside "Sit down". Nine talks in `scenes.json`, played by `play_scene` with both of them seated. **Save.**
 - **Depends on:** nothing. It starts when Hong joins.
 - **Done when:** the pair really sit, and get up again afterwards. Choosing one pair means another waits for the next battle. Guests who are not yet well are not asked.
-- **Verify:** `check_bonds` for one tea a battle, the order of talks, and the version 2 save. Capture Lian and Hong at the table.
+- **Verify:** `check_bonds` for one tea a battle, the order of talks, and the version 3 save. Capture Lian and Hong at the table.
 
 ### S2.2 What they said comes out in battle
 
@@ -533,9 +515,9 @@ One milestone.
 
 - **Player does:** the alchemist brews more than one thing. Before setting out, the leader may carry one flask: one mends her when she is nearly beaten, one fills her spirit at the start, one makes her element last longer. Herbs spent on a flask are herbs not spent on a breakthrough pill.
 - **Change:** `flasks` in `balance.json`, with herbs as the price. Brewing in `workshop_panel.gd`, the choice in `map_panel.gd`, and the effect through `battle_setup`. They act by themselves: no new button. Used up whether the battle is won or lost. **Save. Balance:** the bot carries none, so the figures above still stand.
-- **Depends on:** nothing. With 11.1, "no healing" also rules out the mending flask.
+- **Depends on:** nothing. The vow "Unhealed" also rules out the mending flask.
 - **Done when:** one flask at most is carried, its effect is seen when it acts, and the sect can never be left unable to reach Foundation: a held land still yields herbs.
-- **Verify:** `check_flasks` for each effect, one only, used up, and the version 2 save. Capture both pages.
+- **Verify:** `check_flasks` for each effect, one only, used up, and the version 3 save. Capture both pages.
 
 ## S5. The last tempering is a choice
 

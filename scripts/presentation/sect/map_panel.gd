@@ -1,9 +1,15 @@
 extends "res://scripts/presentation/sect/panel.gd"
 ## The map table: choose a land, choose who leads, set out.
 const RegionMap = preload("res://scripts/presentation/sect/region_map.gd")
+const Returns = preload("res://scripts/rules/returns.gd")
+const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
 var land: String = ""
 var leader: String = ""
+## Taken for the next expedition to a land already held.
+var vows: Array = []
+var _leaders: Array[Button] = []
+var _vow_buttons: Dictionary = {}
 var _side: VBoxContainer
 var _map: RegionMap
 var _go: Button
@@ -31,6 +37,7 @@ func fill() -> void:
 	_map.settled.connect(func() -> void: (_leader_button() if _go.disabled else _go).grab_focus())
 	_map.chosen.connect(func(id: String) -> void:
 		land = id
+		vows = []
 		_tell())
 	row.add_child(_map)
 	_side = Style.ui.vbox(12)
@@ -47,21 +54,30 @@ func _tell() -> void:
 	var held: bool = run.captured.has(land)
 	_side.add_child(Style.ui.heading(info.name, 36))
 	_side.add_child(note(Text.label("map_held") if held else Text.format("map_rival", {"rival": info.rival}), Color("8fb8ff") if held else Style.palette.warn, 22))
-	_side.add_child(note(info.blurb))
+	if not held:
+		_side.add_child(note(info.blurb))
 	var spoils: Dictionary = {}
 	for key in ["stones", "herbs", "iron"]:
-		spoils[key] = roundi(float(info.rewards[key]) * (Balance.number("replay_share") if held else 1.0))
+		spoils[key] = roundi(float(info.rewards[key]) * Returns.share(held, vows))
 	_side.add_child(note(Text.format("map_spoils", {"cost": cost_words(spoils)}), Style.palette.muted, 22))
 	if held and run.has_unfinished_business(land):
 		_side.add_child(note(Text.label("map_business"), Style.palette.accent, 22))
+	var returns: String = Returns.waiting(run, land)
 	for hold: Dictionary in info.strongholds:
-		_side.add_child(note("%s:  %s" % [hold.name, Text.label("holds_%s_%s" % [land, hold.id])], Style.palette.muted, 19))
+		var words: String = Text.format(Holdings.words(land, hold, returns), {"name": Catalog.officer(returns).get("name", "")})
+		_side.add_child(note("%s:  %s" % [hold.name, words], Style.palette.muted, 19))
+	if held:
+		_offer_vows()
 	_side.add_child(Style.ui.spacer())
 	_side.add_child(Style.ui.label(Text.label("map_leader"), 26, Style.palette.accent))
 	var group := ButtonGroup.new()
+	_leaders.clear()
+	# A land already held has vows to show: the names stand side by side.
+	var names: BoxContainer = Style.ui.hbox(10) if held else Style.ui.vbox(12)
+	_side.add_child(names)
 	for id: String in run.roster:
 		var who: Dictionary = Catalog.disciple(id)
-		var button: Button = Style.ui.button("%s,  %s" % [who.name, Catalog.realms()[run.realm_of(id)].name], Callable(), false, 24)
+		var button: Button = Style.ui.button(who.name if held else "%s,  %s" % [who.name, Catalog.realms()[run.realm_of(id)].name], Callable(), false, 21 if held else 24)
 		button.toggle_mode = true
 		button.button_group = group
 		button.button_pressed = id == leader
@@ -73,15 +89,17 @@ func _tell() -> void:
 			leader = id
 			_tell()
 			_focus_leader.call_deferred())
-		_side.add_child(button)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		names.add_child(button)
+		_leaders.append(button)
 	_side.add_child(note(Catalog.disciple(leader).style, Style.palette.muted, 21))
-	if run.roster.size() > 1:
+	if run.roster.size() > 1 and not held:
 		_side.add_child(note(Text.label("map_companions"), Style.palette.muted, 21))
 	var block: String = run.territory_block(land, leader)
 	if not block.is_empty():
 		_side.add_child(note(Text.format("map_need_" + block, {"name": Catalog.disciple(leader).name}), Style.palette.bad, 22))
 	var row: HBoxContainer = Style.ui.hbox(14)
-	var go: Button = Style.ui.button(Text.label("map_again" if held else "map_depart"), _depart, true)
+	var go: Button = Style.ui.button(Text.format("map_again" if held else "map_depart", {"share": roundi(Returns.share(held, vows) * 100.0)}), _depart, true)
 	go.disabled = not block.is_empty()
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(go)
@@ -92,14 +110,56 @@ func _tell() -> void:
 	go.focus_neighbor_left = go.get_path_to(_map.button_for(land))
 
 
+## The vows, each a button that stays down, and what the one
+## under the hand means.
+func _offer_vows() -> void:
+	_side.add_child(Style.ui.label(Text.label("map_vows"), 24, Style.palette.accent))
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	_side.add_child(grid)
+	var told: Label = note("", Style.palette.muted, 19)
+	var kept: Array = run.vows_kept.get(land, [])
+	var at_rest: String = "" if kept.is_empty() else Text.format("map_vows_kept", {"vows": ", ".join(kept.map(func(vow: String) -> String: return Text.label("vow_" + vow)))})
+	told.text = at_rest
+	told.custom_minimum_size.y = 26
+	_vow_buttons.clear()
+	for vow: String in Returns.vow_ids():
+		if not Returns.offered(run, land, vow):
+			continue
+		var button: Button = Style.ui.button("%s  +%d%%" % [Text.label("vow_" + vow), roundi(Returns.worth([vow]) * 100.0)], Callable(), false, 19)
+		button.toggle_mode = true
+		button.button_pressed = vows.has(vow)
+		if vows.has(vow):
+			button.add_theme_stylebox_override("normal", Style.ui.button_box("pressed", true))
+		button.disabled = vows.size() >= Returns.MOST and not vows.has(vow)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var meaning: String = Text.label("vow_%s_note" % vow)
+		button.tooltip_text = meaning
+		button.focus_entered.connect(func() -> void: told.text = meaning)
+		button.mouse_entered.connect(func() -> void: told.text = meaning)
+		button.mouse_exited.connect(func() -> void: told.text = at_rest)
+		button.pressed.connect(func() -> void:
+			if vows.has(vow):
+				vows.erase(vow)
+			else:
+				vows.append(vow)
+			_tell()
+			_vow_buttons[vow].grab_focus.call_deferred())
+		grid.add_child(button)
+		_vow_buttons[vow] = button
+	_side.add_child(told)
+
+
 ## The page opens on the land it suggests, not on the first one.
 func _refocus(_at: int) -> void:
 	_map.button_for(land).grab_focus()
 
 
 func _leader_button() -> Button:
-	for button: Node in _side.get_children():
-		if button is Button and button.button_pressed:
+	for button in _leaders:
+		if button.button_pressed:
 			return button
 	return _go
 
@@ -110,4 +170,4 @@ func _focus_leader() -> void:
 
 func _depart() -> void:
 	main.sound.cue("gong")
-	main.start_battle(land, leader)
+	main.start_battle(land, leader, vows)

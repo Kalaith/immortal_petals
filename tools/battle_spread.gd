@@ -4,6 +4,7 @@ extends SceneTree
 ## Stops after 45 s with what it has; run one per land side by side.
 ## Run: godot --headless --path . --script res://tools/battle_spread.gd
 ##      -- --land=crimson_gate --leader=su [--care=0.6] [--realm=1] [--open] (no buildings in the way)
+##      [--vows=alone,archers] [--held=cache|prisoners|<captain>] (a land gone back to)
 ## [--bow] bows to every captain. [--far] takes the furthest strongholds first. [--first=1] [--count=14] the seeds to play, to share them between several runs
 const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
@@ -33,7 +34,12 @@ func _init() -> void:
 		if not LaunchArgs.value("realm").is_empty():
 			run.roster[leader].realm = LaunchArgs.int_value("realm")
 			run.roster[leader].dao = Catalog.disciple(leader).daos[0].id
-		var sim := BattleSim.new(run.battle_setup(land, leader))
+		var vows: PackedStringArray = LaunchArgs.value("vows").split(",", false)
+		if LaunchArgs.has("held") or not vows.is_empty():
+			run.captured.append(land)
+			run.treasures = Catalog.treasure_ids()
+			run.returns[land] = LaunchArgs.value("held", "cache")
+		var sim := BattleSim.new(run.battle_setup(land, leader, Array(vows)))
 		if LaunchArgs.has("open"):
 			sim.solids = sim.obstacles.duplicate()
 		var bot := Bot.new(first + played)
