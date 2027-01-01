@@ -104,10 +104,31 @@ func test_rig(body: Node3D,info: Dictionary) -> void:
 		body.hold_walk(0,.016)
 		body.advance(.016)
 	check(actor._sway.length()<.001,"secondary motion must settle")
+	var palm := sk.find_bone("LeftHand")
+	var elbow := sk.find_bone("LeftLowerArm")
+	var palm_roll := 0.0
+	var previous := Quaternion.IDENTITY
 	for i in 300:
 		body.hold_dance(info.id,i*.016)
 		body.advance(.016)
 		check(actor.action=="dance" and actor.equipment.visible,"victory dance")
+		var rotation := sk.get_bone_pose_rotation(palm)
+		if i > 12:
+			palm_roll += previous.angle_to(rotation)
+		previous = rotation
+		var grip := sk.get_bone_global_pose(hand).affine_inverse()*sk.get_bone_global_pose(sword)
+		check(grip.is_equal_approx(bind),"dance weapon drift")
+	check(palm_roll > deg_to_rad(60.0),info.id+" fixed dance wrist")
+	for pace: float in [2.0, 7.0]:
+		body.hold_walk(pace,.2)
+		body.advance(.2)
+		var initial := sk.get_bone_pose_rotation(elbow)
+		var travel := 0.0
+		for i in 70:
+			body.hold_walk(pace,.016)
+			body.advance(.016)
+			travel = maxf(travel, initial.angle_to(sk.get_bone_pose_rotation(elbow)))
+		check(travel > deg_to_rad(6.0),info.id+" fixed elbow during gait")
 	actor.celebrate("breakthrough")
 	body.advance(.016)
 	check(actor.action=="breakthrough","celebration")

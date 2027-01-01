@@ -90,9 +90,12 @@ func change(base: Dictionary, values: Dictionary) -> Dictionary:
 func dance(style: String) -> void:
 	var times: Array[float] = []
 	var poses: Array[Dictionary] = []
-	for i in 49:
-		times.append(i/48.0)
-		poses.append(Dances.at(style,Dances.length(style)*i/48.0).pose)
+	var duration := Dances.length(style)
+	var samples := ceili(duration * 30.0)
+	for i in samples + 1:
+		var t := float(i) / samples
+		times.append(t)
+		poses.append(Dances.at(style,duration*t).pose)
 	clip("dance",times,poses)
 
 func gait(label: String) -> void:
@@ -105,9 +108,14 @@ func gait(label: String) -> void:
 		var pose := REST.duplicate() if label=="stroll" else guard.duplicate()
 		pose.torso = Vector3(13 if run else 4,swing*7,cos(t*TAU)*2)
 		pose.arm_l = Vector3((33 if run else 22)*swing-8,0,27)
-		pose.fore_l = Vector3(-48 if run else -22,0,0)
+		var follow := sin(t * TAU - 0.72)
+		var wrist := sin(t * TAU - 1.22)
+		pose.fore_l = Vector3((-48 if run else -22) + follow * (15 if run else 9), 0, 0)
+		pose.hand_l = Vector3(wrist * 9, follow * 8, -wrist * 5)
 		if label=="stroll":
 			pose.arm_r = Vector3(-22*swing-7,0,-27)
+			pose.fore_r = Vector3(-22 - follow * 9, 0, 0)
+			pose.hand_r = Vector3(-wrist * 9, follow * 8, -wrist * 5)
 		elif polearm:
 			pose.arm_r = Vector3(-14+5*swing,-20,-24)
 		elif run:
@@ -140,6 +148,9 @@ func clip(label: String, times: Array, poses: Array) -> void:
 		for i in times.size():
 			var angle: Vector3 = poses[i].get(key,Vector3.ZERO)
 			if key.begins_with("hand"):
+				# The original weapon pivots have a much wider range than a wrist.
+				if label == "dance" and angle.x > 0:
+					angle.x *= 0.32
 				angle.x = clampf(angle.x,-26,28)
 			var turn := Basis.from_euler(angle*PI/180.0)
 			if key.begins_with("arm"):
