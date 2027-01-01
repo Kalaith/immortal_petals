@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Five improvements to the sect (S1 to S5), larger maps with many outposts (F3 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Five improvements to the sect (S1 to S5), larger maps with many outposts (F4 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -72,16 +72,7 @@ Three maps were the models: a parchment dungeon, an open-world map, and a castle
 
 The fight itself keeps its density. No more soldiers are awake round her than now: the rest are further along the road. Her run is 6.6 to 7.9 m a second, so the longest land is about half a minute from end to end with nobody in the way.
 
-**Order:** F3 to F5 build it, F6 to F8 make it pleasant, F9 to F11 redraw the lands. The old fields keep working until each is redrawn, so the game can be played after every one.
-
-### F3. Cliffs, thickets and banks
-
-- **Player sees:** a road that winds between slopes, with the next banner showing over the trees.
-- **Change:** `Terrain.rise` lifts the land only beyond the outer rectangle: lift it by the distance from open ground in `ground.gd` instead. Its mesh is 65 by 65 points over 520 m, 8 m apart, which is too coarse for a road's edge: use a finer one over the field. `Scenery.grow` plants the belt along every edge, more trees but in the same patches. Grass is 2,600 tufts over the whole field, so four times the land looks bare: plant by patch and near the open ground. `ground.gdshader` and `Scenery.ground` hold ten paths and ten camps; give the shader the grid of `ground.gd` as a texture instead of longer lists.
-- **Detail:** a slope stays below the camera: no more than 3 m high within 10 m of the edge, trees further back than that. Otherwise `clear_view.gd` is at work on every road. Also look at `camera.far` (260) and the crowd's `custom_aabb` (120 m each way, just enough for 240 m).
-- **Depends on:** nothing.
-- **Done when:** where she can walk is plain without touching the edge. She is in view from every yaw in a 12 m road. The old lands and the sanctuary look as before.
-- **Verify:** capture the test land from the road, a bend and above. `capture_frames.gd -- --still` at a crowded clearing: no worse than Crimson Gate now.
+**Order:** F4 and F5 build it, F6 to F8 make it pleasant, F9 to F11 redraw the lands. The old fields keep working until each is redrawn, so the game can be played after every one.
 
 ### F4. Outposts and gates
 
@@ -169,7 +160,7 @@ At 1.2 to 1.3 ms a tick a battle of five minutes takes the bot over 20 seconds, 
 
 Playtests went well and the three lands read clearly, so the campaign grows from three to fifteen in four chapters, with the tribulation (Heaven's Step, already in the game) as its last page. The three that exist are Chapter One: F9 to F11 redraw their ground, and their story does not change.
 
-**When:** the larger lands first, F3 to F11. Then M1 to M3, then the lands in order. Each land names what it needs.
+**When:** the larger lands first, F4 to F11. Then M1 to M3, then the lands in order. Each land names what it needs.
 
 ## What happened ten years ago
 

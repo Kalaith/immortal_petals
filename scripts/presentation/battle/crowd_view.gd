@@ -58,7 +58,7 @@ func _add(mesh: ArrayMesh, cloth: Color, trim: Color, shadow: bool) -> void:
 		many.set_instance_color(index, Color.WHITE)
 	many.visible_instance_count = 0
 	# Copies roam the whole field: never cull the lot by where it started.
-	many.custom_aabb = AABB(Vector3(-120, -2, -120), Vector3(240, 20, 240))
+	many.custom_aabb = AABB(Vector3(-140, -2, -140), Vector3(280, 20, 280))
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = many
 	var paint := ShaderMaterial.new()
@@ -79,7 +79,7 @@ func _shot_mesh(mesh: Mesh, colour: Color) -> MultiMesh:
 	many.mesh = mesh
 	many.instance_count = 90
 	many.visible_instance_count = 0
-	many.custom_aabb = AABB(Vector3(-120, -2, -120), Vector3(240, 20, 240))
+	many.custom_aabb = AABB(Vector3(-140, -2, -140), Vector3(280, 20, 280))
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = many
 	var paint := StandardMaterial3D.new()

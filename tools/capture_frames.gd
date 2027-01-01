@@ -17,6 +17,10 @@ const HITCH: float = 12.0
 
 func tour() -> void:
 	var land: String = LaunchArgs.value("land", "crimson_gate")
+	if land == "test":
+		# The land of checks_ground.gd, with roads and cliffs.
+		load("res://tools/checks/checks_ground.gd").stand_in()
+		land = "willow_ford"
 	var main: Node = await open_scene("res://scenes/main.tscn")
 	main.run = Sects.sect_for(land, 21)
 	var still: bool = "--still" in OS.get_cmdline_user_args()

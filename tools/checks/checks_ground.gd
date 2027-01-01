@@ -35,6 +35,16 @@ static func land() -> Dictionary:
 	return made
 
 
+## Puts the land in Willow Ford's place, for the tours. Only ever in a tool.
+static func stand_in(shut: String = "cliff", theme: String = "willow") -> void:
+	var made: Dictionary = land()
+	made.shut = shut
+	made.theme = theme
+	var old: Dictionary = Catalog.territory("willow_ford")
+	old.clear()
+	old.merge(made)
+
+
 static func battle(made: Dictionary = land()) -> RefCounted:
 	var setup: Dictionary = Sects.sect_for("willow_ford", 5).battle_setup("willow_ford", "lian")
 	setup["land"] = made
@@ -113,4 +123,33 @@ func check_ground_in_battle():
 	var friends: Vector2 = BattleSim.Layout.way_in(sim, sim.camps[1])
 	_check("friends come in on the road", sim.ground.inside(friends) >= 1.0 and friends.distance_to(sim.camps[1].pos) < 30.0)
 	sim.release()
+	return verdict()
+
+
+## From every side and both ends of the camera's reach, no slope comes between
+## the eye and her, wherever on a road she stands.
+func check_slopes_never_hide_her():
+	var Lie: GDScript = load("res://scripts/presentation/world/lie.gd")
+	for shut: String in ["cliff", "thicket"]:
+		var made: Dictionary = land()
+		made.shut = shut
+		var ground: RefCounted = Ground.of(made)
+		var lie: RefCounted = Lie.new(made, ground)
+		var open: Array = ground.flood(Vector2(0, 80)).keys()
+		var hidden: int = 0
+		var steep: int = 0
+		for index in range(0, open.size(), 23):
+			var at := Vector2(open[index])
+			if lie.rise(at) > 0.01:
+				steep += 1
+			for turn in 12:
+				var way := Vector2.from_angle(TAU * turn / 12.0)
+				# As battle_view `_aim_camera` has it: alone, and in the thick of it.
+				for row: Array in [[8.2, 0.36], [14.2, 0.66]]:
+					for share: float in [0.35, 0.6, 0.8, 1.0]:
+						var high: float = lerpf(1.1, 1.85 + row[0] * sin(row[1]), share)
+						if lie.rise(at + way * row[0] * cos(row[1]) * share) > high - 0.25:
+							hidden += 1
+		_check("no %s hides her" % shut, hidden == 0, str(hidden))
+		_check("where anyone walks by a %s is flat" % shut, steep == 0, str(steep))
 	return verdict()

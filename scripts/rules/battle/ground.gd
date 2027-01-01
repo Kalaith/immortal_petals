@@ -61,12 +61,12 @@ func _open_strip(a: Vector2, b: Vector2, wide: float) -> void:
 	var to := Vector2i((a.max(b) + Vector2.ONE * reach).ceil()) - corner
 	for y in range(maxi(from.y, 0), mini(to.y, down - 1) + 1):
 		for x in range(maxi(from.x, 0), mini(to.x, across - 1) + 1):
-			var inside: float = wide - _to_line(Vector2(x + corner.x, y + corner.y), a, b)
+			var inside: float = wide - to_line(Vector2(x + corner.x, y + corner.y), a, b)
 			if inside > depth[y * across + x]:
 				depth[y * across + x] = inside
 
 
-static func _to_line(at: Vector2, a: Vector2, b: Vector2) -> float:
+static func to_line(at: Vector2, a: Vector2, b: Vector2) -> float:
 	var along: Vector2 = b - a
 	var long: float = along.length_squared()
 	return at.distance_to(a if long == 0.0 else a + along * clampf((at - a).dot(along) / long, 0.0, 1.0))
@@ -156,7 +156,7 @@ func kind_at(at: Vector2) -> String:
 		return ""
 	for water: Dictionary in _waters:
 		for index in water.points.size() - 1:
-			if _to_line(at, Balance.vec(water.points[index]), Balance.vec(water.points[index + 1])) <= float(water.width) * 0.5:
+			if to_line(at, Balance.vec(water.points[index]), Balance.vec(water.points[index + 1])) <= float(water.width) * 0.5:
 				return "water"
 	return shut
 

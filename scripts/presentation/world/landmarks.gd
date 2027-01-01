@@ -4,6 +4,7 @@ extends RefCounted
 ## is one plain mesh without a shadow.
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
+const Lie = preload("res://scripts/presentation/world/lie.gd")
 const Terrain = preload("res://scripts/presentation/world/terrain.gd")
 
 
@@ -33,18 +34,20 @@ static func covers(theme: String, at: Vector2, half: Vector2) -> bool:
 	return false
 
 
-static func build(root: Node3D, theme: String, half: Vector2, river := Vector2.ZERO) -> void:
+static func build(root: Node3D, theme: String, half: Vector2, river := Vector2.ZERO, lie: Lie = null) -> void:
 	var places: Array[Vector3] = spots(theme, half)
 	match theme:
 		"maple":
-			_stand(root, _great_wall(half.x + 62.0), places[0], half, river)
+			_stand(root, _great_wall(half.x + 62.0), places[0], half, river, lie)
 		"bamboo":
 			for index in places.size():
-				_stand(root, _pagoda(6 - index, 7.0 - index * 0.5, Color("46586c")), places[index], half, river)
+				_stand(root, _pagoda(6 - index, 7.0 - index * 0.5, Color("46586c")), places[index], half, river, lie)
 		"willow":
 			var cottage: ArrayMesh = _cottage()
 			for place in places:
-				_stand(root, cottage, place, half, river)
+				_stand(root, cottage, place, half, river, lie)
+			if river == Vector2.ZERO:
+				return
 			var bridge: ArrayMesh = _bridge(river.y * 2.0 + 5.0)
 			for side: float in [-1.0, 1.0]:
 				var x: float = side * (half.x + 9.0)
@@ -53,12 +56,13 @@ static func build(root: Node3D, theme: String, half: Vector2, river := Vector2.Z
 			_stand(root, _pagoda(6, 6.5, Color("3f7a78")), places[0], half, river)
 
 
-static func _stand(root: Node3D, mesh: ArrayMesh, place: Vector3, half: Vector2, river: Vector2) -> void:
+static func _stand(root: Node3D, mesh: ArrayMesh, place: Vector3, half: Vector2, river: Vector2, lie: Lie = null) -> void:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.material_override = Buildings.material()
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.position = Vector3(place.x, Terrain.rise(Vector2(place.x, place.y), half, river), place.y)
+	var at := Vector2(place.x, place.y)
+	node.position = Vector3(place.x, Terrain.rise(at, half, river) if lie == null else lie.rise(at), place.y)
 	node.rotation.y = place.z
 	root.add_child(node)
 

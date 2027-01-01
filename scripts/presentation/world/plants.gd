@@ -30,6 +30,9 @@ static func mesh(kind: String) -> ArrayMesh:
 				_pine(parts, rng)
 			"rock":
 				_rock(parts, rng)
+			"bush":
+				for clump in 3:
+					_leaves(parts, rng, Vector3(sin(clump * 2.1) * 0.5, 0.45 + 0.18 * (clump % 2), cos(clump * 2.1) * 0.5), 0.95, [Color("6f8f52"), Color("7f9c58"), Color("5d7f4e")][clump], 1.5)
 			"grass":
 				_grass(parts, rng)
 			"flower":

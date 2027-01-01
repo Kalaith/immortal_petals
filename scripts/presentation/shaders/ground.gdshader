@@ -2,7 +2,7 @@ shader_type spatial;
 // A painted battlefield: two grasses in broad soft washes, worn paths between
 // the camps, trodden earth about their paving, a river across the ford and
 // wooded slopes beyond. Kept quiet, so that the crowd and the effects stand out.
-const int MOST = 10;
+const int MOST = 24;
 uniform vec3 grass_a : source_color = vec3(0.45, 0.62, 0.35);
 uniform vec3 grass_b : source_color = vec3(0.34, 0.52, 0.33);
 uniform vec3 earth : source_color = vec3(0.72, 0.6, 0.42);
@@ -16,6 +16,15 @@ uniform int camp_count = 0;
 uniform vec2 river = vec2(0.0);
 // 1 when the paths are cut stone and the first round has a blossom laid in it.
 uniform float paved = 0.0;
+
+// A land whose ground is partly shut (lie.gd): 1 by cliffs, 2 by thickets. The
+// maps hold metres inside the open, from the middle of a road and from water.
+uniform float shut = 0.0;
+uniform vec2 lie_corner = vec2(0.0);
+uniform vec2 lie_size = vec2(1.0);
+uniform sampler2D open_map : filter_linear, repeat_disable;
+uniform sampler2D road_map : filter_linear, repeat_disable;
+uniform sampler2D water_map : filter_linear, repeat_disable;
 
 varying vec3 world;
 
@@ -33,6 +42,15 @@ float to_line(vec2 p, vec2 a, vec2 b) {
 	return distance(p, a + along * clamp(dot(p - a, along) / dot(along, along), 0.0, 1.0));
 }
 
+// Water over the ground: `bank` is metres from its edge, below 0 in it.
+vec3 flood(vec3 base, vec2 at, float bank, float clear, float time) {
+	float ripple = noise(vec2(at.x * 0.5 + time * 0.9, at.y * 1.7)) * 0.6 + noise(vec2(at.x * 1.3 + time * 1.4, at.y * 3.1)) * 0.4;
+	vec3 flow = mix(water, water * 1.25 + 0.08, smoothstep(0.55, 0.72, ripple));
+	flow = mix(vec3(0.95, 0.98, 1.0), flow, smoothstep(0.0, 0.4, -bank + (ripple - 0.5) * 0.5));
+	base = mix(base, earth * 0.85, smoothstep(1.1, 0.5, bank));
+	return mix(base, mix(flow, base, clear), step(bank, 0.0));
+}
+
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -48,6 +66,8 @@ void fragment() {
 	float wander = (noise(at * 0.35) - 0.5) * 2.6 + (fine - 0.5) * 0.7;
 	float path = 99.0;
 	for (int i = 0; i < path_count; i++) path = min(path, to_line(at, paths[i].xy, paths[i].zw));
+	vec2 lie = (at - lie_corner) / lie_size;
+	if (shut > 0.5) path = min(path, texture(road_map, lie).r);
 	float worn = path + wander * 0.5;
 	base = mix(base, mix(base, earth, 0.55) * 0.9, smoothstep(3.9, 2.7, worn) * (1.0 - paved));
 	base = mix(base, earth * (0.9 + 0.14 * fine), smoothstep(2.8, 2.1, worn) * (1.0 - paved));
@@ -102,12 +122,20 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	if (river.y > 0.0) {
-		float bank = abs(at.y - river.x - sin(at.x * 0.07) * 3.0) - river.y + wander * 0.25;
-		float ripple = noise(vec2(at.x * 0.5 + TIME * 0.9, at.y * 1.7)) * 0.6 + noise(vec2(at.x * 1.3 + TIME * 1.4, at.y * 3.1)) * 0.4;
-		vec3 flow = mix(water, water * 1.25 + 0.08, smoothstep(0.55, 0.72, ripple));
-		flow = mix(vec3(0.95, 0.98, 1.0), flow, smoothstep(0.0, 0.4, -bank + (ripple - 0.5) * 0.5));
-		base = mix(base, earth * 0.85, smoothstep(1.1, 0.5, bank));
-		base = mix(base, flow, step(bank, 0.0));
+		base = flood(base, at, abs(at.y - river.x - sin(at.x * 0.07) * 3.0) - river.y + wander * 0.25, 0.0, TIME);
+	}
+	if (shut > 0.5) {
+		float open = texture(open_map, lie).r + wander * 0.16;
+		float wet = texture(water_map, lie).r + wander * 0.25;
+		float dry = smoothstep(0.5, 2.5, wet);
+		// The foot of it lies in shade, then bare rock, or the dark of the bushes.
+		base *= 1.0 - 0.2 * smoothstep(1.5, 0.0, open) * smoothstep(-0.6, 0.0, open) * dry;
+		float strata = noise(vec2((at.x + at.y) * 0.5, world.y * 3.4)) * 0.6 + noise(at * 1.1) * 0.4;
+		vec3 rock = mix(earth, stone, 0.55) * (0.5 + 0.44 * strata);
+		float face = smoothstep(0.1, -0.35, open) * smoothstep(-2.9, -1.9, open + (strata - 0.5)) * dry;
+		base = mix(base, rock, face * (shut < 1.5 ? 0.92 : 0.0));
+		base = mix(base, grass_b * 0.66, smoothstep(0.1, -1.0, open) * (shut < 1.5 ? 0.3 : 0.85) * (1.0 - face) * dry);
+		base = flood(base, at, wet, 0.55 * smoothstep(-0.2, 0.5, open), TIME);
 	}
 	base = mix(base, grass_b * vec3(0.72, 0.8, 0.76) * (0.9 + 0.2 * broad), smoothstep(1.0, 12.0, world.y));
 	ALBEDO = base;

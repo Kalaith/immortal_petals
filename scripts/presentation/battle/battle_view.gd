@@ -3,6 +3,7 @@ extends Node3D
 ## the camera and the effects. It reads the simulation and never changes it.
 const Scenery = preload("res://scripts/presentation/world/scenery.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
+const Lie = preload("res://scripts/presentation/world/lie.gd")
 const Landmarks = preload("res://scripts/presentation/world/landmarks.gd")
 const Plants = preload("res://scripts/presentation/world/plants.gd")
 const Figure = preload("res://scripts/presentation/world/figure.gd")
@@ -68,6 +69,8 @@ var _camps: Array[Dictionary] = []
 var _barrier: MeshInstance3D
 var _focus := Vector3.ZERO
 var _sun: DirectionalLight3D
+## The slopes between the roads, where the ground is partly shut.
+var _lie: Lie
 
 
 func _init(battle: RefCounted) -> void:
@@ -117,7 +120,10 @@ func _build_land(theme: String) -> void:
 		paths.append(Vector4(last.x, last.y, camp.pos.x, camp.pos.y))
 		last = camp.pos
 	var river := Vector2(sim.land.river[0], sim.land.river[1]) if sim.land.has("river") else Vector2.ZERO
-	Scenery.ground(self, theme, rounds, paths, sim.half, river)
+	if sim.ground != null:
+		_lie = Lie.new(sim.land, sim.ground)
+		paths.clear()
+	Scenery.ground(self, theme, rounds, paths, sim.half, river, _lie)
 	Scenery.peaks(self, theme, maxf(sim.half.x, sim.half.y))
 	var taken: Array[Vector3] = rounds.duplicate()
 	var rng := RandomNumberGenerator.new()
@@ -137,9 +143,9 @@ func _build_land(theme: String) -> void:
 	var stones: MultiMeshInstance3D = Plants.plant("rock", rocks)
 	add_child(stones)
 	_watch_copies(stones, rocks, true)
-	for patch: Array in Scenery.grow(self, theme, sim.half, taken, river):
+	for patch: Array in Scenery.grow(self, theme, sim.half, taken, river, 110, _lie):
 		_watch_copies(patch[0], patch[1], false)
-	Landmarks.build(self, theme, sim.half, river)
+	Landmarks.build(self, theme, sim.half, river, _lie)
 
 
 ## Measured from the mesh itself; a crown's outermost twigs hide nobody.
@@ -434,7 +440,7 @@ func _aim_camera(blend: float, delta: float) -> void:
 	var turn := Basis.from_euler(Vector3(maxf(pitch - press * 0.3 * (1.0 - lean), -1.25), yaw, 0))
 	camera.basis = turn
 	camera.position = _focus + turn.z * far + turn.x * 0.3 + Vector3(0, 0.35, 0)
-	camera.position.y = maxf(camera.position.y, 0.5)
+	camera.position.y = maxf(camera.position.y, 0.5 if _lie == null else 0.6 + _lie.rise(Vector2(camera.position.x, camera.position.z)))
 	camera.h_offset = shake.offset.x * 0.02
 	camera.v_offset = shake.offset.y * 0.02
 	_sun.directional_shadow_max_distance = 42.0 + far

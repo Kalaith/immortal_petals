@@ -3,6 +3,7 @@ extends RefCounted
 ## and the circles over buildings that nobody can walk through.
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const Ground = preload("res://scripts/rules/battle/ground.gd")
 const Returns = preload("res://scripts/rules/returns.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 
@@ -93,9 +94,17 @@ static func place_obstacles(sim: RefCounted, start: Vector2) -> void:
 		for other in sim.obstacles:
 			clear = clear and at.distance_to(Vector2(other.x, other.y)) > other.z + size + 5.0
 		# A road is never narrowed by one.
-		clear = clear and (sim.ground == null or sim.ground.inside(at) > size + 6.0)
+		clear = clear and (sim.ground == null or (sim.ground.inside(at) > size + 6.0 and _off_the_road(sim.land, at, size + 3.0)))
 		if clear:
 			sim.obstacles.append(Vector3(at.x, at.y, size))
+
+
+static func _off_the_road(land: Dictionary, at: Vector2, spare: float) -> bool:
+	for road: Dictionary in land.get("roads", []):
+		for index in road.points.size() - 1:
+			if Ground.to_line(at, Balance.vec(road.points[index]), Balance.vec(road.points[index + 1])) < spare:
+				return false
+	return true
 
 
 ## Where friends come in once a camp has fallen: from the field's near edge, or
