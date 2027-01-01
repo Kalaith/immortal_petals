@@ -10,6 +10,7 @@ const Props = preload("res://scripts/rules/battle/props.gd")
 const Bells = preload("res://scripts/rules/battle/bells.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 
+const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Escort = preload("res://scripts/rules/battle/escort.gd")
 const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const LightFoot = preload("res://scripts/rules/battle/light_foot.gd")
@@ -92,7 +93,7 @@ static func wound(sim: RefCounted, one: Trooper, amount: float, shove: Vector2, 
 	# Monks who watch a climb are nobody's enemy.
 	if not sim.climb.is_empty():
 		return
-	one.hp -= amount
+	one.hp = maxf(one.hp - amount, 1.0) if one.helper else one.hp - amount
 	one.flash = 0.16
 	if one.hp <= 0.0:
 		_fall(one, shove if shove.length() > 5.0 else shove.normalized() * 5.0, maxf(lift, 4.0))
@@ -100,7 +101,8 @@ static func wound(sim: RefCounted, one: Trooper, amount: float, shove: Vector2, 
 			sim.emit("villager_down", {"pos": one.pos})
 		elif one.team == Fighter.THEIRS:
 			var camp: Dictionary = sim.camps[one.camp]
-			camp.hold = maxi(int(camp.hold) - 1, 0)
+			if not one.through:
+				camp.hold = maxi(int(camp.hold) - 1, 0)
 			sim.count_ko(by, one.pos)
 			if one.kind == Trooper.DRUMMER:
 				Ranks.silence(sim, one)
@@ -189,7 +191,7 @@ static func tick(sim: RefCounted) -> void:
 			Challenge.watch(sim, one)
 			_jostle(sim, one, grid, step)
 			continue
-		if one.kind == Trooper.DRUMMER:
+		if one.kind == Trooper.DRUMMER and not (one.marching and not sim.front.is_empty()):
 			Ranks.drum(sim, one)
 			_jostle(sim, one, grid, step)
 			continue
@@ -232,6 +234,8 @@ static func _tumble(sim: RefCounted, one: Trooper, step: float) -> void:
 
 
 static func _choose(sim: RefCounted, one: Trooper, foes: Array) -> RefCounted:
+	if one.marching and not sim.front.is_empty():
+		return Hold.choose(sim, one, foes)
 	if one.camp >= 0 and sim.camps[one.camp].ring:
 		if not sim.camps[one.camp].sprung:
 			return null
@@ -271,6 +275,8 @@ static func _faces(sim: RefCounted, one: Trooper, at: Vector2) -> bool:
 ## Settles whether someone must go round what is shut, and by which corner.
 static func _look_round(sim: RefCounted, one: Trooper) -> void:
 	one.going_round = false
+	if not sim.front.is_empty() and (one.marching or (one.team == Fighter.OURS and sim.front.posted)):
+		return
 	var hero: Vector2 = sim.hero.pos
 	if one.target is Trooper or (sim.ward != null and (one.target == sim.ward or one.marching)):
 		return
@@ -324,9 +330,14 @@ static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 	if one.target != null:
 		spot = one.target.pos
 		hold_at = range_to * (0.75 if one.kind == Trooper.ARCHER else 0.8)
+	elif one.team == Fighter.OURS and not sim.front.is_empty() and sim.front.posted:
+		spot = one.home
+		hold_at = 1.0
 	elif one.team == Fighter.OURS:
 		spot = sim.hero.pos + Vector2(sin(one.slot * 2.4), cos(one.slot * 1.7)) * (4.0 + one.slot * 0.25)
 		hold_at = 1.5
+	elif one.marching and not sim.front.is_empty():
+		spot = Hold.step(sim, one)
 	elif one.marching:
 		spot = sim.hero.pos if sim.ward == null else sim.ward.pos
 	else:
@@ -364,6 +375,8 @@ static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 	var haste: float = 1.5 if far > 5.0 and one.camp >= 0 and sim.camps[one.camp].sprung else 1.0
 	if one.team == Fighter.OURS and one.target == null:
 		haste = LightFoot.pace(sim)
+	elif one.marching and one.target == null and not sim.front.is_empty():
+		haste = float(sim.rules.hold.pace) / float(kind.speed)
 	one.velocity = one.velocity.lerp(wish * float(kind.speed) * haste, 0.15)
 	return false
 

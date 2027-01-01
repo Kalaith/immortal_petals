@@ -68,6 +68,7 @@
 			"drummer": {"hp": 34, "speed": 3.4, "damage": 0, "reach": 8.0, "windup": 1.0, "rest": 1.0},
 			"villager": {"hp": 14, "speed": 2.5, "damage": 4, "reach": 1.5, "windup": 0.9, "rest": 2.4}
 		},
+		"hold": {"first": 16.0, "breath": 15.0, "patience": 75.0, "pace": 5.0, "minds": 5.0, "most": 14, "shy": 9.0, "stock": 2, "friends": 6},
 		"bells": {"hp": 540, "beat": 6.5, "speed": 14.0, "tithe": 0.06},
 		"drum": {"radius": 9.0, "haste": 0.7, "attackers": 2, "falter": 1.8, "tether": 9.0},
 		"blow_bodies": {"light": 6, "heavy": 10, "dash": 7, "finish": 14, "art": 11, "secret": 32},

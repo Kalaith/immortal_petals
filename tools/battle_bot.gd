@@ -12,6 +12,7 @@ const Vents = preload("res://scripts/rules/battle/vents.gd")
 const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
+const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
@@ -194,6 +195,8 @@ func _around(sim: RefCounted, way: Vector2) -> Vector2:
 
 
 func _goal(sim: RefCounted) -> Vector2:
+	if not sim.front.is_empty():
+		return _hold(sim)
 	var errand: Dictionary = Jobs.errand(sim)
 	if errand.is_empty():
 		return sim.commander.pos
@@ -217,6 +220,23 @@ func _goal(sim: RefCounted) -> Vector2:
 			elif camp.holds != "bell" and sim.hero.pos.distance_to(camp.pos) < float(camp.radius):
 				found = _straggler(sim, found)
 	return Ways.round_to_camp(sim, place, sim.hero.pos, found)
+
+
+## To the next road before the horn, and then wherever they have come furthest,
+## but never far out ahead of the line.
+func _hold(sim: RefCounted) -> Vector2:
+	var errand: Dictionary = Hold.errand(sim)
+	if sim.front.left >= 0.0 and sim.hero.pos.distance_to(errand.pos) < 7.0:
+		Hold.set_down(sim)
+	# One who wants everything takes the camp by the road between two companies.
+	for index in sim.camps.size() if thorough and int(sim.front.at) >= 0 else 0:
+		var camp: Dictionary = sim.camps[index]
+		if camp.optional and not camp.taken and (sim.front.left >= 0.0 or (camp.awake and Hold.over(sim, errand.pos) < -14.0)):
+			return Ways.round_to_camp(sim, index, sim.hero.pos, camp.pos)
+	var to: Vector2 = errand.pos
+	if Hold.over(sim, to) < -32.0:
+		to = Hold.meets(sim, errand.camp)
+	return Ways.round_to_camp(sim, errand.camp, sim.hero.pos, to) if not Ways.passable(sim, sim.hero.pos, to) else to
 
 
 ## The nearest enemy soldier, for a camp whose last defenders keep their distance.

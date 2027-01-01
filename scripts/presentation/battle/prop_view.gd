@@ -13,7 +13,7 @@ var _clock: float = 0.0
 
 
 func build(sim: RefCounted) -> void:
-	for prop: Dictionary in sim.props:
+	for prop: Dictionary in sim.props.slice(_nodes.size()):
 		var node: MeshInstance3D = _jar() if prop.kind == "jar" else _brazier()
 		node.position = Vector3(prop.pos.x, 0, prop.pos.y)
 		add_child(node)
@@ -30,6 +30,9 @@ func build(sim: RefCounted) -> void:
 
 func show_state(sim: RefCounted, delta: float) -> void:
 	_clock += delta
+	# Some are set down in the middle of a battle.
+	if sim.props.size() > _nodes.size():
+		build(sim)
 	for index in _nodes.size():
 		_nodes[index].visible = not sim.props[index].used
 		_rings[index].set_shader_parameter("alpha", 0.6 + 0.3 * sin(_clock * 3.0 + index))

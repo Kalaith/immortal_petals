@@ -44,6 +44,8 @@ func check_challenge():
 			var captain: RefCounted = sim.camps[index].captain
 			var who: String = captain.name
 			var power: float = captain.power
+			# Only those who could come to the ring: the rest take time and do nothing.
+			sim.troops = sim.troops.filter(func(one: Trooper) -> bool: return one.camp == index and one.pos.distance_to(captain.pos) < 30.0)
 			_check("%s would answer" % who, Challenge.offer(sim) == captain)
 			_check("%s has words for it" % who, Text.has("say_%s_bow_%s" % [land.id, captain.id]))
 			_ticks(sim, 20)
@@ -68,7 +70,7 @@ func check_challenge():
 			_ticks(sim, 2)
 			_check("%s: the camp lays down its arms" % who, sim.camps[index].taken and sim.honour == 1 and sim.duel.is_empty())
 			_check("%s: nobody is counted as defeated for it" % who, sim.kos == fallen and sim.result().honour == 1)
-			_check("%s: own strength given back" % who, is_equal_approx(captain.power, power))
+			_check("%s: own strength given back" % who, is_equal_approx(captain.power, power) or captain.friend)
 			if captain.disciple == "hong":
 				_check("Hong yields as ever", captain.state == "yielded" and sim.recruit == "hong")
 			sim.release()

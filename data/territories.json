@@ -396,6 +396,48 @@
 				{"id": "barn", "holds": "captives", "name": "Tithe Barn", "pos": [50, -38], "radius": 9, "troops": 70, "archers": 4, "captain": "marsh_bailiff", "optional": true, "treasure": "tenth_basket"}
 			],
 			"commander": {"officer": "collector_meng", "pos": [14, -80], "name": "The Sunken Bell", "radius": 13, "troops": 120, "archers": 5, "shields": 8}
+		},
+		{
+			"id": "mountain_foot", "chapter": "three", "name": "Foot of the Mountain", "rival": "the Court's levy", "map": [0.7, 0.32], "theme": "dusk", "job": "hold", "gift": "gate_lantern",
+			"look": {"cloth": "7d2f3a", "trim": "ecd9a6", "roof": "4a4654", "storeys": 2},
+			"level": 3.9, "shut": "thicket",
+			"blurb": "Our own road, below our own gate. This time they are coming to us, and they have brought people we know.",
+			"yields": "An evening at home",
+			"needs": {"captured": ["ember_quarry", "lotus_marsh"], "realm": 2},
+			"rewards": {"stones": 320, "herbs": 16, "iron": 16, "qi": 420},
+			"half": [72, 94], "start": [0, 54],
+			"roads": [
+				{"width": 18, "points": [[-40, -30], [-50, 2], [-32, 30], [-12, 46], [0, 62]]},
+				{"width": 18, "points": [[0, -32], [-4, 8], [4, 32], [0, 62]]},
+				{"width": 18, "points": [[42, -26], [50, 6], [30, 32], [12, 46], [0, 62]]},
+				{"width": 18, "points": [[0, -72], [0, -32]]},
+				{"width": 14, "points": [[0, 62], [0, 86]]},
+				{"width": 12, "points": [[-50, 2], [-26, 4], [-4, 8], [24, 10], [50, 6]]},
+				{"width": 12, "points": [[-40, -30], [0, -32], [42, -26]]},
+				{"width": 12, "points": [[-40, -30], [-54, -62]]},
+				{"width": 12, "points": [[42, -26], [58, -56]]},
+				{"width": 12, "points": [[-50, 2], [-62, 24]]}
+			],
+			"clearings": [{"pos": [0, 52], "radius": 27}, {"pos": [58, -56], "radius": 8}, {"pos": [-62, 24], "radius": 7}],
+			"hold": {"line": [[-26, 50], [26, 50]], "most": 40, "home": {"tea": [19, 63, -2.2], "gate": [0, 82]}, "roads": {
+				"west": [[-40, -30], [-50, 2], [-32, 30], [-12, 46], [0, 62], [0, 86]],
+				"middle": [[0, -72], [0, -32], [-4, 8], [4, 32], [0, 62], [0, 86]],
+				"east": [[42, -26], [50, 6], [30, 32], [12, 46], [0, 62], [0, 86]]
+			}},
+			"outposts": [
+				{"id": "terrace", "name": "Lower Terrace", "pos": [-26, 4], "radius": 6, "troops": 24, "gives": "allies"},
+				{"id": "burners", "name": "Charcoal Burners", "pos": [24, 10], "radius": 6, "troops": 24, "gives": "healing"}
+			],
+			"finds": [{"kind": "stones", "pos": [58, -56], "amount": 60}, {"kind": "traveller", "pos": [-54, -62], "says": "find_mountain_foot", "friends": 8}],
+			"sights": [{"kind": "cart", "pos": [62, -59], "turn": 0.6}, {"kind": "shrine", "pos": [-58, -65], "turn": 1.3}, {"kind": "stall", "pos": [-21, 60], "turn": 2.4}],
+			"props": [{"kind": "jar", "pos": [-16, 38]}, {"kind": "jar", "pos": [17, 37]}, {"kind": "brazier", "pos": [6, 24]}, {"kind": "jar", "pos": [-58, 20]}, {"kind": "brazier", "pos": [-27, 1]}, {"kind": "jar", "pos": [26, 13]}],
+			"strongholds": [
+				{"id": "first", "comes": "west", "name": "Peng's Company", "pos": [-40, -30], "radius": 11, "troops": 90, "archers": 4, "captain": "ford_captain", "matched": true, "instead": "levy_deng"},
+				{"id": "second", "comes": "east", "name": "Gui's Company", "pos": [42, -26], "radius": 11, "troops": 100, "archers": 5, "shields": 8, "captain": "bell_warden", "matched": true, "instead": "levy_sima"},
+				{"id": "third", "comes": "middle", "name": "The Levy Drums", "pos": [0, -32], "radius": 12, "troops": 120, "archers": 5, "drummers": 2, "captain": "levy_qiao"},
+				{"id": "baggage", "holds": "captives", "name": "Baggage Train", "pos": [-62, 24], "radius": 9, "troops": 50, "archers": 3, "optional": true, "treasure": "levy_drumskin"}
+			],
+			"commander": {"officer": "marshal_huo", "comes": "middle", "pos": [0, -72], "name": "Marshal's Banner", "radius": 13, "troops": 110, "archers": 5, "shields": 10}
 		}
 	],
 	"trials": [
@@ -429,6 +471,8 @@
 		{"id": "crane_feather", "name": "Snow Crane Feather", "text": "Every disciple gathers spirit 15% faster.", "effects": {"spirit_gain": 1.15}},
 		{"id": "index_inkstone", "name": "Inkstone of the Silent Index", "text": "Every disciple strikes 8% harder.", "effects": {"power": 1.08}},
 		{"id": "ninth_clapper", "name": "Clapper of the Ninth Bell", "text": "Every disciple's technique costs 6 less spirit.", "effects": {"art_cost": -6}},
-		{"id": "tenth_basket", "name": "Basket of the First Tenth", "text": "Every disciple heals a little with each blow that lands.", "effects": {"lifesteal": 0.002}}
+		{"id": "tenth_basket", "name": "Basket of the First Tenth", "text": "Every disciple heals a little with each blow that lands.", "effects": {"lifesteal": 0.002}},
+		{"id": "gate_lantern", "name": "Lantern from the Lower Gate", "text": "Every disciple has 8% more health.", "effects": {"hp": 1.08}},
+		{"id": "levy_drumskin", "name": "Split Skin of the Levy Drum", "text": "Every disciple strikes 6% harder.", "effects": {"power": 1.06}}
 	]
 }

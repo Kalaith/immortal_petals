@@ -2,6 +2,7 @@ extends Control
 ## The map in the corner of a battle: fifty metres about her, everyone in them,
 ## and at its edge the way to the next goal.
 const FieldMap = preload("res://scripts/presentation/ui/field_map.gd")
+const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
@@ -46,6 +47,13 @@ func _draw() -> void:
 	else:
 		draw_circle(middle, sim.summit * scale_by, FieldMap.PAPER)
 		draw_arc(middle, sim.summit * scale_by, 0, TAU, 48, FieldMap.INK, 2.0)
+	if not sim.front.is_empty():
+		draw_line(middle + sim.front.a * scale_by, middle + sim.front.b * scale_by, Color("e09a1e"), 4.0)
+		if sim.front.left >= 0.0:
+			var road := PackedVector2Array()
+			for point: Array in Hold.points(sim, Hold.next(sim)):
+				road.append(middle + Vector2(point[0], point[1]) * scale_by)
+			draw_polyline(road, Color(THEIRS, 0.75), 4.0, true)
 	for strike: Dictionary in sim.strikes:
 		if strike.left <= strike.full:
 			draw_circle(middle + strike.pos * scale_by, float(strike.radius) * scale_by, Color(0.85, 0.5, 0.1, 0.55))

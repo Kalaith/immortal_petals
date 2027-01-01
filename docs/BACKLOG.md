@@ -137,8 +137,7 @@ The master stays nameless and undescribed. Others may say what they remember of 
 | L3 | Crimson Gate Pass | One | L2 | 1.75 | Strongholds | As now | The gate had two sides |
 | L4 | Lantern Market | Two | L3 | 2.0 | Strongholds | Night; each camp taken lights the streets | Who paid Duan |
 | L5 | Nine Bend Gorge | Two | L4 | 2.15 | Pursuit | Cliffs and switchbacks | Where the ledger went |
-| L11 | Foot of the Mountain | Three | Ember Quarry and Lotus Marsh | 3.0 | Hold the road | They come to her | The sect is worth defending |
-| L12 | Moonlit Tombs | Four | L11 | 3.15 | Two fronts | The field is split in two | Every sect that paid |
+| L12 | Moonlit Tombs | Four | Foot of the Mountain | 3.15 | Two fronts | The field is split in two | Every sect that paid |
 | L13 | Cloud Stair | Four | L12 | 3.3 | Strongholds | Gusts, narrow bridges | The collectors were people too |
 | L14 | Mirror Lake | Four | L12 | 3.3 | Duels | She fights herself and her sisters | What each of them fears |
 | L15 | White Jade Registry | Four | L13 and L14 | 3.6 | All of it | Lands she freed send help | The register is closed |
@@ -161,24 +160,6 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 - **Verify:** `check_<land>_won` beside the present ones, run by name or by chapter: one a call, since two long battles would pass 60 seconds. `battle_spread.gd` for each leader. `capture_battle.gd` with its table of leaders extended, and `capture_frames.gd` against Crimson Gate.
 
 ## Chapter Two: the ten-year road
-
-## Chapter Three: the weighing of the world
-
-### L11.0 Hold the road: a job
-
-- **Player does:** keeps a line while they come to her. Between bands there is a breath to move allies, set a brazier or an oil jar, and choose where to stand.
-- **Change:** a fifth job. Every enemy camp stands in sight at the far side from the start, and sets out in turn with a horn, so nobody appears from nowhere. Too many past the line loses it. They cannot be ignored, and do not chase her.
-- **Depends on:** F2.
-- **Done when:** the next band and its road are shown before it sets out. Three bands and then their leader, in about four minutes. Losing ground is seen on a meter, not guessed.
-- **Verify:** `check_hold` for each band, the line, won and lost. Teach the bot to go back to the line.
-
-### L11. Foot of the Mountain
-
-- **Player sees:** the road below the sect at dusk, with the tea house's lanterns behind her and the mountain above. Everyone she has beaten and let go turns up, on one side or the other.
-- **Rival:** the Court's levy under Marshal Huo. Peng and Warden Gui march with it and would rather not. If they were beaten in a duel (`challenge.gd`), they change sides here.
-- **Change:** a field of its own, with the tea house and the gate as landmarks. Nobody fights in the sect itself: that is settled, and this line is why. Attendants who live at the sect stand among the allies, more for every hall raised, which is the first time the sect is seen to fight for itself. They cannot be lost.
-- **Depends on:** L11.0.
-- **Story:** the sect was left alone ten years ago. This time it is not alone. Mei Yun does not close the tea house.
 
 ## Chapter Four: the door with no lock
 
@@ -305,6 +286,6 @@ One milestone.
 - **More disciples after Yulan.** Each needs moves, art, words and a place in every pair. Four done well is enough.
 - **Loot, gear slots or a skill tree.** "Her own path" is a pillar: each disciple has two daos, chosen once.
 - **Bigger crowds.** Larger lands have more soldiers in all, but no more round her at once. The number drawn already sets the frame cost, and what they do matters more now.
-- **Lost ground taken back.** A place that falls stays ours. Running back to save outposts is a chore in games like this one; L11 is the land for defending.
+- **Lost ground taken back.** A place that falls stays ours. Running back to save outposts is a chore in games like this one; Foot of the Mountain is the land for defending.
 - **One open world.** Each land is its own map, entered from the map table.
 - **A block button.** Dodging through a blow is the game's answer to danger, and 3 and 4 build on it.

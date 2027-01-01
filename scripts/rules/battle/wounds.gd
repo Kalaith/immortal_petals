@@ -5,7 +5,7 @@ extends RefCounted
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
-const OTHERS: Array[String] = ["wave", "ground", "jar", "brazier", "lightning", "ward"]
+const OTHERS: Array[String] = ["wave", "ground", "jar", "brazier", "lightning", "ward", "line"]
 
 
 static func sources() -> Array:

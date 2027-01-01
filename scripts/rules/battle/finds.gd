@@ -56,7 +56,11 @@ static func _take(sim: RefCounted, find: Dictionary) -> void:
 ## worth more than a quarter of what the land itself pays.
 static func problems(land: Dictionary) -> Array[String]:
 	var wrong: Array[String] = []
+	# What waits at the end of a road that is held is home.
+	var home: Array = land.get("hold", {}).get("roads", {}).values().map(func(road: Array) -> Vector2: return Balance.vec(road[-1]))
 	for at: Vector2 in ends(land):
+		if home.any(func(gate: Vector2) -> bool: return gate.distance_to(at) < AT_END):
+			continue
 		if not land.get("finds", []).any(func(find: Dictionary) -> bool: return Balance.vec(find.pos).distance_to(at) < AT_END):
 			wrong.append("nothing waits at the end of the road at %s" % at)
 	for key: String in ["stones", "herbs"]:

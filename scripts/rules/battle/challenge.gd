@@ -101,6 +101,8 @@ static func tick(sim: RefCounted) -> void:
 		camp.hold = 0
 		camp.honour = true
 		sim.honour += 1
+		if sim.climb.is_empty():
+			sim.beaten_fairly.append(captain.id)
 		_end(sim)
 		return
 	var middle: Vector2 = sim.duel.middle

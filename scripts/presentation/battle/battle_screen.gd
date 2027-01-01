@@ -7,6 +7,7 @@ const BattleView = preload("res://scripts/presentation/battle/battle_view.gd")
 const Hud = preload("res://scripts/presentation/battle/hud.gd")
 const Threats = preload("res://scripts/presentation/battle/threats.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
+const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
@@ -126,7 +127,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		hud.open_map(event.is_pressed())
 		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("bow") or (event is not InputEventJoypadButton and event.is_action_pressed("interact")):
-		if not Ladder.ask(sim):
+		if not Ladder.ask(sim) and (Challenge.offer(sim) != null or not Hold.set_down(sim)):
 			Challenge.bow(sim)
 		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("lock_on"):
@@ -394,6 +395,24 @@ func _react(event: Dictionary) -> void:
 			sound.cue("gong", 1.2)
 			hud.announce(Text.label("battle_riders"), Text.format("battle_riders_note", {"name": sim.ward.name}))
 			_speak("riders")
+		"horn":
+			var camp: Dictionary = sim.camps[event.camp]
+			sound.cue("gong", 0.8)
+			hud.announce(Text.format("battle_horn", {"name": camp.name}), Text.label("battle_horn_note"))
+			_speak("horn_" + camp.id)
+		"breath":
+			sound.cue("bell", 1.1)
+			hud.announce(Text.label("battle_breath"), Text.format("battle_breath_note", {"name": sim.camps[event.camp].name}))
+		"befriended":
+			sound.cue("bell", 1.3)
+			hud.announce(Text.format("battle_befriended", {"name": event.who.name}), Text.label("battle_befriended_note"))
+			_speak("friend_" + event.who.id)
+		"set_down":
+			sound.cue("clash", 0.6, -8.0)
+		"through":
+			sound.cue("hurt", 0.7, -8.0)
+			if event.passed * 2 == sim.front.most:
+				hud.announce(Text.label("hold_half"))
 		"ward_hurt":
 			sound.cue("hurt", 0.8, -4.0)
 		"ward_down":
@@ -415,13 +434,14 @@ func _react(event: Dictionary) -> void:
 			if not event.who.is_commander:
 				hud.announce(Text.format("battle_beaten", {"name": event.who.name}))
 		"won", "lost":
+			var overrun: bool = event.kind == "lost" and not sim.front.is_empty() and sim.hero.standing()
 			_after = 0.0
 			sound.set_mood("")
 			sound.cue("bell" if event.kind == "won" else "gong", 0.75)
 			if not sim.trial.is_empty():
 				hud.announce(Text.label("trial_" + event.kind), Text.format("trial_%s_note" % event.kind, {"name": sim.hero.name}))
 				return
-			hud.announce(Text.label("battle_" + event.kind), Text.format("climb_won_note" if event.kind == "won" and not sim.climb.is_empty() else "battle_%s_note" % event.kind, {"land": sim.land.name}))
+			hud.announce(Text.label("battle_" + event.kind), Text.label("hold_lost_note") if overrun else Text.format("climb_won_note" if event.kind == "won" and not sim.climb.is_empty() else "battle_%s_note" % event.kind, {"land": sim.land.name}))
 
 
 ## Explains something in the field the first time it is met.

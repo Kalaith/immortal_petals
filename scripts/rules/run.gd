@@ -39,6 +39,8 @@ var vows_kept: Dictionary = {}
 var returns: Dictionary = {}
 ## Disciple -> what came of the tribulation she stood through (ascension.gd).
 var heaven: Dictionary = {}
+## Officers she has ever beaten in a duel. Some of them remember it.
+var bowed: Array = []
 var rng := RandomNumberGenerator.new()
 
 
@@ -302,6 +304,7 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 		"allies": Balance.integer("battle.allies") + int(buildings.lodge) * Balance.integer("battle.lodge_allies"),
 		"meet": met if to_meet else "", "meet_stats": stats(met) if to_meet else {},
 		"vows": vows, "returns": Returns.waiting(self, land),
+		"bowed": bowed.duplicate(), "helpers": attendants().size(),
 		"seed": rng.randi(),
 	}
 
@@ -320,6 +323,9 @@ func finish_battle(result: Dictionary) -> Dictionary:
 	var won: bool = result.won
 	var first: bool = won and not captured.has(land.id)
 	var gains: Dictionary = {"won": won, "land": land.id, "first": first, "honour": int(result.get("honour", 0)), "stones": 0, "herbs": 0, "iron": 0, "qi": 0, "treasures": [], "recruit": "", "guest": ""}
+	for id: String in result.get("bowed", []):
+		if not bowed.has(id):
+			bowed.append(id)
 	var qi: float = float(result.kos) * Balance.number("qi.per_ko") + float(result.officers) * Balance.number("qi.per_officer")
 	if won:
 		var vows: Array = result.get("vows", [])
@@ -394,7 +400,7 @@ func snapshot() -> Dictionary:
 		"stones": stones, "herbs": herbs, "iron": iron, "pills": pills, "battles": battles,
 		"buildings": buildings.duplicate(), "roster": roster.duplicate(true), "guests": guests.duplicate(),
 		"captured": captured.duplicate(), "treasures": treasures.duplicate(), "works": works.duplicate(), "seen": seen.duplicate(),
-		"vows_kept": vows_kept.duplicate(true), "returns": returns.duplicate(), "heaven": heaven.duplicate(),
+		"vows_kept": vows_kept.duplicate(true), "returns": returns.duplicate(), "heaven": heaven.duplicate(), "bowed": bowed.duplicate(),
 		"rng": Det.save_state(rng),
 	}
 
@@ -404,7 +410,7 @@ static func from_snapshot(data: Dictionary) -> RefCounted:
 	var run: RefCounted = load("res://scripts/rules/run.gd").new()
 	for key in STORES + ["battles"]:
 		run.set(key, int(data[key]))
-	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns", "heaven"]:
+	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns", "heaven", "bowed"]:
 		run.set(key, data[key].duplicate(true))
 	Det.load_state(run.rng, data.rng)
 	return run
@@ -438,6 +444,7 @@ static func problems(data: Dictionary) -> Array[String]:
 	_known(rules, data, "captured", Catalog.territories().map(func(t: Dictionary) -> String: return t.id))
 	_known(rules, data, "treasures", Catalog.treasure_ids())
 	_known(rules, data, "works", Catalog.works().map(func(w: Dictionary) -> String: return w.id))
+	_known(rules, data, "bowed", Catalog.officers().map(func(one: Dictionary) -> String: return one.id))
 	rules.list(data, "seen")
 	Returns.problems(rules, data)
 	Ascension.problems(rules, data)

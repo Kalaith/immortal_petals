@@ -10,6 +10,10 @@ var name: String = ""
 var team: int = THEIRS
 var is_hero: bool = false
 var is_commander: bool = false
+## An officer who has come over to her: fights beside her, and is not called.
+var friend: bool = false
+## How far along its road a marching captain has come (hold.gd).
+var leg: int = 1
 ## The disciple id whose body and weapon this is, or "".
 var disciple: String = ""
 var element: String = "none"

@@ -16,6 +16,7 @@ const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const CornerMap = preload("res://scripts/presentation/battle/corner_map.gd")
 const LandSheet = preload("res://scripts/presentation/ui/land_sheet.gd")
@@ -204,6 +205,7 @@ func _draw() -> void:
 	_draw_marker()
 	_draw_ward()
 	_draw_bells()
+	_draw_line_held()
 	if sim.outcome.is_empty():
 		Threats.draw(self, sim, camera)
 	numbers.draw(self)
@@ -323,7 +325,7 @@ func _draw_marker() -> void:
 			var to: Vector2 = Ways.round_to_camp(sim, goal.camp, sim.hero.pos, goal.pos)
 			var spot := Vector3(to.x, 6.5 if to == goal.pos else 3.0, to.y)
 			_marker = spot if _marker == Vector3.INF or _marker.distance_to(spot) > 60.0 else _marker.lerp(spot, 0.12)
-			_mark(_marker, goal.name if not goal.name.is_empty() else Text.label("goal_road_on"), goal.far)
+			_mark(_marker, goal.name if not goal.name.is_empty() else Text.label("goal_road_on" if sim.front.is_empty() else "goal_stand"), goal.far)
 	if not sim.trial.is_empty() and sim.trial.kind == "heart" and sim.hero.pos.distance_to(sim.trial.heart.pos) > 4.0:
 		_mark(Vector3(sim.trial.heart.pos.x, 4.0, sim.trial.heart.pos.y), sim.trial.heart.name, sim.hero.pos.distance_to(sim.trial.heart.pos))
 	var open: Fighter = Openings.open_officer(sim)
@@ -354,6 +356,22 @@ func _draw_bells() -> void:
 		_words(_plain, at + Vector2(-200, -14), Text.format("bell_name", {"name": sim.camps[bell.camp].name}), 22, Color("ffe9bd"), HORIZONTAL_ALIGNMENT_CENTER, 400)
 		_bar(Rect2(at.x - 110, at.y - 6, 220, 12), bell.hp / bell.max, 0.0, Color("cdb2f0"))
 		draw_rect(Rect2(at.x - 110, at.y + 9, 220.0 * bell.clock / float(sim.rules.bells.beat), 4), Color("fff3df"))
+
+
+## Under the map: how many have got past the line, and what a breath is for.
+func _draw_line_held() -> void:
+	if sim.front.is_empty() or not sim.outcome.is_empty():
+		return
+	var share: float = float(sim.front.passed) / sim.front.most
+	var at := Vector2(corner.position.x, corner.position.y + corner.size.y + 34)
+	draw_rect(Rect2(at - Vector2(10, 28), Vector2(corner.size.x + 20, 62)), Color(0.05, 0.04, 0.08, 0.4))
+	_words(_plain, at, Text.format("hold_meter", {"passed": sim.front.passed, "most": sim.front.most}), 22, Color("fff3df") if share < 0.5 else Color("ff9a8a"))
+	_bar(Rect2(at + Vector2(0, 12), Vector2(corner.size.x, 14)), share, 0.0, Color("ffb13d") if share < 0.5 else Color("ef4f3c"))
+	if sim.front.left < 0.0 or not sim.duel.is_empty():
+		return
+	_words(_plain, Vector2(0, size.y * 0.655), Text.label("hold_stand"), 22, Color("ffe9bd"), HORIZONTAL_ALIGNMENT_CENTER, size.x)
+	if Hold.can_set(sim):
+		_words(_plain, Vector2(0, size.y * 0.62), Text.format("hold_set_pad" if Text.on_pad else "hold_set", {"what": Text.label("hold_" + Hold.gift(sim)), "count": sim.front.stock}), 26, Color("fff0c0"), HORIZONTAL_ALIGNMENT_CENTER, size.x)
 
 
 ## Over the one she is bringing across: how they are, and the helping up.

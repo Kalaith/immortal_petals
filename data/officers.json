@@ -247,6 +247,41 @@
 				{"pose": "slash_l", "windup": 0.8, "t": 0.6, "rest": 1.3, "reach": 4.8, "step": 1.6, "hits": [{"at": 0.14, "shape": "arc", "range": 5.0, "angle": 160, "dmg": 1.3, "push": 6.0, "tithe": 0.5}]},
 				{"pose": "overhead", "windup": 1.0, "t": 0.9, "rest": 1.5, "reach": 7.0, "step": 2.0, "hits": [{"at": 0.2, "shape": "circle", "radius": 4.0, "ahead": 2.8, "dmg": 1.8, "push": 9.0}]},
 				{"pose": "cast", "windup": 0.9, "t": 0.8, "rest": 1.3, "reach": 16.0, "step": 0.0, "hits": [{"at": 0.12, "shape": "bolt", "count": 5, "spread": 14, "speed": 14, "range": 15.0, "width": 1.0, "dmg": 0.9, "push": 3.0, "tithe": 0.25}]}
+			]},
+		{"id": "levy_deng", "bow": {"bows": true, "wait": 0.8},
+			"name": "Lieutenant Deng", "hp": 3600, "power": 35, "speed": 5.4, "poise": 120, "scale": 1.06, "element": "none", "weapon": "glaive",
+			"look": {"model": "levy_deng", "build": "armour", "robe": "7d2f3a", "trim": "ecd9a6", "under": "35303a", "sash": "c9a45a", "hair": "2c2628", "hair_style": "bun", "glow": "ffd9a0", "eyes": "4a3a30"},
+			"moves": [
+				{"pose": "thrust", "windup": 0.7, "t": 1.2, "rest": 1.4, "reach": 8.0, "step": 5.0, "hits": [{"at": 0.1, "shape": "line", "range": 5.5, "width": 1.8, "dmg": 0.9, "push": 3.0}, {"at": 0.5, "shape": "line", "range": 6.0, "width": 1.8, "dmg": 0.9, "push": 3.0}, {"at": 0.9, "shape": "line", "range": 6.5, "width": 1.8, "dmg": 1.3, "push": 8.0}]},
+				{"pose": "slash_r", "windup": 0.7, "t": 0.6, "rest": 1.1, "reach": 4.2, "step": 1.5, "hits": [{"at": 0.14, "shape": "arc", "range": 4.8, "angle": 170, "dmg": 1.3, "push": 6.0}]}
+			]},
+		{"id": "levy_sima", "bow": {"bows": true, "wait": 0.6},
+			"name": "Lieutenant Sima", "hp": 3700, "power": 35, "speed": 5.2, "poise": 130, "scale": 1.08, "element": "none", "weapon": "greatsabre",
+			"look": {"model": "levy_sima", "build": "armour", "robe": "5c3a4a", "trim": "ecd9a6", "under": "35303a", "sash": "7d2f3a", "hair": "4a3a34", "hair_style": "long", "glow": "ffd9a0", "eyes": "5a4a3a"},
+			"moves": [
+				{"pose": "overhead", "windup": 0.9, "t": 1.3, "rest": 1.5, "reach": 6.0, "step": 2.0, "hits": [{"at": 0.15, "shape": "circle", "radius": 3.0, "ahead": 2.4, "dmg": 1.3, "push": 5.0}, {"at": 0.9, "shape": "line", "range": 11.0, "width": 2.4, "dmg": 1.2, "push": 7.0}]},
+				{"pose": "slash_l", "windup": 0.7, "t": 0.6, "rest": 1.1, "reach": 4.2, "step": 1.5, "hits": [{"at": 0.14, "shape": "arc", "range": 4.8, "angle": 170, "dmg": 1.3, "push": 6.0}]}
+			]},
+		{"id": "levy_qiao", "bow": {"bows": false, "wait": 0.4},
+			"name": "Ensign Qiao", "hp": 4000, "power": 35, "speed": 5.8, "poise": 130, "scale": 1.04, "element": "none", "weapon": "staff",
+			"look": {"model": "levy_qiao", "build": "robe", "robe": "93404a", "trim": "ecd9a6", "under": "3a3340", "sash": "ecd9a6", "hair": "54382c", "hair_style": "loops", "glow": "ffd9a0", "eyes": "6a4a34"},
+			"moves": [
+				{"pose": "spin", "windup": 0.9, "t": 1.5, "rest": 1.5, "reach": 6.5, "step": 7.0, "hits": [{"at": 0.15, "shape": "circle", "radius": 3.2, "ahead": 0.0, "dmg": 0.8, "push": 3.0}, {"at": 0.55, "shape": "circle", "radius": 3.6, "ahead": 0.0, "dmg": 0.8, "push": 3.0}, {"at": 1.05, "shape": "circle", "radius": 4.2, "ahead": 0.0, "dmg": 1.3, "push": 9.0}]},
+				{"pose": "thrust", "windup": 0.7, "t": 0.6, "rest": 1.1, "reach": 7.0, "step": 3.0, "hits": [{"at": 0.15, "shape": "line", "range": 7.0, "width": 1.8, "dmg": 1.3, "push": 6.0}]}
+			]},
+		{"id": "marshal_huo",
+			"second": {"at": 0.5, "speed": 1.12, "guard": 0.9, "chain": 3, "pause": 0.3, "breath": 2.2, "tint": "ff9a5a",
+				"moves": [
+					{"pose": "thrust", "windup": 0.8, "t": 1.0, "rest": 1.3, "reach": 12.0, "step": 9.0, "hits": [{"at": 0.45, "shape": "line", "range": 6.0, "width": 3.0, "dmg": 1.7, "push": 10.0}]},
+					{"pose": "slash_r", "windup": 0.6, "t": 0.6, "rest": 1.1, "reach": 4.8, "step": 1.8, "hits": [{"at": 0.14, "shape": "arc", "range": 5.4, "angle": 200, "dmg": 1.4, "push": 7.0}]},
+					{"pose": "overhead", "windup": 0.9, "t": 1.0, "rest": 1.4, "reach": 7.0, "step": 2.0, "hits": [{"at": 0.2, "shape": "circle", "radius": 4.6, "ahead": 2.6, "dmg": 1.9, "push": 10.0}]}
+				]},
+			"name": "Marshal Huo", "hp": 8600, "power": 36, "speed": 5.4, "poise": 190, "scale": 1.18, "element": "none", "weapon": "glaive",
+			"look": {"model": "marshal_huo", "build": "armour", "robe": "5a1f2a", "trim": "f0cf7a", "under": "2a2630", "sash": "f0cf7a", "hair": "5a5658", "hair_style": "bun", "glow": "ffb070", "eyes": "3a2a24"},
+			"moves": [
+				{"pose": "slash_l", "windup": 0.8, "t": 0.6, "rest": 1.3, "reach": 4.8, "step": 1.6, "hits": [{"at": 0.14, "shape": "arc", "range": 5.2, "angle": 180, "dmg": 1.5, "push": 7.0}]},
+				{"pose": "thrust", "windup": 1.0, "t": 1.0, "rest": 1.5, "reach": 11.0, "step": 8.0, "hits": [{"at": 0.45, "shape": "line", "range": 5.5, "width": 2.6, "dmg": 1.7, "push": 9.0}]},
+				{"pose": "overhead", "windup": 1.0, "t": 0.9, "rest": 1.5, "reach": 6.5, "step": 1.6, "hits": [{"at": 0.2, "shape": "circle", "radius": 4.0, "ahead": 2.6, "dmg": 1.8, "push": 9.0}]}
 			]}
 	]
 }

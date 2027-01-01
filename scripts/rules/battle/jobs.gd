@@ -16,6 +16,8 @@ extends RefCounted
 ## "bells": as strongholds, but each is held by a bell and not by a captain
 ## (bells.gd).
 ##
+## "hold": they come to her, company by company (hold.gd).
+##
 ## "ladder": duels one after another, and nobody else to fight (ladder.gd).
 ##
 ## battle_sim's `chase` is empty but in a pursuit: {stops, running, left, leave}.
@@ -24,12 +26,13 @@ const Ground = preload("res://scripts/rules/battle/ground.gd")
 const Escort = preload("res://scripts/rules/battle/escort.gd")
 const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Bells = preload("res://scripts/rules/battle/bells.gd")
+const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 
-const ALL: Array = ["strongholds", "pursuit", "escort", "ladder", "bells"]
+const ALL: Array = ["strongholds", "pursuit", "escort", "ladder", "bells", "hold"]
 ## Where in a camp he stands, beside its captain.
 const BESIDE := Vector2(3.0, -2.0)
 
@@ -61,6 +64,7 @@ static func set_out(sim: RefCounted) -> void:
 
 
 static func tick(sim: RefCounted) -> void:
+	Hold.tick(sim)
 	if sim.ward != null:
 		Escort.tick(sim)
 	if not sim.climb.is_empty():
@@ -92,6 +96,8 @@ static func cornered(sim: RefCounted) -> bool:
 
 ## True while he is on the road and minds nothing else.
 static func runs(sim: RefCounted, one: Fighter) -> bool:
+	if not sim.front.is_empty():
+		return Hold.leads(sim, one)
 	if sim.chase.is_empty() or not one.is_commander:
 		return false
 	var chase: Dictionary = sim.chase
@@ -137,6 +143,10 @@ static func _next(sim: RefCounted, from: int) -> int:
 static func errand(sim: RefCounted) -> Dictionary:
 	if sim.ward != null:
 		return _escort_errand(sim)
+	if not sim.front.is_empty():
+		var place: Dictionary = Hold.errand(sim)
+		place["far"] = sim.hero.pos.distance_to(place.pos)
+		return place
 	if not sim.chase.is_empty():
 		var one: Fighter = sim.commander
 		var far: float = Ways.walk_to_her(sim, one.pos)
@@ -177,6 +187,10 @@ static func goals(sim: RefCounted) -> Array[Dictionary]:
 		found.append({"key": "goal_ward_" + Escort.state(sim), "name": sim.ward.name, "place": str(roundi(sim.way.long - sim.way.gone)), "tone": "open", "camp": {}})
 	if not sim.climb.is_empty():
 		return _climb_goals(sim)
+	if not sim.front.is_empty():
+		var coming: int = Hold.next(sim)
+		if coming >= 0 and sim.front.left >= 0.0:
+			found.append({"key": "goal_next", "name": sim.camps[coming].name, "place": str(ceili(sim.front.left)), "tone": "open", "camp": {}})
 	for camp: Dictionary in sim.camps:
 		if camp.kind in ["outpost", "band"] or (hunted and camp.kind == "seat"):
 			continue
@@ -185,6 +199,11 @@ static func goals(sim: RefCounted) -> Array[Dictionary]:
 			line.merge({"name": sim.commander.name, "key": "goal_commander" if sim.commander.shielded else "goal_commander_open", "tone": "shut" if sim.commander.shielded else "open"}, true)
 		elif camp.taken:
 			line.merge({"key": "goal_taken", "tone": "ours"}, true)
+		elif Hold.marches(sim, sim.camps.find(camp)):
+			if sim.front.left >= 0.0 and sim.camps.find(camp) == Hold.next(sim):
+				continue
+			line.key = "goal_out" if Hold.out(sim, sim.camps.find(camp)) else "goal_waits"
+			line.tone = "todo" if Hold.out(sim, sim.camps.find(camp)) else "shut"
 		elif camp.holds == "bell":
 			line.key = "goal_bell"
 		found.append(line)
@@ -206,7 +225,7 @@ static func _climb_goals(sim: RefCounted) -> Array[Dictionary]:
 ## Every problem with a land's job. One who runs must be able to come to each of
 ## his places while every gate is still shut.
 static func problems(land: Dictionary) -> Array[String]:
-	var found: Array[String] = Bells.problems(land)
+	var found: Array[String] = Bells.problems(land) + Hold.problems(land)
 	var ground: Ground = Ground.of(land)
 	if of(land) == "escort":
 		var road: Array = land.get("escort", {}).get("road", [])

@@ -173,6 +173,8 @@ func check_roads_are_lived_in():
 			things.append(Vector2(thing.pos[0], thing.pos[1]))
 		for gate: Dictionary in land.get("gates", []):
 			things.append(Vector2(gate.at[0], gate.at[1]))
+		if land.has("hold"):
+			things.append(Vector2(land.hold.home.gate[0], land.hold.home.gate[1]))
 		var worst: float = 0.0
 		var where := Vector2.ZERO
 		for road: Dictionary in land.roads:

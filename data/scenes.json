@@ -101,6 +101,28 @@
 			["su", "The tenth is taken by a register, and the register is kept behind a door. I know which door, now."],
 			["yulan", "It isn't locked. It never was. It only opens for people who come together, and they only ever let us through one at a time."],
 			["lian", "Then we'll go together. Master, we'll be back for supper. Some supper."]]},
+		{"id": "after_mountain_foot", "lines": [
+			["mei", "Forty-one cups broken. I've made a list. I'm not sending it to anybody, I just like a list."],
+			["hong", "Did you see the gardener? With the rake? I'd follow that rake into anything."],
+			["su", "They had a paper with them. An inventory. One mountain, empty, ten years old, with a seal on it. Somebody was paid for that line."],
+			["yulan", "I was the price on that paper, and it still said empty. They didn't even count the one who swept."],
+			["lian", "They can count me now. I was on the road the whole time. Right in the middle of it."],
+			["lian", "Supper's late. There are rather a lot of us. I've put out every bowl we have."]]},
+		{"id": "talk_lian_11", "lines": [
+			["lian", "Everyone who lives here stood in the road, Master. Even the ones who only came to mend the roof."],
+			["lian", "I used to lie awake and count who was left. I slept right through last night."]]},
+		{"id": "talk_hong_11", "lines": [
+			["hong", "They ran past me. Past me! I've never been so insulted."],
+			["hong", "Good fight, though. Best I've had for free."]]},
+		{"id": "talk_su_11", "lines": [
+			["su", "I have the whole road on paper now. Bells, books, bronze, salt, and a door at the end of it."],
+			["su", "I should like to see that register. I have some corrections."]]},
+		{"id": "talk_yulan_11", "lines": [
+			["yulan", "I know the way to the door. I've walked it both ways, which hardly anybody has."],
+			["yulan", "I won't go by myself this time. I've promised Lian. She made me say it twice."]]},
+		{"id": "talk_mei_11", "lines": [
+			["mei", "The Marshal's men stopped for tea on the way down. They paid, too. Very quiet lot."],
+			["mei", "One of them asked if we were hiring."]]},
 		{"id": "after_lotus_marsh", "lines": [
 			["yulan", "I carried the scales there for two years, Master. I was good at it. Nobody ever had to be asked twice."],
 			["yulan", "I used to tell myself a tenth isn't much. You'd hardly notice. And nobody did notice. That's what it takes, first of all."],

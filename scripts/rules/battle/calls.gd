@@ -8,7 +8,7 @@ const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 static func sisters(sim: RefCounted) -> Array[Fighter]:
 	var found: Array[Fighter] = []
 	for one: Fighter in sim.fighters:
-		if one.team == Fighter.OURS and one != sim.hero and one.standing():
+		if one.team == Fighter.OURS and one != sim.hero and not one.friend and one.standing():
 			found.append(one)
 	return found
 

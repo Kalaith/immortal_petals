@@ -93,7 +93,8 @@ static func cache_of(land: String) -> Dictionary:
 static func home_level(officer: String) -> float:
 	for land: Dictionary in Catalog.territories():
 		for hold: Dictionary in land.strongholds:
-			if hold.get("captain", "") == officer:
+			# Where they come back to is not where they come from.
+			if hold.get("captain", "") == officer and not hold.get("matched", false):
 				return float(land.level)
 	return 1.0
 

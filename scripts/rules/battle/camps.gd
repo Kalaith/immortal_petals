@@ -5,6 +5,7 @@ extends RefCounted
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Bells = preload("res://scripts/rules/battle/bells.gd")
+const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Layout = preload("res://scripts/rules/battle/layout.gd")
@@ -24,14 +25,17 @@ static func tick(sim: RefCounted) -> void:
 		if camp.taken:
 			continue
 		var near: float = float(sim.rules.wake_distance) + float(camp.radius)
+		var marches: bool = Hold.marches(sim, index)
 		if not camp.awake:
+			if marches:
+				continue
 			# Straight first: it is never further by road than that.
 			if sim.hero.pos.distance_to(camp.pos) < near and Ways.walk_to_camp(sim, index, sim.hero.pos) < near * (1.0 if sim.ground == null else 1.25):
 				camp.awake = true
 				if camp.kind != "band":
 					sim.emit("camp_seen", {"camp": index})
 			continue
-		if sim.ground != null and (sim.ticks + index) % LOOK == 0 and _left_behind(sim, index, near):
+		if sim.ground != null and not marches and (sim.ticks + index) % LOOK == 0 and _left_behind(sim, index, near):
 			camp.awake = false
 			continue
 		if camp.ring and not camp.sprung and sim.duel.is_empty() and not camp.honour and (sim.hero.pos.distance_to(camp.pos) < float(camp.radius) * 0.5 or int(camp.hold) < int(camp.full)):
@@ -95,6 +99,10 @@ static func take(sim: RefCounted, index: int) -> void:
 	if not sim._meet.is_empty() and plan.get("how") == "rescue" and plan.stronghold == camp.id:
 		sim.recruit = sim._meet
 		sim.emit("rescued", {"who": sim.add_disciple(sim._meet, sim._meet_stats, camp.pos + Vector2(0, -float(camp.radius)))})
+	if not sim.front.is_empty() and camp.honour and sim.land.strongholds.any(func(hold: Dictionary) -> bool: return hold.id == camp.id and hold.has("instead") and hold.captain == camp.captain.id):
+		# Beaten fairly here and now is as good as long ago.
+		Hold.befriend(sim, camp.captain.id, camp.captain.pos, camp.captain)
+		camp.captain = null
 	if sim.camps_left() == 0 and sim.commander.shielded:
 		sim.commander.shielded = false
 		# She gathers herself before the last duel.

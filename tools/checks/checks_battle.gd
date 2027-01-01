@@ -32,6 +32,10 @@ func check_nine_bend_won():
 	return _play_through("nine_bend", "lian", 25)
 
 
+func check_mountain_foot_won():
+	return _play_through("mountain_foot", "lian", 25)
+
+
 func check_lotus_marsh_won():
 	return _play_through("lotus_marsh", "lian", 25)
 

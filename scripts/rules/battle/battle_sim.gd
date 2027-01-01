@@ -36,6 +36,7 @@ const LightFoot = preload("res://scripts/rules/battle/light_foot.gd")
 const Rise = preload("res://scripts/rules/battle/rise.gd")
 const Finds = preload("res://scripts/rules/battle/finds.gd")
 const Bloom = preload("res://scripts/rules/battle/bloom.gd")
+const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
@@ -137,6 +138,10 @@ var ward: Fighter = null
 ## A climb of duels, or empty (ladder.gd).
 var climb: Dictionary = {}
 var way: Dictionary = {}
+## A road being held, or empty (hold.gd); captains beaten in duels before now, and in this battle.
+var front: Dictionary = {}
+var bowed: Array = []
+var beaten_fairly: Array = []
 ## battle.* from balance.json, read once.
 var rules: Dictionary = {}
 var locked: Fighter = null
@@ -158,6 +163,7 @@ func _init(setup: Dictionary) -> void:
 	_meet_stats = setup.meet_stats
 	vows = setup.get("vows", [])
 	returns = setup.get("returns", "")
+	bowed = setup.get("bowed", [])
 	var start: Vector2 = Balance.vec(land.start)
 	hero = add_disciple(setup.leader, setup.stats, start)
 	hero.is_hero = true
@@ -202,6 +208,7 @@ func _init(setup: Dictionary) -> void:
 	Holdings.set_out(self)
 	Props.stand(self)
 	Vents.stand(self)
+	Hold.set_out(self, setup)
 	# Nobody brings soldiers to a climb.
 	Crowd.muster_allies(self, int(setup.allies) if climb.is_empty() else 0, start)
 
@@ -756,7 +763,7 @@ func result() -> Dictionary:
 		"territory": land.id, "leader": leader, "won": outcome == "won", "kos": kos, "officers": officers_beaten,
 		"treasures": treasures.duplicate(), "recruit": recruit if outcome == "won" else "",
 		"seconds": clock, "best_streak": best_streak, "honour": honour,
-		"vows": vows.duplicate(), "cache": cache, "found": found.duplicate(), "wounds": {"ward": 1.0} if outcome == "lost" and hero.standing() else wounds.duplicate(),
+		"vows": vows.duplicate(), "cache": cache, "found": found.duplicate(), "bowed": beaten_fairly.duplicate(), "wounds": {"ward" if front.is_empty() else "line": 1.0} if outcome == "lost" and hero.standing() else wounds.duplicate(),
 	}
 
 

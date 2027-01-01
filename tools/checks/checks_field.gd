@@ -26,6 +26,10 @@ func check_holdings():
 		for index in land.strongholds.size() if land.get("job", "") != "ladder" else 0:
 			var sim: RefCounted = _battle(land.id)
 			var camp: Dictionary = sim.camps[index]
+			# Nor does a company on the march: check_hold.
+			if sim.Hold.marches(sim, index):
+				sim.release()
+				continue
 			var what: String = camp.holds
 			met[what] = true
 			var shared: bool = sim.camps.filter(func(one: Dictionary) -> bool: return one.holds == what).size() > 1
@@ -68,7 +72,7 @@ func check_props():
 		var sim: RefCounted = _battle(land.id)
 		_check("%s has some" % land.name, sim.props.size() >= 6 or not sim.climb.is_empty())
 		for prop: Dictionary in sim.props:
-			_check("%s: a %s stands clear, in a camp" % [land.name, prop.kind], sim.keep_clear(prop.pos, 0.6) == prop.pos and sim.camps.any(func(camp: Dictionary) -> bool: return prop.pos.distance_to(camp.pos) < float(camp.radius)))
+			_check("%s: a %s stands clear, in a camp" % [land.name, prop.kind], sim.keep_clear(prop.pos, 0.6) == prop.pos and (not sim.front.is_empty() or sim.camps.any(func(camp: Dictionary) -> bool: return prop.pos.distance_to(camp.pos) < float(camp.radius))))
 		sim.release()
 	for who: String in ["her", "an officer"]:
 		var sim: RefCounted = _battle("willow_ford")

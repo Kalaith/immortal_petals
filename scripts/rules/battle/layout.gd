@@ -23,20 +23,20 @@ static func add_camp(sim: RefCounted, entry: Dictionary, kind: String = "strongh
 		"hold": ceili(int(entry.troops) * float(sim.rules.break_share)), "archers": int(entry.get("archers", 0)) if not sim.vows.has("archers") else maxi(int(entry.get("archers", 0)) * 2, 3),
 		"shields": int(entry.get("shields", 0)), "drummers": int(entry.get("drummers", 0)), "taken": false, "awake": false,
 		"optional": bool(entry.get("optional", false)), "kind": kind, "rides": float(entry.get("rides", -1.0)), "gives": entry.get("gives", ""), "captain": null,
-		"treasure": entry.get("treasure", ""), "returns": returns, "holds": entry.get("holds", ""), "villagers": int(entry.get("villagers", 0)),
+		"treasure": entry.get("treasure", ""), "returns": returns, "holds": entry.get("holds", ""), "villagers": int(entry.get("villagers", 0)), "comes": entry.get("comes", ""),
 		# A ring garrison waits round its court, then closes on her from all sides.
 		"ring": bool(entry.get("ring", false)), "sprung": false, "spurned": false, "honour": false, "full": ceili(int(entry.troops) * float(sim.rules.break_share)),
 	})
 	if not entry.has("captain"):
 		return
 	# A disciple already won over does not stand against you a second time.
-	var info: Dictionary = Catalog.officer(entry.captain)
+	var info: Dictionary = Catalog.officer(entry.instead if entry.has("instead") and sim.bowed.has(entry.captain) else entry.captain)
 	if info.has("disciple") and info.disciple != sim._meet:
 		if not entry.has("again"):
 			return
 		info = Catalog.officer(entry.again)
 	var one: Fighter = officer(info, at)
-	if not returns.is_empty():
+	if not returns.is_empty() or (entry.get("matched", false) and one.id == entry.captain):
 		# One from a harder land, or an easier, is made a match for this one.
 		var match_here: float = sim.level / Returns.home_level(one.id)
 		one.max_hp *= match_here

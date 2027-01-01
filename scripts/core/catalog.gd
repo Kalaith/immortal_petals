@@ -481,7 +481,7 @@ static func _check_territories(errors: Array[String]) -> void:
 				at.integer_between(hold, "villagers", 1, 80)
 			at.optional(hold, "ring", "boolean")
 			_check_ranks(at, hold)
-			if Jobs.of(entry) != "ladder":
+			if Jobs.of(entry) != "ladder" and not hold.has("comes"):
 				at.one_of(hold, "holds", Holdings.EFFECTS)
 			if hold.has("holds") and not Text.has("holds_%s_%s" % [entry.get("id", "?"), hold.get("id", "?")]):
 				at.fail("no words for what %s holds" % hold.get("id", "?"))

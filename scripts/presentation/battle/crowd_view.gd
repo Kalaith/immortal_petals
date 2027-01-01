@@ -199,7 +199,7 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 		# Villagers out of the fight lie where they fell, or sit.
 		var still: bool = place >= resting
 		var one: Trooper = sim.folk[place - resting] if still else sim.troops[place]
-		var group: int = MODELS - 1 if one.team == 0 else one.kind
+		var group: int = Trooper.VILLAGER if one.helper else MODELS - 1 if one.team == 0 else one.kind
 		var at: Vector2 = one.prev.lerp(one.pos, blend)
 		var facing: Vector2 = one.dir
 		var stepping: bool = false
