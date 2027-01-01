@@ -155,9 +155,8 @@ func _build_camp(index: int) -> void:
 
 static func _silk(colour: Color) -> ShaderMaterial:
 	var made: ShaderMaterial = ShaderMaterial.new()
-	made.shader = preload("res://scripts/presentation/shaders/figure.gdshader")
+	made.shader = preload("res://scripts/presentation/shaders/banner.gdshader")
 	made.set_shader_parameter("tint", Color(colour, 0.92))
-	made.set_shader_parameter("rim_power", 0.0)
 	made.set_shader_parameter("gust", 0.16)
 	return made
 

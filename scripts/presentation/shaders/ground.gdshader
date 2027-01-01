@@ -55,15 +55,25 @@ void fragment() {
 	base *= 1.0 - 0.045 * smoothstep(0.3, 0.1, abs(path - 0.85 + (fine - 0.5) * 0.2)) * step(path, 2.0) * (1.0 - paved);
 	float camp = 99.0;
 	for (int i = 0; i < camp_count; i++) camp = min(camp, distance(at, camps[i].xy) - camps[i].z);
-	vec2 slab = vec2(at.x + step(0.5, fract(at.y * 0.25)) * 1.0, at.y) * vec2(0.5, 0.5);
-	float joint = step(0.045, fract(slab.x)) * step(0.045, fract(slab.y));
-	vec3 paving = stone * (0.84 + 0.14 * hash(floor(slab))) * mix(0.76, 1.0, joint);
+	// Staggered stone with a sunlit bevel and dust caught in narrow joints.
+	vec2 slab = at * vec2(0.62, 0.94);
+	vec2 blur = max(fwidth(slab), vec2(0.001));
+	slab.x += 0.5 * mod(floor(slab.y), 2.0);
+	vec2 edge = fract(slab);
+	vec2 gap = vec2(0.012, 0.018) * (0.7 + fine * 0.6);
+	vec2 inside = smoothstep(gap - blur, gap + blur, min(edge, 1.0 - edge));
+	float fade = 1.0 - smoothstep(0.06, 0.32, max(blur.x, blur.y));
+	float joint = mix(1.0, inside.x * inside.y, fade);
+	vec2 bevel = 1.0 - smoothstep(gap * 2.6 - blur, gap * 2.6 + blur, edge);
+	float grain = (fine - 0.5) * 0.1 + (stroke - 0.5) * 0.06;
+	float finish = 1.0 + grain + 0.13 * max(bevel.x, bevel.y) * joint * fade;
+	vec3 paving = stone * (0.84 + 0.14 * hash(floor(slab))) * mix(0.68, 1.0, joint) * finish;
 	// Moss and dust creep in from the edge.
 	paving = mix(paving, base * 0.95, 0.28 * smoothstep(-4.5, -0.5, camp + wander * 0.8));
 	base = mix(base, earth * (0.84 + 0.12 * fine), 0.75 * smoothstep(2.6, 0.2, camp + wander * 0.7) * (1.0 - paved));
 	if (paved > 0.5) {
 		// Clean slabs between two pale kerbs.
-		vec3 cut = stone * (0.98 + 0.12 * hash(floor(slab) + 7.0)) * mix(0.8, 1.0, joint);
+		vec3 cut = stone * (0.98 + 0.12 * hash(floor(slab) + 7.0)) * mix(0.7, 1.0, joint) * finish;
 		vec3 kerb = stone * 1.22;
 		base = mix(base, kerb, smoothstep(2.3, 2.25, path));
 		base = mix(base, cut, smoothstep(2.0, 1.95, path));
@@ -75,7 +85,7 @@ void fragment() {
 		float turn = atan(from.x, from.y);
 		float petal = 4.2 + 2.1 * abs(cos(turn * 2.5));
 		float soft = fwidth(far) + 0.02;
-		vec3 rose = vec3(0.86, 0.6, 0.64) * (0.94 + 0.1 * hash(floor(slab))) * mix(0.9, 1.0, joint);
+		vec3 rose = vec3(0.86, 0.6, 0.64) * (0.94 + 0.1 * hash(floor(slab))) * mix(0.86, 1.0, joint) * finish;
 		base = mix(base, kerb, smoothstep(petal + 0.18 + soft, petal + 0.18, far));
 		base = mix(base, rose, smoothstep(petal + soft, petal, far));
 		base = mix(base, kerb, smoothstep(0.14 + soft, 0.14, abs(far - 7.1)));
@@ -84,6 +94,11 @@ void fragment() {
 	} else {
 		base = mix(base, paving, smoothstep(0.35, 0.0, camp + wander * 0.35 + 1.0));
 	}
+	// Broken slivers of straw and grit disappear before they can shimmer.
+	vec2 brush = vec2(at.x + at.y * 0.47, at.y - at.x * 0.47) * vec2(4.0, 9.0);
+	float detail = 1.0 - smoothstep(0.18, 0.65, length(fwidth(brush)));
+	float dab = noise(brush);
+	base *= 1.0 + detail * mix(1.0, 0.42, paved) * (0.095 * smoothstep(0.67, 0.85, dab) - 0.09 * smoothstep(0.68, 0.86, 1.0 - dab));
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	if (river.y > 0.0) {

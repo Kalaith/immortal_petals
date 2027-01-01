@@ -35,7 +35,7 @@ static func roof_mesh(wide: float, deep: float, tall: float, ridge: float, lift:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var across: int = 14
-	var up: int = 7
+	var up: int = 6
 	var base: int = 0
 	for face in 4:
 		var turned := Basis(Vector3.UP, PI * 0.5 * face)
@@ -43,21 +43,23 @@ static func roof_mesh(wide: float, deep: float, tall: float, ridge: float, lift:
 		var half_deep: float = (deep if face % 2 == 0 else wide) * 0.5
 		var ridge_here: float = ridge * 0.5 if face % 2 == 0 else 0.0
 		var ridge_back: float = 0.0 if face % 2 == 0 else ridge * 0.5
-		for row in up + 1:
-			var v: float = float(row) / up
+		# Use the lowest strip for a turned-down lip, keeping the triangle budget.
+		for row in up + 2:
+			var v: float = float(maxi(row - 1, 0)) / up
+			var lip: float = minf(0.14, tall * 0.1) if row == 0 else 0.0
 			for column in across + 1:
 				var u: float = float(column) / across * 2.0 - 1.0
 				var corner: float = pow(absf(u), 3.5) * pow(1.0 - v, 2.0)
 				tool.add_vertex(turned * Vector3(
 					u * lerpf(half_wide * (1.0 + 0.06 * corner), ridge_here, v),
-					tall * pow(v, 1.55) + lift * corner,
+					tall * pow(v, 1.55) + lift * corner - lip,
 					lerpf(half_deep * (1.0 + 0.06 * corner), ridge_back, v)))
-		for row in up:
+		for row in up + 1:
 			for column in across:
 				var a: int = base + row * (across + 1) + column
 				for index: int in [a, a + across + 1, a + 1, a + 1, a + across + 1, a + across + 2]:
 					tool.add_index(index)
-		base += (across + 1) * (up + 1)
+		base += (across + 1) * (up + 2)
 	tool.generate_normals()
 	return tool.commit()
 
@@ -76,8 +78,8 @@ static func roof(parts: PartMesh, at: Vector3, wide: float, deep: float, tall: f
 		for end: float in [-1.0, 1.0]:
 			# Hip ridges run down to the lifted corners.
 			var last := Vector3(side * along * 0.5, tall, 0)
-			for step in range(1, 8):
-				var v: float = 1.0 - step / 7.0
+			for step in range(1, 7):
+				var v: float = 1.0 - step / 6.0
 				var next := Vector3(
 					side * lerpf(wide * 0.5 * (1.0 + 0.06 * pow(1.0 - v, 2.0)), along * 0.5, v),
 					tall * pow(v, 1.55) + lift * pow(1.0 - v, 2.0) + 0.03,

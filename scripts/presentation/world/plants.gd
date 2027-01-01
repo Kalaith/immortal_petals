@@ -49,15 +49,34 @@ static func place(at: Vector3, size: float, rng: RandomNumberGenerator) -> Trans
 
 
 static func _puff(parts: PartMesh, at: Vector3, size: Vector3, colour: Color) -> void:
+	# Scallop the outline without adding leaf cards or a second draw.
 	var ball := SphereMesh.new()
 	ball.radius = 1.0
 	ball.height = 2.0
-	ball.radial_segments = 9
-	ball.rings = 5
-	parts.add(ball, Transform3D(Basis.from_scale(size), at), colour, 0.06, 0.0)
+	ball.radial_segments = 12
+	ball.rings = 4
+	var arrays: Array = ball.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var phase: float = at.x * 5.0 + at.z * 3.0
+	for i in points.size():
+		var v: Vector3 = points[i]
+		var lobe: float = sin(v.x * 7.0 + phase + v.y * 3.0) * cos(v.z * 6.0 - phase)
+		points[i] = v * (1.0 + 0.19 * lobe) + Vector3.UP * (0.12 * lobe + 0.14 * v.x)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	var crown := ArrayMesh.new()
+	crown.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var previous: int = parts.grain
+	parts.grain = PartMesh.FOLIAGE
+	parts.add(crown, Transform3D(Basis.from_scale(size), at), colour.darkened(0.06), 0.025, 0.0, colour.darkened(0.34), 0.75, -0.95)
+	parts.grain = previous
+
 
 
 static func _tree(parts: PartMesh, rng: RandomNumberGenerator, blooms: Array, tall: float, puff: float) -> void:
+	parts.grain = PartMesh.BARK
+	for root in 4:
+		var out := Vector3(sin(root * 1.57), 0, cos(root * 1.57))
+		parts.rod(Vector3(-0.07, 0.35, 0), out * 0.58 - Vector3.UP * 0.04, 0.13, BARK, 0.0, 0.035)
 	var fork := Vector3(0.25, tall * 0.48, 0.1)
 	parts.tube([Vector3.ZERO, Vector3(-0.18, tall * 0.25, 0), fork], [0.24, 0.17, 0.13], BARK)
 	for branch in 5:
@@ -153,12 +172,16 @@ static func _grass(parts: PartMesh, rng: RandomNumberGenerator) -> void:
 	for blade in 7:
 		var foot := Vector3(rng.randf_range(-0.2, 0.2), 0, rng.randf_range(-0.2, 0.2))
 		var tip: Vector3 = foot + Vector3(rng.randf_range(-0.16, 0.16), rng.randf_range(0.25, 0.5), rng.randf_range(-0.16, 0.16))
+		var width := Vector3(cos(blade * 2.4), 0, sin(blade * 2.4)) * 0.038
+		var bend: Vector3 = foot.lerp(tip, 0.55) + Vector3.UP * 0.065
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for corner: Vector3 in [tip, foot + Vector3(-0.035, 0, 0), foot + Vector3(0.035, 0, 0)]:
+		for corner: Vector3 in [foot - width, foot + width, bend - width * 0.65, bend + width * 0.65, tip]:
 			tool.set_normal(Vector3.UP)
 			tool.add_vertex(corner)
-		parts.add(tool.commit(), Transform3D.IDENTITY, Color("8fb35f"), 0.05, 0.8, Color("5f8f4a"), foot.y, tip.y)
+		for index: int in [0, 1, 2, 2, 1, 3, 2, 3, 4]:
+			tool.add_index(index)
+		parts.add(tool.commit(), Transform3D.IDENTITY, Color("577646"), 0.03, 0.8, Color("aec56a"), foot.y, tip.y)
 
 
 ## Small pale heads low in the grass.
