@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Five improvements to the sect (S1 to S5), larger maps with many outposts (F7 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Five improvements to the sect (S1 to S5), larger maps with many outposts (F8 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -72,16 +72,7 @@ Three maps were the models: a parchment dungeon, an open-world map, and a castle
 
 The fight itself keeps its density. No more soldiers are awake round her than now: the rest are further along the road. Her run is 6.6 to 7.9 m a second, so the longest land is about half a minute from end to end with nobody in the way.
 
-**Order:** F7 and F8 make it pleasant, F9 to F11 redraw the lands. The old fields keep working until each is redrawn, so the game can be played after every one.
-
-### F7. A map that can be read
-
-- **Player does:** glances at the corner for what is near, and holds a button for the whole land: roads, gates, who holds what, and what has been found.
-- **Change:** the HUD's map fits the whole field into 290 pixels and draws every soldier. At 240 m that is hardly more than a pixel a metre: show about 50 m round her instead. Draw the whole land on a parchment from the grid of `ground.gd`, kept as a texture and drawn once. It is a new action and needs all that "A new button" lists above. The battle goes on behind it.
-- **Also:** the goal list is one line for each camp and would run into the hints below it. Show strongholds and the commander, and one line for the nearest outpost. The marker follows F2's road to the next goal instead of pointing through a cliff. The map table shows the same parchment before setting out.
-- **Depends on:** nothing.
-- **Done when:** somebody new finds the second stronghold without being told. Gates shut and open can be told apart without colour alone.
-- **Verify:** `check_field_map` for what each page holds. Capture both maps in the ford and the gate.
+**Order:** F8 makes it pleasant, F9 to F11 redraw the lands. The old fields keep working until each is redrawn, so the game can be played after every one.
 
 ### F8. Dead ends pay
 
@@ -133,7 +124,7 @@ At 1.2 to 1.3 ms a tick a battle of five minutes takes the bot over 20 seconds, 
 
 Playtests went well and the three lands read clearly, so the campaign grows from three to fifteen in four chapters, with the tribulation (Heaven's Step, already in the game) as its last page. The three that exist are Chapter One: F9 to F11 redraw their ground, and their story does not change.
 
-**When:** the larger lands first, F7 to F11. Then M1 to M3, then the lands in order. Each land names what it needs.
+**When:** the larger lands first, F8 to F11. Then M1 to M3, then the lands in order. Each land names what it needs.
 
 ## What happened ten years ago
 

@@ -16,12 +16,13 @@ const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
+const CornerMap = preload("res://scripts/presentation/battle/corner_map.gd")
+const LandSheet = preload("res://scripts/presentation/ui/land_sheet.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 
 const GROUND := Color(0.05, 0.05, 0.09, 0.62)
 const OURS := Color("7fb6ff")
 const THEIRS := Color("ef6650")
-const MAP_SIZE: float = 290.0
 
 var sim: RefCounted
 var camera: Camera3D
@@ -46,6 +47,11 @@ var _plain: Font
 ## name -> times left. A line goes once its move has been used.
 var _to_learn: Dictionary = {}
 var _faces: SisterFaces
+var _corner: CornerMap
+## The whole land, while the map is held open; none on the summit.
+var sheet: LandSheet
+## Where the goal marker stands, drawn after the corner it makes for.
+var _marker := Vector3.INF
 
 
 func _init(battle: RefCounted, view_camera: Camera3D, with_hints: bool) -> void:
@@ -61,13 +67,32 @@ func _init(battle: RefCounted, view_camera: Camera3D, with_hints: bool) -> void:
 		_to_learn = {"move": 60, "light": 4, "heavy": 2, "launch": 1, "dodge": 2, "dash": 2, "art": 1, "lock": 1}
 		if not Calls.sisters(sim).is_empty():
 			teach("call")
+		if sim.ground != null:
+			teach("map")
 	_faces = SisterFaces.new(sim)
 	add_child(_faces)
+	_corner = CornerMap.new(sim, camera)
+	add_child(_corner)
+	if sim.trial.is_empty():
+		sheet = LandSheet.new(sim.land, sim)
+		sheet.visible = false
+		add_child(sheet)
 
 
 ## Shows the hint for one move until it has been used.
 func teach(what: String) -> void:
 	_to_learn[what] = 1
+
+
+## Opens the whole map, or folds it away.
+func open_map(open: bool) -> void:
+	if sheet == null or sheet.visible == open:
+		return
+	sheet.visible = open
+	if open:
+		sheet.fit(Vector2(1180, size.y - 110.0))
+		sheet.position = ((size - sheet.size) * 0.5).round()
+		learned("map")
 
 
 func say(who: String, words: String) -> void:
@@ -121,6 +146,7 @@ func advance(delta: float) -> void:
 	_pick_foe(delta)
 	_faces.position = Vector2(60, size.y - 276.0)
 	_faces.advance()
+	_corner.position = Vector2(size.x - _corner.size.x - 44, 40)
 	queue_redraw()
 
 
@@ -169,7 +195,6 @@ func _draw() -> void:
 		_draw_line_of_speech()
 		return
 	_draw_hero()
-	_draw_map()
 	_draw_goals()
 	_draw_count()
 	_draw_foe()
@@ -206,47 +231,6 @@ func _draw_hero() -> void:
 	_words(_plain, Vector2(left, low + 86), Text.format("battle_art", {"name": hero.info.art.name}), 22, Color(tone, ready) if sim.can_cast("art") else Color(1, 1, 1, 0.5))
 	var secret: String = Text.format("battle_secret", {"name": hero.info.secret.name}) if open else Text.label("battle_secret_shut")
 	_words(_plain, Vector2(left + 400, low + 86), secret, 22, Color(Color("ffe08a"), ready) if sim.can_cast("secret") else Color(1, 1, 1, 0.5))
-
-
-func _draw_map() -> void:
-	var tall: float = MAP_SIZE
-	var scale_by: float = tall / (sim.half.y * 2.0)
-	var wide: float = sim.half.x * 2.0 * scale_by
-	var corner := Vector2(size.x - wide - 44, 40)
-	var middle: Vector2 = corner + Vector2(wide, tall) * 0.5
-	draw_rect(Rect2(corner, Vector2(wide, tall)).grow(6), GROUND)
-	draw_rect(Rect2(corner, Vector2(wide, tall)).grow(6), Color(1, 0.9, 0.7, 0.35), false, 2.0)
-	for strike: Dictionary in sim.strikes:
-		if strike.left <= strike.full:
-			draw_circle(middle + strike.pos * scale_by, float(strike.radius) * scale_by, Color(1.0, 0.82, 0.3, 0.4))
-	if sim.summit > 0.0:
-		draw_arc(middle, sim.summit * scale_by, 0, TAU, 48, Color(1, 0.9, 0.7, 0.6), 2.0)
-	for camp: Dictionary in sim.camps:
-		if camp.kind == "band":
-			continue
-		var at: Vector2 = middle + camp.pos * scale_by
-		var tone: Color = OURS if camp.taken else (Color("ffcf5a") if camp.optional or camp.kind == "outpost" else THEIRS)
-		draw_circle(at, float(camp.radius) * scale_by, Color(tone, 0.28))
-		draw_arc(at, float(camp.radius) * scale_by, 0, TAU, 28, tone, 2.0)
-	for gate: Dictionary in sim.gates:
-		if not gate.open:
-			var across: Vector2 = gate.dir.orthogonal() * gate.width * 0.5 * scale_by
-			draw_line(middle + gate.pos * scale_by - across, middle + gate.pos * scale_by + across, Color("fff0c0"), 3.0)
-	for one: Trooper in sim.troops:
-		if one.state != Trooper.DEAD:
-			draw_rect(Rect2(middle + one.pos * scale_by - Vector2.ONE * 1.5, Vector2.ONE * 3.0), OURS if one.team == 0 else THEIRS)
-		if one.kind == Trooper.DRUMMER and one.state != Trooper.DEAD:
-			draw_circle(middle + one.pos * scale_by, 4.0, Color("ffb03a"))
-	for one: Fighter in sim.fighters:
-		if one.standing() and not one.is_hero:
-			var at: Vector2 = middle + one.pos * scale_by
-			draw_circle(at, 6.0, Color(0.05, 0.05, 0.1))
-			draw_circle(at, 4.5, OURS if one.team == 0 else (Color("ffe08a") if one.is_commander else THEIRS))
-	var here: Vector2 = middle + sim.hero.pos * scale_by
-	var ahead: Vector2 = -Vector2(camera.global_basis.z.x, camera.global_basis.z.z).normalized()
-	draw_colored_polygon(PackedVector2Array([here, here + ahead.rotated(-0.5) * 34, here + ahead.rotated(0.5) * 34]), Color(1, 1, 1, 0.16))
-	var nose: Vector2 = sim.hero.dir
-	draw_colored_polygon(PackedVector2Array([here + nose * 10, here + nose.rotated(2.5) * 8, here + nose.rotated(-2.5) * 8]), Color.WHITE)
 
 
 func _draw_goals() -> void:
@@ -339,7 +323,11 @@ func _draw_marker() -> void:
 		var goal: Dictionary = sim.camps[index]
 		var far: float = Ways.walk_to_camp(sim, index, sim.hero.pos)
 		if far > float(goal.radius) + 4.0:
-			_mark(Vector3(goal.pos.x, 6.5, goal.pos.y), goal.name, far)
+			# By the road: over the next corner, until the place itself is in sight.
+			var to: Vector2 = Ways.round_to_camp(sim, index, sim.hero.pos, goal.pos)
+			var spot := Vector3(to.x, 6.5 if to == goal.pos else 3.0, to.y)
+			_marker = spot if _marker == Vector3.INF or _marker.distance_to(spot) > 60.0 else _marker.lerp(spot, 0.12)
+			_mark(_marker, goal.name, far)
 	if not sim.trial.is_empty() and sim.trial.kind == "heart" and sim.hero.pos.distance_to(sim.trial.heart.pos) > 4.0:
 		_mark(Vector3(sim.trial.heart.pos.x, 4.0, sim.trial.heart.pos.y), sim.trial.heart.name, sim.hero.pos.distance_to(sim.trial.heart.pos))
 	var open: Fighter = Openings.open_officer(sim)
@@ -408,7 +396,7 @@ func _draw_hints() -> void:
 	if _to_learn.is_empty():
 		return
 	var lines: PackedStringArray = Text.label("battle_controls_pad" if Text.on_pad else "battle_controls").split("\n")
-	var names: Array[String] = ["move", "light", "heavy", "launch", "dodge", "dash", "art", "lock", "call"]
+	var names: Array[String] = ["move", "light", "heavy", "launch", "dodge", "dash", "art", "lock", "call", "map"]
 	var at := Vector2(56, 414)
 	draw_rect(Rect2(at, Vector2(470, 32.0 * _to_learn.size() + 28.0)), Color(0.05, 0.05, 0.09, 0.62))
 	# The one to try now stands out; a technique waits until it can be cast.

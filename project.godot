@@ -88,6 +88,10 @@ call_sister={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":70), Object(InputEventJoypadButton,"button_index":7)]
 }
+field_map={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":77), Object(InputEventJoypadButton,"button_index":4)]
+}
 bow={
 "deadzone": 0.5,
 "events": [Object(InputEventJoypadButton,"button_index":11)]

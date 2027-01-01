@@ -91,3 +91,29 @@ static func _run(sim: RefCounted, ticks: int, way: Vector2) -> void:
 static func _fall(sim: RefCounted) -> String:
 	sim.hurt_hero(99999.0, Vector2.UP, 1.0, "foot")
 	return sim.outcome
+
+
+func check_field_map():
+	var FieldMap: GDScript = load("res://scripts/presentation/ui/field_map.gd")
+	var land: Dictionary = Grounds.land_with_posts()
+	var before: Array = FieldMap.marks(land)
+	var kinds: Array = before.map(func(mark: Dictionary) -> String: return mark.kind)
+	_check("the map table tells of every place and gate", [kinds.count("stronghold"), kinds.count("optional"), kinds.count("outpost"), kinds.count("seat"), kinds.count("gate")] == [2, 1, 3, 1, 1], str(kinds))
+	_check("nothing held and every gate shut", before.all(func(mark: Dictionary) -> bool: return not mark.held and mark.get("shut", true)))
+	var sim: RefCounted = Grounds.battle(land)
+	var during: Array = FieldMap.marks(land, sim)
+	_check("the battle's map tells of the same, and never of a band", during.size() == before.size(), "%d, %d" % [during.size(), before.size()])
+	Posts._fell(sim, Posts._find(sim, "toll"))
+	during = FieldMap.marks(land, sim)
+	_check("what has fallen is held", during.filter(func(mark: Dictionary) -> bool: return mark.kind == "outpost" and mark.held).size() == 1)
+	_check("and its gate open", during.any(func(mark: Dictionary) -> bool: return mark.kind == "gate" and not mark.shut))
+	sim.release()
+	var picture: Image = FieldMap._paint(land).get_image()
+	_check("the picture is of the land's shape", picture.get_width() * int(land.half[1]) == picture.get_height() * int(land.half[0]))
+	var at: Callable = func(x: int, y: int) -> Color: return picture.get_pixel((x + 70) * 3 + 1, (y + 95) * 3 + 1)
+	_check("open, cliff and deep water are drawn apart", _near(at.call(5, 72), FieldMap.PAPER) and not _near(at.call(0, 30), FieldMap.PAPER) and _near(at.call(-5, 7), FieldMap.WATER), str([at.call(5, 72), at.call(0, 30), at.call(-5, 7)]))
+	return verdict()
+
+
+static func _near(a: Color, b: Color) -> bool:
+	return absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) < 0.12

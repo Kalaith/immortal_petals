@@ -118,6 +118,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_calling = -1.0
 		Calls.call_sister(sim)
 		get_viewport().set_input_as_handled()
+	if event.is_action_pressed("field_map") or event.is_action_released("field_map"):
+		hud.open_map(event.is_pressed())
+		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("bow") or (event is not InputEventJoypadButton and event.is_action_pressed("interact")):
 		Challenge.bow(sim)
 		get_viewport().set_input_as_handled()

@@ -4,6 +4,7 @@ extends Control
 ## can move between them.
 const Text = preload("res://scripts/core/text.gd")
 const Style = preload("res://scripts/presentation/ui/style.gd")
+const LandSheet = preload("res://scripts/presentation/ui/land_sheet.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 
 signal chosen(id: String)
@@ -15,6 +16,8 @@ const INK := Color("4a3a3c")
 const HOME := Vector2(0.12, 0.86)
 
 var run: RefCounted
+## The land picked, unrolled in the corner.
+var _sheet: LandSheet
 var picked: String = ""
 
 
@@ -45,27 +48,46 @@ func _ready() -> void:
 		button.focus_entered.connect(func() -> void: pick(land.id))
 		add_child(button)
 		button.set_meta("land", land.id)
+	_unroll()
 	resized.connect(_lay_out)
 	_lay_out()
 
 
 func _lay_out() -> void:
-	for button: Node in get_children():
+	for button: Node in _buttons():
 		var land: Dictionary = Catalog.territory(button.get_meta("land"))
 		button.position = _spot(land) - button.size * 0.5
 	queue_redraw()
+
+
+func _buttons() -> Array[Node]:
+	return get_children().filter(func(child: Node) -> bool: return child is Button)
+
+
+func _unroll() -> void:
+	if _sheet != null:
+		_sheet.queue_free()
+		_sheet = null
+	var land: Dictionary = Catalog.territory(picked)
+	if land.has("trial"):
+		return
+	_sheet = LandSheet.new(land, null, false)
+	_sheet.fit(Vector2(230, 290))
+	_sheet.position = Vector2(26, 26)
+	add_child(_sheet)
 
 
 func pick(id: String) -> void:
 	if picked == id:
 		return
 	picked = id
+	_unroll()
 	queue_redraw()
 	chosen.emit(id)
 
 
 func button_for(id: String) -> Button:
-	for button: Node in get_children():
+	for button: Node in _buttons():
 		if button.get_meta("land") == id:
 			return button
 	return null
@@ -73,7 +95,7 @@ func button_for(id: String) -> Button:
 
 ## Right leaves the map for `next` from any land; up and down go between lands.
 func lead_to(next: Control) -> void:
-	for button: Button in get_children():
+	for button: Button in _buttons():
 		button.focus_neighbor_right = button.get_path_to(next)
 	next.focus_neighbor_left = next.get_path_to(button_for(picked))
 
