@@ -9,6 +9,8 @@ const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
+const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
+const Folk = preload("res://scripts/presentation/sect/folk.gd")
 
 
 func check_training_ranks():
@@ -85,3 +87,95 @@ func _blow(sim: BattleSim, helper: bool) -> float:
 	sim.troops.erase(one)
 	sim.troops.erase(foe)
 	return 1000.0 - foe.hp
+
+
+## Every two of them can be watched, whatever they were doing before, and go
+## back to their day after it.
+func check_pointers_bout():
+	var run: RefCounted = Run.new_game(1)
+	for id: String in ["hong", "su", "yulan"]:
+		run.join(id)
+	run.captured.append_array(["willow_ford", "mist_vale", "crimson_gate"])
+	run.works.append("quarters")
+	var view := SectView.new(run)
+	(Engine.get_main_loop() as SceneTree).root.add_child(view)
+	var folk: Folk = view.folk
+	folk._rng.seed = 5
+	view.master_at = SectView.PLACES.yard[2]
+	var who: Array = run.roster.keys()
+	for a in who.size():
+		for b in who.size():
+			if a == b:
+				continue
+			# The ring is in use, and one of the two is busy in another.
+			folk._start_bout(0, who[(a + 1) % 4], who[(a + 2) % 4])
+			if folk._bouts[1].is_empty():
+				folk._start_bout(1, who[a], "qin" if folk.people.has("qin") else who[(a + 3) % 4])
+			var pair: Array = [who[a], who[b]]
+			var long: float = folk.trade_pointers(pair)
+			_check("%s take the ring over" % [pair], folk._bouts[0].sides == pair and pair.all(func(id: String) -> bool: return folk._there(folk.people[id])))
+			_check("nobody is in two bouts", not pair.any(func(id: String) -> bool: return folk._bouts.slice(1).any(func(bout: Dictionary) -> bool: return not bout.is_empty() and bout.sides.has(id))))
+			var round_them: Array = folk.people.keys().filter(func(id: String) -> bool: return folk.people[id].doing == "watch")
+			_check("they are watched", round_them.size() >= 5, str(round_them))
+			for id: String in round_them:
+				_check("%s has room to stand" % id, view._clear(folk.people[id].pos).distance_to(folk.people[id].pos) < 0.06)
+			# Every other one is cut short.
+			for step in int((long + 0.3 if b % 2 else 2.0) * 20.0):
+				folk.advance(0.05)
+			folk.end_lesson()
+			_check("the ring is free again", folk._bouts[0].is_empty())
+			for step in 100:
+				folk.advance(0.05)
+			_check("everyone is back to their day", folk.people.keys().all(func(id: String) -> bool: return folk.people[id].doing != "watch" and (id == "mei" or float(folk.people[id].left) < Folk.HELD)))
+	view.queue_free()
+	return verdict()
+
+
+## The lesson is paid for and saved before anyone bows, so skipping costs nothing.
+func check_pointers_bout_skipped():
+	var run: RefCounted = Run.new_game(1)
+	run.join("hong")
+	run.captured.append("willow_ford")
+	run.stones = 50
+	run.first_time("intro")
+	var main := FakeMain.new()
+	main.run = run
+	var screen: Control = load("res://scripts/presentation/sect/sect_screen.gd").new(main, {})
+	var root: Window = (Engine.get_main_loop() as SceneTree).root
+	root.add_child(main)
+	root.add_child(screen)
+	screen.view.master_at = SectView.PLACES.yard[2]
+	screen.use_place("yard")
+	screen.panel._trade()
+	_check("learned and saved at once", run.training == 1 and run.stones == 30 and main.saved.get("training") == 1 and main.saved.get("stones") == 30, str(main.saved.get("training")))
+	_check("the bout is on", screen._lesson >= 0.0 and not screen._walking())
+	screen._process(0.1)
+	screen._skip_lesson()
+	screen._process(0.1)
+	_check("skipping shows the rank", screen._lesson >= 0.0 and screen._card.modulate.a > 0.0)
+	screen._skip_lesson()
+	_check("then the grounds are open again", screen._walking() and screen.view.gaze.is_empty() and screen._card.modulate.a == 0.0)
+	_check("one rank, paid once", run.training == 1 and run.stones == 30)
+	screen.free()
+	main.free()
+	return verdict()
+
+
+## What the sect's screen asks of main.gd.
+class FakeMain extends Node:
+	var run: RefCounted
+	var saved: Dictionary = {}
+	var scripted: bool = true
+	var sound := FakeSound.new()
+	var settings := {"store": {"values": {"camera_speed": 0.5}}}
+
+	func save() -> void:
+		saved = run.snapshot()
+
+
+class FakeSound extends RefCounted:
+	func cue(_key: String, _pitch: float = 1.0, _loud: float = 0.0) -> void:
+		pass
+
+	func set_mood(_mood: String) -> void:
+		pass

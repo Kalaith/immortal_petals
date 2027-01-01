@@ -1,6 +1,7 @@
 extends "res://addons/hatchery/testing/capture_runner.gd"
 ## The training yard: the striking post it is opened from, and the page where
-## two are chosen to trade pointers.
+## two are chosen to trade pointers, their bout with the others
+## gathered round, and the rank gained.
 ## Run: .\tools\Capture.ps1 -Tour res://tools/capture_yard.gd -TimeoutSeconds 60
 const Run = preload("res://scripts/rules/run.gd")
 
@@ -14,6 +15,9 @@ func tour() -> void:
 		run.join(id)
 	run.stones = 400
 	run.training = 3
+	for work: String in ["garden", "quarters"]:
+		run.works.append(work)
+	run.buildings.forge = 1
 	main.run = run
 	main.show_sect()
 	await seconds(1.0)
@@ -26,3 +30,11 @@ func tour() -> void:
 	sect.use_place("yard")
 	await seconds(0.5)
 	await shot("sect_yard_page")
+	sect.panel._trade()
+	await seconds(0.7)
+	await shot("sect_yard_bow")
+	await seconds(1.35)
+	await shot("sect_yard_bout")
+	sect._skip_lesson()
+	await seconds(0.9)
+	await shot("sect_yard_rank")

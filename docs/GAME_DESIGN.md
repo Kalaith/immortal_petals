@@ -40,7 +40,7 @@ Losing costs nothing but the spoils. A land already held can be fought again for
 
 ## Growth across the campaign
 
-Built so far: the ranks of training, bought at the striking post in the yard. Still planned: the bout itself, the forms, how training shows, longer tempering, the stages, and the rise in the lands' levels.
+Built so far: the ranks of training, bought at the striking post in the yard, and the bout that follows, with everyone who is free gathered round (the rank is saved when it is paid for, so the bout can be skipped). Still planned: the forms, how training shows, longer tempering, the stages, and the rise in the lands' levels.
 
 Growth was made for three lands and now has to last fifteen. Today a weapon is finished after three temperings, which Chapter One nearly pays for; nothing about a disciple changes between two realms, and most of the campaign lies between Core Formation and Nascent Soul; and our soldiers never improve at all. They have 28 health and strike for 5 in every land, while the enemy's health is multiplied by the land's level: one of ours fells a foot soldier in 6 blows at Willow Ford and in 23 at Cloud Stair.
 

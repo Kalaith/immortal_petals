@@ -26,6 +26,10 @@ const MOVES: Array[String] = ["slash_r", "slash_l", "thrust", "spin", "overhead"
 const DRILL: Array[String] = ["slash_r", "slash_l", "thrust", "overhead"]
 const DRILL_BEAT: float = 1.5
 const BOUT_BEAT: float = 1.35
+## The blows in a lesson, how far off it is watched from, and by how many.
+const LESSON_BLOWS: int = 5
+const WATCH_FROM: float = 3.5
+const WATCHERS: int = 8
 ## Where two may spar.
 const RINGS: Array = [[Vector2(-7, -1.0), Vector2(-7, 1.2)], [Vector2(7.4, -2.2), Vector2(7.4, 0.0)], [Vector2(-2.2, 34.0), Vector2(-2.2, 31.8)]]
 ## Each attendant's task and posts. `hall` puts a post in that hall's own space;
@@ -460,6 +464,62 @@ func _end_bout(ring: int) -> void:
 		if people[id].doing == "spar":
 			people[id].doing = "stroll"
 			people[id].left = _rng.randf_range(0.5, 4.0)
+
+
+# --- A lesson ------------------------------------------------------------------
+
+## Two trade pointers in the first ring, in their places at once, whoever was
+## sparring there before, with all who are free standing round to learn.
+## Returns how many seconds it takes.
+func trade_pointers(pair: Array) -> float:
+	while not _coming.is_empty():
+		_arrive()
+	for ring in _bouts.size():
+		if not _bouts[ring].is_empty() and (ring == 0 or _bouts[ring].sides.any(func(id: String) -> bool: return pair.has(id))):
+			_end_bout(ring)
+	_start_bout(0, pair[0], pair[1])
+	_bouts[0].long = BOUT_BEAT * LESSON_BLOWS
+	for id: String in pair:
+		_put_there(people[id])
+		people[id].dir = people[id].face
+	_gather_round(pair)
+	return 1.4 + BOUT_BEAT * LESSON_BLOWS + 1.5
+
+
+## Those who drill come first, then whoever is out on the grounds, then those
+## who must leave their work. The side towards the plum is left open to see from.
+func _gather_round(pair: Array) -> void:
+	var middle: Vector2 = ring_middle()
+	var free: Array = people.keys().filter(func(id: String) -> bool: return not pair.has(id) and not Catalog.hosts().has(id) and not _view.run.guests.has(id) and float(people[id].left) < HELD and people[id].doing != "spar")
+	var rank: Callable = func(id: String) -> int: return 0 if POSTS.get(id, {"task": ""}).task == "drill" else 1 if people[id].out == NOWHERE else 2
+	free.sort_custom(func(a: String, b: String) -> bool: return rank.call(a) < rank.call(b))
+	# From the middle of the arc outwards, so that a few still stand together.
+	for step in WATCHERS * 2:
+		if free.is_empty():
+			return
+		var turn: float = ceili(step * 0.5) * 0.3 * (1.0 if step % 2 else -1.0)
+		var at: Vector2 = middle + Vector2.LEFT.rotated(turn) * WATCH_FROM
+		if absf(turn) > 1.3 or at.distance_to(_view.master_at) < 1.0 or _view._clear(at).distance_to(at) > 0.05:
+			continue
+		var who: Dictionary = people[free.pop_front()]
+		_send(who, "watch", at, at.direction_to(middle))
+		_put_there(who)
+		who.dir = who.face
+		who.left = HELD * 0.5
+
+
+## The lesson is over or has been cut short: everyone back to their day.
+func end_lesson() -> void:
+	if not _bouts[0].is_empty():
+		_end_bout(0)
+	for id: String in people:
+		if people[id].doing == "watch":
+			people[id].doing = "stroll"
+			people[id].left = _rng.randf_range(0.5, 4.0)
+
+
+static func ring_middle() -> Vector2:
+	return ((RINGS[0][0] as Vector2) + RINGS[0][1]) * 0.5
 
 
 # --- Finding the way ----------------------------------------------------------

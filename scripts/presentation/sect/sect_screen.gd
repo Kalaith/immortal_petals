@@ -22,6 +22,8 @@ const Balance = preload("res://addons/hatchery/core/balance.gd")
 const ALTAR := Vector2(0, -8.2)
 ## Seconds a finished work is looked at.
 const SHOWN: float = 3.6
+## Seconds the rank gained is shown once a lesson is over.
+const TAUGHT: float = 2.6
 const STORES: Array[String] = ["stones", "herbs", "iron", "pills"]
 
 var main: Node
@@ -36,6 +38,10 @@ var _speaker: String = ""
 var _rite: float = -1.0
 var _rite_who: String = ""
 var _rite_turned: bool = false
+
+## Seconds into a lesson in the yard, or -1, and when its blows are over.
+var _lesson: float = -1.0
+var _lesson_over: float = 0.0
 
 ## Seconds left of the look at a work just finished.
 var _shown: float = 0.0
@@ -276,7 +282,9 @@ func use_place(id: String) -> void:
 			page.finished.connect(_show_work)
 			open(page)
 		"yard":
-			open(YardPanel.new(main))
+			var page := YardPanel.new(main)
+			page.taught.connect(_begin_lesson)
+			open(page)
 		"meditation":
 			var page := CultivationPanel.new(main)
 			page.breaking.connect(_begin_rite)
@@ -290,6 +298,53 @@ func use_place(id: String) -> void:
 				shut()
 				play_scene(who + "_joined"))
 			open(page)
+
+
+## The two meet in the ring. Their lesson is already paid for, learned and
+## saved: what follows is only to be seen.
+func _begin_lesson(pair: Array) -> void:
+	shut()
+	_lesson = 0.0
+	view.master_dir = view.master_at.direction_to(view.folk.ring_middle())
+	_lesson_over = view.folk.trade_pointers(pair)
+	_card_title.text = Text.format("yard_gained", {"rank": run.training})
+	_card_note.text = Text.format("yard_gained_note", {"one": Catalog.name_of(pair[0]), "other": Catalog.name_of(pair[1])})
+	_watch_lesson()
+	view._eye = view.gaze.from
+
+
+## From under the plum, coming slowly round.
+func _watch_lesson() -> void:
+	var middle: Vector2 = view.folk.ring_middle()
+	var side: Vector2 = Vector2.RIGHT.rotated(0.5 - _lesson * 0.045) * 4.5
+	view.gaze = {"from": Vector3(middle.x + side.x, 1.9, middle.y + side.y), "at": Vector3(middle.x - 0.4, 1.05, middle.y)}
+
+
+func _run_lesson(delta: float) -> void:
+	var before: float = _lesson
+	_lesson += delta
+	_watch_lesson()
+	if before < _lesson_over and _lesson >= _lesson_over:
+		main.sound.cue("bell", 1.2, -6.0)
+	_card.modulate.a = smoothstep(_lesson_over, _lesson_over + 0.4, _lesson) * (1.0 - smoothstep(_lesson_over + TAUGHT - 0.4, _lesson_over + TAUGHT, _lesson))
+	if _lesson >= _lesson_over + TAUGHT:
+		_end_lesson()
+
+
+## Once to see what was learned, and once more to be done with it.
+func _skip_lesson() -> void:
+	if _lesson < _lesson_over:
+		_lesson = _lesson_over - 0.001
+	else:
+		_end_lesson()
+
+
+func _end_lesson() -> void:
+	_lesson = -1.0
+	_card.modulate.a = 0.0
+	view.gaze = {}
+	view.folk.end_lesson()
+	_refresh()
 
 
 ## Steps back to look at a work on the grounds as it is finished.
@@ -436,14 +491,14 @@ func _run_rite(delta: float) -> void:
 ## Blades and hammers about the grounds, fainter with distance.
 func _hear(key: String, at: Vector2, pitch: float) -> void:
 	var far: float = at.distance_to(view.master_at)
-	if _walking() and far < 20.0:
+	if (_walking() or _lesson >= 0.0) and far < 20.0:
 		main.sound.cue(key, pitch, -9.0 - far * 0.9)
 
 
 # --- Every frame --------------------------------------------------------------
 
 func _walking() -> bool:
-	return panel == null and _speaker.is_empty() and _rite < 0.0
+	return panel == null and _speaker.is_empty() and _rite < 0.0 and _lesson < 0.0
 
 
 func _process(delta: float) -> void:
@@ -460,6 +515,8 @@ func _process(delta: float) -> void:
 		view.pitch = clampf(view.pitch - look.y * rate * 0.6, -0.9, 0.1)
 	elif _rite >= 0.0:
 		_run_rite(delta)
+	elif _lesson >= 0.0:
+		_run_lesson(delta)
 	view.advance(delta, push)
 	_show_prompt()
 	if not main.scripted:
@@ -470,9 +527,11 @@ func _process(delta: float) -> void:
 
 func _show_prompt() -> void:
 	# The wide pages cover the header, and a breakthrough has the screen to itself.
-	_header.visible = _rite < 0.0 and (panel == null or panel is WorkshopPanel)
+	_header.visible = _rite < 0.0 and _lesson < 0.0 and (panel == null or panel is WorkshopPanel)
 	var near: Dictionary = view.within_reach() if _walking() and _shown <= 0.0 else {}
-	_prompt.visible = not near.is_empty()
+	_prompt.visible = not near.is_empty() or _lesson >= 0.0
+	if _lesson >= 0.0:
+		_prompt.text = Text.label("prompt_skip" if _lesson < _lesson_over else "prompt_next")
 	if near.is_empty():
 		return
 	_prompt.text = Text.format("prompt_talk", {"name": Catalog.name_of(near.id)}) if near.kind == "person" else Text.format("prompt_use", {"name": Text.label("place_" + near.id)})
@@ -484,6 +543,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or clicked:
 			get_viewport().set_input_as_handled()
 			_next_line()
+		return
+	if _lesson >= 0.0:
+		if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			_skip_lesson()
 		return
 	if not _walking() or _shown > 0.0:
 		return

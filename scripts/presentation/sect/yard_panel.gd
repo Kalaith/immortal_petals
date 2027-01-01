@@ -4,6 +4,9 @@ extends "res://scripts/presentation/sect/panel.gd"
 ## now and what the next rank makes of them.
 const Training = preload("res://scripts/rules/training.gd")
 
+## A lesson was paid for: the soldiers have their rank, the bout may be shown.
+signal taught(pair: Array)
+
 ## The two chosen, the one chosen longest ago first.
 var pair: Array = []
 
@@ -98,6 +101,5 @@ func _offer() -> void:
 
 func _trade() -> void:
 	if Training.trade(run, pair):
-		main.sound.cue("clash")
 		changed.emit()
-		refresh()
+		taught.emit(pair)

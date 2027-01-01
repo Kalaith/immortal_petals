@@ -33,13 +33,7 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 ## 1. Growth that lasts the whole campaign
 
-The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. When a slice ships, move its part of that section out of "planned". G2–G4 and G7–G9 must leave Chapter One's first-time battles close to what they are; G10–G12 settle the rest. Each save change takes the next free version, whichever milestone gets there first.
-
-### G2 — Watch them trade pointers (20–30 min)
-- **Player improvement:** the chosen two meet in the ring, bow and fight while the outer disciples stand round and learn.
-- **Change:** start the chosen pair's bout through folk.gd (_start_bout) with the camera on it, attendants who are free gathered round, then the rank gained on screen. Skippable. The rank is granted and saved when it is paid for, not when the scene ends.
-- **Depends / systems:** G1; folk.gd, sect_view.gd, sect_screen.gd.
-- **Acceptance / verify:** every pair of recruited disciples works, skipping or leaving loses nothing, both resume their day, a busy ring is taken over cleanly. Add check_pointers_bout; capture a bout with watchers.
+The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. When a slice ships, move its part of that section out of "planned". G3, G4 and G7–G9 must leave Chapter One's first-time battles close to what they are; G10–G12 settle the rest. Each save change takes the next free version, whichever milestone gets there first.
 
 ### G3 — Trained troops look trained (20–30 min)
 - **Player improvement:** the soldiers beside her visibly change from novices to an army over the campaign.
