@@ -160,6 +160,8 @@ func _physics_process(delta: float) -> void:
 		_teach("drummed")
 	elif _after < 0.0 and Challenge.offer(sim) != null:
 		_teach("duel")
+	elif _after < 0.0 and sim.props.any(func(prop: Dictionary) -> bool: return not prop.used and prop.pos.distance_to(sim.hero.pos) < 7.0):
+		_teach("prop")
 
 
 func _process(delta: float) -> void:
@@ -240,6 +242,12 @@ func _react(event: Dictionary) -> void:
 		"patch":
 			sound.cue(event.element, 0.7, -3.0)
 			_teach("patch_" + event.element)
+		"prop":
+			sound.cue("fire", 0.8 if event.what == "jar" else 1.2, 3.0)
+			if event.what == "jar":
+				sound.cue("drum", 0.6, 9.0)
+		"thrown_down":
+			sound.cue("hit" if event.how == "wall" else "wind", 0.6, 3.0)
 		"wave":
 			sound.cue("bell", 0.62, 5.0)
 			_teach("wave")

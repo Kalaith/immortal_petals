@@ -22,6 +22,7 @@ const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Waves = preload("res://scripts/rules/battle/waves.gd")
 const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
+const Props = preload("res://scripts/rules/battle/props.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
 const STEP: float = 1.0 / 60.0
@@ -53,6 +54,8 @@ var patches: Array[Dictionary] = []
 var used: Dictionary = {}
 ## What the strongholds still held do for the enemy (holdings.gd).
 var held: Dictionary = {}
+## Jars and braziers in the camps (props.gd).
+var props: Array[Dictionary] = []
 ## Elements that met on one body this tick (reactions.gd).
 var reacting: Array[Dictionary] = []
 var camps: Array[Dictionary] = []
@@ -120,6 +123,7 @@ func _init(setup: Dictionary) -> void:
 	for index in camps.size():
 		Crowd.garrison(self, index)
 	Holdings.set_out(self)
+	Props.stand(self)
 	Crowd.muster_allies(self, int(setup.allies), start)
 
 
@@ -277,6 +281,7 @@ func tick() -> void:
 		_move_fighter(one)
 	Shots.tick(self)
 	Waves.tick(self)
+	Props.tick(self)
 	Patches.tick(self)
 	Reactions.tick(self)
 	Challenge.tick(self)
@@ -449,6 +454,7 @@ func run_move(one: Fighter, rate: float) -> void:
 		else:
 			_strike(one, hit, reach)
 			Patches.sweep(self, one, hit, reach)
+			Props.sweep(self, one, hit, reach)
 		Patches.leave(self, one, hit)
 	if one.time >= float(one.move.t):
 		one.velocity = Vector2.ZERO
@@ -756,6 +762,7 @@ func result() -> Dictionary:
 func release() -> void:
 	for one in troops:
 		one.target = null
+		one.thrown_by = null
 	for one in fighters:
 		one.quarry = null
 	grid = {}
@@ -764,6 +771,7 @@ func release() -> void:
 	reacting.clear()
 	waves.clear()
 	patches.clear()
+	props.clear()
 	duel = {}
 	for camp in camps:
 		camp.captain = null

@@ -18,6 +18,8 @@ var kind: int = FOOT
 var driven: float = 0.0
 ## Set out from its camp to meet her (holdings.gd).
 var marching: bool = false
+## Whoever last threw it through the air.
+var thrown_by: RefCounted = null
 var hp: float = 20.0
 var state: int = WALK
 var time: float = 0.0

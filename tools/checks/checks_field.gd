@@ -5,6 +5,8 @@ const Sects = preload("res://tools/checks/checks_battle.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
+const Props = preload("res://scripts/rules/battle/props.gd")
+const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Text = preload("res://scripts/core/text.gd")
 
@@ -56,4 +58,56 @@ func check_holdings():
 	_check("they come to meet her", marchers.size() == int(sim.rules.holds.march) and marchers[0].pos.distance_to(sim.hero.pos) < far - 5.0)
 	_check("the rest of a camp that sleeps stays", sim.troops.filter(func(one: Trooper) -> bool: return one.camp == 1 and one.pos.distance_to(one.home) > 1.0).is_empty())
 	sim.release()
+	return verdict()
+
+
+func check_props():
+	for land: Dictionary in Catalog.territories():
+		var sim: RefCounted = _battle(land.id)
+		_check("%s has some" % land.name, sim.props.size() >= 6)
+		for prop: Dictionary in sim.props:
+			_check("%s: a %s stands clear, in a camp" % [land.name, prop.kind], sim.keep_clear(prop.pos, 0.6) == prop.pos and sim.camps.any(func(camp: Dictionary) -> bool: return prop.pos.distance_to(camp.pos) < float(camp.radius)))
+		sim.release()
+	for who: String in ["her", "an officer"]:
+		var sim: RefCounted = _battle("willow_ford")
+		var chief: RefCounted = sim.commander
+		chief.shielded = false
+		chief.awake = true
+		chief.rest = 99.0
+		var jar: Dictionary = sim.props.filter(func(one: Dictionary) -> bool: return one.kind == "jar")[-1]
+		sim.props = [jar] as Array[Dictionary]
+		for index in sim.troops.size():
+			sim.troops[index].pos = jar.pos + Vector2.from_angle(index) * (2.0 if index < 12 else 40.0)
+		sim.hero.pos = jar.pos + Vector2(0, 1.5)
+		sim.hero.dir = Vector2(0, -1)
+		chief.pos = jar.pos + Vector2(0, -2)
+		chief.dir = Vector2(0, 1)
+		chief.hp = 5.0
+		var health: float = sim.hero.hp
+		Props.sweep(sim, sim.hero if who == "her" else chief, {"shape": "circle", "radius": 2.5, "ahead": 0.0}, 1.0)
+		sim.tick()
+		_check("a blow from %s sets it off" % who, jar.used and sim.take_events().any(func(event: Dictionary) -> bool: return event.kind == "prop"))
+		_check("%s: it hurts both sides" % who, sim.hero.hp < health and sim.kos > 5, str([sim.hero.hp, sim.kos]))
+		_check("%s: no officer falls to it" % who, chief.standing() and chief.hp >= 1.0)
+		_check("%s: the ground burns after it" % who, sim.patches.size() == 1)
+		Props.sweep(sim, sim.hero, {"shape": "circle", "radius": 9.0, "ahead": 0.0}, 1.0)
+		sim.tick()
+		_check("%s: only once" % who, sim.take_events().all(func(event: Dictionary) -> bool: return event.kind != "prop"))
+		sim.release()
+	for how: String in ["wall", "river", "open"]:
+		var sim: RefCounted = _battle("willow_ford")
+		var one: Trooper = sim.troops[0]
+		sim.troops = [one] as Array[Trooper]
+		sim.camps[one.camp].awake = true
+		one.hp = 500.0
+		sim.props.clear()
+		var rock: Vector3 = sim.solids[0]
+		var start: Dictionary = {"wall": Vector2(rock.x, rock.y + rock.z + 1.2), "river": Vector2(0, 8), "open": Vector2(0, 30)}
+		one.pos = start[how]
+		sim.hero.pos = Vector2(40, 55)
+		Crowd.wound(sim, one, 1.0, Vector2(0, -11), 3.0, sim.hero)
+		for step in 50:
+			sim.tick()
+		_check("thrown %s" % {"wall": "against a rock is for good", "river": "into the river is for good", "open": "on open ground is not"}[how], (one.state == Trooper.DEAD) == (how != "open"))
+		sim.release()
 	return verdict()

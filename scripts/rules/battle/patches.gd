@@ -2,7 +2,7 @@ extends RefCounted
 ## Burning or frozen ground left where a commander's blows land once he has
 ## borrowed an element. Plain data in the simulation's `patches`: {pos, radius,
 ## element, left, age}. Another element of ours on it sets off a reaction there
-## and clears it.
+## and clears it. Fire from a jar or a brazier (`both`) burns either side.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Reactions = preload("res://scripts/rules/battle/reactions.gd")
 
@@ -68,6 +68,13 @@ static func tick(sim: RefCounted) -> void:
 		patch.age += sim.STEP
 		patch.left -= sim.STEP
 	sim.patches = sim.patches.filter(func(patch: Dictionary) -> bool: return patch.left > 0.0)
+	if sim.ticks % 30 == 0 and sim.duel.is_empty():
+		for patch: Dictionary in sim.patches:
+			if patch.has("both"):
+				for other: RefCounted in sim.soldiers_near(patch.pos, float(patch.radius)):
+					if other.pos.distance_to(patch.pos) < float(patch.radius):
+						other.burn = 1.0
+						other.burn_rate = float(sim.rules.patches.soldier) * sim.level
 	# Twice a second it burns; passing over it in a dodge is neither hurt nor won.
 	if sim.ticks % 30 == 0 and sim.hero.state != "dodge" and under(sim, sim.hero.pos).get("element") == "fire":
 		sim.hurt_hero(sim.hero.max_hp * float(sim.rules.patches.burn) * 0.5, Vector2.ZERO, 0.0)

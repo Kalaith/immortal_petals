@@ -12,6 +12,7 @@ const Warnings = preload("res://scripts/presentation/battle/warnings.gd")
 const Drums = preload("res://scripts/presentation/battle/drums.gd")
 const WaveView = preload("res://scripts/presentation/battle/wave_view.gd")
 const PatchView = preload("res://scripts/presentation/battle/patch_view.gd")
+const PropView = preload("res://scripts/presentation/battle/prop_view.gd")
 const Fx = preload("res://scripts/presentation/battle/fx.gd")
 const RING_TONE := Color("fff0c0")
 const Shake = preload("res://addons/hatchery/fx/shake.gd")
@@ -38,6 +39,7 @@ var _ring_seen: float = 0.0
 var drums := Drums.new()
 var waves := WaveView.new()
 var patches := PatchView.new()
+var props := PropView.new()
 var shake := Shake.new(4)
 ## What sinks when it comes between her and the eye.
 var clear := ClearView.new()
@@ -81,6 +83,8 @@ func _ready() -> void:
 	add_child(drums)
 	add_child(waves)
 	add_child(patches)
+	add_child(props)
+	props.build(sim)
 	camera.fov = 62.0
 	camera.far = 260.0
 	camera.current = true
@@ -101,7 +105,7 @@ func _build_land(theme: String) -> void:
 			continue
 		paths.append(Vector4(last.x, last.y, camp.pos.x, camp.pos.y))
 		last = camp.pos
-	var river := Vector2(6.0, 3.4) if theme == "willow" else Vector2.ZERO
+	var river := Vector2(sim.land.river[0], sim.land.river[1]) if sim.land.has("river") else Vector2.ZERO
 	Scenery.ground(self, theme, rounds, paths, sim.half, river)
 	Scenery.peaks(self, theme, maxf(sim.half.x, sim.half.y))
 	var taken: Array[Vector3] = rounds.duplicate()
@@ -245,6 +249,7 @@ func draw_state(blend: float, delta: float) -> void:
 	drums.show_state(sim, blend, delta)
 	waves.show_state(sim)
 	patches.show_state(sim, fx, delta)
+	props.show_state(sim, delta)
 	_aim_camera(blend, delta)
 	clear.update(sim.hero.prev.lerp(sim.hero.pos, blend), camera.position, delta)
 	# After the camera has moved: only those it sees are drawn.
@@ -449,6 +454,15 @@ func react(event: Dictionary) -> void:
 			fx.ring(event.pos, 2.4, Fx.TONES[sim.hero.element], 0.3)
 		"reaction":
 			_show_reaction(event)
+		"prop":
+			fx.burst(event.pos, event.radius, "fire")
+			fx.ring(event.pos, event.radius * 1.25, Fx.TONES.fire, 0.5)
+			if event.what == "jar":
+				fx.burst(event.pos, event.radius * 0.5, "fire")
+				fx.pillar(event.pos, Fx.TONES.fire, 1.4, 0.7)
+				shake.add(0.5)
+		"thrown_down":
+			fx.burst(event.pos, 1.0, "steam" if event.how == "river" else "none")
 		"wave":
 			shake.add(0.25)
 		"second":

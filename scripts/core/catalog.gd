@@ -325,6 +325,10 @@ static func _check_territories(errors: Array[String]) -> void:
 		for need: String in entry.needs.captured:
 			if not ids.has(need):
 				at.fail("needs unknown territory " + need)
+		for prop: Dictionary in entry.get("props", []):
+			at.at("props").one_of(prop, "kind", ["jar", "brazier"])
+			at.at("props").vec2(prop, "pos")
+		at.optional(entry, "river", "vec2")
 		var names: Array = at.at("strongholds").unique_ids(entry.strongholds)
 		for hold: Dictionary in entry.strongholds:
 			at.integer_between(hold, "troops", 1, 220)

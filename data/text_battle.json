@@ -38,6 +38,8 @@
 		"lifted_guard": "Their captains' guards will break sooner",
 		"lifted_drive": "Their soldiers are slowing",
 		"lifted_captives": "Those held there join you",
+		"prop": "Oil and fire",
+		"prop_note": "Strike a jar or a brazier to set it off. So can they, and the fire spares nobody",
 		"duel_offer": "{key:interact}   Bow to {name}",
 		"duel_offer_pad": "{key:bow}   Bow to {name}",
 		"duel": "A fair fight",

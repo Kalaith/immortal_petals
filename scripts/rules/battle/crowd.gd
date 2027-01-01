@@ -6,6 +6,7 @@ const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Ranks = preload("res://scripts/rules/battle/ranks.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
+const Props = preload("res://scripts/rules/battle/props.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 
 const CELL: float = 1.7
@@ -94,6 +95,7 @@ static func wound(sim: RefCounted, one: Trooper, amount: float, shove: Vector2, 
 		one.time = 0.0
 		one.velocity = shove
 		one.rise = lift
+		one.thrown_by = by
 	elif one.state != Trooper.TUMBLE:
 		one.state = Trooper.WALK
 		one.velocity = shove
@@ -106,6 +108,7 @@ static func _fall(one: Trooper, shove: Vector2, lift: float) -> void:
 	one.velocity = shove
 	one.rise = lift
 	one.target = null
+	one.thrown_by = null
 
 
 # --- The tick -----------------------------------------------------------------
@@ -195,7 +198,10 @@ static func _tumble(sim: RefCounted, one: Trooper, step: float) -> void:
 		one.height = 0.0
 		one.rise = maxf(-one.rise * 0.25, 0.0) if one.rise < -3.0 else 0.0
 		one.velocity = one.velocity.move_toward(Vector2.ZERO, 26.0 * step)
-	one.pos = sim.keep_clear(one.pos + one.velocity * step, 0.4)
+	var wanted: Vector2 = one.pos + one.velocity * step
+	one.pos = sim.keep_clear(wanted, 0.4)
+	if Props.stopped(sim, one, wanted, one.pos):
+		wound(sim, one, 9999.0, Vector2(0.1, 0), 2.0, one.thrown_by)
 
 
 static func _choose(sim: RefCounted, one: Trooper, foes: Array) -> RefCounted:

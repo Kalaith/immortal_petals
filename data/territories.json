@@ -7,6 +7,9 @@
 			"yields": "Trade road: spirit stones",
 			"needs": {"captured": [], "realm": 0},
 			"rewards": {"stones": 130, "herbs": 6, "iron": 4, "qi": 30},
+			"river": [6.0, 3.4], "props": [{"kind": "jar", "pos": [-14.5, 24.9]}, {"kind": "brazier", "pos": [-26.1, 23.3]}, {"kind": "jar", "pos": [27, -0.6]},
+				{"kind": "brazier", "pos": [14.4, -2.4]}, {"kind": "jar", "pos": [-23.5, -17.9]}, {"kind": "jar", "pos": [8.5, -38.8]},
+				{"kind": "jar", "pos": [-4.5, -38.8]}, {"kind": "brazier", "pos": [3.3, -51.1]}],
 			"half": [44, 60], "start": [0, 50],
 			"strongholds": [
 				{"id": "jetty", "holds": "march", "name": "Old Jetty", "pos": [-20, 20], "radius": 11, "troops": 95, "archers": 0, "captain": "ford_captain"},
@@ -22,6 +25,9 @@
 			"yields": "Herb terraces: spirit herbs",
 			"needs": {"captured": ["willow_ford"], "realm": 0},
 			"rewards": {"stones": 120, "herbs": 10, "iron": 6, "qi": 45},
+			"props": [{"kind": "jar", "pos": [-18, 27.4]}, {"kind": "brazier", "pos": [-30.6, 25.6]}, {"kind": "jar", "pos": [28, 13.4]},
+				{"kind": "brazier", "pos": [15.4, 11.6]}, {"kind": "jar", "pos": [-25, -15.5]}, {"kind": "jar", "pos": [21, -40.4]},
+				{"kind": "jar", "pos": [7, -40.4]}, {"kind": "brazier", "pos": [15.4, -53.7]}],
 			"half": [50, 64], "start": [-30, 54],
 			"strongholds": [
 				{"id": "terrace", "holds": "drive", "name": "Herb Terrace", "pos": [-24, 22], "radius": 12, "troops": 115, "archers": 4, "shields": 12, "captain": "bell_acolyte"},
@@ -37,6 +43,10 @@
 			"yields": "The road to heaven",
 			"needs": {"captured": ["willow_ford", "mist_vale"], "realm": 1},
 			"rewards": {"stones": 250, "herbs": 14, "iron": 12, "qi": 120},
+			"props": [{"kind": "jar", "pos": [-22, 31.4]}, {"kind": "brazier", "pos": [-34.6, 29.6]}, {"kind": "jar", "pos": [34, 19.4]},
+				{"kind": "brazier", "pos": [21.4, 17.6]}, {"kind": "jar", "pos": [-9.5, -8.1]}, {"kind": "brazier", "pos": [-23.1, -10.1]},
+				{"kind": "jar", "pos": [36.5, -19.9]}, {"kind": "jar", "pos": [7.5, -48]}, {"kind": "jar", "pos": [-7.5, -48]},
+				{"kind": "brazier", "pos": [1.5, -62.2]}],
 			"half": [52, 72], "start": [0, 62],
 			"strongholds": [
 				{"id": "west_tower", "holds": "sight", "name": "West Watch", "pos": [-28, 26], "radius": 12, "troops": 120, "archers": 5, "drummers": 1, "captain": "gate_guard"},

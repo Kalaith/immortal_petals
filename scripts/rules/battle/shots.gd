@@ -7,6 +7,7 @@ const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Patches = preload("res://scripts/rules/battle/patches.gd")
+const Props = preload("res://scripts/rules/battle/props.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 
 
@@ -86,6 +87,7 @@ static func _lands(sim: RefCounted, shot: Dictionary) -> bool:
 			return true
 	if not shot.arrow:
 		Patches.touch(sim, shot.owner, shot.hit, at)
+		Props.touch(sim, shot.owner, at, float(shot.width) * 0.5)
 	var wide: float = float(shot.width) * 0.5
 	var gained: float = 0.0
 	for other in sim.fighters:

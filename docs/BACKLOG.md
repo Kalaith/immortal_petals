@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Five improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Four improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -9,7 +9,6 @@ When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and del
 What the code and the history show today:
 
 - **A streak is only a number.**
-- **Every camp is the same job:** fell three quarters, beat the captain.
 - **The lands are small.** Each is one open rectangle with four or five camps in sight of each other, over in a minute and a half. There is no road to choose and nothing to come upon.
 - **The end runs out.** Core Formation needs the third land, which is the last, so its doubled strength has nothing to meet. The new lands answer most of this. A held land is the same battle for half the spoils, and its optional camp yields nothing new.
 
@@ -47,18 +46,6 @@ timeout 55 "$GODOT" --path . --headless --audio-driver Dummy --script res://tool
 Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools/<tour>.gd` and looked at. Run `--only=limits` after adding files.
 
 ---
-
-## 9. Which stronghold first is a real question
-
-Camps differ only in size. Each now does something for the enemy until it falls, shown on the map table and by its goal in battle, so the order is a plan and the optional camp is worth the detour.
-
-### 9.2 The ground can be used
-
-- **Player does:** knocks over oil jars and braziers in the camps. Jars burst into fire that hurts both sides, and soldiers thrown against a wall or into the river go down for good.
-- **Change:** a few props for each land in `territories.json`, each with a place, a radius and one use. `_strike` and officers' blows both set them off, so drawing Duan's slam on to a jar is a plan. Thrown soldiers who meet a solid in `_tumble` take the blow. **Balance.**
-- **Depends on:** nothing. The fire can use `patches.gd`.
-- **Done when:** props read as usable at 10 m, stand where the fight passes, and never block a path. They cannot fell an officer alone.
-- **Verify:** `check_props` for the player's blow, an officer's blow, a thrown soldier, and used once. Capture a jar bursting in the Fang Camp.
 
 ## 10. A streak blooms
 
@@ -344,7 +331,7 @@ There is no M4: walls, water and the way round them are F1 and F2.
 One session each, unless it says otherwise. What is always needed, so the entries below need not repeat it:
 
 - A large land, as F1 to F8 have it: roads, clearings, gates, six to eight outposts, bands, and a find in every dead end. The `Change` below says what is different about its ground. Duels (L7, L14) are the exception and stay small.
-- An entry in `territories.json` with `map`, `needs`, `look`, rewards and one treasure in an optional camp. Two new officers and a commander in `officers.json`, each with one move that no other has. The strongholds' `holds`, if 9.1 is in.
+- An entry in `territories.json` with `map`, `needs`, `look`, rewards and one treasure in an optional camp. Two new officers and a commander in `officers.json`, each with one move that no other has. The strongholds' `holds`, `props` in the camps, and a `bow` for each captain.
 - Lines in `text_battle.json`: start, each officer, shield down. After it, a `talk_<id>_<lands held>` for each disciple and for Mei Yun, and a scene at the sect where the story moves. Short and dry, as they are now.
 - **Settled, and still holds:** the whole garrison stands on the field from the start, and the ground is flat. "Stairs" and "cliffs" are walls and scenery.
 - **Done when:** the bot wins it at the realm expected there, most of the time but not always, in four to six minutes, or two to three for duels. Somebody seeing one still picture can say which land it is.
@@ -491,7 +478,7 @@ Two sessions: **L15a** the field, **L15b** the Registrar.
 - **Player sees:** a white hall without end, with a shelf for every land. Four strongholds may be taken in any order, and each is the memory of a chapter: its soldiers, its kind of ground. Banners of the lands she freed come in with her.
 - **L15a:** every land held with its optional camp taken sends a band of its own colours, up to the limit on allies. The strongholds reuse the jobs in small: hold one, break a bell in one, bow in one.
 - **L15b:** Registrar Wuyou, in three parts (`second.gd`): writes names in the air that become blows; strikes a sister from the register, who sits out until the leader reaches her; and at last puts the brush down and fights.
-- **Depends on:** all the jobs. Better with 9.1.
+- **Depends on:** all the jobs.
 - **Done when:** it takes six to seven minutes and can be won with any leader. Nothing in it is new to the player except the Registrar.
 - **Story:** the register is closed, and not burned. Su would not allow it. The last shelf is empty, and has the mountain's name on it. Then the peak, and 12 in the battle list.
 
