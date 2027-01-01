@@ -475,9 +475,9 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 
 - **Player sees:** thunder and a heavy sabre. She is 38, has been gone ten years, and hits once where Lian hits four times. Her blow jumps from one enemy to the next if the first is chilled, burning or caught by the wind, so she is strongest with her sisters.
-- **L7.0a:** `thunder` among `ELEMENTS`, in `_afflict`, `fx.gd` and the sound. Her entry in `disciples.json` with moves, secret art and two daos. The places that list three elements or three disciples need a fourth: 5.2's reactions, `folk.gd`, `dances.gd`, the forge's weapon rest. **Balance.**
+- **L7.0a:** `thunder` among `ELEMENTS`, in `_afflict`, `fx.gd` and the sound. Her entry in `disciples.json` with moves, secret art and two daos. The places that list three elements or three disciples need a fourth: `reactions.gd`, `folk.gd`, `dances.gd`, the forge's weapon rest. **Balance.**
 - **L7.0b:** her look and portrait through `figure.gd`, with a brief in `NAMED_CAST_ART.md`. Her talks, and three more pairs for S2. `hong_hired` shows how a disciple stands as an enemy first.
-- **Depends on:** nothing for a. Better after 5.1.
+- **Depends on:** nothing.
 - **Done when:** she can lead any land and come as a sister, and she is not simply the best. Four fit on every page that shows the disciples.
 - **Verify:** `check_yulan` for the jump and its limit. The spread at the gate beside the other three. Capture her in `capture_figures.gd` and the meditation hall with four.
 
@@ -538,10 +538,10 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 
 Two sessions: **L12a** the job, **L12b** the land.
 
-- **Player does:** the field is cut in two by a wall of tombs, with a fight on each side. She leads one and a sister the other, and she can change places with her at any time (5.3). Left alone, a side holds but does not win.
+- **Player does:** the field is cut in two by a wall of tombs, with a fight on each side. She leads one and a sister the other, and she can change places with her at any time (`calls.gd`). Left alone, a side holds but does not win.
 - **L12a:** a sixth job: two halves, each with its own camps and its own state on the HUD, and sisters who stay on their side. A side pressed too long calls out.
 - **L12b:** moonlight, leaning stones, the banners of every sect that paid. Rival: the Keepers of the Paid. Their leader, Lady Hua, guards the dead honestly.
-- **Depends on:** 5.3, L5.0, F2.
+- **Depends on:** L5.0, F2.
 - **Verify:** `check_two_fronts` for holding, changing over and winning both. Teach the bot to change when called.
 - **Story:** the Court let many through. Here are their sects, all of them empty. Everyone who went up, went up alone.
 
@@ -569,7 +569,7 @@ Two sessions: **L15a** the field, **L15b** the Registrar.
 - **Player sees:** a white hall without end, with a shelf for every land. Four strongholds may be taken in any order, and each is the memory of a chapter: its soldiers, its kind of ground. Banners of the lands she freed come in with her.
 - **L15a:** every land held with its optional camp taken sends a band of its own colours, up to the limit on allies. The strongholds reuse the jobs in small: hold one, break a bell in one, bow in one.
 - **L15b:** Registrar Wuyou, in three parts by 8.1: writes names in the air that become blows; strikes a sister from the register, who sits out until the leader reaches her; and at last puts the brush down and fights.
-- **Depends on:** all the jobs, 8.1. Better with 5.1, 5.2 and 9.1.
+- **Depends on:** all the jobs, 8.1. Better with 9.1.
 - **Done when:** it takes six to seven minutes and can be won with any leader. Nothing in it is new to the player except the Registrar.
 - **Story:** the register is closed, and not burned. Su would not allow it. The last shelf is empty, and has the mountain's name on it. Then the peak, and 12 in the battle list.
 
