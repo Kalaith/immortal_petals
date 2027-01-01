@@ -1,0 +1,164 @@
+extends RefCounted
+## The land around a fight or the sect: sky, sun, mist, painted ground, peaks
+## on the horizon and growing things. Each theme is a palette and a planting.
+const Buildings = preload("res://scripts/presentation/world/buildings.gd")
+const Plants = preload("res://scripts/presentation/world/plants.gd")
+const GROUND: Shader = preload("res://scripts/presentation/shaders/ground.gdshader")
+const SKY: Shader = preload("res://scripts/presentation/shaders/sky.gdshader")
+
+const THEMES: Dictionary = {
+	"willow": {"high": "5f9fd0", "low": "dcebe6", "mist": "cfe3e0", "sun": "fff0cf", "shade": "b6cbe2", "sun_turn": Vector3(-46, 38, 0),
+		"grass_a": "97b768", "grass_b": "7da55e", "earth": "cfb68a", "trees": ["willow", "willow", "plum"], "peaks": "8fa9b3", "petals": "dfeeb0", "grass": 2600},
+	"bamboo": {"high": "7aa9b0", "low": "d8e8d8", "mist": "cfe0d2", "sun": "f4f6d8", "shade": "b4cbc8", "sun_turn": Vector3(-52, -30, 0),
+		"grass_a": "7fa668", "grass_b": "648f61", "earth": "b8a982", "trees": ["bamboo", "bamboo", "bamboo", "pine"], "peaks": "7f9d98", "petals": "b9dc8c", "grass": 2600},
+	"maple": {"high": "d77f58", "low": "f6d9ab", "mist": "efcba3", "sun": "ffdca8", "shade": "c3aec6", "sun_turn": Vector3(-30, 52, 0),
+		"grass_a": "b9a25c", "grass_b": "a28a50", "earth": "c99f74", "trees": ["maple", "maple", "pine"], "peaks": "a9808a", "petals": "ef7a3e", "grass": 1900},
+	"sect": {"high": "6aa5d8", "low": "fbe6e4", "mist": "f2dde0", "sun": "fff0d6", "shade": "bfc7e6", "sun_turn": Vector3(-44, 34, 0),
+		"grass_a": "93b878", "grass_b": "7ba86d", "earth": "d9c6a4", "trees": ["plum", "plum", "pine"], "peaks": "9aa8c4", "petals": "f9b6cd", "grass": 900},
+}
+
+
+static func colour(theme: String, key: String) -> Color:
+	return Color(THEMES[theme][key])
+
+
+## Sky, sun and mist.
+static func light(root: Node3D, theme: String, shadow_reach: float = 48.0) -> DirectionalLight3D:
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = THEMES[theme].sun_turn
+	sun.light_color = colour(theme, "sun")
+	sun.light_energy = 0.66
+	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = shadow_reach
+	sun.shadow_bias = 0.06
+	sun.shadow_opacity = 0.85
+	root.add_child(sun)
+	var air := WorldEnvironment.new()
+	var env := Environment.new()
+	var sky := Sky.new()
+	var paint := ShaderMaterial.new()
+	paint.shader = SKY
+	paint.set_shader_parameter("high", colour(theme, "high"))
+	paint.set_shader_parameter("low", colour(theme, "low"))
+	paint.set_shader_parameter("sun", colour(theme, "sun"))
+	paint.set_shader_parameter("towards", sun.basis.z)
+	sky.sky_material = paint
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = colour(theme, "shade")
+	env.ambient_light_energy = 0.52
+	env.fog_enabled = true
+	env.fog_light_color = colour(theme, "mist")
+	env.fog_density = 0.0075
+	env.fog_sky_affect = 0.0
+	env.fog_sun_scatter = 0.05
+	air.environment = env
+	root.add_child(air)
+	return sun
+
+
+## The painted ground. `camps` are (x, z, radius); `paths` join points.
+static func ground(root: Node3D, theme: String, camps: Array[Vector3], paths: Array[Vector4], river := Vector2.ZERO) -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(520, 520)
+	var paint := ShaderMaterial.new()
+	paint.shader = GROUND
+	for key in ["grass_a", "grass_b", "earth"]:
+		paint.set_shader_parameter(key, colour(theme, key))
+	var rows := PackedVector4Array(paths)
+	rows.resize(10)
+	var rounds := PackedVector3Array(camps)
+	rounds.resize(10)
+	paint.set_shader_parameter("paths", rows)
+	paint.set_shader_parameter("path_count", mini(paths.size(), 10))
+	paint.set_shader_parameter("camps", rounds)
+	paint.set_shader_parameter("camp_count", mini(camps.size(), 10))
+	paint.set_shader_parameter("river", river)
+	var node := MeshInstance3D.new()
+	node.mesh = plane
+	node.material_override = paint
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(node)
+
+
+## Karst peaks standing in the mist beyond the field.
+static func peaks(root: Node3D, theme: String, clear: float, count: int = 22) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(theme)
+	for step in count:
+		var angle: float = TAU * step / count + rng.randf_range(-0.1, 0.1)
+		var far: float = clear + rng.randf_range(18.0, 95.0)
+		var tall: float = rng.randf_range(28.0, 62.0) * (0.7 + (far - clear) * 0.008)
+		var one: MeshInstance3D = Plants.peak(rng, rng.randf_range(9.0, 17.0), tall, colour(theme, "peaks"))
+		one.position = Vector3(sin(angle) * far, -1.0, cos(angle) * far)
+		root.add_child(one)
+
+
+## Trees in a thick belt round the field and grass across it. `taken` are
+## circles (x, z, radius) to keep clear.
+static func grow(root: Node3D, theme: String, half: Vector2, taken: Array[Vector3], belt: int = 110) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(theme) + 1
+	var groves: Dictionary = {}
+	for step in belt:
+		var side: int = step % 4
+		var along: float = rng.randf_range(-1.1, 1.1)
+		var out: float = rng.randf_range(2.5, 15.0)
+		var at := Vector3(along * half.x, 0, half.y + out) if side == 0 else Vector3(along * half.x, 0, -half.y - out) if side == 1 \
+			else Vector3(half.x + out, 0, along * half.y) if side == 2 else Vector3(-half.x - out, 0, along * half.y)
+		if not _clear(at, taken, 2.0):
+			continue
+		var kind: String = THEMES[theme].trees[rng.randi() % THEMES[theme].trees.size()]
+		if not groves.has(kind):
+			groves[kind] = []
+		groves[kind].append(Plants.place(at, rng.randf_range(0.85, 1.45), rng))
+	for kind: String in groves:
+		root.add_child(Plants.plant(kind, groves[kind]))
+	var tufts: Array = []
+	for step in int(THEMES[theme].grass):
+		var at := Vector3(rng.randf_range(-half.x - 8, half.x + 8), 0, rng.randf_range(-half.y - 8, half.y + 8))
+		if _clear(at, taken, -0.5):
+			tufts.append(Plants.place(at, rng.randf_range(0.7, 1.5), rng))
+	root.add_child(Plants.plant("grass", tufts, false))
+
+
+static func _clear(at: Vector3, taken: Array[Vector3], spare: float) -> bool:
+	for spot in taken:
+		if Vector2(at.x - spot.x, at.z - spot.y).length() < spot.z + spare:
+			return false
+	return true
+
+
+## Petals or leaves on the air around `carrier` (the camera, or the sect).
+static func petals(carrier: Node3D, theme: String, reach := Vector3(16, 6, 16), count: int = 90) -> CPUParticles3D:
+	var drift := CPUParticles3D.new()
+	var leaf := QuadMesh.new()
+	leaf.size = Vector2(0.11, 0.07)
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = colour(theme, "petals")
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+	leaf.material = paint
+	drift.mesh = leaf
+	drift.amount = count
+	drift.lifetime = 9.0
+	drift.preprocess = 9.0
+	drift.local_coords = false
+	drift.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	drift.emission_box_extents = reach
+	drift.direction = Vector3(1, -0.4, 0.3)
+	drift.spread = 25.0
+	drift.initial_velocity_min = 0.5
+	drift.initial_velocity_max = 1.5
+	drift.gravity = Vector3(0, -0.12, 0)
+	drift.particle_flag_rotate_y = true
+	drift.angle_min = -180.0
+	drift.angle_max = 180.0
+	drift.angular_velocity_min = -120.0
+	drift.angular_velocity_max = 120.0
+	drift.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	carrier.add_child(drift)
+	return drift

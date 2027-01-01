@@ -1,0 +1,49 @@
+shader_type spatial;
+render_mode cull_back;
+// A soldier of the crowd, many to a draw. UV.x names the part (0 body, 1 left
+// leg, 2 right leg, 3 weapon arm, 4 other arm) and UV.y its joint height.
+// INSTANCE_CUSTOM: x stride in radians, y weapon swing 0..1, z flash, w frost.
+uniform vec3 cloth : source_color = vec3(0.5);
+uniform vec3 trim : source_color = vec3(0.3);
+
+varying vec3 struck;
+
+mat3 pitch(float a) {
+	return mat3(vec3(1.0, 0.0, 0.0), vec3(0.0, cos(a), sin(a)), vec3(0.0, -sin(a), cos(a)));
+}
+
+void vertex() {
+	float part = UV.x * 8.0;
+	float stride = INSTANCE_CUSTOM.x;
+	float swing = INSTANCE_CUSTOM.y;
+	vec3 joint = vec3(0.0, UV.y * 2.0, 0.0);
+	float turn = 0.0;
+	if (part > 0.5 && part < 1.5) turn = sin(stride) * 0.6;
+	else if (part > 1.5 && part < 2.5) turn = -sin(stride) * 0.6;
+	else if (part > 2.5 && part < 3.5) turn = mix(-sin(stride) * 0.25 - 0.5, 0.0, step(0.001, swing)) + (swing < 0.7 ? -2.6 * smoothstep(0.0, 0.5, swing) : mix(-2.6, -0.5, smoothstep(0.7, 0.82, swing))) * step(0.001, swing);
+	else if (part > 3.5) turn = sin(stride) * 0.35 - 0.3;
+	mat3 bend = pitch(turn);
+	VERTEX = bend * (VERTEX - joint) + joint;
+	NORMAL = bend * NORMAL;
+	VERTEX.y += abs(cos(stride)) * 0.05;
+	struck = vec3(INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.w, 0.0);
+}
+
+void fragment() {
+	// Red-only and green-only vertex colours stand for the side's two colours.
+	vec3 base = COLOR.rgb;
+	if (COLOR.r > 0.95 && COLOR.g < 0.05) base = cloth;
+	else if (COLOR.g > 0.95 && COLOR.r < 0.05) base = trim;
+	base = mix(base, vec3(0.55, 0.82, 1.0), struck.y * 0.75);
+	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+	ALBEDO = base;
+	ROUGHNESS = 0.9;
+	SPECULAR = 0.1;
+	EMISSION = vec3(struck.x * 0.9) + vec3(0.9, 0.85, 0.75) * edge * 0.18 + vec3(0.1, 0.2, 0.3) * struck.y;
+}
+
+void light() {
+	float lit = dot(NORMAL, LIGHT) * 0.5 + 0.5;
+	float band = smoothstep(0.42, 0.54, lit);
+	DIFFUSE_LIGHT += band * ATTENUATION * LIGHT_COLOR / PI;
+}

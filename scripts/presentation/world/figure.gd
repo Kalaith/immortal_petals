@@ -1,0 +1,407 @@
+extends Node3D
+## A named person, built in code from a `look` (colours, hair, robe or armour),
+## a weapon and a cultivation realm: disciples, officers and the sect's master.
+## Each bone is one mesh; cloth and hair stream in the shader. The owner places
+## the node and calls one of the `hold_*` / `strike` methods and `advance`
+## every frame.
+##
+## Breaking through shows: at Foundation a gold crown, a drifting shawl and lit
+## trim; at Core Formation a halo and brighter air around her.
+const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
+const Poses = preload("res://scripts/presentation/world/poses.gd")
+const Armoury = preload("res://scripts/presentation/world/armoury.gd")
+const FIGURE_SHADER: Shader = preload("res://scripts/presentation/shaders/figure.gdshader")
+const INK_SHADER: Shader = preload("res://scripts/presentation/shaders/figure_ink.gdshader")
+
+const SKIN := Color("f6d9c6")
+const BONES: Dictionary = {
+	"hips": ["body", Vector3(0, 0.92, 0)], "torso": ["hips", Vector3(0, 0.03, 0)], "head": ["torso", Vector3(0, 0.47, 0.0)],
+	"arm_r": ["torso", Vector3(-0.165, 0.38, 0)], "fore_r": ["arm_r", Vector3(0, -0.25, 0)], "hand_r": ["fore_r", Vector3(0, -0.25, 0)],
+	"arm_l": ["torso", Vector3(0.165, 0.38, 0)], "fore_l": ["arm_l", Vector3(0, -0.25, 0)], "hand_l": ["fore_l", Vector3(0, -0.25, 0)],
+	"leg_r": ["hips", Vector3(-0.085, -0.04, 0)], "shin_r": ["leg_r", Vector3(0, -0.42, 0)],
+	"leg_l": ["hips", Vector3(0.085, -0.04, 0)], "shin_l": ["leg_l", Vector3(0, -0.42, 0)],
+	"skirt": ["hips", Vector3(0, 0.05, 0)],
+}
+
+var weapon: String = "none"
+var look: Dictionary = {}
+var realm: int = 0
+var bones: Dictionary = {}
+var surface: ShaderMaterial
+var halo: Node3D = null
+## The weapon's nodes, put away while she sits.
+var weapons: Array[Node3D] = []
+
+var _turns: Dictionary = {}
+var _wanted: Dictionary = {}
+var _rate: float = 14.0
+var _body: Node3D
+var _lift: float = 0.0
+var _lean := Vector3.ZERO
+var _spin: float = 0.0
+var _seat: float = 0.0
+var _unarmed: bool = false
+var _stride: float = 0.0
+var _clock: float = 0.0
+var _drag := Vector3.ZERO
+var _last := Vector3.INF
+var _flash: float = 0.0
+
+
+func _init(with_look: Dictionary, with_weapon: String = "none", at_realm: int = 0) -> void:
+	look = with_look
+	weapon = with_weapon
+	realm = at_realm
+	surface = ShaderMaterial.new()
+	surface.shader = FIGURE_SHADER
+	surface.set_shader_parameter("rim", Color(look.glow) if realm > 0 else Color("fff0dc"))
+	surface.set_shader_parameter("rim_power", 0.3 + 0.25 * realm)
+	var line := ShaderMaterial.new()
+	line.shader = INK_SHADER
+	surface.next_pass = line
+	_body = Node3D.new()
+	add_child(_body)
+	bones["body"] = _body
+	for bone: String in BONES:
+		var node := Node3D.new()
+		node.position = BONES[bone][1]
+		bones[BONES[bone][0]].add_child(node)
+		bones[bone] = node
+		_turns[bone] = Vector3.ZERO
+	_dress()
+	hold(Poses.idle(weapon))
+	for bone: String in _turns:
+		_turns[bone] = _wanted.get(bone, Vector3.ZERO)
+	_clock = randf() * 10.0
+
+
+# --- Building -----------------------------------------------------------------
+
+func _put(bone: String, parts: PartMesh, inked: bool = true) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = parts.commit()
+	node.material_override = surface
+	if not inked:
+		var plain: ShaderMaterial = surface.duplicate()
+		plain.next_pass = null
+		node.material_override = plain
+	bones[bone].add_child(node)
+	return node
+
+
+func _dress() -> void:
+	var robe := Color(look.robe)
+	var trim := Color(look.trim)
+	var under := Color(look.under)
+	var sash := Color(look.sash)
+	var armoured: bool = look.get("build", "") == "armour"
+	var male: bool = look.has("build")
+	var lit: float = 0.35 * realm
+	_torso(robe, trim, under, sash, armoured, male, lit)
+	_head(male)
+	for side in ["r", "l"]:
+		_arm(side, robe, trim, under, armoured, lit)
+		_leg(side, under)
+	_skirt(robe, trim, under, sash, armoured, lit)
+	Armoury.arm(self, weapon, Color(look.glow), trim, realm)
+	if realm >= 1:
+		_shawl(trim)
+	if realm >= 2:
+		_halo()
+
+
+func _torso(robe: Color, trim: Color, under: Color, sash: Color, armoured: bool, male: bool, lit: float) -> void:
+	var parts := PartMesh.new()
+	var wide: float = 1.14 if male else 1.0
+	parts.tube([Vector3(0, -0.06, 0), Vector3(0, 0.08, 0), Vector3(0, 0.24, 0.012), Vector3(0, 0.36, 0.0), Vector3(0, 0.43, -0.005)],
+		[Vector2(0.135, 0.105) * wide, Vector2(0.115, 0.09) * wide, Vector2(0.142, 0.118) * wide, Vector2(0.155, 0.095) * wide, Vector2(0.07, 0.06)], robe)
+	parts.tube([Vector3(0, 0.40, 0), Vector3(0, 0.52, 0.008)], [Vector2(0.05, 0.048), Vector2(0.043, 0.043)], SKIN)
+	# Crossed collar, left over right.
+	for side: float in [-1.0, 1.0]:
+		parts.tube([Vector3(side * 0.055, 0.455, -0.02), Vector3(side * 0.05, 0.38, 0.088), Vector3(-side * 0.03, 0.22, 0.128), Vector3(-side * 0.07, 0.10, 0.098)],
+			[Vector2(0.02, 0.012), Vector2(0.021, 0.012), Vector2(0.021, 0.012), Vector2(0.018, 0.01)], trim if side > 0 else under, lit * 0.6)
+	# The waist sash, its knot and two long ends.
+	parts.tube([Vector3(0, 0.0, 0), Vector3(0, 0.1, 0)], [Vector2(0.132, 0.106) * wide, Vector2(0.126, 0.102) * wide], sash)
+	parts.ball(Vector3(0.03, 0.05, 0.115), Vector3(0.03, 0.025, 0.02), trim, lit)
+	if armoured:
+		parts.tube([Vector3(0, 0.1, 0.0), Vector3(0, 0.26, 0.012), Vector3(0, 0.38, 0.0)], [Vector2(0.15, 0.125), Vector2(0.18, 0.15), Vector2(0.17, 0.11)], trim)
+		for side: float in [-1.0, 1.0]:
+			for step in 3:
+				parts.ball(Vector3(side * (0.2 + step * 0.025), 0.41 - step * 0.05, 0), Vector3(0.085, 0.04, 0.105), trim if step % 2 == 0 else robe, 0.0, Vector3(0, 0, -side * 0.5))
+		parts.ball(Vector3(0, 0.27, 0.155), Vector3(0.05, 0.05, 0.02), sash)
+	elif realm >= 1:
+		for side: float in [-1.0, 1.0]:
+			parts.ball(Vector3(side * 0.165, 0.405, 0), Vector3(0.07, 0.03, 0.075), trim, lit, Vector3(0, 0, -side * 0.35))
+	_put("torso", parts)
+
+
+func _arm(side: String, robe: Color, trim: Color, under: Color, armoured: bool, lit: float) -> void:
+	var upper := PartMesh.new()
+	upper.ball(Vector3(0, 0.005, 0), Vector3(0.062, 0.058, 0.06), robe)
+	upper.tube([Vector3(0, 0.0, 0), Vector3(0, -0.12, 0), Vector3(0, -0.27, 0)], [0.058, 0.055, 0.05], robe)
+	_put("arm_" + side, upper)
+	var fore := PartMesh.new()
+	fore.ball(Vector3.ZERO, Vector3.ONE * 0.05, robe)
+	if armoured:
+		fore.tube([Vector3.ZERO, Vector3(0, -0.22, 0)], [0.05, 0.043], under)
+		fore.tube([Vector3(0, -0.06, 0), Vector3(0, -0.2, 0)], [0.06, 0.052], trim)
+	else:
+		# A wide sleeve that hangs and streams from the wrist.
+		fore.tube([Vector3(0, 0, 0), Vector3(0, -0.1, -0.01), Vector3(0, -0.235, -0.055)], [Vector2(0.05, 0.05), Vector2(0.055, 0.075), Vector2(0.065, 0.15)], robe, 0.0, 0.32, trim)
+		fore.tube([Vector3(0, -0.228, -0.052), Vector3(0, -0.243, -0.057)], [Vector2(0.069, 0.157), Vector2(0.069, 0.157)], trim, lit)
+		fore.tube([Vector3(0, -0.1, 0), Vector3(0, -0.25, 0)], [0.036, 0.03], under)
+	_put("fore_" + side, fore)
+	var hand := PartMesh.new()
+	hand.ball(Vector3(0, -0.035, 0), Vector3(0.027, 0.045, 0.032), SKIN)
+	hand.ball(Vector3(0, -0.06, 0.018), Vector3(0.022, 0.026, 0.022), SKIN)
+	_put("hand_" + side, hand)
+
+
+func _leg(side: String, under: Color) -> void:
+	var thigh := PartMesh.new()
+	thigh.tube([Vector3(0, 0.02, 0), Vector3(0, -0.2, 0), Vector3(0, -0.43, 0)], [0.078, 0.068, 0.05], under.lerp(Color.WHITE, 0.35))
+	_put("leg_" + side, thigh)
+	var shin := PartMesh.new()
+	shin.tube([Vector3(0, 0.02, 0), Vector3(0, -0.15, -0.008), Vector3(0, -0.40, 0)], [0.05, 0.052, 0.036], Color("f4efe6"))
+	shin.tube([Vector3(0, -0.2, 0), Vector3(0, -0.42, 0)], [0.056, 0.044], under.darkened(0.45))
+	shin.ball(Vector3(0, -0.435, 0.045), Vector3(0.042, 0.035, 0.095), under.darkened(0.45))
+	_put("shin_" + side, shin)
+
+
+func _skirt(robe: Color, trim: Color, under: Color, sash: Color, armoured: bool, lit: float) -> void:
+	var parts := PartMesh.new()
+	if armoured:
+		parts.skirt([Vector3(0.14, 0.04, 0.11), Vector3(0.2, -0.2, 0.18), Vector3(0.25, -0.5, 0.24)], 8, 0.05, robe, under, 0.25)
+		for side: float in [-1.0, 1.0]:
+			for step in 3:
+				parts.block(Vector3(side * (0.17 + step * 0.025), -0.07 - step * 0.11, 0.03), Vector3(0.03, 0.12, 0.2), trim if step % 2 == 0 else sash, 0.0, Vector3(0, 0, side * 0.2))
+	else:
+		parts.skirt([Vector3(0.128, 0.03, 0.1), Vector3(0.165, -0.1, 0.145), Vector3(0.23, -0.42, 0.215), Vector3(0.33, -0.86, 0.32)], 9, 0.07, under.lerp(Color.WHITE, 0.45), under, 0.3)
+		# The outer robe opens over it and sweeps up at the front.
+		parts.skirt([Vector3(0.138, 0.035, 0.11), Vector3(0.185, -0.1, 0.16), Vector3(0.265, -0.4, 0.245), Vector3(0.375, -0.79, 0.37)], 7, 0.09, robe, trim, 0.45, 0.42)
+		if realm >= 1:
+			parts.ring(Vector3(0, -0.02, 0), 0.155, 0.008, trim, lit + 0.3)
+	for side: float in [0.0, 0.055]:
+		parts.tube([Vector3(0.01 + side, -0.005, 0.135), Vector3(0.015 + side, -0.13, 0.31), Vector3(0.02 + side, -0.3, 0.42), Vector3(0.03 + side, -0.5 - side, 0.45)],
+			[Vector2(0.02, 0.006), Vector2(0.024, 0.006), Vector2(0.027, 0.006), Vector2(0.03, 0.005)], sash, 0.0, 0.5, trim)
+	_put("skirt", parts)
+
+
+func _head(male: bool) -> void:
+	var skin := PartMesh.new()
+	var hair := Color(look.hair)
+	skin.ball(Vector3(0, 0.118, 0.006), Vector3(0.094, 0.112, 0.1), SKIN)
+	skin.ball(Vector3(0, 0.062, 0.022), Vector3(0.062, 0.058, 0.068), SKIN)
+	skin.ball(Vector3(0, 0.098, 0.106), Vector3(0.008, 0.013, 0.011), SKIN)
+	var eyes := Color(look.eyes)
+	for side: float in [-1.0, 1.0]:
+		var at := Vector3(side * 0.039, 0.113, 0.091)
+		var turn := Vector3(0, side * 0.36, 0)
+		skin.ball(at, Vector3(0.0225, 0.0195 if not male else 0.012, 0.007), Color("fffaf5"), 0.15, turn)
+		skin.ball(at + Vector3(0, -0.001, 0.0035), Vector3(0.0145, 0.0178 if not male else 0.011, 0.006), eyes, 0.25, turn)
+		skin.ball(at + Vector3(0, -0.001, 0.0062), Vector3(0.006, 0.0085, 0.005), Color("15101c"), 0.0, turn)
+		skin.ball(at + Vector3(0.005, 0.006, 0.0095), Vector3(0.0036, 0.0036, 0.003), Color.WHITE, 1.0)
+		skin.block(at + Vector3(side * 0.002, 0.0175, 0.003), Vector3(0.047, 0.006, 0.008), Color("1a1018"), 0.0, turn + Vector3(0, 0, side * (0.12 if male else -0.07)))
+		skin.block(at + Vector3(side * 0.001, 0.037, 0.001), Vector3(0.034, 0.004 if not male else 0.01, 0.006), hair.lightened(0.12), 0.0, turn + Vector3(0, 0, side * (-0.02 if not male else 0.24)))
+		if not male:
+			skin.ball(Vector3(side * 0.053, 0.082, 0.078), Vector3(0.016, 0.009, 0.005), Color("f2b4a4"), 0.0, Vector3(0, side * 0.6, 0))
+			skin.ball(Vector3(side * 0.098, 0.065, 0.0), Vector3(0.006, 0.02, 0.006), Color(look.trim), 0.3)
+	skin.ball(Vector3(0, 0.061, 0.0895), Vector3(0.0155, 0.0052, 0.005), Color("c9485a") if not male else Color("a8715f"))
+	# A cinnabar mark between the brows.
+	if not male:
+		skin.ball(Vector3(0, 0.153, 0.1005), Vector3(0.0045, 0.009, 0.003), Color(look.glow) if realm > 0 else Color("c9323a"), 0.8 if realm > 0 else 0.2)
+	_hair(skin, hair, male)
+	_put("head", skin)
+
+
+func _hair(parts: PartMesh, hair: Color, male: bool) -> void:
+	var shine: Color = hair.lightened(0.14)
+	var trim := Color(look.trim)
+	var style: String = look.hair_style
+	parts.ball(Vector3(0, 0.142, -0.018), Vector3(0.108, 0.108, 0.108), hair)
+	# Swept bangs, parted off centre, and locks before the ears.
+	for lock: Array in [[-0.062, 0.15, -0.55], [-0.032, 0.172, -0.25], [0.02, 0.172, 0.28], [0.058, 0.155, 0.6]]:
+		parts.ball(Vector3(lock[0], lock[1] + 0.02, 0.08), Vector3(0.033, 0.045, 0.022), hair if lock[2] < 0 else shine, 0.0, Vector3(-0.35, 0, lock[2]))
+	if not male:
+		for side: float in [-1.0, 1.0]:
+			parts.tube([Vector3(side * 0.09, 0.16, 0.05), Vector3(side * 0.1, 0.05, 0.062), Vector3(side * 0.092, -0.12, 0.07), Vector3(side * 0.085, -0.24, 0.08)], [Vector2(0.016, 0.02), Vector2(0.014, 0.018), Vector2(0.011, 0.014), Vector2(0.003, 0.004)], hair, 0.0, 0.3)
+	match style:
+		"long", "crown":
+			parts.tube([Vector3(0, 0.15, -0.07), Vector3(0, 0.0, -0.115), Vector3(0, -0.28, -0.14), Vector3(0, -0.62, -0.16)], [Vector2(0.088, 0.05), Vector2(0.105, 0.045), Vector2(0.1, 0.032), Vector2(0.045, 0.012)], hair, 0.0, 0.75, shine)
+			parts.ball(Vector3(0, 0.25, -0.05), Vector3(0.045, 0.035, 0.045), hair)
+			parts.rod(Vector3(-0.1, 0.24, -0.05), Vector3(0.1, 0.265, -0.05), 0.005, trim, 0.3)
+			parts.ball(Vector3(0.1, 0.265, -0.05), Vector3.ONE * 0.014, trim, 0.4)
+		"ponytail":
+			parts.ball(Vector3(0, 0.235, -0.075), Vector3(0.042, 0.042, 0.042), hair)
+			parts.ring(Vector3(0, 0.245, -0.085), 0.034, 0.011, trim, 0.3, Vector3(-0.8, 0, 0))
+			parts.tube([Vector3(0, 0.26, -0.1), Vector3(0, 0.27, -0.18), Vector3(0, 0.05, -0.25), Vector3(0, -0.34, -0.24)], [Vector2(0.03, 0.03), Vector2(0.056, 0.045), Vector2(0.062, 0.04), Vector2(0.01, 0.008)], hair, 0.0, 0.85, Color("7a2a1c"))
+		"loops":
+			for side: float in [-1.0, 1.0]:
+				parts.ring(Vector3(side * 0.075, 0.262, -0.03), 0.05, 0.016, hair, 0.0, Vector3(PI * 0.5, 0, -side * 0.45))
+				parts.ball(Vector3(side * 0.052, 0.225, -0.01), Vector3.ONE * 0.018, trim, 0.4)
+				parts.tube([Vector3(side * 0.06, 0.21, -0.06), Vector3(side * 0.09, 0.02, -0.09), Vector3(side * 0.095, -0.3, -0.1)], [Vector2(0.007, 0.007), Vector2(0.012, 0.004), Vector2(0.014, 0.003)], trim, 0.15, 0.9)
+			parts.tube([Vector3(0, 0.15, -0.07), Vector3(0, -0.02, -0.11), Vector3(0, -0.3, -0.125), Vector3(0, -0.5, -0.13)], [Vector2(0.085, 0.045), Vector2(0.095, 0.04), Vector2(0.075, 0.028), Vector2(0.02, 0.01)], hair, 0.0, 0.7, shine)
+		"topknot":
+			parts.ball(Vector3(0, 0.265, -0.03), Vector3(0.038, 0.045, 0.038), hair)
+			parts.tube([Vector3(0, 0.235, -0.03), Vector3(0, 0.255, -0.03)], [0.04, 0.04], trim)
+			if look.get("build", "") == "robe":
+				parts.tube([Vector3(0, 0.07, 0.085), Vector3(0, -0.04, 0.1), Vector3(0, -0.16, 0.09)], [Vector2(0.03, 0.018), Vector2(0.03, 0.015), Vector2(0.004, 0.004)], hair, 0.0, 0.25)
+		"hat":
+			var brim := CylinderMesh.new()
+			brim.bottom_radius = 0.36
+			brim.top_radius = 0.02
+			brim.height = 0.17
+			brim.radial_segments = 20
+			parts.add(brim, Transform3D(Basis.IDENTITY, Vector3(0, 0.25, 0)), trim)
+			parts.ring(Vector3(0, 0.166, 0), 0.355, 0.009, trim.darkened(0.3))
+	if style == "crown" or (realm >= 1 and not male):
+		var gold := Color("f0c65a")
+		for step in 5:
+			var angle: float = (step - 2) * 0.42
+			var tall: float = 0.085 - absf(step - 2) * 0.018
+			parts.rod(Vector3(sin(angle) * 0.085, 0.225, cos(angle) * 0.06 - 0.01), Vector3(sin(angle) * 0.105, 0.225 + tall, cos(angle) * 0.07 - 0.015), 0.011, gold, 0.5, 0.002)
+		parts.ball(Vector3(0, 0.243, 0.062), Vector3.ONE * 0.013, Color(look.glow), 1.6)
+
+
+## Silk that hangs in the air behind her: it holds itself up.
+func _shawl(trim: Color) -> void:
+	var parts := PartMesh.new()
+	var silk: Color = trim.lerp(Color(look.glow), 0.5)
+	for side: float in [-1.0, 1.0]:
+		parts.tube([Vector3(0, 0.66, -0.3), Vector3(side * 0.26, 0.56, -0.26), Vector3(side * 0.36, 0.28, -0.1), Vector3(side * 0.33, -0.1, -0.1), Vector3(side * 0.42, -0.55, -0.22)],
+			[Vector2(0.03, 0.005), Vector2(0.045, 0.006), Vector2(0.05, 0.006), Vector2(0.05, 0.006), Vector2(0.03, 0.005)], silk, 0.45, 0.55, Color(look.glow), Vector3(0, 0.3, 1))
+	_put("torso", parts, false).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _halo() -> void:
+	halo = Node3D.new()
+	halo.position = Vector3(0, 0.55, -0.24)
+	bones.torso.add_child(halo)
+	var parts := PartMesh.new()
+	var glow := Color(look.glow)
+	parts.ring(Vector3.ZERO, 0.38, 0.008, glow, 2.2, Vector3(PI * 0.5, 0, 0))
+	parts.ring(Vector3.ZERO, 0.3, 0.004, Color("fff3c9"), 2.2, Vector3(PI * 0.5, 0, 0))
+	for step in 12:
+		var out := Vector3(sin(TAU * step / 12.0), cos(TAU * step / 12.0), 0)
+		parts.rod(out * 0.39, out * (0.5 if step % 3 == 0 else 0.44), 0.012, glow, 2.2, 0.001)
+	var node := MeshInstance3D.new()
+	node.mesh = parts.commit()
+	node.material_override = surface.duplicate()
+	(node.material_override as ShaderMaterial).next_pass = null
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	halo.add_child(node)
+
+
+# --- Holding and moving -------------------------------------------------------
+
+func hold(pose: Dictionary, rate: float = 12.0) -> void:
+	_wanted = pose
+	_rate = rate
+	_lift = 0.0
+	_lean = Vector3.ZERO
+	_spin = 0.0
+	_seat = 0.0
+
+
+## Standing or running at `pace` metres a second.
+func hold_walk(pace: float, delta: float, calm: bool = false) -> void:
+	_unarmed = calm
+	if pace < 0.3:
+		hold(Poses.idle("none" if calm else weapon), 9.0)
+		return
+	_stride += pace * delta * (2.3 if pace > 4.0 else 3.2)
+	var swing: float = sin(_stride)
+	var reach: float = clampf(pace * 8.0, 14.0, 46.0)
+	var pose: Dictionary = (Poses.run(weapon) if pace > 4.0 else Poses.idle("none" if calm else weapon)).duplicate()
+	pose["leg_r"] = Vector3(-swing * reach, 0, 0)
+	pose["leg_l"] = Vector3(swing * reach, 0, 0)
+	pose["shin_r"] = Vector3(maxf(-cos(_stride), 0.0) * reach * 1.3 + 6.0, 0, 0)
+	pose["shin_l"] = Vector3(maxf(cos(_stride), 0.0) * reach * 1.3 + 6.0, 0, 0)
+	pose["torso"] = Vector3(clampf(pace * 2.2, 0.0, 16.0), swing * 5.0, 0)
+	hold(pose, 20.0)
+	_lift = absf(cos(_stride)) * 0.035
+
+
+func hold_sit() -> void:
+	hold(Poses.SIT, 7.0)
+	_seat = 1.0
+
+
+func hold_kneel() -> void:
+	hold(Poses.KNEEL, 7.0)
+	_lift = -0.42
+	_seat = 0.55
+
+
+func hold_down() -> void:
+	hold({"arm_r": Vector3(-20, 0, -50), "arm_l": Vector3(-30, 0, 60), "leg_l": Vector3(-20, 0, 0), "shin_l": Vector3(35, 0, 0)}, 6.0)
+	_lean = Vector3(-86, 0, 0)
+	_lift = -0.78
+
+
+## Gathering an attack; `share` 0..1 of the wait.
+func hold_windup(pose: String, share: float) -> void:
+	hold(Poses.WINDUP[pose], 9.0)
+	_lift = -0.05 * share
+
+
+## An attack `time` seconds in, landing at `lands`, over at `total`.
+func strike(pose: String, time: float, lands: float, total: float, floats: bool = false) -> void:
+	var ready: Dictionary = Poses.WINDUP[pose]
+	var done: Dictionary = Poses.STRIKE[pose]
+	if time < lands * 0.55:
+		hold(ready, 26.0)
+	elif time < maxf(total * 0.72, lands + 0.1):
+		hold(done, 38.0)
+	else:
+		hold(Poses.idle(weapon), 14.0)
+	if pose == "spin":
+		_spin = 360.0 * clampf((time - lands * 0.4) / maxf(total * 0.75 - lands * 0.4, 0.1), 0.0, 1.0)
+		if total > 0.85:
+			_spin *= 2.0
+	if pose == "rise":
+		_lift = sin(clampf(time / total, 0.0, 1.0) * PI) * 0.45
+	if floats:
+		_lift = sin(clampf(time / total, 0.0, 1.0) * PI) * 1.1
+
+
+func flash() -> void:
+	_flash = 1.0
+
+
+func tint(colour: Color) -> void:
+	surface.set_shader_parameter("tint", colour)
+
+
+## Eases every bone towards the pose held and streams the cloth.
+func advance(delta: float) -> void:
+	_clock += delta
+	var ease_by: float = 1.0 - exp(-_rate * delta)
+	for bone: String in _turns:
+		if bone == "skirt":
+			continue
+		_turns[bone] = (_turns[bone] as Vector3).lerp(_wanted.get(bone, Vector3.ZERO), ease_by)
+		var turn: Vector3 = _turns[bone]
+		if bone == "torso":
+			turn.x += sin(_clock * 1.7) * 1.2
+		bones[bone].rotation_degrees = turn
+	_body.position.y = lerpf(_body.position.y, _lift - _seat * 0.68 if _seat == 1.0 else _lift, 1.0 - exp(-16.0 * delta))
+	_body.rotation_degrees = Vector3(lerpf(_body.rotation_degrees.x, _lean.x, 1.0 - exp(-7.0 * delta)), _spin, 0)
+	var folded: Vector3 = Vector3(1.0 + _seat * 0.75, 1.0 - _seat * 0.72, 1.0 + _seat * 0.75)
+	bones.skirt.scale = bones.skirt.scale.lerp(folded, 1.0 - exp(-9.0 * delta))
+	if halo != null:
+		halo.rotation.z += delta * 0.4
+	for node in weapons:
+		node.visible = _seat < 1.0 and not _unarmed
+	for side in ["leg_r", "leg_l"]:
+		bones[side].visible = _seat < 1.0
+	var here: Vector3 = global_position
+	if _last != Vector3.INF and delta > 0.0:
+		var pull: Vector3 = (_last - here) / delta * 0.055
+		_drag = _drag.lerp(pull.limit_length(0.42), 1.0 - exp(-8.0 * delta))
+	_last = here
+	surface.set_shader_parameter("drag", _drag)
+	(surface.next_pass as ShaderMaterial).set_shader_parameter("drag", _drag)
+	if _flash > 0.0:
+		_flash = maxf(_flash - delta * 7.0, 0.0)
+		surface.set_shader_parameter("flash", _flash * 0.7)
