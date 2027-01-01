@@ -109,6 +109,23 @@ func check_gates_can_be_opened():
 	return verdict()
 
 
+## In the Vale an outpost is only ever worth taking, never needed: with every
+## gate shut all that must be taken can be walked to, and so can Su.
+func check_vale_needs_no_outpost():
+	var sim: RefCounted = BattleSim.new(Sects.sect_for("mist_vale", 5).battle_setup("mist_vale", "lian"))
+	var reached: Dictionary = sim.ground.flood(Vector2(sim.land.start[0], sim.land.start[1]))
+	_check("with the gates shut every stronghold can be reached", sim.camps.all(func(camp: Dictionary) -> bool: return camp.kind == "band" or reached.has(Vector2i(camp.pos.round()))))
+	_check("and everything at the end of a side road", sim.finds.size() == 3 and sim.finds.all(func(find: Dictionary) -> bool: return find.blind and reached.has(Vector2i(find.pos.round()))))
+	for id: String in ["archive", "terrace", "belfry"]:
+		if sim.camps[_find(sim, id)].captain != null:
+			sim.camps[_find(sim, id)].captain.enter("down")
+		_fell(sim, _find(sim, id))
+	_check("Su is found at the archive", sim.recruit == "su", str(sim.recruit))
+	_check("the barrier falls with every outpost standing", not sim.commander.shielded and sim.camps.all(func(camp: Dictionary) -> bool: return camp.kind != "outpost" or not camp.taken))
+	sim.release()
+	return verdict()
+
+
 func check_bot_opens_the_gate():
 	var sim: RefCounted = Grounds.battle(Grounds.land_with_posts())
 	var bot := Bot.new(5)

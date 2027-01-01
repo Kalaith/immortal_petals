@@ -35,16 +35,10 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 The goal is a readable country of clearings, roads, loops and gates, not an open rectangle containing extra camps. Preserve the ready-to-play version of each land throughout. Existing strongholds, story, treasures, officer IDs and recruitment remain intact.
 
-### F10b — Make the Vale's side roads worthwhile (20–30 min)
-- **Player improvement:** six small outposts and three rewarding side paths make the Vale feel like territory being reclaimed.
-- **Change:** add outposts/gate shortcuts/bands/finds using existing data contracts. Reach roughly ten meaningful places total, with no optional outpost preventing victory. Gate placement must teach and never trap the player. Keep garrisons in distant sections asleep; avoid adding archers where the route has no cover or approach.
-- **Depends / systems:** none; territories.json, posts.gd, finds.gd, camps.gd, field_map.gd.
-- **Acceptance / verify:** main objective still winnable with no optional captures; every dead end pays once, shortcuts open correctly, Su's rescue still works. Run check_gates_can_be_opened, check_roads_are_lived_in, check_mist_vale_won (separately); capture map and archive route.
-
 ### F10c — Balance and dress the Vale (20–30 min)
 - **Player improvement:** bamboo terraces, belfry and sunken archive read as distinct areas without obscuring combat or causing a long empty walk.
 - **Change:** polish existing scenery placement / archers / camp densities and tune only Vale rewards and troops. Aim at about 750 total enemies and roughly four minutes at the existing intended realm; reduce its fixed qi reward from 75 toward the original 45 only if added KO qi compensates.
-- **Depends / systems:** F10b; balance.json, territories.json, scenery.gd, wilds.gd, capture_frames.gd.
+- **Depends / systems:** none; balance.json, territories.json, scenery.gd, wilds.gd, capture_frames.gd.
 - **Acceptance / verify:** compare three matched seed battles versus pre-change, most won, targeting 180–270 sec; total qi/first breakthrough pace not worse, peak awake troops/frame cost no meaningful regression. check_realm_pace, spread and capture_battle for mist_vale, inspect one route and combat still. Record measured tradeoffs rather than forcing a time target.
 
 ### F11a — Make Crimson Gate a layered fortress (20–30 min)
