@@ -38,6 +38,55 @@ Losing costs nothing but the spoils. A land already held can be fought again for
 | Hong Yanmei | Glaive, fire | Wide and heavy; leaves them burning |
 | Su Qinglan | Fans, wind | From a distance; draws them together, heals as she strikes |
 
+## Growth across the campaign (planned, not built)
+
+Growth was made for three lands and now has to last fifteen. Today a weapon is finished after three temperings, which Chapter One nearly pays for; nothing about a disciple changes between two realms, and most of the campaign lies between Core Formation and Nascent Soul; and our soldiers never improve at all. They have 28 health and strike for 5 in every land, while the enemy's health is multiplied by the land's level: one of ours fells a foot soldier in 6 blows at Willow Ford and in 23 at Cloud Stair.
+
+The rule for all three: **every land held opens one more step of something, and its spoils pay for only some of what is open.** What the sect holds sets the limit, so replaying an early land never runs ahead of the campaign. All numbers below are starting values, to be settled with `battle_spread.gd`.
+
+### Trading pointers trains the troops
+
+Two disciples trade pointers in the training yard while the outer disciples watch and learn. It opens when Hong joins, since it takes two.
+
+- The player picks the pair and pays in stones. Each bout raises the troops' **training** by one rank, at most one rank for each land held and twelve in all. There is no waiting time; a save with many lands may buy several in a row.
+- Each rank gives every soldier of ours 12% more damage and 8% more health, counted from the base. At rank 12 that is 12 damage and 55 health, so a foot soldier takes them 8 to 12 blows in every land after the first two. The numbers on the field do not grow: 44 friends at most, as now.
+- Ranks cost 20, 25, 30, 35, 45, 50, 55, 60, 65, 70, 75 and 80 stones.
+- At ranks 3, 6, 9 and 12 one of the two who trade pointers also teaches her **form**, which the soldiers keep for good. The player chooses whose. This is why the pair matters.
+- The bout gives the two disciples nothing themselves. If ascension leaves only one disciple, an attendant takes the other side.
+
+| Teacher | Form | What the soldiers do |
+| --- | --- | --- |
+| Lian | Still Water | One in four carries a shield and takes half the harm from in front |
+| Hong | Ember Charge | The first blow after a run strikes twice as hard and throws its target back |
+| Su | Rising Wind | One in five carries a bow instead of a sword |
+| Yulan | Following Thunder | Blows on anyone chilled, burning or windblown do half as much again |
+
+Training shows: sashes and armour change every three ranks, and so do the outer disciples who watch in the yard. Soldiers remain support. They hold a line and finish the wounded; they never take a stronghold without her.
+
+### Longer tempering
+
+Nine temperings in three grades instead of three in one. The first three keep their price and their 12%, so no old save loses anything.
+
+| Grade | Steps | Lands held | Iron | Stones | Each adds |
+| --- | --- | --- | --- | --- | --- |
+| Mortal steel | 1, 2, 3 | none | 3, 5, 8 | 20, 35, 50 | 12% |
+| Spirit steel | 4, 5, 6 | 4, 5, 7 | 6, 7, 8 | 60, 70, 80 | 5% |
+| Immortal steel | 7, 8, 9 | 9, 11, 13 | 10, 11, 12 | 100, 115, 130 | 5% |
+
+A finished weapon strikes at 1.66 of its base, where it is 1.36 now. The choice of an edge stays at the third tempering. Each grade changes the look of the weapon.
+
+### Stages within a realm
+
+Each realm has an early, a middle and a late stage. She enters the middle with a third of the qi the next realm asks for, and the late with two thirds. Each stage gives a fifth of the difference in health and power to the next realm, so a breakthrough is still the larger step. It happens by itself, costs nothing and is read from her qi, so nothing new is saved. Nascent Soul has no realm after it: its stages come at 1500 and 3000 qi and give 4% each.
+
+The prices of the realms stay as they are. Their pace is checked through fifteen lands (`check_realm_pace`) and the stages fill the gaps between them.
+
+### What it does to the balance
+
+- **Stores.** Summed over the thirteen lands that exist, first wins only and without what is found on the roads, this pays for every hall and every work, all twelve ranks, nine temperings for the leader, six for Hong and Su and two for Yulan. Iron is what runs short until the end. The rest is what going back to held lands is for.
+- **Strength.** At the end a leader is about a third stronger than today, and the lands from Chapter Three on are already on the easy side. The land levels of Chapters Two to Four therefore rise with it, chapter by chapter. Chapter One stays as it is.
+- **No trap.** Each land must still be winnable by a sect that spent nothing on training, with the temperings of the chapter before.
+
 ## The grounds
 
 Six works are bought with spirit stones at the plans by the gate (`works` in `data/balance.json`). They change nothing but the look of the sect, and each is shown the moment it is done. The pond's bridge can be crossed, and the master can sit at the tea table in its pavilion.

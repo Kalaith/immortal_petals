@@ -31,14 +31,90 @@ $godot = 'C:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe'
 
 Use the exact check name or a narrow filter. Run long battles one at a time with a 60-second per-process limit (spread stops after 45 seconds); record actual seeds played, wins, time, remaining health and peak awake troops. For visuals use the appropriate existing capture or a short new targeted tour at 1920x1080, inspect the resulting screenshot. Use capture_frames.gd with matching land, seed, leader and --still for real frame comparisons, never FPS measured after skip(). Do not run all tours for a single feature.
 
+## 1. Growth that lasts the whole campaign
+
+The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. When a slice ships, move its part of that section out of "planned". G1–G4 and G7–G9 must leave Chapter One's first-time battles close to what they are; G10–G12 settle the rest. Each save change takes the next free version, whichever milestone gets there first.
+
+### G1 — Pointers in the yard train the troops (20–30 min)
+- **Player improvement:** after Hong joins, choose two disciples to trade pointers; the sect's soldiers strike harder and last longer in the next battle.
+- **Change:** add `training` (rank) to Run with migration, snapshot and problems; `training` in balance.json (costs, damage and health per rank, most). Block reasons "pair", "land", "cost", "done", as in work_block. Pass the rank through battle_setup; apply it in Crowd._enlist for our team and to ally_damage in Crowd._land. Yard access point by the sparring ring, with a plain panel: pair, price, rank, what the next one gives. Reinforcements from camps, outposts and travellers are trained too; attendants who help at Foot of the Mountain are not changed.
+- **Depends / systems:** none; run.gd, save_game.gd, balance.json, crowd.gd, sect_screen.gd, new panel, text_sect.json.
+- **Acceptance / verify:** rank never passes lands held or twelve, pays once, survives a round trip, old saves begin at 0; rank 0 plays exactly as before on the same seed. Add check_training and a v5 save fixture; one matched spread of mist_vale at rank 0 and 1; capture the panel.
+
+### G2 — Watch them trade pointers (20–30 min)
+- **Player improvement:** the chosen two meet in the ring, bow and fight while the outer disciples stand round and learn.
+- **Change:** start the chosen pair's bout through folk.gd (_start_bout) with the camera on it, attendants who are free gathered round, then the rank gained on screen. Skippable. The rank is granted and saved when it is paid for, not when the scene ends.
+- **Depends / systems:** G1; folk.gd, sect_view.gd, sect_screen.gd.
+- **Acceptance / verify:** every pair of recruited disciples works, skipping or leaving loses nothing, both resume their day, a busy ring is taken over cleanly. Add check_pointers_bout; capture a bout with watchers.
+
+### G3 — Trained troops look trained (20–30 min)
+- **Player improvement:** the soldiers beside her visibly change from novices to an army over the campaign.
+- **Change:** four looks for our soldiers by rank (0, 3, 6, 9) from existing parts, sash and trim colours; the same in the yard. Show the rank on the map table beside the number who set out. No new rig, no more draw groups than now; our side stays blue and distinct by moonlight.
+- **Depends / systems:** G1; crowd_view.gd, folk.gd, map_panel.gd.
+- **Acceptance / verify:** the four looks can be told apart from the battle camera and from every land's enemy. Extend check_looks; capture all four; compare one held frame with capture_frames.gd.
+
+### G4 — Still Water and Ember Charge: the first two forms (20–30 min)
+- **Player improvement:** at ranks 3, 6, 9 and 12 choose which of the two teaches her form; Lian's gives shields, Hong's a charge.
+- **Change:** `forms` list in Run with migration; choice in the yard panel; form numbers in balance.json. Shields: one in four, half harm from in front (our own rule, since Ranks.wards only answers her light blows). Charge: first blow after a run, once per target sought. A pair with nothing left to teach says so and the rank is still gained; an untaught form can be taken later at no price.
+- **Depends / systems:** G1; run.gd, save_game.gd, crowd.gd, ranks.gd, crowd_view.gd, panel.
+- **Acceptance / verify:** each form does only what it says in a small fixture, none is learned twice, saves that passed rank 3 before this shipped are offered their choice. Add check_forms; one spread of crimson_gate with each form.
+
+### G5 — Rising Wind: soldiers with bows (20–30 min)
+- **Player improvement:** Su teaches some of the soldiers to shoot, so friends help from behind the line.
+- **Change:** one in five of our soldiers carries a bow through the existing archer kind; their damage follows training, not the land's level. They keep to the leader as the others do and do not shoot villagers, watchers of a duel or anyone asleep.
+- **Depends / systems:** G4; crowd.gd, shots.gd, crowd_view.gd.
+- **Acceptance / verify:** arrows of ours cannot be mistaken for the enemy's, never harm her, never wake a camp; duels, bells and the cut field still work. Extend check_forms; run check_bells and check_challenge separately; capture.
+
+### G6 — Following Thunder: soldiers who answer her elements (20–30 min)
+- **Player improvement:** Yulan teaches the soldiers to strike whoever a technique has marked.
+- **Change:** half as much damage again on the chilled, burning or windblown; a small spark when it happens. It uses up no element and sets off no reaction.
+- **Depends / systems:** G4; crowd.gd, reactions.gd, fx.gd.
+- **Acceptance / verify:** the bonus only on a marked target, no leap or reaction caused by a soldier, effects stay bounded in a full crowd. Extend check_forms; one spread of drowned_library.
+
+### G7 — Stages within a realm (20–30 min)
+- **Player improvement:** she grows after nearly every land, not only at a breakthrough.
+- **Change:** derive early, middle and late from qi in Run (nothing saved); stats moves a fifth of the way to the next realm per stage; balance.json gives the last realm its own thresholds and gains. Name the stage in the cultivation panel and announce a new one on the gains page.
+- **Depends / systems:** none; run.gd, balance.json, cultivation_panel.gd, gains_panel.gd.
+- **Acceptance / verify:** a breakthrough never makes her weaker, whatever qi is left; a realm the campaign cannot reach is never named; needs.realm and Heaven's Step still ask for the realm alone. Add check_stages; check_realm_pace unchanged; capture both pages.
+
+### G8 — Spirit steel: temperings four to six (20–30 min)
+- **Player improvement:** the forge has something worth saving for through Chapter Two.
+- **Change:** temper.max 6, power per step as a list, `captured` per step; a reason at the forge when land is what is missing. The forge text no longer promises 12% each time. The tally and the weapon's glow must read at the higher steps.
+- **Depends / systems:** none; balance.json, run.gd, workshop_panel.gd, text_sect.json.
+- **Acceptance / verify:** the first three steps keep price and strength, old saves with three are offered the fourth once four lands are held. Add check_temper_grades; capture the forge with four disciples at different steps.
+
+### G9 — Immortal steel: temperings seven to nine (20–30 min)
+- **Player improvement:** a last grade for Chapters Three and Four, and weapons that look their grade in hand.
+- **Change:** temper.max 9; three weapon looks by grade (trim and restrained glow on the existing models), in the forge, the sect and battle. Write the sums of GAME_DESIGN.md as a check that plays the stores through the lands.
+- **Depends / systems:** G1, G8; balance.json, armoury.gd, figure/weapon presentation, workshop_panel.gd, checks_chapters.gd.
+- **Acceptance / verify:** add check_growth_pace: with first wins only, the leader reaches step 9 by the thirteenth land, two sisters step 6, training rank 12, and no land pays for everything it opens. Capture the four weapons at each grade.
+
+### G10 — Settle Chapters One and Two (20–30 min)
+- **Player improvement:** Chapter Two stays a challenge for a sect that grows, and fair for one that does not.
+- **Change:** first let the checks' sect_for and battle_spread equip a sect as the stores would allow at that land (training, tempering, stage), with a switch for an untrained one. Measure, then raise `level` or named officers in Lantern Market, Nine Bend, Salt Flats and Snow Crane. Chapter One's numbers change only if training spoils its order.
+- **Depends / systems:** G1, G4, G5, G7, G8; territories.json, officers.json, checks_battle.gd, battle_spread.gd.
+- **Acceptance / verify:** same seeds before and after, each leader: the bot wins most battles, usually ends under three quarters of her health, and still wins more than half untrained. Crimson Gate stays harder than the Vale. Record results in GAME_DESIGN.md. If one sitting does not cover every land, finish one and record the rest here.
+
+### G11 — Settle Chapter Three (20–30 min)
+- **Player improvement:** the easy lands of the third chapter ask something of a grown sect.
+- **Change:** as G10, for Drowned Library, Ember Quarry, Lotus Marsh and Foot of the Mountain. Follow what the design already says: Meng before the guards in the marsh, the companies' numbers before the captains at the foot, and watch the frame there.
+- **Depends / systems:** G6, G9, G10; territories.json, officers.json.
+- **Acceptance / verify:** as G10; trained soldiers alone must not hold the road at the foot.
+
+### G12 — Settle Chapter Four (20–30 min)
+- **Player improvement:** the last lands are the hardest, for every leader.
+- **Change:** as G10, for Moonlit Tombs and Cloud Stair, minding Su, who has it hardest on the stair. Check what stages and grades do to Heaven's Step. Name the level Mirror Lake and the Registry should start from, and correct L14a and L15a.
+- **Depends / systems:** G11; territories.json, officers.json, trial_spread.gd.
+- **Acceptance / verify:** as G10; at the tombs the side left alone still falls in the end, however well trained. Trial checks still pass.
+
 ## 2. Complete the campaign
 
 Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all thirteen current territories playable.
 
 ### S3a — A playable spar in the training yard (20–30 min)
 - **Player improvement:** practise Lian against Hong without risking spoils or travelling to a real battlefield.
-- **Change:** add a practice-only setup from an interaction with Hong once recruited. Reuse BattleScreen, challenge/ladder and existing Hong move data; small yard, no soldiers, guard break ends spar, exit returns to the same sect. Isolate practice from normal Run.finish_battle, rewards, counters and save writes, including seed consumption.
-- **Depends / systems:** none; sect_screen.gd, main.gd, battle_sim.gd, challenge.gd, Fighter, officers.json / disciples.json.
+- **Change:** add a practice-only setup from the training yard (G1) once Hong is recruited. Practice is free and teaches the troops nothing; only a paid lesson does. Reuse BattleScreen, challenge/ladder and existing Hong move data; small yard, no soldiers, guard break ends spar, exit returns to the same sect. Isolate practice from normal Run.finish_battle, rewards, counters and save writes, including seed consumption.
+- **Depends / systems:** G1; sect_screen.gd, main.gd, battle_sim.gd, challenge.gd, Fighter, officers.json / disciples.json.
 - **Acceptance / verify:** enter, break guard or leave, return to the sect; winning/losing/exiting leaves run.snapshot() identical, even RNG. Add check_spar_isolated; capture one bout and return. Keep normal land entry unchanged.
 
 ### S3b — Choose which disciples spar (20–30 min)
@@ -46,6 +122,12 @@ Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten 
 - **Change:** extend the practice picker and shared opponent adapter to all four disciples' existing weapons/moves/elements (use stats from Run.stats and map attack shapes into officer moves; no new model). Distinct rosters, no guests or ascended disciples. Spirit refills in practice only.
 - **Depends / systems:** S3a; disciples.json, run.gd, fighter.gd, duelists.gd, sect picker, battle_screen.gd.
 - **Acceptance / verify:** all available ordered pairs can start and finish; opponent has recognizable attacks, chosen dao matters, controls work with pad, no new permanent event or reward. Add check_spar_pairs with short fixtures rather than playing all full matches. Capture Su versus Yulan.
+
+### S3c — Trade the pointers yourself (20–30 min)
+- **Player improvement:** play one side of a lesson instead of watching it.
+- **Change:** when a lesson is paid for in the yard, offer to step into the ring as either of the two. Uses the S3b bout in place of the G2 scene.
+- **Depends / systems:** G2, S3b; yard panel, sect_screen.gd, main.gd.
+- **Acceptance / verify:** the rank is the same whether she wins, loses or leaves, and is granted once; the bout itself changes nothing else in run.snapshot(). Extend check_spar_isolated; capture the offer.
 
 ### L14a — Mirror Lake: first reflection trial (20–30 min)
 - **Player improvement:** a new optional-order Chapter Four land where she duels her reflection on still water.
@@ -73,7 +155,7 @@ Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten 
 
 ### L15b — Bring home the help we earned (20–30 min)
 - **Player improvement:** previously liberated lands send visible coloured reinforcement bands to the Registry, giving optional stronghold treasure rescues lasting meaning.
-- **Change:** build bounded reinforcement selection from captured land and its earned optional treasure/gift, sorted deterministically from run setup. Reuse friendly troops and existing colours, cap within current friendly count rather than scaling unbounded; no surprise requirement to revisit every land. A minimal-recruit route still receives a playable army.
+- **Change:** build bounded reinforcement selection from captured land and its earned optional treasure/gift, sorted deterministically from run setup. Reuse friendly troops and existing colours, cap within current friendly count rather than scaling unbounded, and give them the sect's own training; no surprise requirement to revisit every land. A minimal-recruit route still receives a playable army.
 - **Depends / systems:** L15a; run.gd battle_setup, layout.gd, battle_sim.gd, crowd_view.gd, land look data.
 - **Acceptance / verify:** fixture with more optional objectives yields visually distinct allied banners/reinforcement mix, capped and deterministic; no extra permanent reward, no ally spawning through walls. Add check_registry_reinforcements; inspect before/after captures and one spread with minimal army.
 
@@ -115,7 +197,7 @@ Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten 
 
 ## 3. Give the sanctuary more reasons to visit
 
-Do not change cosmetic grounds into mandatory power upgrades or add busywork. Existing halls and tea house are the access points.
+Do not change cosmetic grounds into mandatory power upgrades or add busywork. Existing halls, the training yard and tea house are the access points.
 
 ### S1a — Camera clearance at the sanctuary halls (20–30 min)
 - **Player improvement:** master stays visible when walking close to a hall or its roof.
@@ -171,25 +253,25 @@ Do not change cosmetic grounds into mandatory power upgrades or add busywork. Ex
 - **Depends / systems:** S4a; balance.json, run.gd, map/workshop panels, battle setup and Fighter stats.
 - **Acceptance / verify:** each variant affects exactly its described property, withdrawal/selection logic correct, no stacking or unintended effect on sisters, no flask baseline identical. Add check_flasks, test Unhealed, start/defeat/win paths; compare one matched no-flask spread and capture UI.
 
-### S5a — Two final tempering paths for Lian (20–30 min)
+### S5a — Two edges for Lian at the third tempering (20–30 min)
 - **Player improvement:** the third tempering offers either extended sword reach or guard-breaking emphasis.
-- **Change:** add an optional edge field to roster with save migration, Lian edge data, choice at final temper in workshop_panel. Distinguish reach and guard effects through existing attack/poise code (don't increase all damage). Offer a free choice to old fully tempered Lian; reforging costs iron. Earlier tempering unchanged.
+- **Change:** add an optional edge field to roster with save migration, Lian edge data, choice at the third temper in workshop_panel (later grades, G8 and G9, keep the edge and add no second choice). Distinguish reach and guard effects through existing attack/poise code (don't increase all damage). Offer a free choice to a Lian already tempered three times or more; reforging costs iron. Earlier tempering unchanged.
 - **Depends / systems:** none; run.stats/temper, save_game.gd, disciples.json, balance.json, workshop_panel.gd, relevant battle move/poise logic.
 - **Acceptance / verify:** choices behave differently in matched reach/broken-guard tests, mutually exclusive, old three-temper save not charged, reforge charges once; no change to other weapons. Add check_lian_edges and migration test; one spread per edge, capture forge choice.
 
-### S5b — Hong's final tempering paths (20–30 min)
+### S5b — Hong's edges (20–30 min)
 - **Player improvement:** choose whether Hong's glaive strikes more bodies or throws them farther.
 - **Change:** extend edge data/modifiers into the bounded existing crowd/knockback logic, show both options in the forge.
 - **Depends / systems:** S5a; disciples.json, battle_sim.gd, crowd.gd, workshop_panel.gd.
 - **Acceptance / verify:** same crowd fixture shows distinct body-count and push effects, no change to other disciples, no double purchase or old-save fee. Extend check_edges for Hong; capture choice and matched spread.
 
-### S5b2 — Su's final tempering paths (20–30 min)
+### S5b2 — Su's edges (20–30 min)
 - **Player improvement:** choose between returning fan hits and pulling enemies closer together.
 - **Change:** extend edge data and existing projectile/crowd movement logic, preventing additional hit loops. Show both options in the forge.
 - **Depends / systems:** S5b; disciples.json, shots.gd, crowd.gd, workshop_panel.gd.
 - **Acceptance / verify:** each option changes its advertised behavior, at most one returning hit per intended target, bounded movement; no change to other disciples or old-save price. Extend check_edges for Su; capture choice and matched spread.
 
-### S5c — Yulan's final tempering paths and visible weapon cues (20–30 min)
+### S5c — Yulan's edges and visible weapon cues (20–30 min)
 - **Player improvement:** choose thunder that jumps farther or a sabre that controls crowds; everyone can recognise their current temper visually.
 - **Change:** extend edge data to Yulan (leap radius vs bounded crowd control). Reuse materials or simple glow/trim on four weapons, no re-rigging. Show the chosen edge in forge and battle, check refit when switching disciples.
 - **Depends / systems:** S5b2; disciples.json, reactions.gd, figure/weapon presentation, workshop_panel.gd.
