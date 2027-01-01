@@ -55,6 +55,16 @@
 			["su", "Somebody bought it, and had it delivered. There is a page for who. It has been cut out, very neatly."],
 			["lian", "Cut out when?"],
 			["su", "The edge is still white. This week. Madam Jin says it left with a rider in a red cloak, for the Nine Bend Gorge."]]},
+		{"id": "after_nine_bend", "lines": [
+			["hong", "He talked from the last bend to our gate. I've learned the price of oats in six towns."],
+			["su", "He kept the page flat, at least. Here. The guild's hand, the sum, the month."],
+			["lian", "And the name?"],
+			["su", "There is no name. There is a seal. A pair of scales, and nothing in either pan."],
+			["master", "Pin it up by the door. I want everyone to know it when they see it."]]},
+		{"id": "talk_lian_5", "lines": [["lian", "I raced two of the outer disciples up the stairs this morning. I let them win. Don't tell Hong."], ["lian", "Duan was paid, Master. Somebody is always being paid, or being sent. I'd like to meet whoever does the sending."]]},
+		{"id": "talk_hong_5", "lines": [["hong", "We're past the ford, past the gate, and I still get asked if I'm the cook."], ["hong", "I said yes, once. They've stopped asking."]]},
+		{"id": "talk_su_5", "lines": [["su", "I have been thinking about the bell in the vale. There was a pair of scales cut on the underside, where nobody would look."], ["su", "I took it for the maker's mark. I am less sure of that every week."]]},
+		{"id": "talk_mei_5", "lines": [["mei", "People have started paying with news. I've had to write up a board: two rumours, one cup."], ["mei", "The one they all bring is that somebody has been asking what your mountain is worth. Not to buy. To weigh, they said."]]},
 		{"id": "ending_two", "lines": [
 			["lian", "There are four cups on the table, Master. I put out the fourth without thinking."],
 			["hong", "Ten years of road, and it goes in a circle. Typical."],

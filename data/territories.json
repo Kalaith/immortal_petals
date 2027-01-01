@@ -136,6 +136,56 @@
 				{"id": "auction", "holds": "captives", "name": "Auction Yard", "pos": [-52, -70], "radius": 9, "troops": 70, "archers": 4, "optional": true, "treasure": "jade_abacus"}
 			],
 			"commander": {"officer": "madam_jin", "pos": [0, -74], "name": "The Counting House", "radius": 13, "troops": 120, "archers": 5, "shields": 10}
+		},
+		{
+			"id": "nine_bend", "chapter": "two", "name": "Nine Bend Gorge", "rival": "Swift Hoof Riders", "map": [0.62, 0.74], "theme": "gorge", "look": {"cloth": "b23a2e", "trim": "f0d9a4", "roof": "8a5a3c", "storeys": 1}, "level": 3.1,
+			"job": "pursuit", "shut": "cliff",
+			"blurb": "One road, folded nine times between cliffs. Whoever rides it can always see where they will be in a minute.",
+			"yields": "Fast horses, and news before anyone else has it",
+			"needs": {"captured": ["lantern_market"], "realm": 1},
+			"rewards": {"stones": 200, "herbs": 14, "iron": 16, "qi": 165},
+			"half": [66, 106], "start": [-44, 94],
+			"roads": [
+				{"width": 13, "points": [[-44, 94], [0, 97], [46, 92]]},
+				{"width": 13, "points": [[46, 92], [50, 78], [46, 62]]},
+				{"width": 13, "points": [[46, 62], [6, 66], [-46, 60]]},
+				{"width": 13, "points": [[-46, 60], [-51, 46], [-46, 30]]},
+				{"width": 13, "points": [[-46, 30], [-4, 34], [46, 30]]},
+				{"width": 13, "points": [[46, 30], [51, 14], [46, -2]]},
+				{"width": 13, "points": [[46, -2], [8, 2], [-46, -4]]},
+				{"width": 13, "points": [[-46, -4], [-51, -20], [-46, -36]]},
+				{"width": 13, "points": [[-46, -36], [-2, -31], [46, -36]]},
+				{"width": 13, "points": [[46, -36], [52, -54], [42, -72], [16, -84]]},
+				{"width": 12, "points": [[-46, -36], [-52, -54], [-44, -72]]},
+				{"width": 12, "points": [[-44, -72], [-20, -80], [16, -84]]},
+				{"width": 12, "points": [[-8, 65], [-10, 48], [-8, 33]]},
+				{"width": 12, "points": [[10, 33], [14, 17], [10, 2]]},
+				{"width": 12, "points": [[-14, -1], [-10, -16], [-14, -33]]},
+				{"width": 12, "points": [[-46, 30], [-60, 16]]},
+				{"width": 12, "points": [[46, -2], [60, -14]]},
+				{"width": 12, "points": [[46, 62], [60, 48]]}
+			],
+			"outposts": [
+				{"id": "milestone", "name": "First Milestone", "pos": [4, 97], "radius": 6, "troops": 26, "gives": "healing"},
+				{"id": "farrier", "name": "Farrier's Bend", "pos": [14, 65], "radius": 6, "troops": 28, "archers": 2, "gives": "gate"},
+				{"id": "echo", "name": "Echo Post", "pos": [-46, 31], "radius": 7, "troops": 30, "archers": 3, "gives": "gate"},
+				{"id": "hay", "name": "Hay Loft", "pos": [28, 31], "radius": 6, "troops": 28, "gives": "allies"},
+				{"id": "signal", "name": "Signal Ledge", "pos": [18, 1], "radius": 6, "troops": 28, "archers": 3, "gives": "gate"},
+				{"id": "spring", "name": "Dripping Rock", "pos": [6, -32], "radius": 6, "troops": 28, "gives": "allies"}
+			],
+			"gates": [{"at": [-10, 48], "opens": "farrier"}, {"at": [14, 17], "opens": "echo"}, {"at": [-10, -16], "opens": "signal"}, {"at": [-20, -80], "opens": "stable"}],
+			"bands": [{"pos": [26, 95], "troops": 12}, {"pos": [-26, 62], "troops": 14, "archers": 3}, {"pos": [-51, 46], "troops": 12}, {"pos": [50, 15], "troops": 14, "archers": 4}, {"pos": [-26, -2], "troops": 14}, {"pos": [26, -34], "troops": 14, "archers": 3}, {"pos": [51, -55], "troops": 16, "archers": 4}],
+			"finds": [{"kind": "stones", "pos": [-60, 16], "amount": 40}, {"kind": "traveller", "pos": [60, -14], "says": "find_nine_bend", "friends": 8}, {"kind": "spring", "pos": [60, 48]}],
+			"sights": [{"kind": "cart", "pos": [-24, 92], "turn": 0.3}, {"kind": "shrine", "pos": [49, 82], "turn": -1.5}, {"kind": "cart", "pos": [-30, 36], "turn": 1.2}, {"kind": "shrine", "pos": [26, -4.6], "turn": 0.0}, {"kind": "cart", "pos": [-48, -24], "turn": -0.5}],
+			"props": [{"kind": "jar", "pos": [41, 68]}, {"kind": "brazier", "pos": [52, 57]}, {"kind": "jar", "pos": [40, 4]}, {"kind": "brazier", "pos": [41, -8]}, {"kind": "jar", "pos": [-40, -30]}, {"kind": "brazier", "pos": [-41, -43]},
+				{"kind": "jar", "pos": [-50, -67]}, {"kind": "jar", "pos": [10, -78]}, {"kind": "brazier", "pos": [22, -90]}],
+			"strongholds": [
+				{"id": "paddock", "holds": "march", "name": "Lower Paddock", "pos": [46, 62], "radius": 11, "troops": 110, "archers": 3, "captain": "gorge_rider"},
+				{"id": "overlook", "holds": "sight", "name": "Hawk Overlook", "pos": [46, -2], "radius": 11, "troops": 110, "archers": 8, "captain": "gorge_archer"},
+				{"id": "corral", "holds": "drive", "name": "Stone Corral", "pos": [-46, -36], "radius": 11, "troops": 125, "ring": true, "drummers": 2},
+				{"id": "stable", "holds": "captives", "name": "Hidden Stable", "pos": [-44, -72], "radius": 9, "troops": 70, "archers": 4, "optional": true, "treasure": "red_bridle"}
+			],
+			"commander": {"officer": "lu_ferret", "pos": [16, -84], "name": "The Ninth Bend", "radius": 13, "troops": 120, "archers": 5}
 		}
 	],
 	"trials": [
@@ -163,6 +213,7 @@
 		{"id": "willow_pendant", "name": "Willow Jade Pendant", "text": "Every disciple has 10% more health.", "effects": {"hp": 1.1}},
 		{"id": "heron_scroll", "name": "Scroll of the White Heron", "text": "Every disciple gathers spirit 20% faster.", "effects": {"spirit_gain": 1.2}},
 		{"id": "phoenix_seal", "name": "Phoenix Seal", "text": "Every disciple strikes 15% harder.", "effects": {"power": 1.15}},
-		{"id": "jade_abacus", "name": "Abacus of Small Debts", "text": "Every disciple's technique costs 8 less spirit.", "effects": {"art_cost": -8}}
+		{"id": "jade_abacus", "name": "Abacus of Small Debts", "text": "Every disciple's technique costs 8 less spirit.", "effects": {"art_cost": -8}},
+		{"id": "red_bridle", "name": "Bridle of the Red Mare", "text": "Every disciple runs 6% faster.", "effects": {"speed": 1.06}}
 	]
 }

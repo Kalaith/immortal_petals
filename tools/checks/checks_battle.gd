@@ -28,6 +28,10 @@ func check_crimson_gate_won_with_fans():
 	return _play_through("crimson_gate", "su", 24)
 
 
+func check_nine_bend_won():
+	return _play_through("nine_bend", "lian", 25)
+
+
 func check_lantern_market_won():
 	return _play_through("lantern_market", "lian", 25)
 
@@ -142,6 +146,8 @@ func _play_through(land: String, leader: String, seed_value: int) -> String:
 	var run: RefCounted = sect_for(land, seed_value)
 	var sim := BattleSim.new(run.battle_setup(land, leader))
 	var bot := Bot.new(seed_value)
+	# One who runs is not run after until the road is cleared, treasure and all.
+	bot.clears = true
 	var began: int = Time.get_ticks_msec()
 	bot.play(sim, 600.0)
 	var result: Dictionary = sim.result()

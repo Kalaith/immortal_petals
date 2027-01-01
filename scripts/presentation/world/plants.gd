@@ -29,7 +29,9 @@ static func mesh(kind: String) -> ArrayMesh:
 			"pine":
 				_pine(parts, rng)
 			"rock":
-				_rock(parts, rng)
+				_rock(parts, rng, [Color("85837f"), Color("a09888"), Color("7d9159")])
+			"sandstone":
+				_rock(parts, rng, [Color("9c5f40"), Color("bd7d52"), Color("cf9a68")])
 			"bush":
 				for clump in 3:
 					_leaves(parts, rng, Vector3(sin(clump * 2.1) * 0.5, 0.45 + 0.18 * (clump % 2), cos(clump * 2.1) * 0.5), 0.95, [Color("6f8f52"), Color("7f9c58"), Color("5d7f4e")][clump], 1.5)
@@ -209,15 +211,15 @@ static func _pine(parts: PartMesh, rng: RandomNumberGenerator) -> void:
 
 
 ## A weathered boulder, radius about 1: a few chipped lumps with flat faces, and
-## moss on the crown.
-static func _rock(parts: PartMesh, rng: RandomNumberGenerator) -> void:
+## moss or dust on the crown, the last of its `tones`.
+static func _rock(parts: PartMesh, rng: RandomNumberGenerator, tones: Array) -> void:
 	for lump in 4:
 		var out: float = 0.0 if lump == 0 else 0.55
 		var size: float = 1.0 if lump == 0 else rng.randf_range(0.4, 0.62)
 		var angle: float = lump * 2.2 + rng.randf() * 0.6
-		var stone: Color = Color("85837f").lerp(Color("a09888"), rng.randf())
+		var stone: Color = tones[0].lerp(tones[1], rng.randf())
 		parts.add(_chipped(rng), Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(size, size * 1.15, size)), Vector3(sin(angle) * out, 0.1, cos(angle) * out)),
-			Color("7d9159"), 0.0, 0.0, stone, 1.05, 0.55)
+			tones[2], 0.0, 0.0, stone, 1.05, 0.55)
 
 
 ## Salt heaved up in broken plates, white above and grey below.
@@ -290,7 +292,7 @@ static func _flower(parts: PartMesh, rng: RandomNumberGenerator) -> void:
 
 
 ## A karst pillar for the horizon, its foot at the origin.
-static func peak(rng: RandomNumberGenerator, wide: float, tall: float, colour: Color) -> MeshInstance3D:
+static func peak(rng: RandomNumberGenerator, wide: float, tall: float, colour: Color, top := Color("5f8a64")) -> MeshInstance3D:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rows: int = 9
@@ -314,5 +316,5 @@ static func peak(rng: RandomNumberGenerator, wide: float, tall: float, colour: C
 	tool.generate_normals()
 	var parts := PartMesh.new()
 	parts.grain = PartMesh.STRATA
-	parts.add(tool.commit(), Transform3D.IDENTITY, colour.darkened(0.18), 0.0, 0.0, colour.darkened(0.1).lerp(Color("5f8a64"), 0.6), 0.0, tall)
+	parts.add(tool.commit(), Transform3D.IDENTITY, colour.darkened(0.18), 0.0, 0.0, colour.darkened(0.1).lerp(top, 0.6), 0.0, tall)
 	return Buildings.node(parts, false)

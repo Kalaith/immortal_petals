@@ -169,7 +169,7 @@ func _goal(sim: RefCounted) -> Vector2:
 		return sim.commander.pos
 	var place: int = errand.camp
 	# After one who runs straight away, or every place that could shelter him first.
-	if not sim.chase.is_empty() and (not clears or sim.camps_left() == 0):
+	if not sim.chase.is_empty() and not (clears and sim.camps.any(func(camp: Dictionary) -> bool: return camp.kind == "stronghold" and not camp.taken)):
 		return Ways.round_to_camp(sim, place, sim.hero.pos, errand.pos)
 	var found: Vector2 = sim.commander.pos if sim.camps[place].kind == "seat" else sim.camps[place].pos
 	var best: float = 9999.0

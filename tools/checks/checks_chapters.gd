@@ -18,13 +18,28 @@ static func stand_in() -> Array:
 		var before: Array = Catalog.territories().map(func(land: Dictionary) -> String: return land.id)
 		for index in range(Chapters.lands(row[0]).size(), int(chapter.lands)):
 			var land: Dictionary = Catalog.territory("crimson_gate").duplicate(true)
-			land.merge({"id": "%s_%d" % [row[0], index + 1], "name": "Land %s %d" % [row[0], index + 1], "chapter": row[0], "map": [0.2 + 0.2 * index, 0.7 - 0.4 * (index % 2)]}, true)
+			land.merge({"id": "%s_%d" % [row[0], index + 1], "name": "Land %s %d" % [row[0], index + 1], "chapter": row[0], "map": _room_on_page(row[0], made)}, true)
 			land.needs = {"captured": before if made.is_empty() else [made[-1].id], "realm": 1}
 			land.strongholds = []
 			made.append(land)
 	Catalog.territories().append_array(made)
 	_learn_anew()
 	return made
+
+
+## The corner of a chapter's page furthest from every land already on it.
+static func _room_on_page(chapter: String, made: Array) -> Array:
+	var best: Array = []
+	var room: float = -1.0
+	for spot: Array in [[0.2, 0.7], [0.4, 0.3], [0.6, 0.7], [0.8, 0.3], [0.15, 0.3], [0.82, 0.72]]:
+		var near: float = INF
+		for land: Dictionary in Catalog.territories() + made:
+			if land.chapter == chapter:
+				near = minf(near, Vector2(spot[0], spot[1]).distance_to(Vector2(land.map[0], land.map[1])))
+		if near > room:
+			room = near
+			best = spot
+	return best
 
 
 static func hold_all(run: RefCounted) -> void:

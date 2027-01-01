@@ -4,6 +4,7 @@ extends Node3D
 const Scenery = preload("res://scripts/presentation/world/scenery.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
 const Lie = preload("res://scripts/presentation/world/lie.gd")
+const Crags = preload("res://scripts/presentation/world/crags.gd")
 const Town = preload("res://scripts/presentation/world/town.gd")
 const Lamps = preload("res://scripts/presentation/battle/lamps.gd")
 const Landmarks = preload("res://scripts/presentation/world/landmarks.gd")
@@ -162,6 +163,8 @@ func _build_land(theme: String) -> void:
 		var town := Town.new()
 		town.build(self, _lie, sim.solids, clear)
 		taken.append_array(town.taken)
+	if theme == "gorge" and _lie != null:
+		taken.append_array(Crags.build(self, _lie, Scenery.colour(theme, "peaks"), clear))
 	for patch: Array in Scenery.grow(self, theme, sim.half, taken, river, 110, _lie):
 		_watch_copies(patch[0], patch[1], false)
 	Landmarks.build(self, theme, sim.half, river, _lie)

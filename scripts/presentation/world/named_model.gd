@@ -74,6 +74,13 @@ static func _torso(figure: Node3D, skin: Color, armour: bool) -> void:
 	else:
 		parts.ball(center,Vector3(0.045,0.045,0.008),trim)
 		parts.ball(center+Vector3(0,0,-0.007),Vector3(0.031,0.031,0.005),under)
+	if look.has("cloak"):
+		# From the shoulders down the back, open in front, with a thick roll at the neck.
+		var cloth := Color(look.cloak)
+		var fall: Array = [Vector3(0.415,0.10,0.088),Vector3(0.36,0.185,0.135),Vector3(0.16,0.215,0.185),Vector3(-0.15,0.255,0.235),Vector3(-0.50,0.315,0.30),Vector3(-0.78,0.36,0.36)]
+		parts.add(Cloth._panel(fall,1.25,TAU-1.25,0,1,0.02,0),Transform3D.IDENTITY,cloth,0,0.5,cloth.darkened(0.35),0.3,-0.78)
+		parts.add(Cloth._panel(fall,1.25,TAU-1.25,0.95,1,0.026,0),Transform3D.IDENTITY,trim,0,0.5,null,0.3,-0.78)
+		parts.tube([Vector3(0,0.385,-0.012),Vector3(0,0.425,-0.016),Vector3(0,0.452,-0.014)],[Vector2(0.118,0.104),Vector2(0.104,0.094),Vector2(0.068,0.066)],cloth.lightened(0.08))
 	figure._put("torso",parts)
 
 static func _arm(figure: Node3D, side: String, armour: bool) -> void:

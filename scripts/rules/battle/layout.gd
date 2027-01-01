@@ -157,6 +157,6 @@ static func tents(sim: RefCounted, camp: Dictionary) -> Array[Vector2]:
 	var found: Array[Vector2] = []
 	for side: float in [-1.0, 1.0]:
 		var at: Vector2 = camp.pos + Vector2(side * (float(camp.radius) + 3.0), -float(camp.radius) * 0.35)
-		if sim.ground == null or _off_the_road(sim.land, at, 5.0):
+		if sim.ground == null or _off_the_road(sim.land, at, 7.0):
 			found.append(at)
 	return found

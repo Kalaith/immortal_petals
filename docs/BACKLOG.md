@@ -167,14 +167,6 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 
 ## Chapter Two: the ten-year road
 
-### L5. Nine Bend Gorge
-
-- **Player sees:** a road folded between cliffs, with archers on the inner bends and the courier's red cloak always one turn ahead.
-- **Rival:** the Swift Hoof Riders, with Lu the Ferret, who talks all the way.
-- **Change:** one long road folded between cliffs, three strongholds along it with outposts at the bends, and short cuts behind gates, the best of them held by the optional camp.
-- **Depends on:** nothing.
-- **Story:** the page is caught. The payer is a seal, not a name: a pair of scales.
-
 ### L6.0 Escort: a job
 
 - **Player does:** brings someone across alive. He walks when the way is clear and she is near, and stops and hides when it is not.
@@ -241,7 +233,7 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 
 - **Player does:** keeps a line while they come to her. Between bands there is a breath to move allies, set a brazier or an oil jar, and choose where to stand.
 - **Change:** a fifth job. Every enemy camp stands in sight at the far side from the start, and sets out in turn with a horn, so nobody appears from nowhere. Too many past the line loses it. They cannot be ignored, and do not chase her.
-- **Depends on:** L5.0, F2.
+- **Depends on:** F2.
 - **Done when:** the next band and its road are shown before it sets out. Three bands and then their leader, in about four minutes. Losing ground is seen on a meter, not guessed.
 - **Verify:** `check_hold` for each band, the line, won and lost. Teach the bot to go back to the line.
 
@@ -262,7 +254,7 @@ Two sessions: **L12a** the job, **L12b** the land.
 - **Player does:** the field is cut in two by a wall of tombs, with a fight on each side. She leads one and a sister the other, and she can change places with her at any time (`calls.gd`). Left alone, a side holds but does not win.
 - **L12a:** a sixth job: two halves, each with its own camps and its own state on the HUD, and sisters who stay on their side. A side pressed too long calls out.
 - **L12b:** moonlight, leaning stones, the banners of every sect that paid. Rival: the Keepers of the Paid. Their leader, Lady Hua, guards the dead honestly.
-- **Depends on:** L5.0, F2.
+- **Depends on:** F2.
 - **Verify:** `check_two_fronts` for holding, changing over and winning both. Teach the bot to change when called.
 - **Story:** the Court let many through. Here are their sects, all of them empty. Everyone who went up, went up alone.
 

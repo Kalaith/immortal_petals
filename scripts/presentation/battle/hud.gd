@@ -51,6 +51,8 @@ var corner: CornerMap
 ## The whole land, while the map is held open; none on the summit.
 var sheet: LandSheet
 ## Where the goal marker stands, drawn after the corner it makes for.
+## How far down the list of goals comes.
+var _list_ends: float = 240.0
 var _marker := Vector3.INF
 
 
@@ -255,6 +257,7 @@ func _draw_goals() -> void:
 			draw_string_outline(_plain, at + Vector2(16, -5), held, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 4, Color(0.05, 0.04, 0.08, 0.9))
 			draw_string(_plain, at + Vector2(16, -5), held, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("f3d9ae"))
 			at.y += 22
+	_list_ends = at.y + 30.0
 	_draw_post(at)
 
 
@@ -342,7 +345,7 @@ func _mark(spot: Vector3, title: String, far: float) -> void:
 	at = at.clamp(area.position, area.end)
 	# Clear of the list of goals in the corner.
 	if at.x < 620.0:
-		at.y = maxf(at.y, 290.0)
+		at.y = maxf(at.y, _list_ends + 50.0)
 	var bob: float = sin(_clock * 4.0) * 5.0
 	draw_colored_polygon(PackedVector2Array([at + Vector2(0, 16 + bob), at + Vector2(-13, -4 + bob), at + Vector2(0, -12 + bob), at + Vector2(13, -4 + bob)]), Color("ffcf5a"))
 	_words(_plain, at + Vector2(-150, -24 + bob), "%s  %d m" % [title, roundi(far)], 21, Color("ffe9bd"), HORIZONTAL_ALIGNMENT_CENTER, 300)
