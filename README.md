@@ -17,7 +17,7 @@ A cultivation action RPG in Godot 4.7. Walk a small mountain sanctuary, send a d
 | Close a page, pause | Esc | B |
 | Settings | F1 | Start |
 
-All but the sticks, Start and B can be rebound in Settings.
+Every key, mouse button and pad button but Esc, F1, the sticks, Start and B can be rebound in Settings, under Controls.
 
 ## Run
 

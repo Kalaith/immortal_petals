@@ -1,11 +1,12 @@
 extends "res://addons/hatchery/settings/settings_bundle.gd"
 ## The player's preferences in user://settings.json, apart from the save,
 ## through the toolkit's settings bundle: volume, mute, full screen, the
-## anonymous play stats opt-out, and key and gamepad bindings. There is no
+## anonymous play stats opt-out, and key, mouse and gamepad bindings. There is no
 ## interface size: the layout is always 1920x1080 (see ui/style.gd). `start` reads the file (defaults with saving off under a check
 ## or capture) and pushes it to the engine; `make_page(Style.ui)` builds the
 ## page. Every word comes from data/text_ui.json.
 const KeyBindings = preload("res://addons/hatchery/input/key_bindings.gd")
+const MouseBindings = preload("res://addons/hatchery/input/mouse_bindings.gd")
 const PadBindings = preload("res://addons/hatchery/input/pad_bindings.gd")
 const SignalsClient = preload("res://addons/hatchery/telemetry/signals_client.gd")
 const Text = preload("res://scripts/core/text.gd")
@@ -22,8 +23,8 @@ const SECTIONS: Array = [
 	{"title": "settings_camera", "sliders": ["camera_speed"]},
 	{"title": "settings_privacy", "toggles": [SignalsClient.SETTING_KEY]},
 ]
-## Rebindable keyboard actions in page order; each has default keys in
-## project.godot. Labels are fallbacks: the page reads action_<id> first.
+## Rebindable keyboard and mouse actions in page order; each has default keys in
+## project.godot, and the attacks and facing an officer a mouse button too. Labels are fallbacks: the page reads action_<id> first.
 const KEY_ACTIONS: Dictionary = {
 	"move_up": "Move up", "move_down": "Move down", "move_left": "Move left", "move_right": "Move right",
 	"interact": "Interact", "attack_light": "Light attack", "attack_heavy": "Heavy attack", "dodge": "Dodge",
@@ -40,9 +41,12 @@ const PAD_ACTIONS: Dictionary = {
 func _init(scene_tree: SceneTree, path: String = "user://settings.json") -> void:
 	super(DEFAULTS, scene_tree, BUSES, path)
 	store.keys = KeyBindings.new(KEY_ACTIONS)
+	# Tab faces an officer by default; kept reserved, no settings file would save.
+	store.keys.reserved.erase(KEY_TAB)
+	store.mouse = MouseBindings.new(KEY_ACTIONS)
 	store.pad = PadBindings.new(PAD_ACTIONS, [JOY_BUTTON_START, JOY_BUTTON_B])
 	sections = SECTIONS
-	panel_size = Vector2(900, 820)
+	panel_size = Vector2(1120, 860)
 	text = _word
 
 

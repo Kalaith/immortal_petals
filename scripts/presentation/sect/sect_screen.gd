@@ -63,7 +63,10 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Freed a moment after the next screen has started: only the title wants the
+	# mouse back, a battle or the sanctuary has taken it already.
+	if main.run == null:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 ## What greets the master: the story's start, or the last battle's news.
@@ -109,6 +112,8 @@ func _build_overlay() -> void:
 	_prompt.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.12, 0.85))
 	add_child(_prompt)
 	_talk = Style.ui.panel(0.94, 26)
+	# A click on the words turns the page, as a click beside them does.
+	_talk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_talk.custom_minimum_size = Vector2(1180, 190)
 	_talk.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_talk.grow_horizontal = Control.GROW_DIRECTION_BOTH

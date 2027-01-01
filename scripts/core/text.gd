@@ -2,10 +2,12 @@ extends RefCounted
 ## Player-facing text from data/text*.json through the toolkit's TextCatalog.
 ## An unknown key shows itself on screen and the data check reports it.
 ## `{key:<action>}` in a label shows the key bound to that action now, so a
-## rebinding never leaves a hint naming the wrong key. Once a gamepad is the
+## rebinding never leaves a hint naming the wrong key; `{press:<action>}` shows
+## its mouse button as well. Once a gamepad is the
 ## last thing used, it shows the pad's button instead.
 const TextCatalog = preload("res://addons/hatchery/core/text_catalog.gd")
 const KeyBindings = preload("res://addons/hatchery/input/key_bindings.gd")
+const MouseBindings = preload("res://addons/hatchery/input/mouse_bindings.gd")
 const PadBindings = preload("res://addons/hatchery/input/pad_bindings.gd")
 
 const FILES: Array[String] = ["res://data/text_ui.json", "res://data/text_battle.json", "res://data/text_sect.json"]
@@ -35,7 +37,7 @@ static func _with_hints(words: String) -> String:
 					if event is InputEventJoypadButton:
 						words = words.replace("{key:%s}" % action, PadBindings.button_name(event.button_index))
 						break
-	return KeyBindings.fill_hints(words)
+	return KeyBindings.fill_hints(MouseBindings.fill_hints(words))
 
 
 ## Missing or malformed catalog files and keys defined twice.

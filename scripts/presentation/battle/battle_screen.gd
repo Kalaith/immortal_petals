@@ -53,7 +53,10 @@ func _take_mouse() -> void:
 
 
 func _exit_tree() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Freed a moment after the next screen has started: only the title wants the
+	# mouse back, a battle or the sanctuary has taken it already.
+	if main.run == null:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	sim.release()
 
 

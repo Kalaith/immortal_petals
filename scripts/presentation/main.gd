@@ -43,6 +43,9 @@ var data_errors: Array[String] = []
 
 func _ready() -> void:
 	Style.apply(self)
+	# It fills the window behind everything: left to stop the mouse, no click or
+	# look would ever reach the sanctuary or a battle.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sound = Sound.new()
 	add_child(sound)
 	settings = GameSettings.new(get_tree())
