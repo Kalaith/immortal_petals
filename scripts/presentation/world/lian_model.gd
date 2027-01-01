@@ -3,6 +3,7 @@ extends RefCounted
 ## bone hierarchy. One body draw per region; no expensive cloth simulation.
 const Parts = preload("res://scripts/presentation/world/part_mesh.gd")
 const Portrait = preload("res://scripts/presentation/world/lian_portrait.gd")
+const Hands = preload("res://scripts/presentation/world/lian_hands.gd")
 const IVORY := Color("e7e8e9")
 const PALE := Color("9ebad8")
 const BLUE := Color("486898")
@@ -46,6 +47,7 @@ static func dress(figure: Node3D) -> void:
 	for side: String in ["r", "l"]:
 		_arm(figure, side)
 		_leg(figure, side)
+	Hands.attach(figure)
 	_skirt(figure)
 	_meditation(figure)
 
@@ -82,18 +84,12 @@ static func _arm(figure: Node3D, side: String) -> void:
 	# Nested sleeve: the smaller fitted bracer remains attached to the wrist;
 	# the outer sleeve descends and widens in folded silk. The opening is
 	# at the wrist and the cuff curves around its actual edge.
-	fore.tube([Vector3.ZERO,Vector3(0,-0.085,0),Vector3(0,-0.17,0),Vector3(0,-0.251,0)], [Vector2(0.040,0.043),Vector2(0.034,0.036),Vector2(0.030,0.033),Vector2(0.030,0.035)], PALE)
-	fore.add(_sleeve(0.0,0.92,0.0), Transform3D.IDENTITY, IVORY, 0.0, 0.38, PALE, 0.025, -0.23)
-	fore.add(_sleeve(0.92,0.98,0.002), Transform3D.IDENTITY, BLUE, 0.0, 0.38, null, 0.025, -0.23)
-	fore.add(_sleeve(0.98,1.0,0.003), Transform3D.IDENTITY, SILVER, 0.0, 0.38, null, 0.025, -0.23)
-	fore.tube([Vector3(0,-0.222,0),Vector3(0,-0.257,0)], [Vector2(0.032,0.036),Vector2(0.030,0.034)], NAVY)
+	fore.tube([Vector3.ZERO,Vector3(0,-0.085,0),Vector3(0,-0.17,0),Vector3(0,-0.245,0)], [Vector2(0.040,0.043),Vector2(0.034,0.036),Vector2(0.030,0.033),Vector2(0.027,0.029)], PALE)
+	fore.add(_sleeve(0.0,0.92,0.0), Transform3D.IDENTITY, IVORY, 0.0, 0.38, PALE, 0.025, -0.205)
+	fore.add(_sleeve(0.92,0.98,0.002), Transform3D.IDENTITY, BLUE, 0.0, 0.38, null, 0.025, -0.205)
+	fore.add(_sleeve(0.98,1.0,0.003), Transform3D.IDENTITY, SILVER, 0.0, 0.38, null, 0.025, -0.205)
+	fore.tube([Vector3(0,-0.212,0),Vector3(0,-0.245,0)], [Vector2(0.031,0.033),Vector2(0.027,0.030)], NAVY)
 	figure._put("fore_" + side, fore)
-	var hand := Parts.new()
-	# Compact, slightly curled palm with thumb: no spherical mitten.
-	hand.tube([Vector3(0,0.005,0),Vector3(0,-0.026,0.004),Vector3(0,-0.051,0.006),Vector3(0,-0.068,0.01)], [Vector2(0.025,0.025),Vector2(0.027,0.024),Vector2(0.025,0.023),Vector2(0.017,0.02)], SKIN)
-	var thumb_side: float = 1.0 if side == "r" else -1.0
-	hand.tube([Vector3(thumb_side*0.019,-0.02,0.009),Vector3(thumb_side*0.028,-0.039,0.023),Vector3(thumb_side*0.012,-0.05,0.029)],[0.009,0.009,0.006], SKIN)
-	figure._put("hand_" + side, hand)
 
 
 static func _leg(figure: Node3D, side: String) -> void:
@@ -246,13 +242,13 @@ static func _sleeve(low: float, high: float, extra: float) -> ArrayMesh:
 	for side in 2:
 		for i in range(layers+1):
 			var t: float = lerpf(low,high,float(i)/layers)
-			var y: float = lerpf(0.025,-0.23,t)
+			var y: float = lerpf(0.025,-0.205,t)
 			var w: float = lerpf(0.052,0.089,t*t) + extra - side*0.004
 			var d: float = lerpf(0.057,0.142,t*t) + extra - side*0.004
 			for j in sides:
 				var a: float = TAU * j / sides
 				var ripple: float = 1 + sin(a*5.0+t)*0.045*t
-				tool.add_vertex(Vector3(sin(a)*w*ripple,y,cos(a)*d*ripple - t*t*0.063))
+				tool.add_vertex(Vector3(sin(a)*w*ripple,y,cos(a)*d*ripple - t*t*0.050))
 	for side in 2:
 		var base: int = side*(layers+1)*stride
 		for i in layers:

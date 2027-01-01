@@ -31,6 +31,9 @@ var bones: Dictionary = {}
 var surface: ShaderMaterial
 var halo: Node3D = null
 var seated_legs: Node3D = null
+var hand_surface: ShaderMaterial = null
+var relaxed_hand: MeshInstance3D = null
+var gripping_hand: MeshInstance3D = null
 ## The weapon's nodes, put away while she sits.
 var weapons: Array[Node3D] = []
 
@@ -376,6 +379,8 @@ func flash() -> void:
 
 func tint(colour: Color) -> void:
 	surface.set_shader_parameter("tint", colour)
+	if hand_surface != null:
+		hand_surface.set_shader_parameter("tint", colour)
 
 
 ## Eases every bone towards the pose held and streams the cloth.
@@ -398,6 +403,10 @@ func advance(delta: float) -> void:
 		halo.rotation.z += delta * 0.4
 	for node in weapons:
 		node.visible = _seat < 1.0 and not _unarmed
+	if gripping_hand != null and relaxed_hand != null:
+		var armed: bool = weapon == "jian" and _seat < 1.0 and not _unarmed
+		gripping_hand.visible = armed
+		relaxed_hand.visible = not armed
 	for side in ["leg_r", "leg_l"]:
 		bones[side].visible = _seat < 1.0
 	if seated_legs != null:
@@ -412,3 +421,5 @@ func advance(delta: float) -> void:
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta * 7.0, 0.0)
 		surface.set_shader_parameter("flash", _flash * 0.7)
+	if hand_surface != null:
+		hand_surface.set_shader_parameter("flash", _flash * 0.7)
