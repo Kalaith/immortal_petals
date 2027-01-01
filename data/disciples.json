@@ -6,7 +6,7 @@
 			"style": "Quick sword, steady feet. Chills crowds, then breaks them.",
 			"story": "She stayed when the others left. She says it was for the plum tree.",
 			"hp": 300, "power": 20, "speed": 7.4,
-			"look": {"robe": "dfe9f5", "trim": "5f8fc9", "under": "8fb4de", "sash": "2f4f86", "hair": "1d2436", "hair_style": "long", "glow": "9fdcff", "eyes": "4f86c9"},
+			"look": {"model": "lian", "robe": "dfe9f5", "trim": "5f8fc9", "under": "8fb4de", "sash": "2f4f86", "hair": "1d2436", "hair_style": "long", "glow": "9fdcff", "eyes": "4f86c9"},
 			"lights": [
 				{"pose": "slash_r", "t": 0.36, "chain": 0.24, "step": 1.1, "hits": [{"at": 0.13, "shape": "arc", "range": 2.9, "angle": 130, "dmg": 0.75, "push": 2.0}]},
 				{"pose": "slash_l", "t": 0.36, "chain": 0.24, "step": 1.1, "hits": [{"at": 0.13, "shape": "arc", "range": 2.9, "angle": 130, "dmg": 0.75, "push": 2.0}]},

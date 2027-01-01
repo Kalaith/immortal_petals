@@ -8,6 +8,7 @@ extends Node3D
 ## Breaking through shows: at Foundation a gold crown, a drifting shawl and lit
 ## trim; at Core Formation a halo and brighter air around her.
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
+const LianModel = preload("res://scripts/presentation/world/lian_model.gd")
 const Poses = preload("res://scripts/presentation/world/poses.gd")
 const Armoury = preload("res://scripts/presentation/world/armoury.gd")
 const FIGURE_SHADER: Shader = preload("res://scripts/presentation/shaders/figure.gdshader")
@@ -29,6 +30,7 @@ var realm: int = 0
 var bones: Dictionary = {}
 var surface: ShaderMaterial
 var halo: Node3D = null
+var seated_legs: Node3D = null
 ## The weapon's nodes, put away while she sits.
 var weapons: Array[Node3D] = []
 
@@ -97,12 +99,15 @@ func _dress() -> void:
 	var armoured: bool = look.get("build", "") == "armour"
 	var male: bool = look.has("build")
 	var lit: float = 0.35 * realm
-	_torso(robe, trim, under, sash, armoured, male, lit)
-	_head(male)
-	for side in ["r", "l"]:
-		_arm(side, robe, trim, under, armoured, lit)
-		_leg(side, under)
-	_skirt(robe, trim, under, sash, armoured, lit)
+	if look.get("model", "") == "lian":
+		LianModel.dress(self)
+	else:
+		_torso(robe, trim, under, sash, armoured, male, lit)
+		_head(male)
+		for side in ["r", "l"]:
+			_arm(side, robe, trim, under, armoured, lit)
+			_leg(side, under)
+		_skirt(robe, trim, under, sash, armoured, lit)
 	Armoury.arm(self, weapon, Color(look.glow), trim, realm)
 	if realm >= 1:
 		_shawl(trim)
@@ -395,6 +400,8 @@ func advance(delta: float) -> void:
 		node.visible = _seat < 1.0 and not _unarmed
 	for side in ["leg_r", "leg_l"]:
 		bones[side].visible = _seat < 1.0
+	if seated_legs != null:
+		seated_legs.visible = _seat == 1.0
 	var here: Vector3 = global_position
 	if _last != Vector3.INF and delta > 0.0:
 		var pull: Vector3 = (_last - here) / delta * 0.055
