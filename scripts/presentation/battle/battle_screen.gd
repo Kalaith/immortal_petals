@@ -29,6 +29,8 @@ var autopilot: RefCounted = null
 
 var _stilled: float = 0.0
 var _after: float = -1.0
+## How often the one she is after has run.
+var _runs: int = 0
 var _told: bool = false
 ## A press of the attack buttons held down keeps the light chain going.
 var _held: float = 0.0
@@ -347,6 +349,16 @@ func _react(event: Dictionary) -> void:
 		"shield_down":
 			sound.cue("gong")
 			_speak("shield")
+		"runs":
+			sound.cue("cast", 1.5, -2.0)
+			_runs += 1
+			_speak("runs_%d" % _runs)
+			hud.announce(Text.format("battle_runs", {"name": event.who.name}), Text.format("battle_runs_note", {"place": sim.camps[event.camp].name}))
+		"sheltered":
+			if event.last:
+				sound.cue("gong")
+				_speak("cornered")
+				hud.announce(Text.format("battle_cornered", {"name": event.who.name}))
 		"rescued":
 			_speak("rescued")
 		"yielded":
@@ -379,4 +391,6 @@ func _taken_note(camp: Dictionary) -> String:
 		return Text.label("returned_cache")
 	if not str(camp.treasure).is_empty():
 		return Text.format("battle_treasure", {"name": Catalog.treasure(camp.treasure).name})
+	if not sim.chase.is_empty():
+		return Text.format("battle_fewer_shelters", {"name": sim.commander.name})
 	return Text.label("battle_last_camp") if sim.camps_left() == 0 else Text.format("battle_camps_left", {"count": sim.camps_left()})

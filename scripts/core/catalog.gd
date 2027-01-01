@@ -8,6 +8,7 @@ const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Text = preload("res://scripts/core/text.gd")
 const Finds = preload("res://scripts/rules/battle/finds.gd")
+const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
@@ -402,6 +403,7 @@ static func _check_territories(errors: Array[String]) -> void:
 	for chapter: Dictionary in data.entries("territories", "chapters"):
 		for key in ["name", "title", "ending"]:
 			rules.at("chapters").text(chapter, key)
+		rules.at("chapters").integer_between(chapter, "lands", 1, 8)
 	rules.at("treasures").unique_ids(data.entries("territories", "treasures"))
 	for entry: Dictionary in territories():
 		var at: RefCounted = rules.at("territories[%s]" % entry.get("id", "?"))
@@ -442,7 +444,8 @@ static func _check_territories(errors: Array[String]) -> void:
 		at.optional(entry, "dark", "boolean")
 		if entry.has("shut"):
 			at.one_of(entry, "shut", ["cliff", "thicket", "street"])
-		for problem: String in Posts.problems(entry):
+		at.one_of({"job": Jobs.of(entry)}, "job", Jobs.ALL)
+		for problem: String in Posts.problems(entry) + Jobs.problems(entry):
 			at.fail(problem)
 		var names: Array = at.at("strongholds").unique_ids(entry.strongholds)
 		for hold: Dictionary in entry.strongholds:

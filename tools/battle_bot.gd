@@ -10,7 +10,7 @@ const Waves = preload("res://scripts/rules/battle/waves.gd")
 const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
-const Posts = preload("res://scripts/rules/battle/posts.gd")
+const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 var rng := RandomNumberGenerator.new()
@@ -22,6 +22,8 @@ var care: float = 0.6
 var bows: bool = false
 ## Takes the strongholds furthest from the start first.
 var far_first: bool = false
+## In a pursuit: takes every place that could shelter him before going after him.
+var clears: bool = false
 var _read: Dictionary = {}
 var _start := Vector2.ZERO
 
@@ -162,9 +164,13 @@ func _around(sim: RefCounted, way: Vector2) -> Vector2:
 
 
 func _goal(sim: RefCounted) -> Vector2:
-	var place: int = Posts.errand(sim)
-	if place < 0:
+	var errand: Dictionary = Jobs.errand(sim)
+	if errand.is_empty():
 		return sim.commander.pos
+	var place: int = errand.camp
+	# After one who runs straight away, or every place that could shelter him first.
+	if not sim.chase.is_empty() and (not clears or sim.camps_left() == 0):
+		return Ways.round_to_camp(sim, place, sim.hero.pos, errand.pos)
 	var found: Vector2 = sim.commander.pos if sim.camps[place].kind == "seat" else sim.camps[place].pos
 	var best: float = 9999.0
 	for index in sim.camps.size():

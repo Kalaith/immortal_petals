@@ -167,27 +167,19 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 
 ## Chapter Two: the ten-year road
 
-### L5.0 Pursuit: a job
-
-- **Player does:** chases someone who will not stand and fight. The courier runs to the next camp whenever hurt badly enough or left too long. Camps not yet taken give shelter and healing, so clearing the road first or riding straight after are both plans.
-- **Change:** `job` on a territory, "strongholds" by default, with what wins and what the goals say in a new `jobs.gd` in place of fixed rules in `_hold_camps` and `_draw_goals`. Pursuit is the first job in it: a commander who has no barrier and moves between camps by F2's `ways.gd`. The courier never leaves the field, so the battle cannot be lost by slowness, only made longer.
-- **Depends on:** nothing.
-- **Done when:** the three old lands run through `jobs.gd` and are unchanged. The courier can be caught at the first camp by good play. The goal marker follows.
-- **Verify:** `check_pursuit` for running, healing, caught early and caught at the last. `check_same_seed_same_battle`.
-
 ### L5. Nine Bend Gorge
 
 - **Player sees:** a road folded between cliffs, with archers on the inner bends and the courier's red cloak always one turn ahead.
 - **Rival:** the Swift Hoof Riders, with Lu the Ferret, who talks all the way.
 - **Change:** one long road folded between cliffs, three strongholds along it with outposts at the bends, and short cuts behind gates, the best of them held by the optional camp.
-- **Depends on:** L5.0.
+- **Depends on:** nothing.
 - **Story:** the page is caught. The payer is a seal, not a name: a pair of scales.
 
 ### L6.0 Escort: a job
 
 - **Player does:** brings someone across alive. He walks when the way is clear and she is near, and stops and hides when it is not.
 - **Change:** a second job. The one escorted is a fighter of ours with health, and can be a target only for the soldiers near him, never more than two at once. He follows the road, and never wanders into a fight. He can be knocked down and helped up again twice. The third time the battle is lost.
-- **Depends on:** L5.0.
+- **Depends on:** nothing.
 - **Done when:** the bot, which only fights what is near, gets him across most of the time. He is never the reason for waiting: he keeps up at a run.
 - **Verify:** `check_escort` for walking, hiding, helped up and lost.
 
@@ -215,7 +207,7 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 - **Player sees:** snow falling on empty courts, one above another. No crowd: monks line the walls and watch. One duel in each court, harder each time, and no healing between except by asking for it, which costs her honour with them.
 - **Rival:** nobody's enemy. Abbot Kongming tests all who climb. At the top the Court's own guest waits, in a mask.
 - **Change:** a third job, `ladder`, which is the ring of `challenge.gd` without the bow: officers one after another. Snow theme, pines bent white, and footprints if they are cheap. About thirty monks who never fight. Few fallen means little qi, so its reward in qi is higher.
-- **Depends on:** L7.0, L5.0.
+- **Depends on:** L7.0.
 - **Story:** the mask is Yulan. She loses on purpose, or says so. She comes home, and Lian does not speak to her for a day.
 
 ## Chapter Three: the weighing of the world
@@ -241,7 +233,7 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 - **Player sees:** pale people in the mist who fall and get up again. They are villagers with the qi drawn out of them, not soldiers. While a bell rings they rise. When it breaks they sit down, and look about them.
 - **Rival:** Collector Meng, who is very polite about it.
 - **Change:** a fourth job: bells in place of captains, each a thing to be struck and guarded by real soldiers. Villagers who fall rise after some seconds while their bell rings, and count for nothing: no kills, no qi, no streak. When the bell breaks they become allies who only stand and watch.
-- **Depends on:** L5.0.
+- **Depends on:** nothing.
 - **Done when:** it is quite plain that fighting villagers is pointless and the bells are the way. No villager dies: the word "defeated" is not counted for them.
 - **Story:** what a tenth means to those who pay it. Yulan carried the scales here for two years.
 

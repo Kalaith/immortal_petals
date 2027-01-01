@@ -2,7 +2,7 @@ extends Control
 ## The map in the corner of a battle: fifty metres about her, everyone in them,
 ## and at its edge the way to the next goal.
 const FieldMap = preload("res://scripts/presentation/ui/field_map.gd")
-const Posts = preload("res://scripts/rules/battle/posts.gd")
+const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
@@ -79,13 +79,13 @@ func _draw() -> void:
 
 ## An arrow at the edge, by the road and not through the cliff.
 func _point_on(here: Vector2, middle: Vector2, scale_by: float) -> void:
-	var goal: int = Posts.errand(sim)
-	if goal < 0 or not sim.duel.is_empty():
+	var goal: Dictionary = Jobs.errand(sim)
+	if goal.is_empty() or not sim.duel.is_empty():
 		return
-	var at: Vector2 = middle + sim.camps[goal].pos * scale_by
+	var at: Vector2 = middle + goal.pos * scale_by
 	if Rect2(Vector2.ZERO, size).grow(-14.0).has_point(at):
 		return
-	var way: Vector2 = here.direction_to(middle + Ways.round_to_camp(sim, goal, sim.hero.pos, sim.camps[goal].pos) * scale_by)
+	var way: Vector2 = here.direction_to(middle + Ways.round_to_camp(sim, goal.camp, sim.hero.pos, goal.pos) * scale_by)
 	var reach: float = (WIDE * 0.5 - 22.0) / maxf(absf(way.x), absf(way.y))
 	var tip: Vector2 = size * 0.5 + way * reach
 	var shape: PackedVector2Array = [tip + way * 13.0, tip + way.rotated(2.4) * 13.0, tip + way.rotated(-2.4) * 13.0]

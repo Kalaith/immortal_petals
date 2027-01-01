@@ -34,6 +34,7 @@ const LightFoot = preload("res://scripts/rules/battle/light_foot.gd")
 const Rise = preload("res://scripts/rules/battle/rise.gd")
 const Finds = preload("res://scripts/rules/battle/finds.gd")
 const Bloom = preload("res://scripts/rules/battle/bloom.gd")
+const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
 const STEP: float = 1.0 / 60.0
@@ -122,6 +123,8 @@ var best_streak: int = 0
 ## The next bloom gathering, and whether one is waiting to be spent (bloom.gd).
 var petals: float = 0.0
 var bloom: bool = false
+## Where a commander who runs has got to (jobs.gd); empty in every other battle.
+var chase: Dictionary = {}
 ## battle.* from balance.json, read once.
 var rules: Dictionary = {}
 var locked: Fighter = null
@@ -181,6 +184,7 @@ func _init(setup: Dictionary) -> void:
 		ways = Ways.new(ground, spots, start, camps.find_custom(func(camp: Dictionary) -> bool: return camp.kind == "band"))
 	for index in camps.size():
 		Crowd.garrison(self, index)
+	Jobs.set_out(self)
 	Holdings.set_out(self)
 	Props.stand(self)
 	Crowd.muster_allies(self, int(setup.allies), start)

@@ -15,7 +15,7 @@ const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
-const Posts = preload("res://scripts/rules/battle/posts.gd")
+const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const CornerMap = preload("res://scripts/presentation/battle/corner_map.gd")
 const LandSheet = preload("res://scripts/presentation/ui/land_sheet.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
@@ -241,25 +241,15 @@ func _draw_goals() -> void:
 		var order: Array = sim.trial.plan.order
 		_words(_plain, at, Text.format("trial_step", {"step": maxi(sim.trial.step + 1, 1), "all": order.size()}), 22, Color("fff3df"))
 		return
-	for camp: Dictionary in sim.camps:
-		if camp.kind in ["outpost", "band"]:
-			continue
-		var words: String
-		var tone := Color("fff3df")
-		if camp.kind == "seat":
-			words = Text.format("goal_commander" if sim.commander.shielded else "goal_commander_open", {"name": sim.commander.name})
-			tone = Color(1, 1, 1, 0.6) if sim.commander.shielded else Color("ffe08a")
-		elif camp.taken:
-			words = Text.format("goal_taken", {"name": camp.name})
-			tone = Color(OURS, 0.85)
-		else:
-			words = Text.format("goal_optional" if camp.optional else "goal_take", {"name": camp.name})
-			if camp.awake:
-				var held: bool = camp.captain != null and camp.captain.standing()
-				words += "  " + (Text.format("goal_left", {"count": camp.hold}) if int(camp.hold) > 0 else Text.format("goal_captain", {"name": camp.captain.name}) if held else "")
-		_words(_plain, at, words, 22, tone)
+	for goal: Dictionary in Jobs.goals(sim):
+		var camp: Dictionary = goal.camp
+		var words: String = Text.format(goal.key, {"name": goal.name, "place": goal.place})
+		if goal.tone == "todo" and camp.awake:
+			var held: bool = camp.captain != null and camp.captain.standing()
+			words += "  " + (Text.format("goal_left", {"count": camp.hold}) if int(camp.hold) > 0 else Text.format("goal_captain", {"name": camp.captain.name}) if held else "")
+		_words(_plain, at, words, 22, {"todo": Color("fff3df"), "open": Color("ffe08a"), "shut": Color(1, 1, 1, 0.6), "ours": Color(OURS, 0.85)}[goal.tone])
 		at.y += 30
-		var key: String = "" if camp.taken or camp.kind == "seat" else Holdings.words(sim.land.id, camp, sim.returns)
+		var key: String = "" if goal.tone != "todo" else Holdings.words(sim.land.id, camp, sim.returns)
 		if not key.is_empty():
 			var held: String = Text.format(key, {"name": camp.captain.name if camp.captain != null else ""})
 			draw_string_outline(_plain, at + Vector2(16, -5), held, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 4, Color(0.05, 0.04, 0.08, 0.9))
@@ -318,16 +308,14 @@ func _draw_foe() -> void:
 
 ## Points the way to the nearest stronghold still to take, or the commander.
 func _draw_marker() -> void:
-	var index: int = Posts.errand(sim)
-	if index >= 0 and sim.duel.is_empty():
-		var goal: Dictionary = sim.camps[index]
-		var far: float = Ways.walk_to_camp(sim, index, sim.hero.pos)
-		if far > float(goal.radius) + 4.0:
+	var goal: Dictionary = Jobs.errand(sim)
+	if not goal.is_empty() and sim.duel.is_empty():
+		if goal.far > goal.near:
 			# By the road: over the next corner, until the place itself is in sight.
-			var to: Vector2 = Ways.round_to_camp(sim, index, sim.hero.pos, goal.pos)
+			var to: Vector2 = Ways.round_to_camp(sim, goal.camp, sim.hero.pos, goal.pos)
 			var spot := Vector3(to.x, 6.5 if to == goal.pos else 3.0, to.y)
 			_marker = spot if _marker == Vector3.INF or _marker.distance_to(spot) > 60.0 else _marker.lerp(spot, 0.12)
-			_mark(_marker, goal.name, far)
+			_mark(_marker, goal.name, goal.far)
 	if not sim.trial.is_empty() and sim.trial.kind == "heart" and sim.hero.pos.distance_to(sim.trial.heart.pos) > 4.0:
 		_mark(Vector3(sim.trial.heart.pos.x, 4.0, sim.trial.heart.pos.y), sim.trial.heart.name, sim.hero.pos.distance_to(sim.trial.heart.pos))
 	var open: Fighter = Openings.open_officer(sim)

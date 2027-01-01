@@ -5,6 +5,7 @@ extends RefCounted
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
+const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Second = preload("res://scripts/rules/battle/second.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
 const LightFoot = preload("res://scripts/rules/battle/light_foot.gd")
@@ -36,6 +37,8 @@ static func tick(sim: RefCounted) -> void:
 
 static func _officer(sim: RefCounted, one: Fighter) -> void:
 	var hero: Fighter = sim.hero
+	if Jobs.runs(sim, one):
+		return
 	var far: float = Ways.walk_to_her(sim, one.pos)
 	if not one.awake:
 		if far < SIGHT:

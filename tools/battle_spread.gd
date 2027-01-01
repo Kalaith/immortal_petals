@@ -5,7 +5,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tools/battle_spread.gd
 ##      -- --land=crimson_gate --leader=su [--care=0.6] [--realm=1] [--open] (no buildings in the way)
 ##      [--vows=alone,archers] [--held=cache|prisoners|<captain>] (a land gone back to)
-## [--bow] bows to every captain. [--far] takes the furthest strongholds first. [--first=1] [--count=14] the seeds to play, to share them between several runs
+## [--bow] bows to every captain. [--clear] in a pursuit, takes every shelter first. [--far] takes the furthest strongholds first. [--first=1] [--count=14] the seeds to play, to share them between several runs
 const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Bot = preload("res://tools/battle_bot.gd")
@@ -46,6 +46,7 @@ func _init() -> void:
 			sim.solids = sim.obstacles.duplicate()
 		var bot := Bot.new(first + played)
 		bot.bows = LaunchArgs.has("bow")
+		bot.clears = LaunchArgs.has("clear")
 		bot.far_first = LaunchArgs.has("far")
 		bot.care = float(LaunchArgs.value("care", "0.6"))
 		while sim.outcome.is_empty() and sim.clock < 400.0:
