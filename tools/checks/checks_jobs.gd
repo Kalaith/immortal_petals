@@ -6,6 +6,8 @@ const Bot = preload("res://tools/battle_bot.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Grounds = preload("res://tools/checks/checks_ground.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
+const Escort = preload("res://scripts/rules/battle/escort.gd")
+const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
@@ -13,6 +15,14 @@ const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 static func hunt() -> Dictionary:
 	var made: Dictionary = Grounds.land()
 	made.job = "pursuit"
+	return made
+
+
+static func crossing() -> Dictionary:
+	var made: Dictionary = Grounds.land()
+	made.job = "escort"
+	made.escort = {"who": "qiu", "road": [[0, 80], [0, 55], [26, 40], [44, 0], [10, -34], [22, -52], [10, -72]]}
+	made.bands = [{"pos": [-45, 8], "troops": 12, "rides": 20}]
 	return made
 
 
@@ -97,6 +107,86 @@ func check_pursuit():
 	sim._wound_officer(one, one.hp + 1.0)
 	_check("caught at the first is won", sim.outcome == "won")
 	sim.release()
+	return verdict()
+
+
+func check_escort():
+	_check("a land for it is accepted", Jobs.problems(crossing()).is_empty(), str(Jobs.problems(crossing())))
+	var astray: Dictionary = crossing()
+	astray.escort.road = [[0, 80], [44, 0]]
+	_check("a road through the cliff is refused", Jobs.problems(astray).size() == 1)
+	var sim: RefCounted = Grounds.battle(crossing())
+	var one: Fighter = sim.ward
+	_check("no barrier, and nobody of hers", not sim.commander.shielded and one != null and not sim.fighters.has(one) and Calls.sisters(sim).is_empty())
+	# He walks while she is by, waits when she is not, and runs to catch up.
+	var band: Array = sim.troops.filter(func(other: Trooper) -> bool: return other.team == Fighter.THEIRS and sim.camps[other.camp].kind == "band")
+	sim.troops.clear()
+	for other: Fighter in sim.fighters:
+		if other.team == Fighter.THEIRS:
+			other.pos = Vector2(-60, -90)
+	sim.hero.pos = one.pos
+	_check("he sets out", wait(sim, 4.0, func() -> bool: return sim.way.gone > 8.0) and Escort.state(sim) == "walks")
+	sim.hero.pos = one.pos + Vector2(0, 20)
+	wait(sim, 1.0, func() -> bool: return false)
+	var stood: float = sim.way.gone
+	wait(sim, 2.0, func() -> bool: return false)
+	_check("and waits for her when he has got ahead", is_equal_approx(sim.way.gone, stood) and Escort.state(sim) == "waits")
+	sim.hero.pos = one.pos + Vector2(0, -20)
+	wait(sim, 0.9, func() -> bool: return false)
+	_check("he keeps up at a run", one.velocity.length() > 7.4, str(one.velocity.length()))
+	# Riders set off once he has come so far; their reaching him makes him hide.
+	sim.troops.append_array(band)
+	_check("riders set out for him", wait(sim, 6.0, func() -> bool: return band[0].marching))
+	for index in band.size():
+		band[index].pos = one.pos + Vector2(4 + index, 0)
+	sim.hero.pos = one.pos + Vector2(0, -25)
+	wait(sim, 0.3, func() -> bool: return false)
+	_check("he hides from them", sim.way.hiding and one.velocity == Vector2.ZERO)
+	var most: Array = [0]
+	var fell: bool = wait(sim, 40.0, func() -> bool:
+		most[0] = maxi(most[0], sim.troops.filter(func(other: Trooper) -> bool: return other.target == one).size())
+		return one.state == "down")
+	_check("left alone with them he is struck down", fell and sim.way.falls == 1)
+	_check("by no more than two at once", most[0] in [1, 2], str(most))
+	_check("the marker calls her back", Jobs.errand(sim).pos == one.pos and Jobs.goals(sim)[0].key == "goal_ward_down")
+	sim.troops.clear()
+	sim.hero.pos = one.pos + Vector2(1, 0)
+	_check("she helps him up", wait(sim, 2.0, func() -> bool: return one.standing()) and one.hp > one.max_hp * 0.5)
+	sim.way.safe = 0.0
+	Escort.hurt(sim, 9999.0)
+	_check("a second time too", wait(sim, 2.0, func() -> bool: return one.standing()) and sim.outcome.is_empty())
+	sim.way.safe = 0.0
+	Escort.hurt(sim, 9999.0)
+	_check("the third is the last", sim.outcome == "lost" and sim.result().wounds == {"ward": 1.0})
+	sim.release()
+
+	# The commander beaten does not end it: the end of the road does.
+	sim = Grounds.battle(crossing())
+	sim._wound_officer(sim.commander, 99999.0)
+	_check("his seat falls with the commander", sim.outcome.is_empty() and sim.camps.any(func(camp: Dictionary) -> bool: return camp.kind == "seat" and camp.taken))
+	sim.troops.clear()
+	sim.fighters.assign([sim.hero])
+	sim.way.gone = sim.way.long - 3.0
+	sim.hero.pos = Vector2(10, -70)
+	sim.ward.pos = Escort.along(sim, sim.way.gone)
+	_check("across is won", wait(sim, 4.0, func() -> bool: return sim.outcome == "won"))
+	sim.release()
+	return verdict()
+
+
+func check_escort_played():
+	var won: int = 0
+	for seed_value in 3:
+		var sim: RefCounted = Grounds.battle(crossing())
+		var bot := Bot.new(seed_value + 1)
+		while sim.outcome.is_empty() and sim.clock < 200.0:
+			bot.act(sim)
+			sim.tick()
+			sim.take_events()
+		print("  across: %s in %d s, he fell %d times, %d m of %d" % [sim.outcome, sim.clock, sim.way.falls, sim.way.gone, sim.way.long])
+		won += 1 if sim.outcome == "won" else 0
+		sim.release()
+	_check("she gets him across", won >= 2)
 	return verdict()
 
 

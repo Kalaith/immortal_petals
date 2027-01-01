@@ -72,6 +72,11 @@ static func officers() -> Array:
 	return data.entries("officers", "officers")
 
 
+## Someone brought across alive (escort.gd): {id, name, hp, speed, weapon, look}.
+static func ward(id: String) -> Dictionary:
+	return data.find("officers", "wards", id)
+
+
 static func officer(id: String) -> Dictionary:
 	return data.find("officers", "officers", id)
 
@@ -256,6 +261,12 @@ static func _check_disciples(errors: Array[String]) -> void:
 static func _check_officers(errors: Array[String]) -> void:
 	var rules := DataRules.new(errors, "officers.json")
 	rules.unique_ids(data.entries("officers", "officers"))
+	rules.at("wards").unique_ids(data.entries("officers", "wards"))
+	for entry: Dictionary in data.entries("officers", "wards"):
+		rules.at("wards").text(entry, "name")
+		rules.at("wards").number_between(entry, "hp", 1, 10000)
+		rules.at("wards").number_between(entry, "speed", 1, 20)
+		rules.at("wards").object(entry, "look")
 	for entry: Dictionary in data.entries("officers", "officers"):
 		var at: RefCounted = rules.at("officers[%s]" % entry.get("id", "?"))
 		at.text(entry, "name")
@@ -380,6 +391,8 @@ static func _check_roadside(at: RefCounted, entry: Dictionary) -> void:
 	for band: Dictionary in entry.get("bands", []):
 		at.at("bands").vec2(band, "pos")
 		at.at("bands").integer_between(band, "troops", 6, 24)
+		if band.has("rides"):
+			at.at("bands").number_between(band, "rides", 0.0, 1000.0)
 		_check_ranks(at, band)
 	for sight: Dictionary in entry.get("sights", []):
 		at.at("sights").vec2(sight, "pos")
@@ -445,6 +458,8 @@ static func _check_territories(errors: Array[String]) -> void:
 		if entry.has("shut"):
 			at.one_of(entry, "shut", ["cliff", "thicket", "street"])
 		at.one_of({"job": Jobs.of(entry)}, "job", Jobs.ALL)
+		if Jobs.of(entry) == "escort" and ward(entry.escort.who).is_empty():
+			at.fail("unknown " + str(entry.escort.who) + " to bring across")
 		for problem: String in Posts.problems(entry) + Jobs.problems(entry):
 			at.fail(problem)
 		var names: Array = at.at("strongholds").unique_ids(entry.strongholds)

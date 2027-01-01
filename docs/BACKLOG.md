@@ -167,20 +167,12 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 
 ## Chapter Two: the ten-year road
 
-### L6.0 Escort: a job
-
-- **Player does:** brings someone across alive. He walks when the way is clear and she is near, and stops and hides when it is not.
-- **Change:** a second job. The one escorted is a fighter of ours with health, and can be a target only for the soldiers near him, never more than two at once. He follows the road, and never wanders into a fight. He can be knocked down and helped up again twice. The third time the battle is lost.
-- **Depends on:** nothing.
-- **Done when:** the bot, which only fights what is near, gets him across most of the time. He is never the reason for waiting: he keeps up at a run.
-- **Verify:** `check_escort` for walking, hiding, helped up and lost.
-
 ### L6. Salt Pan Flats
 
 - **Player sees:** blinding white ground to the horizon, no rocks, no trees. Every band of riders is seen long before it arrives.
 - **Rival:** the White Scar Clan, paid in salt. Their chief Batu respects whoever stands in the open.
 - **Change:** the `salt` theme (`scenery.gd`). The one land that is all clearing: no roads, and only its edge is shut. Camps lie either side of the road, and how near she lets each come is the choice. Ally soldiers matter here: there is nothing to hide behind.
-- **Depends on:** L6.0.
+- **Depends on:** nothing.
 - **Story:** the man escorted is old Ferryman Qiu, who carried one passenger away from the mountain that night: the first sword, going willingly, in chains.
 
 ### L7.0 Jiang Yulan, a fourth disciple

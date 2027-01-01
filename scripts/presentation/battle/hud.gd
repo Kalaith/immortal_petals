@@ -201,6 +201,7 @@ func _draw() -> void:
 	_draw_count()
 	_draw_foe()
 	_draw_marker()
+	_draw_ward()
 	if sim.outcome.is_empty():
 		Threats.draw(self, sim, camera)
 	numbers.draw(self)
@@ -334,6 +335,20 @@ func _draw_marker() -> void:
 	if sim.locked != null:
 		var at: Vector2 = camera.unproject_position(Vector3(sim.locked.pos.x, 1.2, sim.locked.pos.y))
 		draw_arc(at, 46.0, _clock * 2.0, _clock * 2.0 + 4.6, 28, Color("ffe08a"), 3.0)
+
+
+## Over the one she is bringing across: how they are, and the helping up.
+func _draw_ward() -> void:
+	if sim.ward == null or not sim.outcome.is_empty():
+		return
+	var spot := Vector3(sim.ward.pos.x, 2.5, sim.ward.pos.y)
+	if camera.is_position_behind(spot):
+		return
+	var at: Vector2 = camera.unproject_position(spot)
+	var down: bool = sim.ward.state == "down"
+	_words(_plain, at + Vector2(-150, -14), sim.ward.name, 21, Color("ff9a8a") if down else Color("fff3df"), HORIZONTAL_ALIGNMENT_CENTER, 300)
+	var share: float = sim.way.help / float(sim.rules.escort.help) if down else sim.ward.hp / sim.ward.max_hp
+	_bar(Rect2(at.x - 55, at.y - 6, 110, 9), minf(share, 1.0), 0.0, Color("ffe08a") if down else Color("7fd38b"))
 
 
 func _mark(spot: Vector3, title: String, far: float) -> void:

@@ -68,6 +68,10 @@ func _draw() -> void:
 			var at: Vector2 = middle + one.pos * scale_by
 			draw_circle(at, 7.0, FieldMap.INK)
 			draw_circle(at, 5.2, OURS if one.team == 0 else (Color("ffd56a") if one.is_commander else Color("ff6a58")))
+	if sim.ward != null:
+		var at: Vector2 = middle + sim.ward.pos * scale_by
+		draw_circle(at, 9.0, FieldMap.INK)
+		draw_circle(at, 7.0, Color("fff3df") if sim.ward.standing() else Color("ff6a58"))
 	var here: Vector2 = middle + sim.hero.pos * scale_by
 	var ahead: Vector2 = -Vector2(camera.global_basis.z.x, camera.global_basis.z.z).normalized()
 	draw_colored_polygon(PackedVector2Array([here, here + ahead.rotated(-0.5) * 40, here + ahead.rotated(0.5) * 40]), Color(FieldMap.INK, 0.2))

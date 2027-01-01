@@ -1,5 +1,9 @@
 {
 	"schema_version": 1,
+	"wards": [
+		{"id": "qiu", "name": "Ferryman Qiu", "hp": 110, "speed": 8.2, "weapon": "none", "scale": 1.0,
+			"look": {"model": "attendant", "build": "robe", "old": true, "robe": "5f7a86", "trim": "c9b48a", "under": "e6dcc6", "sash": "8a5a3c", "hat": "c8a566", "hair": "d8d4cc", "hair_style": "topknot", "glow": "fff0c9", "eyes": "4a5a60"}}
+	],
 	"officers": [
 		{"id": "ford_captain", "bow": {"bows": false, "wait": 0.5}, "name": "Scarred Peng", "hp": 650, "power": 11, "speed": 4.4, "poise": 70, "scale": 1.12, "element": "none", "weapon": "sabre",
 			"look": {"model": "ford_captain", "build": "armour", "robe": "6a5a48", "trim": "9a7b4a", "under": "3d332b", "sash": "7d3a2a", "hair": "2a2320", "hair_style": "topknot", "glow": "ffb070", "eyes": "553322"},

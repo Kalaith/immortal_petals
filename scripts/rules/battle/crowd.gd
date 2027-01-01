@@ -9,6 +9,7 @@ const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Props = preload("res://scripts/rules/battle/props.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 
+const Escort = preload("res://scripts/rules/battle/escort.gd")
 const LightFoot = preload("res://scripts/rules/battle/light_foot.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 
@@ -222,6 +223,8 @@ static func _choose(sim: RefCounted, one: Trooper, foes: Array) -> RefCounted:
 	var found: RefCounted = null
 	var best: float = 16.0
 	if one.team == Fighter.THEIRS:
+		if Escort.draws(sim, one):
+			return sim.ward
 		best = (24.0 if one.kind == Trooper.ARCHER else 18.0) * Holdings.factor(sim, "alarm")
 		var far: float = one.pos.distance_to(sim.hero.pos)
 		if sim.ground != null and far < best and not _faces(sim, one, sim.hero.pos):
@@ -252,7 +255,7 @@ static func _faces(sim: RefCounted, one: Trooper, at: Vector2) -> bool:
 static func _look_round(sim: RefCounted, one: Trooper) -> void:
 	one.going_round = false
 	var hero: Vector2 = sim.hero.pos
-	if one.target is Trooper:
+	if one.target is Trooper or (sim.ward != null and (one.target == sim.ward or one.marching)):
 		return
 	# An archer across the water shoots from where they are, if it is near enough.
 	if one.kind == Trooper.ARCHER and one.target != null and one.pos.distance_to(hero) < float(sim.rules.troop.archer.reach) and _faces(sim, one, hero):
@@ -308,7 +311,7 @@ static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 		spot = sim.hero.pos + Vector2(sin(one.slot * 2.4), cos(one.slot * 1.7)) * (4.0 + one.slot * 0.25)
 		hold_at = 1.5
 	elif one.marching:
-		spot = sim.hero.pos
+		spot = sim.hero.pos if sim.ward == null else sim.ward.pos
 	else:
 		spot = one.home
 		hold_at = 1.0
@@ -366,8 +369,8 @@ static func _land(sim: RefCounted, one: Trooper, kind: Dictionary) -> void:
 	if one.target is Fighter:
 		if one.target.is_hero:
 			sim.hurt_hero(float(kind.damage) * sqrt(sim.level), one.dir, 1.0, Trooper.NAMES[one.kind])
-		elif one.target.team == Fighter.THEIRS:
-			pass
+		elif one.target == sim.ward:
+			Escort.hurt(sim, float(kind.damage) * sqrt(sim.level))
 	else:
 		var amount: float = float(sim.rules.ally_damage) if one.team == Fighter.OURS else float(kind.damage) * 0.6
 		wound(sim, one.target, amount, one.dir, 0.0, one)

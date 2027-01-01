@@ -66,6 +66,10 @@ func _tell_wounds(facts: Container) -> void:
 	var worst: Dictionary = Wounds.worst(gains.get("wounds", {}))
 	if gains.won or worst.is_empty():
 		return
+	if worst.source == "ward":
+		facts.add_child(note(Text.label("wounds_ward"), Style.palette.warn, 26))
+		facts.add_child(note(Text.label("answer_ward"), null, 25))
+		return
 	facts.add_child(note(Text.format("gains_felled_most" if worst.share > 0.5 else "gains_felled_worst", {"what": Text.label("wounds_" + worst.source)}), Style.palette.warn, 26))
 	facts.add_child(note(Text.label("answer_" + worst.source), null, 25))
 

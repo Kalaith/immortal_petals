@@ -125,6 +125,9 @@ var petals: float = 0.0
 var bloom: bool = false
 ## Where a commander who runs has got to (jobs.gd); empty in every other battle.
 var chase: Dictionary = {}
+## Whoever is being brought across, and how far they have come (escort.gd).
+var ward: Fighter = null
+var way: Dictionary = {}
 ## battle.* from balance.json, read once.
 var rules: Dictionary = {}
 var locked: Fighter = null
@@ -273,6 +276,7 @@ func tick() -> void:
 	Challenge.tick(self)
 	Tribulation.tick(self)
 	Camps.tick(self)
+	Jobs.tick(self)
 	Finds.tick(self)
 	Crowd.tick(self)
 	if locked != null and (not locked.standing() or locked.pos.distance_to(hero.pos) > 32.0):
@@ -565,7 +569,8 @@ func _wound_officer(other: Fighter, amount: float) -> void:
 		emit("beaten", {"who": other})
 	if other.is_commander:
 		patches.clear()
-		_finish("won")
+		if Jobs.won_by_commander(self):
+			_finish("won")
 
 
 ## Damage to the played disciple, from a source of wounds.gd. Dodging through a
@@ -719,7 +724,7 @@ func result() -> Dictionary:
 		"territory": land.id, "leader": leader, "won": outcome == "won", "kos": kos, "officers": officers_beaten,
 		"treasures": treasures.duplicate(), "recruit": recruit if outcome == "won" else "",
 		"seconds": clock, "best_streak": best_streak, "honour": honour,
-		"vows": vows.duplicate(), "cache": cache, "found": found.duplicate(), "wounds": wounds.duplicate(),
+		"vows": vows.duplicate(), "cache": cache, "found": found.duplicate(), "wounds": {"ward": 1.0} if outcome == "lost" and hero.standing() else wounds.duplicate(),
 	}
 
 

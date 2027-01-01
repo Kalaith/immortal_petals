@@ -60,6 +60,9 @@ func _draw() -> void:
 		if one.team == Fighter.OURS and not one.is_hero and one.standing():
 			draw_circle(size * 0.5 + one.pos * scale_by, 6.0, FieldMap.INK)
 			draw_circle(size * 0.5 + one.pos * scale_by, 4.5, FieldMap.OURS)
+	if sim.ward != null:
+		draw_circle(size * 0.5 + sim.ward.pos * scale_by, 9.0, FieldMap.INK)
+		draw_circle(size * 0.5 + sim.ward.pos * scale_by, 7.0, FieldMap.PAPER)
 	FieldMap.draw_her(self, size * 0.5 + sim.hero.pos * scale_by, sim.hero.dir, 16.0)
 	draw_string_outline(Style.palette.display_font, Vector2(14, 40), land.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 10, FieldMap.PAPER)
 	draw_string(Style.palette.display_font, Vector2(14, 40), land.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, FieldMap.INK)

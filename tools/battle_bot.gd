@@ -81,6 +81,10 @@ func act(sim: RefCounted) -> void:
 		sim.press("heavy")
 		return
 	var goal: Vector2 = _goal(sim)
+	# Someone down is helped up before anything else, fighting over them.
+	if sim.ward != null and sim.ward.state == "down" and hero.pos.distance_to(sim.ward.pos) > 2.4 and hero.state == "free":
+		sim.steer(_around(sim, hero.pos.direction_to(Ways.round_to_camp(sim, sim.commander.camp, hero.pos, sim.ward.pos))))
+		return
 	var mark: Variant = null
 	var best: float = 9.0
 	for one: Fighter in sim.fighters:
@@ -92,7 +96,7 @@ func act(sim: RefCounted) -> void:
 		if one.team != Fighter.THEIRS or one.state == Trooper.DEAD:
 			continue
 		# A drum is worth crossing the crowd for.
-		var far: float = one.pos.distance_to(hero.pos) * (0.4 if one.kind == Trooper.DRUMMER else 1.0)
+		var far: float = one.pos.distance_to(hero.pos) * (0.4 if one.kind == Trooper.DRUMMER or (sim.ward != null and one.target == sim.ward) else 1.0)
 		if far < best and Ways.straight(sim, hero.pos, one.pos):
 			best = far
 			mark = one.pos
@@ -169,7 +173,7 @@ func _goal(sim: RefCounted) -> Vector2:
 		return sim.commander.pos
 	var place: int = errand.camp
 	# After one who runs straight away, or every place that could shelter him first.
-	if not sim.chase.is_empty() and not (clears and sim.camps.any(func(camp: Dictionary) -> bool: return camp.kind == "stronghold" and not camp.taken)):
+	if (sim.ward != null or not sim.chase.is_empty()) and not (clears and sim.camps.any(func(camp: Dictionary) -> bool: return camp.kind == "stronghold" and not camp.taken)):
 		return Ways.round_to_camp(sim, place, sim.hero.pos, errand.pos)
 	var found: Vector2 = sim.commander.pos if sim.camps[place].kind == "seat" else sim.camps[place].pos
 	var best: float = 9999.0

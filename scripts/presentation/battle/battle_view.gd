@@ -296,6 +296,8 @@ func draw_state(blend: float, delta: float) -> void:
 	for one: Fighter in sim.fighters:
 		if not one.info.has("heart"):
 			_draw_fighter(one, blend, delta)
+	if sim.ward != null:
+		_draw_fighter(sim.ward, blend, delta)
 	if storm != null:
 		storm.show_state(sim, fx, delta)
 		for one: Fighter in _figures:
@@ -354,6 +356,8 @@ func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
 				body.hold(body.Poses.STRIKE.cast, 16.0)
 		"bow":
 			body.hold(body.Poses.BOW, 7.0)
+		"free" when one == sim.ward and sim.way.hiding:
+			body.hold_kneel()
 		"down":
 			body.hold_down()
 		_:

@@ -95,6 +95,12 @@ static func _hair(parts: Parts, look: Dictionary, realm: int) -> void:
 		parts.tube([Vector3(0,0.052,0.086),Vector3(0,0.020,0.086),Vector3(0,-length*0.6,0.082),Vector3(0,-length,0.075)],[Vector2(0.032,0.012),Vector2(0.035,0.017),Vector2(0.021,0.014),Vector2(0.002,0.002)],hair,0,0.15,shine)
 		for side: float in [-1.0,1.0]:
 			parts.tube([Vector3(side*0.005,0.077,0.097),Vector3(side*0.022,0.072,0.093),Vector3(side*0.039,0.059,0.081)],[Vector2(0.005,0.004),Vector2(0.007,0.005),Vector2(0.001,0.001)],hair)
+	if look.has("hat"):
+		# A wide straw cone against sun and rain.
+		var straw := Color(look.hat)
+		parts.rod(Vector3(0,0.155,-0.01),Vector3(0,0.315,-0.01),0.235,straw,0.0,0.012)
+		for rim: float in [0.232,0.165,0.095]:
+			parts.ring(Vector3(0,0.155+(0.235-rim)*0.72,-0.01),rim,0.005,straw.darkened(0.25))
 	if style == "crown" or (realm > 0 and not look.has("build")):
 		for i in 5:
 			var a: float = (i-2)*0.42

@@ -359,6 +359,20 @@ func _react(event: Dictionary) -> void:
 				sound.cue("gong")
 				_speak("cornered")
 				hud.announce(Text.format("battle_cornered", {"name": event.who.name}))
+		"riders":
+			sound.cue("gong", 1.2)
+			hud.announce(Text.label("battle_riders"), Text.format("battle_riders_note", {"name": sim.ward.name}))
+			_speak("riders")
+		"ward_hurt":
+			sound.cue("hurt", 0.8, -4.0)
+		"ward_down":
+			sound.cue("bell", 0.6)
+			_speak("ward_down")
+			if not event.lost:
+				hud.announce(Text.format("battle_ward_down", {"name": event.who.name}), Text.label("battle_ward_down_%d" % event.left))
+		"ward_up":
+			sound.cue("bell", 1.2)
+			_speak("ward_up")
 		"rescued":
 			_speak("rescued")
 		"yielded":

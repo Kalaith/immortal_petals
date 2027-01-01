@@ -48,7 +48,7 @@
 		"spirit_finish": 15,
 		"outpost": {"heal": 0.1, "spirit": 10, "allies": 3, "gift_heal": 0.45, "gift_allies": 12},
 		"light_foot": {"after": 1.5, "near": 15.0, "pace": 1.5},
-		"pursuit": {"hurt": 0.3, "patience": 30.0, "heal": 0.15, "speed": 9.6}, "rise": {"seconds": 1.7, "health": 0.5},
+		"pursuit": {"hurt": 0.3, "patience": 30.0, "heal": 0.15, "speed": 9.6}, "escort": {"follow": 30.0, "lead": 12.0, "shy": 11.0, "ahead": 9.0, "sought": 15.0, "attackers": 2, "falls": 2, "reach": 3.2, "help": 1.1, "health": 0.6, "safe": 4.0, "mend": 0.03}, "rise": {"seconds": 1.7, "health": 0.5},
 		"capture_heal": 0.45,
 		"last_camp_heal": 0.5,
 		"heal_seconds": 9.0,
