@@ -14,6 +14,7 @@ const Drums = preload("res://scripts/presentation/battle/drums.gd")
 const WaveView = preload("res://scripts/presentation/battle/wave_view.gd")
 const PatchView = preload("res://scripts/presentation/battle/patch_view.gd")
 const PropView = preload("res://scripts/presentation/battle/prop_view.gd")
+const PostView = preload("res://scripts/presentation/battle/post_view.gd")
 const PetalView = preload("res://scripts/presentation/battle/petal_view.gd")
 const StormView = preload("res://scripts/presentation/battle/storm_view.gd")
 const Fx = preload("res://scripts/presentation/battle/fx.gd")
@@ -44,6 +45,7 @@ var waves := WaveView.new()
 var patches := PatchView.new()
 var props := PropView.new()
 var petals := PetalView.new()
+var posts := PostView.new()
 var storm: StormView
 var shake := Shake.new(4)
 ## What sinks when it comes between her and the eye.
@@ -87,8 +89,10 @@ func _ready() -> void:
 		storm = StormView.new()
 		add_child(storm)
 		storm.build(sim, _sun)
+	add_child(posts)
 	for index in sim.camps.size():
 		_build_camp(index)
+	posts.build_gates(sim, clear, _roof())
 	var coats: Array = ENEMY.get(sim.land.id, ENEMY.willow_ford)
 	crowd = CrowdView.new(coats[0], coats[1])
 	add_child(crowd)
@@ -121,7 +125,8 @@ func _build_land(theme: String) -> void:
 		last = camp.pos
 	var river := Vector2(sim.land.river[0], sim.land.river[1]) if sim.land.has("river") else Vector2.ZERO
 	if sim.ground != null:
-		_lie = Lie.new(sim.land, sim.ground)
+		# The slopes as they are with every gate open.
+		_lie = Lie.new(sim.land, Lie.Ground.of(sim.land))
 		paths.clear()
 	Scenery.ground(self, theme, rounds, paths, sim.half, river, _lie)
 	Scenery.peaks(self, theme, maxf(sim.half.x, sim.half.y))
@@ -161,8 +166,9 @@ func _build_camp(index: int) -> void:
 	add_child(root)
 	var cloths: Array[ShaderMaterial] = []
 	var wide: float = camp.radius
-	for step in 6:
-		var angle: float = TAU * (step + 0.5) / 6.0
+	var post: bool = camp.kind == "outpost"
+	for step in 2 if post else 6:
+		var angle: float = TAU * (step + 0.5) / (2.0 if post else 6.0)
 		var banner: Array[MeshInstance3D] = Buildings.banner(4.6)
 		banner[0].position = Vector3(sin(angle), 0, cos(angle)) * wide
 		root.add_child(banner[0])
@@ -171,8 +177,10 @@ func _build_camp(index: int) -> void:
 		banner[1].material_override = silk
 		cloths.append(silk)
 	var back := Vector3(0, 0, -wide - 3.5)
-	var roof: Color = {"willow": Color("5b6f6a"), "bamboo": Color("4f5a72"), "maple": Color("c28a2e")}[sim.land.theme]
-	if camp.commander:
+	var roof: Color = _roof()
+	if post:
+		posts.build_tower(root, clear, wide, roof)
+	elif camp.kind == "seat":
 		var keep: MeshInstance3D = Buildings.hall(12.0, 7.0, 4.2, roof, false, 2 if sim.land.theme != "willow" else 1)
 		keep.position = back + Vector3(0, 0, -3.0)
 		root.add_child(keep)
@@ -189,7 +197,7 @@ func _build_camp(index: int) -> void:
 		gate.position = back + Vector3(0, 0, 2.5)
 		root.add_child(gate)
 		clear.add(gate, Vector2(4.2, 1.1), gate.get_aabb().end.y, false)
-	for side: float in [-1.0, 1.0]:
+	for side: float in [] if post else [-1.0, 1.0]:
 		var tent: MeshInstance3D = Buildings.tent(ENEMY[sim.land.id][0])
 		tent.position = Vector3(side * (wide + 3.0), 0, -wide * 0.35)
 		tent.rotation.y = -side * 1.2
@@ -214,6 +222,10 @@ func _build_camp(index: int) -> void:
 	edge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(edge)
 	_camps.append({"root": root, "cloths": cloths, "edge": mark, "taken": false})
+
+
+func _roof() -> Color:
+	return {"willow": Color("5b6f6a"), "bamboo": Color("4f5a72"), "maple": Color("c28a2e")}[sim.land.theme]
 
 
 static func _silk(colour: Color) -> ShaderMaterial:
@@ -273,6 +285,7 @@ func draw_state(blend: float, delta: float) -> void:
 	patches.show_state(sim, fx, delta)
 	props.show_state(sim, delta)
 	petals.show_state(sim, blend, delta)
+	posts.show_state(sim, delta)
 	_aim_camera(blend, delta)
 	clear.update(sim.hero.prev.lerp(sim.hero.pos, blend), camera.position, delta)
 	# After the camera has moved: only those it sees are drawn.

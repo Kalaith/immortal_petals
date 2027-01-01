@@ -28,6 +28,7 @@ const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
 const Wounds = preload("res://scripts/rules/battle/wounds.gd")
 const Ground = preload("res://scripts/rules/battle/ground.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
+const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Bloom = preload("res://scripts/rules/battle/bloom.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
@@ -79,6 +80,8 @@ var reacting: Array[Dictionary] = []
 var camps: Array[Dictionary] = []
 ## Which ground is open (ground.gd), or null when all of it is.
 var ground: Ground = null
+## Gates across the roads: {pos, dir, width, opens, open, bar} (posts.gd).
+var gates: Array[Dictionary] = []
 ## The way round what is shut, one place for each camp; null without `ground`.
 var ways: Ways = null
 ## Rocks and trunks: (x, y, radius).
@@ -147,16 +150,19 @@ func _init(setup: Dictionary) -> void:
 		return
 	ground = Ground.of(land)
 	for entry: Dictionary in land.strongholds:
-		Layout.add_camp(self, entry, false)
+		Layout.add_camp(self, entry)
+	for entry: Dictionary in land.get("outposts", []):
+		Layout.add_camp(self, entry, "outpost")
 	var seat: Dictionary = land.commander.duplicate()
 	seat.merge({"id": "commander", "captain": seat.officer})
-	Layout.add_camp(self, seat, true)
+	Layout.add_camp(self, seat, "seat")
 	Layout.place_obstacles(self, start)
 	solids = obstacles.duplicate()
 	for camp in camps:
 		Layout.add_buildings(self, camp)
 	_square_solids()
 	if ground != null:
+		Posts.shut_gates(self)
 		var spots: Array[Vector2] = []
 		spots.assign(camps.map(func(camp: Dictionary) -> Vector2: return camp.pos))
 		ways = Ways.new(ground, spots, start)
@@ -672,7 +678,7 @@ static func _turn(from: Vector2, to: Vector2, most: float) -> Vector2:
 func camps_left() -> int:
 	var left: int = 0
 	for camp in camps:
-		if not camp.taken and not camp.optional and not camp.commander:
+		if not camp.taken and not camp.optional and camp.kind == "stronghold":
 			left += 1
 	return left
 
@@ -696,7 +702,7 @@ func _hold_camps() -> void:
 					one.rest = rng.randf_range(2.0, 4.5)
 			emit("ringed", {"camp": index})
 		var captain: Fighter = camp.captain
-		if not camp.commander and int(camp.hold) <= 0 and (captain == null or not captain.standing()):
+		if camp.kind != "seat" and int(camp.hold) <= 0 and (captain == null or not captain.standing()):
 			_take_camp(index)
 
 
@@ -704,6 +710,10 @@ func _take_camp(index: int) -> void:
 	var camp: Dictionary = camps[index]
 	camp.taken = true
 	Crowd.rout(self, index)
+	if camp.kind == "outpost":
+		emit("captured", {"camp": index})
+		Posts.fall(self, camp)
+		return
 	heal(float(rules.capture_heal))
 	add_spirit(25.0)
 	# More of the sect come in from the near edge of the field.

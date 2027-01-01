@@ -10,6 +10,7 @@ const Waves = preload("res://scripts/rules/battle/waves.gd")
 const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
+const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 var rng := RandomNumberGenerator.new()
@@ -156,12 +157,14 @@ func _around(sim: RefCounted, way: Vector2) -> Vector2:
 
 
 func _goal(sim: RefCounted) -> Vector2:
-	var found: Vector2 = sim.commander.pos
-	var place: int = sim.camps.size() - 1
+	var place: int = Posts.errand(sim)
+	if place < 0:
+		return sim.commander.pos
+	var found: Vector2 = sim.commander.pos if sim.camps[place].kind == "seat" else sim.camps[place].pos
 	var best: float = 9999.0
 	for index in sim.camps.size():
 		var camp: Dictionary = sim.camps[index]
-		if camp.taken or camp.commander or (camp.optional and not thorough):
+		if camp.taken or camp.kind == "seat" or (camp.optional and not thorough):
 			continue
 		var far: float = 999.0 - _start.distance_to(camp.pos) if far_first else Ways.walk_to_camp(sim, index, sim.hero.pos)
 		if far < best:

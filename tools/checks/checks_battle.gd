@@ -46,7 +46,7 @@ func check_commander_waits_behind_shield():
 	sim._strike(sim.hero, sim.hero.info.heavies[2].hits[0], 1.0)
 	_check("shield holds", sim.commander.hp == sim.commander.max_hp)
 	for camp in sim.camps:
-		if not camp.commander and not camp.optional:
+		if camp.kind == "stronghold" and not camp.optional:
 			camp.hold = 0
 			camp.captain.enter("down")
 			camp.awake = true

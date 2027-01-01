@@ -15,6 +15,7 @@ const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 
 const GROUND := Color(0.05, 0.05, 0.09, 0.62)
@@ -216,9 +217,13 @@ func _draw_map() -> void:
 		draw_arc(middle, sim.summit * scale_by, 0, TAU, 48, Color(1, 0.9, 0.7, 0.6), 2.0)
 	for camp: Dictionary in sim.camps:
 		var at: Vector2 = middle + camp.pos * scale_by
-		var tone: Color = OURS if camp.taken else (Color("ffcf5a") if camp.optional else THEIRS)
+		var tone: Color = OURS if camp.taken else (Color("ffcf5a") if camp.optional or camp.kind == "outpost" else THEIRS)
 		draw_circle(at, float(camp.radius) * scale_by, Color(tone, 0.28))
 		draw_arc(at, float(camp.radius) * scale_by, 0, TAU, 28, tone, 2.0)
+	for gate: Dictionary in sim.gates:
+		if not gate.open:
+			var across: Vector2 = gate.dir.orthogonal() * gate.width * 0.5 * scale_by
+			draw_line(middle + gate.pos * scale_by - across, middle + gate.pos * scale_by + across, Color("fff0c0"), 3.0)
 	for one: Trooper in sim.troops:
 		if one.state != Trooper.DEAD:
 			draw_rect(Rect2(middle + one.pos * scale_by - Vector2.ONE * 1.5, Vector2.ONE * 3.0), OURS if one.team == 0 else THEIRS)
@@ -245,9 +250,11 @@ func _draw_goals() -> void:
 		_words(_plain, at, Text.format("trial_step", {"step": maxi(sim.trial.step + 1, 1), "all": order.size()}), 22, Color("fff3df"))
 		return
 	for camp: Dictionary in sim.camps:
+		if camp.kind == "outpost":
+			continue
 		var words: String
 		var tone := Color("fff3df")
-		if camp.commander:
+		if camp.kind == "seat":
 			words = Text.format("goal_commander" if sim.commander.shielded else "goal_commander_open", {"name": sim.commander.name})
 			tone = Color(1, 1, 1, 0.6) if sim.commander.shielded else Color("ffe08a")
 		elif camp.taken:
@@ -260,12 +267,28 @@ func _draw_goals() -> void:
 				words += "  " + (Text.format("goal_left", {"count": camp.hold}) if int(camp.hold) > 0 else Text.format("goal_captain", {"name": camp.captain.name}) if held else "")
 		_words(_plain, at, words, 22, tone)
 		at.y += 30
-		var key: String = "" if camp.taken or camp.commander else Holdings.words(sim.land.id, camp, sim.returns)
+		var key: String = "" if camp.taken or camp.kind == "seat" else Holdings.words(sim.land.id, camp, sim.returns)
 		if not key.is_empty():
 			var held: String = Text.format(key, {"name": camp.captain.name if camp.captain != null else ""})
 			draw_string_outline(_plain, at + Vector2(16, -5), held, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 4, Color(0.05, 0.04, 0.08, 0.9))
 			draw_string(_plain, at + Vector2(16, -5), held, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("f3d9ae"))
 			at.y += 22
+	_draw_post(at)
+
+
+## One line for the outpost she would come to first.
+func _draw_post(at: Vector2) -> void:
+	var near: Dictionary = {}
+	var best: float = 60.0
+	for index in sim.camps.size():
+		var far: float = Ways.walk_to_camp(sim, index, sim.hero.pos) if sim.camps[index].kind == "outpost" and not sim.camps[index].taken else INF
+		if far < best:
+			best = far
+			near = sim.camps[index]
+	if near.is_empty():
+		return
+	_words(_plain, at, Text.format("goal_outpost", {"name": near.name}) + ("  " + Text.format("goal_left", {"count": near.hold}) if near.awake else ""), 22, Color("ffe08a"))
+	_words(_plain, at + Vector2(16, 25), Text.label("post_" + near.gives), 19, Color("f3d9ae"))
 
 
 func _draw_count() -> void:
@@ -303,20 +326,12 @@ func _draw_foe() -> void:
 
 ## Points the way to the nearest stronghold still to take, or the commander.
 func _draw_marker() -> void:
-	var goal: Variant = null
-	var title: String = ""
-	var best: float = 9999.0
-	for index in sim.camps.size():
-		var camp: Dictionary = sim.camps[index]
-		if camp.taken or camp.optional or (camp.commander and sim.camps_left() > 0):
-			continue
+	var index: int = Posts.errand(sim)
+	if index >= 0 and sim.duel.is_empty():
+		var goal: Dictionary = sim.camps[index]
 		var far: float = Ways.walk_to_camp(sim, index, sim.hero.pos)
-		if far < best:
-			best = far
-			goal = camp
-			title = camp.name
-	if goal != null and sim.duel.is_empty() and best > float(goal.radius) + 4.0:
-		_mark(Vector3(goal.pos.x, 6.5, goal.pos.y), title, best)
+		if far > float(goal.radius) + 4.0:
+			_mark(Vector3(goal.pos.x, 6.5, goal.pos.y), goal.name, far)
 	if not sim.trial.is_empty() and sim.trial.kind == "heart" and sim.hero.pos.distance_to(sim.trial.heart.pos) > 4.0:
 		_mark(Vector3(sim.trial.heart.pos.x, 4.0, sim.trial.heart.pos.y), sim.trial.heart.name, sim.hero.pos.distance_to(sim.trial.heart.pos))
 	var open: Fighter = Openings.open_officer(sim)

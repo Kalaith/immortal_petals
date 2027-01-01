@@ -12,6 +12,8 @@ const Balance = preload("res://addons/hatchery/core/balance.gd")
 ## How far into shut ground the grid can tell the way out.
 const PAD: float = 4.0
 const START: float = 10.0
+## Half as thick as a shut gate is, in metres.
+const BAR: float = 1.5
 
 var corner := Vector2i.ZERO
 var across: int = 0
@@ -40,7 +42,7 @@ func _build(land: Dictionary) -> void:
 	shut = land.get("shut", "cliff")
 	_waters = land.get("waters", [])
 	open_round(Balance.vec(land.start), START)
-	for camp: Dictionary in land.strongholds + [land.commander]:
+	for camp: Dictionary in places(land):
 		# A ring garrison is drawn up a little beyond its round.
 		open_round(Balance.vec(camp.pos), float(camp.radius) * (1.25 if camp.get("ring", false) else 1.0) + 2.0)
 	for clearing: Dictionary in land.get("clearings", []):
@@ -48,6 +50,33 @@ func _build(land: Dictionary) -> void:
 	for road: Dictionary in land.get("roads", []):
 		for index in road.points.size() - 1:
 			_open_strip(Balance.vec(road.points[index]), Balance.vec(road.points[index + 1]), float(road.width) * 0.5)
+
+
+## Every camp of a land as the data has it, the commander's last.
+static func places(land: Dictionary) -> Array:
+	return land.strongholds + land.get("outposts", []) + [land.commander]
+
+
+## Shuts a road from edge to edge, `along` being the way it runs. Returns what
+## `unbar` needs to open it again.
+func bar(at: Vector2, along: Vector2, width: float) -> Dictionary:
+	var was: Dictionary = {}
+	var middle := Vector2i(at.round()) - corner
+	var reach: int = ceili(width * 0.5 + PAD) + 1
+	for y in range(maxi(middle.y - reach, 0), mini(middle.y + reach, down - 1) + 1):
+		for x in range(maxi(middle.x - reach, 0), mini(middle.x + reach, across - 1) + 1):
+			var from: Vector2 = Vector2(x + corner.x, y + corner.y) - at
+			var deep: float = absf(from.dot(along)) - BAR
+			var index: int = y * across + x
+			if absf(from.cross(along)) < width * 0.5 + 2.0 and deep < depth[index]:
+				was[index] = depth[index]
+				depth[index] = deep
+	return was
+
+
+func unbar(was: Dictionary) -> void:
+	for index: int in was:
+		depth[index] = was[index]
 
 
 func open_round(middle: Vector2, radius: float) -> void:
@@ -159,19 +188,6 @@ func kind_at(at: Vector2) -> String:
 			if to_line(at, Balance.vec(water.points[index]), Balance.vec(water.points[index + 1])) <= float(water.width) * 0.5:
 				return "water"
 	return shut
-
-
-## Every problem with a land's open ground: a place no road reaches.
-static func problems(land: Dictionary) -> Array[String]:
-	var found: Array[String] = []
-	var ground: RefCounted = of(land)
-	if ground == null:
-		return found
-	var reached: Dictionary = ground.flood(Balance.vec(land.start))
-	for camp: Dictionary in land.strongholds + [land.commander]:
-		if not reached.has(Vector2i(Balance.vec(camp.pos).round())):
-			found.append("no road reaches " + str(camp.name))
-	return found
 
 
 ## Every whole metre that can be walked to from a spot, as a set.

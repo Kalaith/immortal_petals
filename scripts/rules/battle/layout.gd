@@ -8,7 +8,9 @@ const Returns = preload("res://scripts/rules/returns.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 
 
-static func add_camp(sim: RefCounted, entry: Dictionary, seat: bool) -> void:
+## `kind` is "stronghold", "outpost" (posts.gd) or "seat", where the commander is.
+static func add_camp(sim: RefCounted, entry: Dictionary, kind: String = "stronghold") -> void:
+	var seat: bool = kind == "seat"
 	var returns: String = sim.returns if entry.get("optional", false) else ""
 	if not returns.is_empty():
 		entry = _as_found_again(entry, returns)
@@ -19,7 +21,7 @@ static func add_camp(sim: RefCounted, entry: Dictionary, seat: bool) -> void:
 		# How many must fall before the rest throw down their arms.
 		"hold": ceili(int(entry.troops) * float(sim.rules.break_share)), "archers": int(entry.get("archers", 0)) if not sim.vows.has("archers") else maxi(int(entry.get("archers", 0)) * 2, 3),
 		"shields": int(entry.get("shields", 0)), "drummers": int(entry.get("drummers", 0)), "taken": false, "awake": false,
-		"optional": bool(entry.get("optional", false)), "commander": seat, "captain": null,
+		"optional": bool(entry.get("optional", false)), "kind": kind, "gives": entry.get("gives", ""), "captain": null,
 		"treasure": entry.get("treasure", ""), "returns": returns, "holds": entry.get("holds", ""),
 		# A ring garrison waits round its court, then closes on her from all sides.
 		"ring": bool(entry.get("ring", false)), "sprung": false, "spurned": false, "honour": false, "full": ceili(int(entry.troops) * float(sim.rules.break_share)),
@@ -112,14 +114,19 @@ static func _off_the_road(land: Dictionary, at: Vector2, spare: float) -> bool:
 static func way_in(sim: RefCounted, camp: Dictionary) -> Vector2:
 	if sim.ground == null:
 		return Vector2(sim.half.x * (1.0 if camp.pos.x > 0.0 else -1.0), camp.pos.y)
-	return sim.ground.nearest(camp.pos + camp.pos.direction_to(Balance.vec(sim.land.start)) * (float(camp.radius) + 8.0))
+	var at: Vector2 = sim.ground.nearest(camp.pos + camp.pos.direction_to(Balance.vec(sim.land.start)) * (float(camp.radius) + 8.0))
+	# Never on the far side of a shut gate.
+	return camp.pos if sim.ways != null and sim.ways.to_place(sim.camps.find(camp), at) > 60.0 else at
 
 
 ## Circles over a camp's buildings, where battle_view's `_build_camp` stands them.
 static func add_buildings(sim: RefCounted, camp: Dictionary) -> void:
 	var wide: float = camp.radius
 	var back: Vector2 = camp.pos + Vector2(0, -wide - 3.5)
-	if camp.commander:
+	if camp.kind == "outpost":
+		sim.solids.append(Vector3(camp.pos.x, camp.pos.y - wide + 0.5, 1.5))
+		return
+	if camp.kind == "seat":
 		for step: float in [-4.2, 0.0, 4.2]:
 			sim.solids.append(Vector3(back.x + step, back.y - 3.0, 3.3))
 	elif camp.optional:

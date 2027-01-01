@@ -2,6 +2,7 @@ extends "res://addons/hatchery/testing/check_module.gd"
 ## Open and shut ground, on a land made for it: a winding road, a fork, a
 ## dead end and a river.
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
+const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Ground = preload("res://scripts/rules/battle/ground.gd")
 const Sects = preload("res://tools/checks/checks_battle.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
@@ -35,9 +36,21 @@ static func land() -> Dictionary:
 	return made
 
 
+## The same land with three outposts, one of them holding the gate to the fort.
+static func land_with_posts() -> Dictionary:
+	var made: Dictionary = land()
+	made.outposts = [
+		{"id": "shed", "name": "Boat Shed", "pos": [26, 42], "radius": 6, "troops": 28, "gives": "healing"},
+		{"id": "grove", "name": "Grove Post", "pos": [-52, -10], "radius": 6, "troops": 30, "archers": 2, "gives": "allies"},
+		{"id": "toll", "name": "Toll Post", "pos": [-20, -30], "radius": 7, "troops": 32, "gives": "gate"},
+	]
+	made.gates = [{"at": [19, -47], "opens": "toll"}]
+	return made
+
+
 ## Puts the land in Willow Ford's place, for the tours. Only ever in a tool.
 static func stand_in(shut: String = "cliff", theme: String = "willow") -> void:
-	var made: Dictionary = land()
+	var made: Dictionary = land_with_posts()
 	made.shut = shut
 	made.theme = theme
 	var old: Dictionary = Catalog.territory("willow_ford")
@@ -56,10 +69,10 @@ func check_ground():
 	var ground: RefCounted = Ground.of(land())
 	print("  laid in %.1f ms" % ((Time.get_ticks_usec() - began) / 1000.0))
 	_check("the old lands have none", Catalog.territories().all(func(one: Dictionary) -> bool: return one.has("roads") or Ground.of(one) == null))
-	_check("every place is reached", Ground.problems(land()).is_empty(), str(Ground.problems(land())))
+	_check("every place is reached", Posts.problems(land()).is_empty(), str(Posts.problems(land())))
 	var cut: Dictionary = land()
 	cut.roads.remove_at(3)
-	_check("a place no road reaches is refused", Ground.problems(cut) == ["no road reaches Smugglers' Barge"], str(Ground.problems(cut)))
+	_check("a place no road reaches is refused", Posts.problems(cut) == ["no road reaches Smugglers' Barge"], str(Posts.problems(cut)))
 	_check("water, cliff and road are told apart", [ground.kind_at(Vector2(0, 8)), ground.kind_at(Vector2(0, 30)), ground.kind_at(Vector2(0, 70))] == ["water", "cliff", ""])
 	# Bodies shoved hard from all over the open ground, every way.
 	var rng := RandomNumberGenerator.new()

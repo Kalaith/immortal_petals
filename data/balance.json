@@ -45,6 +45,7 @@
 		"spirit_strike_cap": 7.0,
 		"spirit_perfect": 15,
 		"spirit_finish": 15,
+		"outpost": {"heal": 0.1, "spirit": 10, "allies": 3, "gift_heal": 0.45, "gift_allies": 12},
 		"capture_heal": 0.45,
 		"last_camp_heal": 0.5,
 		"heal_seconds": 9.0,

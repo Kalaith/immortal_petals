@@ -7,7 +7,7 @@ const DataFiles = preload("res://addons/hatchery/core/data_files.gd")
 const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Text = preload("res://scripts/core/text.gd")
-const Ground = preload("res://scripts/rules/battle/ground.gd")
+const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
 const ELEMENTS: Array = ["none", "frost", "fire", "wind"]
@@ -343,6 +343,25 @@ static func _check_trial(rules: RefCounted) -> void:
 		at.fail("the heart must come last")
 
 
+## Outposts, each worth taking for one thing, and the gates they open.
+static func _check_posts(at: RefCounted, entry: Dictionary, names: Array) -> void:
+	var posts: Array = entry.get("outposts", [])
+	var all: Array = names + at.at("outposts").unique_ids(posts)
+	var opened: Array = entry.get("gates", []).map(func(gate: Dictionary) -> String: return gate.opens)
+	for gate: Dictionary in entry.get("gates", []):
+		at.at("gates").vec2(gate, "at")
+		if not all.has(gate.opens):
+			at.fail("a gate is opened by unknown " + str(gate.opens))
+	for post: Dictionary in posts:
+		at.text(post, "name")
+		at.vec2(post, "pos")
+		at.integer_between(post, "troops", 10, 60)
+		at.number_between(post, "radius", 4.0, 10.0)
+		at.one_of(post, "gives", Posts.GIVES)
+		if (post.get("gives") == "gate") != opened.has(post.get("id")):
+			at.fail("%s gives a gate, or has one, but not both" % post.get("id"))
+
+
 static func _check_territories(errors: Array[String]) -> void:
 	var rules := DataRules.new(errors, "territories.json")
 	_check_trial(rules)
@@ -372,7 +391,7 @@ static func _check_territories(errors: Array[String]) -> void:
 			at.at("clearings").number_between(clearing, "radius", 4.0, 80.0)
 		if entry.has("shut"):
 			at.one_of(entry, "shut", ["cliff", "thicket"])
-		for problem: String in Ground.problems(entry):
+		for problem: String in Posts.problems(entry):
 			at.fail(problem)
 		var names: Array = at.at("strongholds").unique_ids(entry.strongholds)
 		for hold: Dictionary in entry.strongholds:
@@ -388,6 +407,7 @@ static func _check_territories(errors: Array[String]) -> void:
 				at.fail("unknown captain " + str(hold.captain))
 			if hold.has("treasure") and treasure(hold.treasure).is_empty():
 				at.fail("unknown treasure " + str(hold.treasure))
+		_check_posts(at, entry, names)
 		_check_ranks(at, entry.commander)
 		if officer(entry.commander.officer).is_empty():
 			at.fail("unknown commander " + str(entry.commander.officer))
