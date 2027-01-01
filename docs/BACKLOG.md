@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Five improvements to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Five improvements to the sect (S1 to S5), larger maps with many outposts (F2 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -72,40 +72,31 @@ Three maps were the models: a parchment dungeon, an open-world map, and a castle
 
 The fight itself keeps its density. No more soldiers are awake round her than now: the rest are further along the road. Her run is 6.6 to 7.9 m a second, so the longest land is about half a minute from end to end with nobody in the way.
 
-**Order:** F1 to F5 build it, F6 to F8 make it pleasant, F9 to F11 redraw the lands. The old fields keep working until each is redrawn, so the game can be played after every one.
-
-### F1. Ground that is open, and ground that is not
-
-- **Player sees:** nothing yet, except in a test land.
-- **Change:** a field is an open rectangle with up to sixteen rocks. Add to a territory `roads` (a list of points and a width) and `clearings` (a place and a radius). With the rounds of its camps, these are the open ground and all else is shut. A new `scripts/rules/battle/ground.gd` lays them on a grid of 1 m squares holding the distance to the nearest edge, one shape at a time and only within its own box, so it is quick to build. `keep_clear` slides a body along the edge by that distance. Rocks and buildings stay as circles in `solids`. What is shut is `cliff`, `thicket` or `water`; arrows are stopped by the first two and fly over water. A land with neither `roads` nor `clearings` skips all of it.
-- **Detail:** roads are at least 12 m wide, since the camera stands 8 m behind her and up to 14 m in a crowd. A ring garrison is drawn up to 1.2 times its camp's radius, so its clearing must be that wide. `_place_obstacles` must keep rocks out of roads. `muster_allies` brings friends in at the field's edge, which will now be shut: use the nearest open road that is ours.
-- **Depends on:** nothing.
-- **Done when:** nobody can leave the open ground by walking, dodging, being thrown or being pushed by a crowd. The three present lands play exactly as before.
-- **Verify:** `check_ground` pushes bodies at every kind of edge and corner. `Catalog.problems()` refuses a land with a place that no road reaches. `check_same_seed_same_battle`.
+**Order:** F2 to F5 build it, F6 to F8 make it pleasant, F9 to F11 redraw the lands. The old fields keep working until each is redrawn, so the game can be played after every one.
 
 ### F2. Everyone knows the way round
 
 - **Player sees:** soldiers, officers and sisters come round a cliff rather than press against it.
 - **Change:** a new `ways.gd`. Everybody now walks in a straight line at the target. Flood out from her over squares of 2 m, to about 60 m, and let whoever has shut ground between them and her follow that one shared field. Do the flood a few hundred squares a tick and swap it in when finished, so no single frame pays for it. For places, flood once from each at the start and again when a gate opens: the bot, the goal marker, sisters left behind and `LEASH` use those. Sisters who are far off and out of the picture may catch up at twice the pace.
-- **Depends on:** F1.
+- **Depends on:** nothing.
 - **Done when:** nobody is stuck in a field shaped like a U. Same seed, same battle. Under 15% more time a tick than the gate's 1.3 ms, measured on 2 January 2027.
-- **Verify:** `check_ways`: round a U, through a gate after it opens, a shut room, and no cost in a land without roads. The bot crosses the test land.
+- **Verify:** `check_ways`: round a U, through a gate after it opens, a shut room, and no cost in a land without roads. The bot crosses the test land (`checks_ground.gd`).
 
 ### F3. Cliffs, thickets and banks
 
 - **Player sees:** a road that winds between slopes, with the next banner showing over the trees.
-- **Change:** `Terrain.rise` lifts the land only beyond the outer rectangle: lift it by F1's distance from open ground instead. Its mesh is 65 by 65 points over 520 m, 8 m apart, which is too coarse for a road's edge: use a finer one over the field. `Scenery.grow` plants the belt along every edge, more trees but in the same patches. Grass is 2,600 tufts over the whole field, so four times the land looks bare: plant by patch and near the open ground. `ground.gdshader` and `Scenery.ground` hold ten paths and ten camps; give the shader F1's grid as a texture instead of longer lists.
+- **Change:** `Terrain.rise` lifts the land only beyond the outer rectangle: lift it by the distance from open ground in `ground.gd` instead. Its mesh is 65 by 65 points over 520 m, 8 m apart, which is too coarse for a road's edge: use a finer one over the field. `Scenery.grow` plants the belt along every edge, more trees but in the same patches. Grass is 2,600 tufts over the whole field, so four times the land looks bare: plant by patch and near the open ground. `ground.gdshader` and `Scenery.ground` hold ten paths and ten camps; give the shader the grid of `ground.gd` as a texture instead of longer lists.
 - **Detail:** a slope stays below the camera: no more than 3 m high within 10 m of the edge, trees further back than that. Otherwise `clear_view.gd` is at work on every road. Also look at `camera.far` (260) and the crowd's `custom_aabb` (120 m each way, just enough for 240 m).
-- **Depends on:** F1. 
+- **Depends on:** nothing.
 - **Done when:** where she can walk is plain without touching the edge. She is in view from every yaw in a 12 m road. The old lands and the sanctuary look as before.
 - **Verify:** capture the test land from the road, a bend and above. `capture_frames.gd -- --still` at a crowded clearing: no worse than Crimson Gate now.
 
 ### F4. Outposts and gates
 
 - **Player does:** takes small posts on the way: 25 to 40 soldiers, a watchtower, a flag and no captain, over in ten to twenty seconds. When the flag changes, the gate beside it swings open.
-- **Change:** `kind` on a camp: `outpost`, `stronghold` or `seat`, in place of reading `commander` and `optional`. Gates are `{"at", "width", "opens"}` in the land: shut squares in F1's grid until the place named falls, then cleared, with F2 told. Only strongholds hold up the commander's barrier; `camps_left` must not count outposts. Each outpost is worth taking for one reason, said in its line on the map: it opens a gate, brings allies, or has healing. `battle_view.gd` `_build_camp` and `_add_buildings` get a small tower and a gate, and both must change together.
+- **Change:** `kind` on a camp: `outpost`, `stronghold` or `seat`, in place of reading `commander` and `optional`. Gates are `{"at", "width", "opens"}` in the land: shut squares in the grid of `ground.gd` until the place named falls, then cleared, with F2 told. Only strongholds hold up the commander's barrier; `camps_left` must not count outposts. Each outpost is worth taking for one reason, said in its line on the map: it opens a gate, brings allies, or has healing. `battle_view.gd` `_build_camp` and `_add_buildings` get a small tower and a gate, and both must change together.
 - **Balance:** taking a camp now heals 45%, gives 25 spirit and brings 8 allies, which seven more camps would make far too much. Start outposts at 10%, 10 and 3, and leave strongholds alone.
-- **Depends on:** F1, F2.
+- **Depends on:** F2.
 - **Done when:** an outpost can be passed by if its gate is not needed. No order of taking places can shut her in or leave a stronghold out of reach.
 - **Verify:** `check_outposts` for falling, the gate and the barrier. `Catalog.problems()` walks the gates of every land and refuses one that cannot be finished. Capture an outpost before and after.
 
@@ -130,7 +121,7 @@ The fight itself keeps its density. No more soldiers are awake round her than no
 ### F7. A map that can be read
 
 - **Player does:** glances at the corner for what is near, and holds a button for the whole land: roads, gates, who holds what, and what has been found.
-- **Change:** the HUD's map fits the whole field into 290 pixels and draws every soldier. At 240 m that is hardly more than a pixel a metre: show about 50 m round her instead. Draw the whole land on a parchment from F1's grid, kept as a texture and drawn once. It is a new action and needs all that "A new button" lists above. The battle goes on behind it.
+- **Change:** the HUD's map fits the whole field into 290 pixels and draws every soldier. At 240 m that is hardly more than a pixel a metre: show about 50 m round her instead. Draw the whole land on a parchment from the grid of `ground.gd`, kept as a texture and drawn once. It is a new action and needs all that "A new button" lists above. The battle goes on behind it.
 - **Also:** the goal list is one line for each camp and would run into the hints below it. Show strongholds and the commander, and one line for the nearest outpost. The marker follows F2's road to the next goal instead of pointing through a cliff. The map table shows the same parchment before setting out.
 - **Depends on:** F1, F4.
 - **Done when:** somebody new finds the second stronghold without being told. Gates shut and open can be told apart without colour alone.
@@ -140,7 +131,7 @@ The fight itself keeps its density. No more soldiers are awake round her than no
 
 - **Player sees:** a side valley with a shrine, a broken cart, a spring or someone hiding, marked on the map only once seen.
 - **Change:** `finds` in a land: a place and one of four kinds: stones, herbs, a spring that fills health or spirit once, or a traveller who joins as an ally or says one line. Picked up by walking there. Add what was found to `result()` and to the page of gains. Nothing is saved: on a return they pay half like the rest.
-- **Depends on:** F1. What the optional camp holds on a return is in `returns.gd`.
+- **Depends on:** nothing. What the optional camp holds on a return is in `returns.gd`.
 - **Done when:** every dead end in every land has one. Together they are worth no more than a quarter of the land's own spoils.
 - **Verify:** `check_finds` for each kind, once only, and a lost battle bringing none home. `Catalog.problems()` refuses a dead end with nothing in it.
 
@@ -186,7 +177,7 @@ At 1.2 to 1.3 ms a tick a battle of five minutes takes the bot over 20 seconds, 
 
 Playtests went well and the three lands read clearly, so the campaign grows from three to fifteen in four chapters, with the tribulation (Heaven's Step, already in the game) as its last page. The three that exist are Chapter One: F9 to F11 redraw their ground, and their story does not change.
 
-**When:** the larger lands first, F1 to F11. Then M1 to M3, then the lands in order. Each land names the battle milestones it needs, so the two lists can be worked in turn: a chapter, then a few from the battle.
+**When:** the larger lands first, F2 to F11. Then M1 to M3, then the lands in order. Each land names what it needs.
 
 ## What happened ten years ago
 
@@ -411,7 +402,7 @@ Two sessions: **L15a** the field, **L15b** the Registrar.
 - **L15b:** Registrar Wuyou, in three parts (`second.gd`): writes names in the air that become blows; strikes a sister from the register, who sits out until the leader reaches her; and at last puts the brush down and fights.
 - **Depends on:** all the jobs.
 - **Done when:** it takes six to seven minutes and can be won with any leader. Nothing in it is new to the player except the Registrar.
-- **Story:** the register is closed, and not burned. Su would not allow it. The last shelf is empty, and has the mountain's name on it. Then the peak, and 12 in the battle list.
+- **Story:** the register is closed, and not burned. Su would not allow it. The last shelf is empty, and has the mountain's name on it. Then the peak, where Heaven's Step already waits.
 
 ### M6. The story can be read again
 

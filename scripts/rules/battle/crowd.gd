@@ -44,8 +44,10 @@ static func garrison(sim: RefCounted, camp_index: int) -> void:
 
 static func muster_allies(sim: RefCounted, count: int, at: Vector2) -> void:
 	var room: int = int(sim.rules.ally_limit) - _count(sim, Fighter.OURS)
+	# Where the ground is shut they come closer together, to stay on the road.
+	var wide: float = 7.0 if sim.ground == null else 3.5
 	for i in mini(count, room):
-		_enlist(sim, Fighter.OURS, at + Vector2(sim.rng.randf_range(-7, 7), sim.rng.randf_range(0, 7)), false)
+		_enlist(sim, Fighter.OURS, at + Vector2(sim.rng.randf_range(-wide, wide), sim.rng.randf_range(0, wide)), false)
 
 
 static func _enlist(sim: RefCounted, team: int, at: Vector2, archer: bool) -> Trooper:

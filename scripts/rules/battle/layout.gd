@@ -92,8 +92,18 @@ static func place_obstacles(sim: RefCounted, start: Vector2) -> void:
 			clear = clear and at.distance_to(camp.pos) > float(camp.radius) + size + 2.0
 		for other in sim.obstacles:
 			clear = clear and at.distance_to(Vector2(other.x, other.y)) > other.z + size + 5.0
+		# A road is never narrowed by one.
+		clear = clear and (sim.ground == null or sim.ground.inside(at) > size + 6.0)
 		if clear:
 			sim.obstacles.append(Vector3(at.x, at.y, size))
+
+
+## Where friends come in once a camp has fallen: from the field's near edge, or
+## down the road from the start where the edge is shut.
+static func way_in(sim: RefCounted, camp: Dictionary) -> Vector2:
+	if sim.ground == null:
+		return Vector2(sim.half.x * (1.0 if camp.pos.x > 0.0 else -1.0), camp.pos.y)
+	return sim.ground.nearest(camp.pos + camp.pos.direction_to(Balance.vec(sim.land.start)) * (float(camp.radius) + 8.0))
 
 
 ## Circles over a camp's buildings, where battle_view's `_build_camp` stands them.

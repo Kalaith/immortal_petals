@@ -7,6 +7,7 @@ const DataFiles = preload("res://addons/hatchery/core/data_files.gd")
 const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Text = preload("res://scripts/core/text.gd")
+const Ground = preload("res://scripts/rules/battle/ground.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
 const ELEMENTS: Array = ["none", "frost", "fire", "wind"]
@@ -361,6 +362,18 @@ static func _check_territories(errors: Array[String]) -> void:
 			at.at("props").one_of(prop, "kind", ["jar", "brazier"])
 			at.at("props").vec2(prop, "pos")
 		at.optional(entry, "river", "vec2")
+		for road: Dictionary in entry.get("roads", []):
+			at.at("roads").number_between(road, "width", 12.0, 60.0)
+		for line: Dictionary in entry.get("roads", []) + entry.get("waters", []):
+			if at.list(line, "points") and line.points.size() < 2:
+				at.fail("a road or water needs two points")
+		for clearing: Dictionary in entry.get("clearings", []):
+			at.at("clearings").vec2(clearing, "pos")
+			at.at("clearings").number_between(clearing, "radius", 4.0, 80.0)
+		if entry.has("shut"):
+			at.one_of(entry, "shut", ["cliff", "thicket"])
+		for problem: String in Ground.problems(entry):
+			at.fail(problem)
 		var names: Array = at.at("strongholds").unique_ids(entry.strongholds)
 		for hold: Dictionary in entry.strongholds:
 			at.integer_between(hold, "troops", 1, 220)

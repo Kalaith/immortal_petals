@@ -1,0 +1,116 @@
+extends "res://addons/hatchery/testing/check_module.gd"
+## Open and shut ground, on a land made for it: a winding road, a fork, a
+## dead end and a river.
+const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
+const Ground = preload("res://scripts/rules/battle/ground.gd")
+const Sects = preload("res://tools/checks/checks_battle.gd")
+const Crowd = preload("res://scripts/rules/battle/crowd.gd")
+const Trooper = preload("res://scripts/rules/battle/trooper.gd")
+const Catalog = preload("res://scripts/core/catalog.gd")
+
+
+## The start in the south, a U of road about a cliff with the mill at its
+## bottom, and the fort in the north past a bend.
+static func land() -> Dictionary:
+	var made: Dictionary = Catalog.territory("willow_ford").duplicate(true)
+	made.erase("river")
+	made.half = [70, 95]
+	made.start = [0, 80]
+	made.props = []
+	made.strongholds = [
+		{"id": "jetty", "holds": "march", "name": "Old Jetty", "pos": [-45, 30], "radius": 11, "troops": 60, "captain": "ford_captain"},
+		{"id": "mill", "holds": "guard", "name": "Broken Mill", "pos": [44, 0], "radius": 12, "troops": 90, "ring": true, "captain": "hong_hired"},
+		{"id": "barge", "holds": "captives", "name": "Smugglers' Barge", "pos": [-48, -50], "radius": 9, "troops": 50, "archers": 2, "optional": true, "treasure": "willow_pendant"},
+	]
+	made.commander.pos = [10, -72]
+	made.roads = [
+		{"width": 13, "points": [[0, 80], [0, 55], [-20, 42], [-45, 30]]},
+		{"width": 13, "points": [[0, 55], [26, 40], [44, 0]]},
+		{"width": 13, "points": [[-45, 30], [-52, -10], [-20, -30], [10, -34], [44, 0]]},
+		{"width": 13, "points": [[-20, -30], [-48, -50]]},
+		{"width": 14, "points": [[10, -34], [22, -52], [10, -72]]},
+	]
+	made.clearings = [{"pos": [-20, -30], "radius": 11}]
+	made.waters = [{"width": 9, "points": [[-70, 8], [-20, 4], [10, 10], [70, 22]]}]
+	return made
+
+
+static func battle(made: Dictionary = land()) -> RefCounted:
+	var setup: Dictionary = Sects.sect_for("willow_ford", 5).battle_setup("willow_ford", "lian")
+	setup["land"] = made
+	return BattleSim.new(setup)
+
+
+func check_ground():
+	var began: int = Time.get_ticks_usec()
+	var ground: RefCounted = Ground.of(land())
+	print("  laid in %.1f ms" % ((Time.get_ticks_usec() - began) / 1000.0))
+	_check("the old lands have none", Catalog.territories().all(func(one: Dictionary) -> bool: return one.has("roads") or Ground.of(one) == null))
+	_check("every place is reached", Ground.problems(land()).is_empty(), str(Ground.problems(land())))
+	var cut: Dictionary = land()
+	cut.roads.remove_at(3)
+	_check("a place no road reaches is refused", Ground.problems(cut) == ["no road reaches Smugglers' Barge"], str(Ground.problems(cut)))
+	_check("water, cliff and road are told apart", [ground.kind_at(Vector2(0, 8)), ground.kind_at(Vector2(0, 30)), ground.kind_at(Vector2(0, 70))] == ["water", "cliff", ""])
+	# Bodies shoved hard from all over the open ground, every way.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var open: Array = ground.flood(Vector2(0, 80)).keys()
+	var out: int = 0
+	var stuck: int = 0
+	for index in 700:
+		var at: Vector2 = Vector2(open[rng.randi() % open.size()])
+		var way := Vector2.from_angle(rng.randf() * TAU)
+		for step in 40:
+			at = ground.hold(at + way * 0.45, 0.6)
+			out += 1 if ground.inside(at) < 0.3 else 0
+		stuck += 1 if not open.has(Vector2i(ground.nearest(at))) else 0
+	_check("nobody is pushed out", out == 0, str(out))
+	_check("nor across to somewhere cut off", stuck == 0, str(stuck))
+	# Walking at a wall on the slant slides along it.
+	var along: Vector2 = Vector2(0, 76)
+	for step in 60:
+		along = ground.hold(along + Vector2(0.12, -0.12), 0.6)
+	_check("a body slides along the edge", along.y < 72.0, str(along))
+	return verdict()
+
+
+func check_ground_in_battle():
+	var sim: RefCounted = battle()
+	var least: float = 9.0
+	for one: Trooper in sim.troops:
+		least = minf(least, sim.ground.inside(one.pos))
+	_check("every soldier stands on open ground", least > 0.2, str(least))
+	for rock: Vector3 in sim.obstacles:
+		_check("no rock in a road", sim.ground.inside(Vector2(rock.x, rock.y)) > rock.z + 5.0)
+	# Blown about, every one of them lands in the open.
+	for camp: Dictionary in sim.camps:
+		camp.awake = true
+	sim.hero.hp = 99999.0
+	sim.hero.max_hp = 99999.0
+	for step in 240:
+		if step % 40 == 0:
+			for index in sim.troops.size():
+				Crowd.wound(sim, sim.troops[index], 0.1, Vector2.from_angle(index * 1.7 + step) * 16.0, 6.0, sim.hero)
+		if step % 25 == 0:
+			sim.steer(Vector2.from_angle(step))
+			sim.press("dodge")
+		sim.tick()
+		sim.take_events()
+		for one: Trooper in sim.troops:
+			least = minf(least, sim.ground.inside(one.pos))
+		for one: RefCounted in sim.fighters:
+			least = minf(least, sim.ground.inside(one.pos))
+	_check("thrown and dodging, nobody leaves it", least > 0.1, str(least))
+	# An arrow is stopped by a cliff and flies over water.
+	for row: Array in [[Vector2(0, 62), Vector2(1, 0), true], [Vector2(-18, 4.5), Vector2(1, 0.2).normalized(), false]]:
+		sim.shots.clear()
+		sim.troops.clear()
+		var shot: Dictionary = {"pos": row[0], "prev": row[0], "dir": row[1], "speed": 20.0, "left": 30.0, "width": 0.5, "hit": {}, "owner": null, "archer": null, "team": 0, "arrow": true, "struck": [], "damage": 1.0}
+		sim.shots.append(shot)
+		for step in 50 if row[2] else 40:
+			sim.tick()
+		_check("an arrow %s" % ("is stopped by the cliff" if row[2] else "flies on over water"), sim.shots.is_empty() == row[2])
+	var friends: Vector2 = BattleSim.Layout.way_in(sim, sim.camps[1])
+	_check("friends come in on the road", sim.ground.inside(friends) >= 1.0 and friends.distance_to(sim.camps[1].pos) < 30.0)
+	sim.release()
+	return verdict()

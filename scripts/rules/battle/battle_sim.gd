@@ -26,6 +26,7 @@ const Props = preload("res://scripts/rules/battle/props.gd")
 const Layout = preload("res://scripts/rules/battle/layout.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
 const Wounds = preload("res://scripts/rules/battle/wounds.gd")
+const Ground = preload("res://scripts/rules/battle/ground.gd")
 const Bloom = preload("res://scripts/rules/battle/bloom.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
@@ -75,6 +76,8 @@ var wounds: Dictionary = {}
 ## Elements that met on one body this tick (reactions.gd).
 var reacting: Array[Dictionary] = []
 var camps: Array[Dictionary] = []
+## Which ground is open (ground.gd), or null when all of it is.
+var ground: Ground = null
 ## Rocks and trunks: (x, y, radius).
 var obstacles: Array[Vector3] = []
 ## Rocks and the camps' halls and tents together: all that cannot be walked through.
@@ -116,7 +119,8 @@ var _meet_stats: Dictionary = {}
 func _init(setup: Dictionary) -> void:
 	rules = Balance.dict("battle")
 	rng.seed = int(setup.seed)
-	land = Catalog.territory(setup.territory)
+	# Checks bring a land of their own.
+	land = setup.get("land", Catalog.territory(setup.territory))
 	half = Balance.vec(land.half)
 	level = float(land.level)
 	_meet = setup.meet
@@ -138,6 +142,7 @@ func _init(setup: Dictionary) -> void:
 		summit = half.x
 		Tribulation.set_out(self)
 		return
+	ground = Ground.of(land)
 	for entry: Dictionary in land.strongholds:
 		Layout.add_camp(self, entry, false)
 	var seat: Dictionary = land.commander.duplicate()
@@ -627,6 +632,8 @@ func keep_clear(at: Vector2, body: float) -> Vector2:
 		var gap: float = rock.z + body
 		if absf(at.x - rock.x) < gap and at.distance_squared_to(middle) < gap * gap:
 			at = middle + (at - middle).normalized() * gap if at != middle else middle + Vector2(gap, 0)
+	if ground != null:
+		at = ground.hold(at, body)
 	return at.limit_length(summit) if summit > 0.0 else at.clamp(-half, half)
 
 
@@ -691,7 +698,7 @@ func _take_camp(index: int) -> void:
 	heal(float(rules.capture_heal))
 	add_spirit(25.0)
 	# More of the sect come in from the near edge of the field.
-	Crowd.muster_allies(self, int(rules.capture_allies), Vector2(half.x * (1.0 if camp.pos.x > 0.0 else -1.0), camp.pos.y))
+	Crowd.muster_allies(self, int(rules.capture_allies), Layout.way_in(self, camp))
 	Crowd.muster_allies(self, Holdings.lift(self, camp), camp.pos + Vector2(0, -float(camp.radius) * 0.6))
 	emit("captured", {"camp": index})
 	if not str(camp.treasure).is_empty():

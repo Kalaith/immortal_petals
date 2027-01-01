@@ -80,7 +80,7 @@ static func stopped(sim: RefCounted, one: Trooper, wanted: Vector2, got: Vector2
 		return false
 	var how: String = ""
 	if wanted.abs() < sim.half and (got - wanted).dot(one.velocity.normalized()) < -0.02:
-		how = "wall"
+		how = "river" if sim.ground != null and sim.ground.kind_at(wanted) == "water" else "wall"
 	elif one.height <= 0.0 and one.time > 0.1 and in_river(sim, got):
 		how = "river"
 	if how.is_empty():

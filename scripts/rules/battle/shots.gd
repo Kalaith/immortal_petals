@@ -85,6 +85,8 @@ static func _lands(sim: RefCounted, shot: Dictionary) -> bool:
 	for rock: Vector3 in sim._solid_squares.get(Vector2i((at / sim.SQUARE).floor()), []):
 		if at.distance_to(Vector2(rock.x, rock.y)) < rock.z:
 			return true
+	if sim.ground != null and sim.ground.kind_at(at) not in ["", "water"]:
+		return true
 	if not shot.arrow:
 		Patches.touch(sim, shot.owner, shot.hit, at)
 		Props.touch(sim, shot.owner, at, float(shot.width) * 0.5)
