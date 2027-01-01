@@ -13,6 +13,7 @@ const Catalog = preload("res://scripts/core/catalog.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
+const Shots = preload("res://scripts/rules/battle/shots.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
 const STEP: float = 1.0 / 60.0
@@ -241,7 +242,7 @@ func tick() -> void:
 	Duelists.tick(self)
 	for one in fighters:
 		_move_fighter(one)
-	_fly_shots()
+	Shots.tick(self)
 	_hold_camps()
 	Crowd.tick(self)
 	if locked != null and (not locked.standing() or locked.pos.distance_to(hero.pos) > 32.0):
@@ -393,7 +394,7 @@ func run_move(one: Fighter, rate: float) -> void:
 			reach = float(one.stats.art_reach)
 		emit("release", {"who": one, "hit": hit, "what": one.move_kind, "reach": reach, "pose": one.move.pose})
 		if hit.shape == "bolt":
-			_loose(one, hit)
+			Shots.loose(self, one, hit)
 		else:
 			_strike(one, hit, reach)
 	if one.time >= float(one.move.t):
@@ -401,19 +402,6 @@ func run_move(one: Fighter, rate: float) -> void:
 		one.combo_left = float(rules.combo_window)
 		one.rest = float(one.move.get("rest", 0.3))
 		one.enter("free")
-
-
-func _loose(one: Fighter, hit: Dictionary) -> void:
-	var count: int = int(hit.count)
-	if one.team == Fighter.OURS and count > 1:
-		count += int(one.stats.extra_bolts)
-	for i in count:
-		var turn: float = deg_to_rad(float(hit.spread)) * (i - (count - 1) * 0.5)
-		var aim: Vector2 = one.dir.rotated(turn)
-		shots.append({
-			"pos": one.pos + aim * 0.8, "prev": one.pos, "dir": aim, "speed": float(hit.speed), "left": float(hit.range),
-			"width": float(hit.width), "hit": hit, "owner": one, "team": one.team, "arrow": false, "struck": [], "damage": 0.0,
-		})
 
 
 ## One blow landing around `one`, on everyone it covers.
@@ -628,57 +616,6 @@ func soldiers_near(at: Vector2, reach: float) -> Array:
 
 static func _turn(from: Vector2, to: Vector2, most: float) -> Vector2:
 	return from.rotated(clampf(from.angle_to(to), -most, most)).normalized()
-
-
-func _fly_shots() -> void:
-	var flying: Array[Dictionary] = []
-	for shot in shots:
-		shot.prev = shot.pos
-		var travel: float = float(shot.speed) * STEP
-		shot.pos += shot.dir * travel
-		shot.left -= travel
-		if _shot_lands(shot) or float(shot.left) <= 0.0:
-			continue
-		flying.append(shot)
-	shots = flying
-
-
-## Strikes whoever the shot touches; true when that stops it.
-func _shot_lands(shot: Dictionary) -> bool:
-	var at: Vector2 = shot.pos
-	for rock: Vector3 in _solid_squares.get(Vector2i((at / SQUARE).floor()), []):
-		if at.distance_to(Vector2(rock.x, rock.y)) < rock.z:
-			return true
-	var wide: float = float(shot.width) * 0.5
-	var gained: float = 0.0
-	for other in fighters:
-		if other.team == int(shot.team) or not other.standing() or shot.struck.has(other):
-			continue
-		if at.distance_to(other.pos) > wide + other.radius:
-			continue
-		if shot.arrow:
-			if other.is_hero:
-				hurt_hero(float(shot.damage), shot.dir, 1.0)
-			return true
-		shot.struck.append(other)
-		if hurt_fighter(other, shot.owner, shot.hit, at - shot.dir):
-			gained += float(rules.spirit_officer)
-		if other.is_hero:
-			return true
-	for other in soldiers_near(at, wide + 0.4):
-		if other.team == int(shot.team) or other.state == Trooper.DEAD or at.distance_to(other.pos) > wide + 0.4:
-			continue
-		if shot.arrow:
-			Crowd.wound(self, other, float(shot.damage), shot.dir, 0.0, null)
-			return true
-		if shot.struck.has(other):
-			continue
-		shot.struck.append(other)
-		hurt_trooper(other, shot.owner, shot.hit, at - shot.dir)
-		gained += float(rules.spirit_troop)
-	if not shot.arrow:
-		_reward(shot.owner, gained)
-	return false
 
 
 # --- Strongholds --------------------------------------------------------------
