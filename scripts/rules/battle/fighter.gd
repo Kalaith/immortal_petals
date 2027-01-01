@@ -82,6 +82,8 @@ var lightness: float = 0.0
 var victim: RefCounted = null
 
 var chill: float = 0.0
+## Seconds it is still caught by the wind, or charged: thunder leaps from it.
+var swept: float = 0.0
 var burn: float = 0.0
 var burn_rate: float = 0.0
 

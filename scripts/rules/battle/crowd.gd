@@ -150,6 +150,7 @@ static func tick(sim: RefCounted) -> void:
 		one.prev = one.pos
 		one.time += step
 		one.flash = maxf(one.flash - step, 0.0)
+		one.swept = maxf(one.swept - step, 0.0)
 		if one.state == Trooper.DEAD:
 			_tumble(sim, one, step)
 			gone = gone or one.time > 1.3

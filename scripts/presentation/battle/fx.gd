@@ -8,11 +8,11 @@ const BURST: Shader = preload("res://scripts/presentation/shaders/burst.gdshader
 const Instances = preload("res://addons/hatchery/draw/instances.gd")
 
 const TONES: Dictionary = {
-	"none": Color("fff1d0"), "frost": Color("86d2ff"), "fire": Color("ff7a2a"), "wind": Color("7df0b4"),
+	"none": Color("fff1d0"), "frost": Color("86d2ff"), "fire": Color("ff7a2a"), "wind": Color("7df0b4"), "thunder": Color("a882ff"),
 	"steam": Color("dfeef2"),
 }
 const CORES: Dictionary = {
-	"none": Color("ffffff"), "frost": Color("f2fbff"), "fire": Color("ffe27a"), "wind": Color("f1ffe6"),
+	"none": Color("ffffff"), "frost": Color("f2fbff"), "fire": Color("ffe27a"), "wind": Color("f1ffe6"), "thunder": Color("f8f2ff"),
 	"steam": Color("ffffff"),
 }
 ## Never more than this many at once; the oldest give way.
@@ -162,6 +162,10 @@ func burst(pos: Vector2, radius: float, element: String) -> void:
 			turn = turn * Basis(Vector3.RIGHT, randf_range(0.1, 0.5))
 			places.append(Transform3D(turn.scaled(Vector3.ONE * size), at))
 			seeds.append(Color(out / radius, 0, 0, 0))
+		elif element == "thunder":
+			# Jagged forks standing where it struck, gone almost at once.
+			places.append(Transform3D(turn.scaled(Vector3(size, size * randf_range(0.7, 1.5), size)), at))
+			seeds.append(Color(out / radius, 0, 0, 0))
 		elif element == "fire":
 			places.append(Transform3D(turn.scaled(Vector3.ONE * size * 0.95), at))
 			seeds.append(Color(randf(), randf_range(1.2, 3.4), randf_range(0.0, 0.9), randf()))
@@ -169,10 +173,10 @@ func burst(pos: Vector2, radius: float, element: String) -> void:
 			places.append(Transform3D(turn.scaled(Vector3.ONE * size), at))
 			seeds.append(Color(randf(), randf_range(1.5, 4.2), randf_range(-2.0, 0.5), 1.0))
 	var node: MultiMeshInstance3D = Instances.build(_piece(element), places, [], seeds)
-	var paint: ShaderMaterial = _paint(BURST, {"tone": TONES[element], "core": CORES[element], "grow": 1.0 if element == "frost" else 0.0})
+	var paint: ShaderMaterial = _paint(BURST, {"tone": TONES[element], "core": CORES[element], "grow": 1.0 if element in ["frost", "thunder"] else 0.0})
 	node.material_override = paint
 	node.position = _at(pos, 0.02)
-	_play(node, 0.95 if element == "frost" else 0.62, func(share: float) -> void: paint.set_shader_parameter("age", share))
+	_play(node, {"frost": 0.95, "thunder": 0.34}.get(element, 0.62), func(share: float) -> void: paint.set_shader_parameter("age", share))
 
 
 static func _piece(element: String) -> Mesh:
@@ -187,6 +191,19 @@ static func _piece(element: String) -> Mesh:
 				shard.rings = 1
 				var tool := SurfaceTool.new()
 				tool.append_from(shard, 0, Transform3D(Basis.IDENTITY, Vector3(0, 0.7, 0)))
+				_meshes[element] = tool.commit()
+			"thunder":
+				var tool := SurfaceTool.new()
+				var from := Vector3.ZERO
+				for bend: Vector3 in [Vector3(0.22, 0.55, 0.05), Vector3(-0.12, 0.95, -0.08), Vector3(0.18, 1.6, 0.1), Vector3(0.0, 2.3, 0.0)]:
+					var limb := CylinderMesh.new()
+					limb.top_radius = 0.035
+					limb.bottom_radius = 0.06
+					limb.height = from.distance_to(bend)
+					limb.radial_segments = 4
+					limb.rings = 1
+					tool.append_from(limb, 0, Transform3D(Basis(Quaternion(Vector3.UP, from.direction_to(bend))), (from + bend) * 0.5))
+					from = bend
 				_meshes[element] = tool.commit()
 			"wind":
 				var leaf := SphereMesh.new()
@@ -205,6 +222,37 @@ static func _piece(element: String) -> Mesh:
 				flame.rings = 5
 				_meshes[element] = flame
 	return _meshes[element]
+
+
+## Lightning along the ground from body to body, in crooked steps.
+func leap(path: PackedVector2Array, tone: Color) -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for index in path.size() - 1:
+		var from: Vector3 = _at(path[index], 1.1)
+		var to: Vector3 = _at(path[index + 1], 1.1)
+		var last: Vector3 = from
+		for step in 5:
+			var next: Vector3 = from.lerp(to, (step + 1) / 5.0)
+			if step < 4:
+				next += Vector3(randf_range(-0.45, 0.45), randf_range(-0.4, 0.5), randf_range(-0.45, 0.45))
+			var wide: Vector3 = (next - last).cross(Vector3.UP).normalized() * 0.09
+			for side: Vector3 in [wide, Vector3.UP * 0.09]:
+				for corner: Vector3 in [last - side, last + side, next + side, last - side, next + side, next - side]:
+					tool.add_vertex(corner)
+			last = next
+	var node := MeshInstance3D.new()
+	node.mesh = tool.commit()
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	# Laid over and not added: on sand or snow added light is only white.
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+	paint.disable_fog = true
+	paint.albedo_color = tone
+	node.material_override = paint
+	# It flickers twice and is gone.
+	_play(node, 0.3, func(share: float) -> void: paint.albedo_color.a = (1.0 - share) * (0.35 if share > 0.3 and share < 0.5 else 1.0))
 
 
 ## Sparks where a blow meets a body.

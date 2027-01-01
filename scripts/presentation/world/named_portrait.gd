@@ -24,12 +24,15 @@ static func build(figure: Node3D) -> void:
 	var face := Parts.new()
 	face.fine = 1.0 if not male else 0.85
 	for side: float in [-1.0,1.0]:
-		var expression: float = 0.82 if male or id == "hong" else 1.08
+		var expression: float = 0.82 if male or id == "hong" else 0.90 if id == "yulan" else 1.08
 		var slant: float = 0.012 if id in ["hong","ford_lord","bell_warden"] else 0.003
 		Face._eyes(face,side,Color(look.eyes),expression,slant,hair)
 		if not male:
 			face.rod(Vector3(side*0.102,0.085,0.009),Vector3(side*0.105,0.045,0.013),0.002,trim)
 			face.ball(Vector3(side*0.105,0.04,0.013),Vector3(0.006,0.013,0.005),trim.lightened(0.22))
+		if id == "yulan":
+			# Ten years out of doors, at the corners of her eyes.
+			Face._stroke(face,[Vector2(side*0.066,0.106),Vector2(side*0.074,0.103),Vector2(side*0.079,0.098)],0.0008,skin.darkened(0.16),0.002)
 		elif older:
 			Face._stroke(face,[Vector2(side*0.05,0.110),Vector2(side*0.065,0.102),Vector2(side*0.073,0.096)],0.001,skin.darkened(0.20),0.002)
 	Face._face_ellipse(face,Vector2(0,0.062),Vector2(0.019 if id == "hong" else 0.015,0.004),Color("a76b61") if male else Color("b87972"),0.0018)
@@ -38,6 +41,8 @@ static func build(figure: Node3D) -> void:
 		Face._face_ellipse(face,Vector2(0,0.165),Vector2(0.006,0.009),Color("b44835"),0.002)
 	elif id == "su":
 		Face._face_ellipse(face,Vector2(0,0.169),Vector2(0.003,0.006),trim,0.002)
+	elif id == "yulan":
+		Face._stroke(face,[Vector2(0.004,0.182),Vector2(-0.004,0.171),Vector2(0.004,0.167),Vector2(-0.003,0.154)],0.0016,Color("8f6fd0"),0.002)
 	elif id == "ford_captain":
 		Face._stroke(face,[Vector2(0.063,0.159),Vector2(0.058,0.137),Vector2(0.051,0.109),Vector2(0.04,0.091)],0.002,Color("9a5042"),0.003)
 	figure._put("head",face,false).scale = size
@@ -67,6 +72,17 @@ static func _hair(parts: Parts, look: Dictionary, realm: int) -> void:
 			parts.tube([Vector3(0,0.26,-0.09),Vector3(0.01,0.285,-0.17),Vector3(0.035,0.14,-0.235),Vector3(0.065,-0.075,-0.25),Vector3(0.09,-0.31,-0.23),Vector3(0.05,-0.42,-0.25)],[Vector2(0.032,0.028),Vector2(0.049,0.037),Vector2(0.064,0.038),Vector2(0.055,0.034),Vector2(0.038,0.018),Vector2(0.001,0.001)],hair,0,0.8,shine)
 			for side: float in [-1.0,1.0]:
 				parts.tube([Vector3(0,0.263,-0.091),Vector3(side*0.075,0.21,-0.14),Vector3(side*0.11,0.04,-0.18),Vector3(side*0.13,-0.16,-0.16)],[Vector2(0.011,0.005),Vector2(0.02,0.004),Vector2(0.016,0.004),Vector2(0.002,0.001)],Color("b3282d"),0,0.55,trim)
+		"braid":
+			# One thick braid over the shoulder, and a white lock from the night she left.
+			parts.ball(Vector3(0,0.215,-0.088),Vector3(0.05,0.045,0.04),hair)
+			var line: Array = [Vector3(0,0.20,-0.10),Vector3(-0.045,0.11,-0.125),Vector3(-0.10,0.0,-0.085),Vector3(-0.125,-0.10,0.035),Vector3(-0.115,-0.20,0.105),Vector3(-0.10,-0.31,0.125),Vector3(-0.095,-0.41,0.125)]
+			for index in line.size()-1:
+				for half in 2:
+					var knot: Vector3 = (line[index] as Vector3).lerp(line[index+1],half*0.5)
+					parts.ball(knot,Vector3(0.036,0.034,0.032)*(1.0-index*0.06),hair if (index*2+half)%2==0 else shine)
+			parts.ring(line.back(),0.021,0.008,trim,0.2)
+			parts.tube([line.back(),(line.back() as Vector3)+Vector3(0,-0.05,0.004),(line.back() as Vector3)+Vector3(0.006,-0.11,0)],[Vector2(0.018,0.016),Vector2(0.024,0.018),Vector2(0.002,0.002)],hair)
+			parts.tube([Vector3(0.03,0.245,0.02),Vector3(0.07,0.226,0.062),Vector3(0.098,0.16,0.056),Vector3(0.108,0.06,0.046),Vector3(0.098,-0.06,0.06)],[Vector2(0.010,0.008),Vector2(0.014,0.010),Vector2(0.012,0.010),Vector2(0.010,0.009),Vector2(0.001,0.001)],Color("dcd8e8"),0,0.28)
 		"loops":
 			for side: float in [-1.0,1.0]:
 				parts.tube([Vector3(side*0.035,0.225,-0.045),Vector3(side*0.048,0.267,-0.046),Vector3(side*0.072,0.290,-0.048),Vector3(side*0.098,0.296,-0.048),Vector3(side*0.121,0.280,-0.047),Vector3(side*0.129,0.250,-0.045),Vector3(side*0.106,0.226,-0.043),Vector3(side*0.065,0.208,-0.041)],[Vector2(0.018,0.016),Vector2(0.022,0.02),Vector2(0.024,0.02),Vector2(0.023,0.02),Vector2(0.022,0.018),Vector2(0.019,0.016),Vector2(0.016,0.014),Vector2(0.008,0.008)],hair)

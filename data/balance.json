@@ -82,7 +82,7 @@
 		"ally_damage": 5,
 		"frost": {"seconds": 2.2, "slow": 0.55},
 		"fire": {"seconds": 3.0, "share": 0.35},
-		"wind": {"pull": 3.2},
+		"wind": {"pull": 3.2, "seconds": 2.2},
 		"duel": {"reach": 11.0, "radius": 8.5, "margin": 1.2, "health": 0.6, "bow": 1.1, "power": 1.25, "speed": 1.1, "haste": 1.4, "fury": 4.0},
 		"second": {"seconds": 1.5, "radius": 7.5, "push": 15.0},
 		"patches": {"most": 6, "radius": 2.7, "seconds": 13.0, "wait": 0.5, "slow": 0.5, "burn": 0.08, "soldier": 14},
@@ -95,6 +95,7 @@
 		"bloom": {"count": 40, "light": 0.5, "gap": 3.0, "reach": 1.35},
 		"holds": {"march": 22, "sight": 1.35, "alarm": 1.6, "guard": 1.4, "drive": 1.3, "captives": 12},
 		"reactions": {
+			"leap": {"radius": 6.5, "leaps": 4, "dmg": 1.25, "push": 4.0, "lift": 3.0},
 			"most": 3,
 			"steam": {"radius": 3.6, "dmg": 1.3, "push": 8.0, "lift": 7.0},
 			"spread": {"radius": 5.0, "dmg": 0.3, "push": 0.5, "lift": 0.0},

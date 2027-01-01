@@ -143,7 +143,7 @@ func stats(id: String) -> Dictionary:
 		"speed": float(base.speed), "realm": realm_of(id),
 		"attack_speed": 1.0, "vs_afflicted": 1.0, "element_time": 1.0, "element_power": 1.0,
 		"lifesteal": 0.0, "art_reach": 1.0, "art_cost": 0.0, "spirit_gain": 1.0,
-		"extra_bolts": 0.0, "dodge_burst": 0.0,
+		"extra_bolts": 0.0, "dodge_burst": 0.0, "leaps": 0.0, "leap_power": 1.0, "charges": 0.0,
 	}
 	var sources: Array = treasures.map(func(t: String) -> Dictionary: return Catalog.treasure(t))
 	if roster.has(id) and not str(roster[id].dao).is_empty():
@@ -152,7 +152,7 @@ func stats(id: String) -> Dictionary:
 	for source: Dictionary in sources:
 		for key: String in source.get("effects", {}):
 			var amount: float = float(source.effects[key])
-			if key in ["lifesteal", "art_cost", "extra_bolts", "dodge_burst"]:
+			if key in ["lifesteal", "art_cost", "extra_bolts", "dodge_burst", "leaps", "charges"]:
 				result[key] += amount
 			else:
 				result[key] *= amount

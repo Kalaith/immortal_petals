@@ -25,6 +25,8 @@ static func piece(weapon: String, glow: Color, trim: Color, lit: float) -> PartM
 			return _glaive(glow, trim, lit)
 		"fans":
 			return _fan(glow, trim, lit)
+		"greatsabre":
+			return _greatsabre(glow, trim, lit)
 		"sabre":
 			return _sabre(trim)
 		"bell":
@@ -104,6 +106,54 @@ static func _sabre(trim: Color) -> PartMesh:
 		var share: float = step / 5.0
 		parts.block(at + Vector3(0, share * share * 0.09, 0.18 + share * 0.66), Vector3(0.014, 0.065 + share * 0.045, 0.16), STEEL, 0.05, Vector3(-share * 0.25, 0, 0))
 	return parts
+
+
+## As long as she is to the shoulder and a hand broad, with a long grip, a ring
+## at its end and nine small rings along the back of the blade.
+static func _greatsabre(glow: Color, trim: Color, lit: float) -> PartMesh:
+	var parts := PartMesh.new()
+	var at := Vector3(0, -0.05, 0)
+	parts.rod(at + Vector3(0, 0, -0.24), at + Vector3(0, 0, 0.1), 0.017, GRIP)
+	parts.ring(at + Vector3(0, 0, -0.275), 0.034, 0.008, trim, 0.2, Vector3(0, 0, PI * 0.5))
+	parts.block(at + Vector3(0, 0.01, 0.115), Vector3(0.055, 0.16, 0.025), trim, 0.1)
+	var steel: Color = STEEL.darkened(0.12).lerp(glow, 0.1)
+	# Back and edge as two curves, broadest a little before the point.
+	var back := PackedVector2Array()
+	var edge := PackedVector2Array()
+	for step in 13:
+		var share: float = step / 12.0
+		var rise: float = share * share * 0.12
+		var broad: float = 0.055 + 0.055 * smoothstep(0.0, 0.8, share)
+		back.append(Vector2(0.13 + share * 1.06, rise - broad * (1.0 if share < 0.85 else lerpf(1.0, -0.9, (share - 0.85) / 0.15))))
+		edge.append(Vector2(0.13 + share * 1.06, rise + broad))
+	parts.add(_blade(back, edge, 0.0, 0.84, 0.010, 0.010), Transform3D(Basis.IDENTITY, at), steel, 0.05)
+	# The edge holds the light.
+	parts.add(_blade(back, edge, 0.84, 1.0, 0.010, 0.001), Transform3D(Basis.IDENTITY, at), STEEL.lerp(glow, 0.4), lit)
+	for step: int in [2, 4, 6, 8]:
+		parts.ring(at + Vector3(0, back[step].y - 0.012, back[step].x), 0.02, 0.005, trim, 0.1, Vector3(0, 0, PI * 0.5))
+	parts.tube([at + Vector3(0, 0, -0.3), at + Vector3(0, -0.13, -0.32), at + Vector3(0, -0.3, -0.33)], [0.006, 0.014, 0.008], trim, 0.0, 0.5)
+	return parts
+
+
+## The part of a blade between two shares of the way from its back to its edge,
+## so thick at either; points are (along, across).
+static func _blade(back: PackedVector2Array, edge: PackedVector2Array, from: float, to: float, thick_from: float, thick_to: float) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(-1)
+	for index in back.size() - 1:
+		var ring: Array = []
+		for step: int in [index, index + 1]:
+			var a: Vector2 = back[step].lerp(edge[step], from)
+			var b: Vector2 = back[step].lerp(edge[step], to)
+			ring.append([Vector3(thick_from, a.y, a.x), Vector3(thick_to, b.y, b.x), Vector3(-thick_to, b.y, b.x), Vector3(-thick_from, a.y, a.x)])
+		for side in 4:
+			var next: int = (side + 1) % 4
+			for corner: Vector3 in [ring[0][side], ring[1][next], ring[0][next], ring[0][side], ring[1][side], ring[1][next]]:
+				tool.add_vertex(corner)
+	tool.index()
+	tool.generate_normals()
+	return tool.commit()
 
 
 ## A merchant's abacus on a short haft, its beads alight.

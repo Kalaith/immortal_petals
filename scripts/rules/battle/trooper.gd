@@ -32,6 +32,7 @@ var rise: float = 0.0
 var stride: float = 0.0
 var flash: float = 0.0
 var chill: float = 0.0
+var swept: float = 0.0
 var burn: float = 0.0
 var burn_rate: float = 0.0
 ## The fighter or trooper this one is after.

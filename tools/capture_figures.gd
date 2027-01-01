@@ -3,6 +3,7 @@ extends "res://addons/hatchery/testing/capture_runner.gd"
 ## to a body, a robe or a pose without playing to it.
 ## Run: .\tools\Capture.ps1 -Tour res://tools/capture_figures.gd
 const Figure = preload("res://scripts/presentation/world/figure.gd")
+const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 
 
@@ -28,8 +29,9 @@ func tour() -> void:
 	stage.add_child(camera)
 	camera.look_at(Vector3(0, 1.0, 0))
 	var figures: Array = []
+	var ids: PackedStringArray = LaunchArgs.value("ids", "lian,hong,su").split(",")
 	for index in 6:
-		var id: String = Catalog.disciple_ids()[index % 3]
+		var id: String = ids[index % ids.size()]
 		var info: Dictionary = Catalog.disciple(id)
 		var one := Figure.new(info.look, info.weapon, index / 3)
 		one.position = Vector3((index - 2.5) * 1.15, 0, 0)

@@ -79,7 +79,8 @@ func _draw_rings() -> void:
 		place += 1
 	if place == 0:
 		return
-	var at := Vector2(place * (ACROSS + GAP) + 4.0, ACROSS * 0.5 + 8.0)
+	# Over the faces: beside three of them it would run under what is being said.
+	var at := Vector2(2.0, -14.0)
 	var words: String = Text.label("battle_call")
 	_over.draw_string_outline(Style.palette.body_font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, 7, Color(0.05, 0.04, 0.08, 0.85))
 	_over.draw_string(Style.palette.body_font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color("fff3df") if Calls.ready(sim) != null else Color(1, 1, 1, 0.5))

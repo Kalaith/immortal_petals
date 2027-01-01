@@ -32,7 +32,10 @@ func _init() -> void:
 	while played < count and Time.get_ticks_msec() < 45000:
 		var run: RefCounted = Checks.sect_for(land, first + played)
 		if leader not in run.roster:
+			# One who joins late comes as far along as the others.
 			run.join(leader)
+			var other: Dictionary = run.roster.lian
+			run.roster[leader].merge({"realm": other.realm, "temper": other.temper, "dao": LaunchArgs.value("dao", Catalog.disciple(leader).daos[0].id) if int(other.realm) > 0 else ""}, true)
 		if not LaunchArgs.value("realm").is_empty():
 			run.roster[leader].realm = LaunchArgs.int_value("realm")
 			run.roster[leader].dao = Catalog.disciple(leader).daos[0].id

@@ -9,7 +9,7 @@ static func attach(figure: Node3D, skin: Color, quality: float) -> void:
 	line.set_shader_parameter("sink",0.0045)
 	material.next_pass = line
 	figure.hand_surface = material
-	var radius: float = {"jian":0.013,"glaive":0.016,"sabre":0.017,"bell":0.017,"fans":0.013,"abacus":0.017}.get(figure.weapon,0.013)
+	var radius: float = {"jian":0.013,"glaive":0.016,"sabre":0.017,"greatsabre":0.017,"bell":0.017,"fans":0.013,"abacus":0.017}.get(figure.weapon,0.013)
 	for side: String in ["r","l"]:
 		var open: MeshInstance3D = figure._put("hand_"+side,Hands.relaxed(1.0 if side == "r" else -1.0,skin,quality))
 		open.material_override = material

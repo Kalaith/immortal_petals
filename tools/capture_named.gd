@@ -8,7 +8,7 @@ var phase: String
 func tour() -> void:
 	phase = LaunchArgs.value("phase","after")
 	var heroes: Array = []
-	for id: String in ["lian","hong","su"]:
+	for id: String in Catalog.disciple_ids():
 		var info: Dictionary = Catalog.disciple(id)
 		heroes.append([info.name,info.look,info.weapon])
 	if LaunchArgs.value("ids","").is_empty():

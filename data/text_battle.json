@@ -12,6 +12,8 @@
 		"reaction_steam_note": "Fire and frost on one body burst and throw those around it",
 		"reaction_spread": "Wildfire",
 		"reaction_spread_note": "Wind on a burning enemy carries the fire to everyone near",
+		"reaction_leap": "Leaping thunder",
+		"reaction_leap_note": "Thunder leaps on from an enemy who is chilled, burning or windblown",
 		"reaction_shatter": "Shattered ice",
 		"reaction_shatter_note": "Wind on a chilled enemy scatters ice at those behind",
 		"warded": "A wall of shields",

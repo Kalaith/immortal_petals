@@ -478,7 +478,7 @@ func _strike(one: Fighter, hit: Dictionary, reach: float) -> void:
 	if not struck.is_empty() and Challenge.spares(self, one):
 		struck.clear()
 	# A blow spends itself on the nearest few; those behind them only reel.
-	var bodies: int = int(rules.blow_bodies.get(one.move_kind, rules.blow_bodies.light))
+	var bodies: int = int(hit.get("bodies", rules.blow_bodies.get(one.move_kind, rules.blow_bodies.light)))
 	if struck.size() > bodies:
 		struck.sort_custom(func(a: Trooper, b: Trooper) -> bool: return a.pos.distance_squared_to(one.pos) < b.pos.distance_squared_to(one.pos))
 	for index in struck.size():
@@ -641,6 +641,11 @@ func _afflict(other: RefCounted, by: Fighter) -> void:
 	if Reactions.meet(self, other, by):
 		return
 	match by.element:
+		"wind":
+			other.swept = float(rules.wind.seconds) * float(by.stats.element_time)
+		"thunder":
+			if float(by.stats.charges) > 0.0:
+				other.swept = float(rules.wind.seconds)
 		"frost":
 			other.chill = float(rules.frost.seconds) * float(by.stats.element_time)
 		"fire":
@@ -663,6 +668,7 @@ func _move_fighter(one: Fighter) -> void:
 		one.burn -= STEP
 		_wound_officer(one, one.burn_rate * STEP)
 	one.chill = maxf(one.chill - STEP, 0.0)
+	one.swept = maxf(one.swept - STEP, 0.0)
 	var pace: float = float(rules.frost.slow) if one.chill > 0.0 else 1.0
 	one.pos += (one.velocity * pace + one.push) * STEP
 	one.push = one.push.move_toward(Vector2.ZERO, 40.0 * STEP)

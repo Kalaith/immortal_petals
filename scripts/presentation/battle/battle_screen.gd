@@ -240,8 +240,8 @@ func _react(event: Dictionary) -> void:
 			sound.cue("perfect")
 			_stilled = 0.07
 		"reaction":
-			sound.cue({"steam": "fire", "spread": "fire", "shatter": "frost"}[event.what], {"steam": 1.7, "spread": 0.8, "shatter": 1.3}[event.what])
-			sound.cue({"steam": "wind", "spread": "wind", "shatter": "clash"}[event.what], 1.2)
+			sound.cue({"steam": "fire", "spread": "fire", "shatter": "frost", "leap": "thunder"}[event.what], {"steam": 1.7, "spread": 0.8, "shatter": 1.3, "leap": 1.4}[event.what])
+			sound.cue({"steam": "wind", "spread": "wind", "shatter": "clash", "leap": "arrow"}[event.what], 1.2)
 			_teach("reaction_" + event.what)
 		"warded":
 			if event.by.is_hero:

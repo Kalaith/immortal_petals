@@ -137,7 +137,7 @@ The master stays nameless and undescribed. Others may say what they remember of 
 | L3 | Crimson Gate Pass | One | L2 | 1.75 | Strongholds | As now | The gate had two sides |
 | L4 | Lantern Market | Two | L3 | 2.0 | Strongholds | Night; each camp taken lights the streets | Who paid Duan |
 | L5 | Nine Bend Gorge | Two | L4 | 2.15 | Pursuit | Cliffs and switchbacks | Where the ledger went |
-| L7 | Snow Crane Monastery | Two | L7.0 | 2.4 | Ladder of duels | Snow, and almost no soldiers | Yulan is alive |
+| L7 | Snow Crane Monastery | Two | L5, L6 | 2.4 | Ladder of duels | Snow, and almost no soldiers | Yulan is alive |
 | L8 | Drowned Library | Three | L7 | 2.6 | Strongholds | Causeways over a lake | What the Court is |
 | L9 | Ember Quarry | Three | L7 | 2.6 | Strongholds | Vents that burn both sides | Where the bells are cast |
 | L10 | Lotus Marsh | Three | L8 | 2.8 | Break the bells | The fallen rise while a bell rings | What a tenth costs |
@@ -166,23 +166,12 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 
 ## Chapter Two: the ten-year road
 
-### L7.0 Jiang Yulan, a fourth disciple
-
-Two sessions: **L7.0a** her fighting, **L7.0b** her person.
-
-- **Player sees:** thunder and a heavy sabre. She is 38, has been gone ten years, and hits once where Lian hits four times. Her blow jumps from one enemy to the next if the first is chilled, burning or caught by the wind, so she is strongest with her sisters.
-- **L7.0a:** `thunder` among `ELEMENTS`, in `_afflict`, `fx.gd` and the sound. Her entry in `disciples.json` with moves, secret art and two daos. The places that list three elements or three disciples need a fourth: `reactions.gd`, `folk.gd`, `dances.gd`, the forge's weapon rest. **Balance.**
-- **L7.0b:** her look and portrait through `figure.gd`, with a brief in `NAMED_CAST_ART.md`. Her talks, and three more pairs for S2. `hong_hired` shows how a disciple stands as an enemy first.
-- **Depends on:** nothing.
-- **Done when:** she can lead any land and come as a sister, and she is not simply the best. Four fit on every page that shows the disciples.
-- **Verify:** `check_yulan` for the jump and its limit. The spread at the gate beside the other three. Capture her in `capture_figures.gd` and the meditation hall with four.
-
 ### L7. Snow Crane Monastery
 
 - **Player sees:** snow falling on empty courts, one above another. No crowd: monks line the walls and watch. One duel in each court, harder each time, and no healing between except by asking for it, which costs her honour with them.
 - **Rival:** nobody's enemy. Abbot Kongming tests all who climb. At the top the Court's own guest waits, in a mask.
 - **Change:** a third job, `ladder`, which is the ring of `challenge.gd` without the bow: officers one after another. Snow theme, pines bent white, and footprints if they are cheap. About thirty monks who never fight. Few fallen means little qi, so its reward in qi is higher.
-- **Depends on:** L7.0.
+- **Depends on:** nothing. Yulan (`yulan` in `disciples.json`) is ready to join, but `run.join` starts everyone at realm 0: she needs the realm, dao and tempering of the others when she comes.
 - **Story:** the mask is Yulan. She loses on purpose, or says so. She comes home, and Lian does not speak to her for a day.
 
 ## Chapter Three: the weighing of the world

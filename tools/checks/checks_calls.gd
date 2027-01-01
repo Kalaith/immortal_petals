@@ -79,7 +79,10 @@ func check_change_places():
 ## Soldiers in a row before her, each carrying what `first` leaves, then struck
 ## by `second`'s element. Returns the battle and what broke out.
 func _met(first: String, second: String, count: int = 6) -> Array:
-	var sim := BattleSim.new(Sects.sect_for("crimson_gate", 3).battle_setup("crimson_gate", "lian"))
+	var run: RefCounted = Sects.sect_for("crimson_gate", 3)
+	if "yulan" in [first, second]:
+		run.join("yulan")
+	var sim := BattleSim.new(run.battle_setup("crimson_gate", "lian"))
 	var ours: Dictionary = {}
 	for one: RefCounted in sim.fighters:
 		if one.team == 0:
@@ -119,6 +122,41 @@ func check_reactions():
 	_check("the same seed, the same steam", one[1].size() == two[1].size() and one[0].troops[3].pos == two[0].troops[3].pos)
 	one[0].release()
 	two[0].release()
+	return verdict()
+
+
+func check_yulan():
+	for first: String in ["lian", "hong", "su"]:
+		var met: Array = _met(first, "yulan", 20)
+		var sim: RefCounted = met[0]
+		var most: int = int(sim.rules.reactions.leap.leaps) + 1
+		_check("thunder leaps from what %s leaves" % first, not met[1].is_empty() and met[1].all(func(event: Dictionary) -> bool: return event.what == "leap" and event.path.size() > 1), str(met[1].size()))
+		_check("so far and no further", met[1].all(func(event: Dictionary) -> bool: return event.path.size() <= most))
+		_check("never further than it can reach", met[1].all(func(event: Dictionary) -> bool:
+			return range(event.path.size() - 1).all(func(index: int) -> bool: return event.path[index].distance_to(event.path[index + 1]) <= float(sim.rules.reactions.leap.radius))))
+		_check("and sets off nothing more", _quiet(sim))
+		sim.release()
+	var run: RefCounted = Sects.sect_for("crimson_gate", 3)
+	run.join("yulan")
+	# The two daos: further leaps, or thunder that charges by itself.
+	for dao: String in ["answering_thunder", "gathering_cloud"]:
+		run.roster.yulan.dao = dao
+		run.roster.yulan.realm = 1
+		var stats: Dictionary = run.stats("yulan")
+		_check("%s tells" % dao, stats.leaps == 3.0 and stats.leap_power > 1.2 if dao == "answering_thunder" else stats.charges == 1.0)
+	var sim := BattleSim.new(run.battle_setup("crimson_gate", "yulan"))
+	var blow: Dictionary = {"shape": "circle", "radius": 3.0, "ahead": 0.0, "dmg": 0.1, "push": 0.0, "element": true}
+	sim.camps[0].awake = true
+	sim.hero.pos = sim.camps[0].pos
+	sim.tick()
+	sim.take_events()
+	var leapt: Array[int] = []
+	for strike in 2:
+		sim._strike(sim.hero, blow, 1.0)
+		sim.tick()
+		leapt.append(sim.take_events().filter(func(event: Dictionary) -> bool: return event.kind == "reaction" and event.what == "leap").size())
+	_check("a charged crowd answers the second blow", leapt[0] == 0 and leapt[1] > 0, str(leapt))
+	sim.release()
 	return verdict()
 
 

@@ -7,6 +7,7 @@ Extends the approved Lian refit to the two other adult playable disciples, the s
 | Lian Ruoxue | Approved frost silk, hair, face and hand geometry retained (same measured triangle count). |
 | Hong Yanmei | Flame-red and gold layered lamellar armour, split martial coat, tall boots, swept ponytail with fluttering ribbons, amber eyes and widened polearm grip. |
 | Su Qinglan | Ivory/jade scholar silk, softer flowing coat, paired looped hair and jade pins, green eyes, twin continuous pleated silk fans with handles and mirrored grip. |
+| Jiang Yulan | Storm-slate travelling coat and short cape, violet trim, one thick braid over the shoulder and a white lock, lightning mark on the brow, the irons of ten years ago still on her wrists; a hand-broad greatsabre with four back rings, carried on the shoulder. |
 | Scarred Peng | Brown/brass martial kit, facial scar, sabre. |
 | Iron Fang Duan | Dark brass lamellar guard, dark beard, glaive. |
 | Acolyte Shen | Muted violet robe, topknot and sword. |

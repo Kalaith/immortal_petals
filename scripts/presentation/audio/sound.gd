@@ -26,6 +26,7 @@ const VOICES: Dictionary = {
 	"lian": {"clips": LIAN_SHOUTS, "pitch": 1.0},
 	"hong": {"clips": HONG_SHOUTS, "pitch": 1.0},
 	"su": {"clips": LIAN_SHOUTS, "pitch": 0.9},
+	"yulan": {"clips": HONG_SHOUTS, "pitch": 0.86},
 }
 ## How often an attack of each kind comes with a shout.
 const SHOUT_CHANCE: Dictionary = {"light": 0.25, "heavy": 0.55, "dash": 0.4, "finish": 1.0, "art": 1.0, "secret": 1.0}
@@ -85,6 +86,7 @@ func _make_cues() -> void:
 	cues.add("frost_cast", ICE_STORM, -7.0, 0.2)
 	cues.add("fire", Synth.tone(_rng, [[70.0, 0.6]], 0.75, 0.8, 5.5), -8.0, 0.1)
 	cues.add("wind", Synth.tone(_rng, [[520.0, 0.15], [780.0, 0.1]], 0.65, 0.88, 6.0), -12.0, 0.1)
+	cues.add("thunder", Synth.tone(_rng, [[54.0, 0.8], [81.0, 0.5], [1900.0, 0.08]], 0.9, 0.7, 6.5), -7.0, 0.1)
 	cues.add("cast", Synth.tone(_rng, [[392.0, 0.4], [587.0, 0.3], [784.0, 0.25]], 1.4, 0.03, 2.6), -9.0, 0.2)
 	cues.add("bell", Synth.tone(_rng, [[196.0, 0.5], [294.0, 0.3], [523.0, 0.2], [830.0, 0.12]], 3.2, 0.0, 1.3), -6.0, 0.4)
 	cues.add("gong", Synth.tone(_rng, [[82.0, 0.5], [123.0, 0.4], [207.0, 0.25], [311.0, 0.15]], 3.6, 0.05, 1.1), -5.0, 0.5)

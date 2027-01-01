@@ -5,7 +5,7 @@ extends "res://scripts/presentation/sect/panel.gd"
 const Armoury = preload("res://scripts/presentation/world/armoury.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
 ## How far along each weapon the page looks, and from how far away.
-const ON_THE_REST: Dictionary = {"jian": Vector2(0.45, 0.82), "glaive": Vector2(0.95, 1.05), "fans": Vector2(0.44, 1.5)}
+const ON_THE_REST: Dictionary = {"jian": Vector2(0.45, 0.82), "glaive": Vector2(0.95, 1.05), "fans": Vector2(0.44, 1.5), "greatsabre": Vector2(0.5, 1.0)}
 
 signal raised(id: String)
 signal healed(id: String)

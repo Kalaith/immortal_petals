@@ -12,9 +12,9 @@ const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
-const ELEMENTS: Array = ["none", "frost", "fire", "wind"]
+const ELEMENTS: Array = ["none", "frost", "fire", "wind", "thunder"]
 const POSES: Array = ["slash_r", "slash_l", "thrust", "spin", "rise", "overhead", "cast", "fans"]
-const WEAPONS: Array = ["jian", "glaive", "fans", "sabre", "bell", "abacus"]
+const WEAPONS: Array = ["jian", "glaive", "fans", "greatsabre", "sabre", "bell", "abacus"]
 const JOINS: Array = ["founder", "yield", "heal"]
 const BUILDINGS: Array[String] = ["meditation", "alchemy", "forge", "lodge"]
 
@@ -319,6 +319,8 @@ static func _check_move(at: RefCounted, move: Dictionary) -> void:
 	for hit: Dictionary in move.hits:
 		at.number_between(hit, "at", 0.0, float(move.t))
 		at.number_between(hit, "dmg", 0.0, 100.0)
+		if hit.has("bodies"):
+			at.integer_between(hit, "bodies", 1, 64)
 		at.number(hit, "push")
 		match hit.get("shape"):
 			"arc":

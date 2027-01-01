@@ -30,6 +30,9 @@
 		{"id": "foundation_su", "lines": [
 			["su", "Every book describes this. Every book is wrong."],
 			["su", "I shall have to write a better one."]]},
+		{"id": "foundation_yulan", "lines": [
+			["yulan", "I did this once before, on these same tiles. I was twenty. I cried."],
+			["yulan", "You needn't look away, Master. I'm told it's allowed."]]},
 		{"id": "core", "lines": [
 			["lian", "Look up, Master. The clouds are going round the mountain."],
 			["master", "They used to do that when I was young. I had forgotten."]]},
@@ -43,6 +46,9 @@
 		{"id": "nascent_su", "lines": [
 			["su", "The books call it a child. It's more like a reader, sitting very quietly at the back."],
 			["su", "I asked what it was reading. It turned the page and didn't look up. I think we'll get on."]]},
+		{"id": "nascent_yulan", "lines": [
+			["yulan", "She's younger than I am. Ten years younger."],
+			["yulan", "I think she's been waiting here. I've told her she can put the bag down."]]},
 		{"id": "ending", "lines": [
 			["hong", "They're lining the road, Master. Three sects. They brought gifts."],
 			["su", "One of them asked how large our sect is. I said we were between counts."],
@@ -130,6 +136,10 @@
 			["master", "Will you be bored?"],
 			["hong", "If I am, they'll hear about it down here. You'll know. It'll thunder."],
 			["hong", "Somebody take my bed. It's the warm one. ...Thank you for the tea."]]},
+		{"id": "ascend_yulan", "lines": [
+			["yulan", "I've left this mountain once without saying goodbye. I've thought about how to do it better."],
+			["master", "And?"],
+			["yulan", "Goodbye, Master. The third stair wants mending. I left the sabre by the door, for whoever needs to hit something."]]},
 		{"id": "ascend_su", "lines": [
 			["su", "I have indexed the library, Master. The last page is in the top drawer. I wrote something on it."],
 			["master", "What does it say?"],
@@ -141,11 +151,15 @@
 		{"id": "stay_hong", "lines": [
 			["hong", "I looked at heaven and heaven looked at me. Neither of us had packed."],
 			["hong", "Is there any of that tea left?"]]},
+		{"id": "stay_yulan", "lines": [
+			["yulan", "A door, and nobody holding the other end of a chain. I went and stood in it a while."],
+			["yulan", "Then I came home. I like how that sounds. I may say it again tomorrow."]]},
 		{"id": "stay_su", "lines": [
 			["su", "The door does not close, it seems. The books all said it closed."],
 			["su", "Then there is no hurry. I am in the middle of a chapter."]]},
 		{"id": "talk_lian_stayed", "lines": [["lian", "Some evenings I go up and look at the door. Then I come down and put the kettle on."], ["lian", "I don't think that's a smaller life, Master. I've seen both."]]},
 		{"id": "talk_hong_stayed", "lines": [["hong", "People bow to me on the road now. I keep looking behind me to see who it's for."], ["hong", "Immortal, they say. I've still got a bruise from Tuesday."]]},
+		{"id": "talk_yulan_stayed", "lines": [["yulan", "A child asked if I was the one who came back. I said which time."], ["yulan", "I've mended the third stair."]]},
 		{"id": "talk_su_stayed", "lines": [["su", "I am writing down what I saw up there. It is mostly weather."], ["su", "A young one asked why I came back. I said the archive closes at dusk and I had the key."]]},
 		{"id": "talk_su_3", "lines": [["su", "I found the last page. It was blank, except for one line: 'bring friends'."]]}
 	]

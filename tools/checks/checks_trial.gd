@@ -19,6 +19,7 @@ static func ready_sect() -> RefCounted:
 	var run: RefCounted = Sects.sect_for("crimson_gate", 3)
 	Chapters.hold_all(run)
 	run.treasures = Catalog.treasure_ids()
+	run.join("yulan")
 	for id: String in run.roster:
 		run.roster[id].realm = 2
 	return run
@@ -107,7 +108,7 @@ func check_shades():
 	_check("in the order she met them", met == ["ford_captain", "bell_elder", "sovereign"], str(met))
 	sim.release()
 	sim = BattleSim.new(run.battle_setup(PEAK, "hong"))
-	_check("two sisters, two calls", Calls.call_sister(sim) and Calls.call_sister(sim))
+	_check("a call for each sister", Calls.sisters(sim).size() == run.roster.size() - 1 and Calls.sisters(sim).all(func(_one: RefCounted) -> bool: return Calls.call_sister(sim)))
 	for step in 60 * 40:
 		sim.hero.hp = sim.hero.max_hp
 		sim.tick()
@@ -144,6 +145,7 @@ func check_ascension():
 	var run: RefCounted = ready_sect()
 	run.roster.hong.realm = 0
 	run.roster.su.realm = 0
+	run.roster.yulan.realm = 0
 	run.finish_battle({"territory": PEAK, "leader": "lian", "won": true})
 	_check("the last who can lead may not go", not Ascension.may_go(run, "lian") and not Ascension.go(run, "lian") and run.roster.has("lian"))
 	# A version 3 save knows nothing of it.

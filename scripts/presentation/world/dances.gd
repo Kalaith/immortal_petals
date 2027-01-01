@@ -44,6 +44,16 @@ const STEPS: Dictionary = {
 		[7.2, {"torso": Vector3(26, 0, 0), "head": Vector3(4, 0, 0), "arm_r": Vector3(10, 0, -56), "hand_r": Vector3(60, 0, 0), "arm_l": Vector3(10, 0, 56), "hand_l": Vector3(60, 0, 0), "leg_r": Vector3(16, 0, 0)}, 720.0, 0.0],
 		[8.5, {"hips": Vector3(0, 0, 4), "torso": Vector3(-3, 12, -8), "head": Vector3(0, -6, 10), "arm_r": Vector3(-28, 10, -10), "fore_r": Vector3(-72, 30, 0), "hand_r": Vector3(25, 0, 0), "arm_l": Vector3(-145, 0, 36), "hand_l": Vector3(65, 0, 0), "leg_l": Vector3(-12, 0, 6), "shin_l": Vector3(18, 0, 0)}, 720.0, 0.0],
 	],
+	# Thunder a long way off: she barely moves, then once, and it is over.
+	"yulan": [
+		[0.0, {"arm_r": Vector3(-28, 0, -20), "fore_r": Vector3(-112, 0, 0), "arm_l": Vector3(6, 0, 16), "fore_l": Vector3(-24, 0, 0)}, 0.0, 0.0],
+		[1.5, {"torso": Vector3(4, 16, 0), "head": Vector3(6, 8, 0), "arm_r": Vector3(-50, -20, -20), "fore_r": Vector3(-60, 0, 0), "hand_r": Vector3(20, 0, 0), "arm_l": Vector3(-60, -10, 24), "fore_l": Vector3(-30, 0, 0), "leg_l": Vector3(-16, 0, 6), "shin_l": Vector3(20, 0, 0)}, 0.0, 0.0],
+		[3.0, {"torso": Vector3(4, -18, 0), "head": Vector3(4, -8, 0), "arm_r": Vector3(-76, -62, 0), "fore_r": Vector3(-8, 0, 0), "hand_r": Vector3(84, 0, 0), "arm_l": Vector3(-76, 56, 0), "fore_l": Vector3(-10, 0, 0), "leg_r": Vector3(-16, 0, -6), "shin_r": Vector3(20, 0, 0)}, 0.0, 0.0],
+		[5.0, {"torso": Vector3(8, 0, 0), "arm_r": Vector3(-84, -60, 0), "hand_r": Vector3(86, 0, 0), "arm_l": Vector3(-84, 60, 0), "leg_l": Vector3(-30, 0, 0), "shin_l": Vector3(54, 0, 0)}, 360.0, 0.0],
+		[6.0, {"torso": Vector3(-14, 0, 0), "head": Vector3(-8, 0, 0), "arm_r": Vector3(-178, 0, -8), "fore_r": Vector3(-20, 0, 0), "hand_r": Vector3(60, 0, 0), "arm_l": Vector3(-172, 0, 10), "fore_l": Vector3(-24, 0, 0), "leg_r": Vector3(-40, 0, 0), "shin_r": Vector3(70, 0, 0)}, 360.0, 0.2],
+		[6.4, {"torso": Vector3(30, 0, 0), "head": Vector3(8, 0, 0), "arm_r": Vector3(-58, 8, 0), "hand_r": Vector3(78, 0, 0), "arm_l": Vector3(-58, -8, 0), "leg_r": Vector3(-34, 0, 0), "shin_r": Vector3(36, 0, 0), "leg_l": Vector3(24, 0, 0)}, 360.0, 0.0],
+		[8.5, {"torso": Vector3(-4, 10, 0), "head": Vector3(-6, -10, 0), "arm_r": Vector3(-165, 0, -14), "fore_r": Vector3(-5, 0, 0), "hand_r": Vector3(80, 0, 0), "arm_l": Vector3(6, 0, 20), "fore_l": Vector3(-70, -40, 0), "leg_l": Vector3(-10, 0, 8)}, 360.0, 0.0],
+	],
 }
 
 

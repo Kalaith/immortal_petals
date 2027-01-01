@@ -599,6 +599,11 @@ func react(event: Dictionary) -> void:
 ## Each meeting of two elements has a look of its own.
 func _show_reaction(event: Dictionary) -> void:
 	match event.what:
+		"leap":
+			if event.path.size() > 1:
+				fx.leap(event.path, Color("8f5cff"))
+			for at: Vector2 in event.path:
+				fx.burst(at, 0.9, "thunder")
 		"steam":
 			fx.burst(event.pos, event.radius, "steam")
 			fx.ring(event.pos, event.radius * 1.2, Color.WHITE, 0.5, 0.6)

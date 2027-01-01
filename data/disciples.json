@@ -97,6 +97,34 @@
 				{"id": "ten_thousand_feathers", "name": "Dao of Ten Thousand Feathers", "text": "Every volley carries two more blades of wind.", "effects": {"extra_bolts": 2}},
 				{"id": "eye_of_the_storm", "name": "Dao of the Storm's Eye", "text": "Her technique costs 15 less spirit, and spirit gathers 40% faster.", "effects": {"art_cost": -15, "spirit_gain": 1.4}}
 			]
+		},
+		{
+			"id": "yulan", "gift": {"name": "The First Seat", "text": "Every disciple strikes 6% harder and has 8% more health.", "effects": {"power": 1.06, "hp": 1.08}}, "name": "Jiang Yulan", "title": "The First Sword", "age": 38, "element": "thunder", "weapon": "greatsabre", "join": "yield",
+			"style": "A heavy sabre, one blow at a time. Her thunder leaps from whoever is chilled, burning or windblown.",
+			"story": "She walked down the mountain ten years ago with chains on her wrists. She has walked back up it.",
+			"hp": 350, "power": 28, "speed": 6.8,
+			"look": {"model": "yulan", "robe": "39405a", "trim": "b9a3e6", "under": "6c6f8c", "sash": "5b3f86", "mantle": "272b3f", "hair": "2c2a36", "hair_style": "braid", "glow": "c9a8ff", "eyes": "7a68b8"},
+			"lights": [
+				{"pose": "slash_r", "t": 0.58, "chain": 0.42, "step": 1.2, "hits": [{"at": 0.25, "shape": "arc", "range": 3.7, "angle": 160, "bodies": 11, "dmg": 1.15, "push": 4.5}]},
+				{"pose": "slash_l", "t": 0.58, "chain": 0.42, "step": 1.2, "hits": [{"at": 0.25, "shape": "arc", "range": 3.7, "angle": 160, "bodies": 11, "dmg": 1.15, "push": 4.5}]},
+				{"pose": "overhead", "t": 0.78, "chain": 0.6, "step": 1.6, "hits": [{"at": 0.32, "shape": "circle", "radius": 2.9, "ahead": 2.0, "bodies": 11, "dmg": 1.8, "push": 6.0, "lift": 4.0}]}
+			],
+			"heavies": [
+				{"pose": "overhead", "t": 0.96, "chain": 0.8, "step": 2.4, "hits": [{"at": 0.42, "shape": "line", "range": 6.0, "width": 2.6, "bodies": 18, "dmg": 2.5, "push": 6.0, "lift": 3.0, "element": true}]},
+				{"pose": "rise", "t": 0.9, "chain": 0.74, "step": 1.4, "hits": [{"at": 0.34, "shape": "arc", "range": 4.3, "angle": 170, "bodies": 18, "dmg": 2.4, "push": 3.0, "lift": 9.5, "element": true}]},
+				{"pose": "spin", "t": 1.08, "chain": 0.92, "step": 1.6, "hits": [{"at": 0.42, "shape": "circle", "radius": 5.0, "ahead": 0.6, "bodies": 18, "dmg": 3.1, "push": 12.0, "lift": 6.0, "element": true}]}
+			],
+			"dash": {"pose": "slash_r", "t": 0.7, "chain": 0.52, "step": 3.2, "hits": [{"at": 0.22, "shape": "arc", "range": 4.3, "angle": 200, "bodies": 13, "dmg": 1.5, "push": 6.0, "lift": 3.0}]},
+			"finish": {"pose": "overhead", "t": 1.25, "chain": 1.1, "blow": 5.5, "step": 0.0, "hits": [{"at": 0.55, "shape": "circle", "radius": 4.6, "ahead": 1.6, "dmg": 1.3, "push": 11.0, "lift": 6.0, "element": true}]},
+			"art": {"name": "One Word of Thunder", "cost": 40, "pose": "overhead", "t": 1.05, "chain": 0.92, "step": 4.0, "hits": [
+				{"at": 0.45, "shape": "circle", "radius": 5.6, "ahead": 2.6, "bodies": 22, "dmg": 3.9, "push": 9.0, "lift": 6.0, "element": true}]},
+			"secret": {"name": "Ten Years' Rain", "cost": 100, "pose": "cast", "t": 1.9, "chain": 1.8, "step": 0.0, "hits": [
+				{"at": 0.8, "shape": "circle", "radius": 9.0, "ahead": 2.0, "dmg": 3.6, "push": 1.0, "lift": 3.0, "element": true},
+				{"at": 1.45, "shape": "circle", "radius": 13.0, "ahead": 2.0, "dmg": 6.0, "push": 13.0, "lift": 9.0, "element": true}]},
+			"daos": [
+				{"id": "answering_thunder", "name": "Dao of Answering Thunder", "text": "Her thunder leaps on to three more enemies, and 30% harder.", "effects": {"leaps": 3, "leap_power": 1.3}},
+				{"id": "gathering_cloud", "name": "Dao of the Gathering Cloud", "text": "Whoever her thunder strikes is left charged, and her next blow leaps from them too.", "effects": {"charges": 1}}
+			]
 		}
 	]
 }

@@ -15,7 +15,7 @@ static func dress(figure: Node3D) -> void:
 	line.set_shader_parameter("width",0.003)
 	line.set_shader_parameter("sink",0.022)
 	var skin := Color("dfb49b") if look.model in ["hong","ford_captain","ford_lord","gate_guard"] else Color("f2cfba")
-	var light: bool = look.model in ["hong","su"]
+	var light: bool = look.model in ["hong","su","yulan"]
 	var armour: bool = look.get("build","") == "armour"
 	_torso(figure,skin,armour)
 	Portrait.build(figure)
@@ -67,6 +67,9 @@ static func _torso(figure: Node3D, skin: Color, armour: bool) -> void:
 		for i in 3:
 			var x: float = (i-1)*0.026
 			parts.tube([center+Vector3(x,-0.025,0),center+Vector3(x*1.1,0.013,-0.006),center+Vector3(x*0.7+0.008,0.052,-0.004)],[Vector2(0.017,0.006),Vector2(0.011,0.005),Vector2(0.001,0.001)],trim)
+	elif look.model == "yulan":
+		# A plum branch struck by lightning, as the sect's first seat wore it.
+		parts.tube([center+Vector3(-0.02,-0.05,0),center+Vector3(0.016,-0.012,-0.005),center+Vector3(-0.012,0.014,-0.005),center+Vector3(0.022,0.062,0)],[Vector2(0.008,0.004),Vector2(0.008,0.004),Vector2(0.007,0.004),Vector2(0.001,0.001)],trim)
 	elif look.model == "su":
 		for side: float in [-1.0,1.0]:
 			for i in 3:
@@ -74,6 +77,13 @@ static func _torso(figure: Node3D, skin: Color, armour: bool) -> void:
 	else:
 		parts.ball(center,Vector3(0.045,0.045,0.008),trim)
 		parts.ball(center+Vector3(0,0,-0.007),Vector3(0.031,0.031,0.005),under)
+	if look.has("mantle"):
+		# A travelling cape to the ribs, worn through ten winters.
+		var felt := Color(look.mantle)
+		var drop: Array = [Vector3(0.415,0.10,0.088),Vector3(0.37,0.20,0.145),Vector3(0.25,0.245,0.185),Vector3(0.10,0.262,0.205)]
+		parts.add(Cloth._panel(drop,0.85,TAU-0.85,0,1,0.02,0),Transform3D.IDENTITY,felt,0,0.3,felt.darkened(0.3),0.4,0.10)
+		parts.add(Cloth._panel(drop,0.85,TAU-0.85,0.90,1,0.026,0),Transform3D.IDENTITY,trim,0,0.3,null,0.4,0.10)
+		parts.tube([Vector3(0,0.385,-0.012),Vector3(0,0.43,-0.016),Vector3(0,0.458,-0.014)],[Vector2(0.112,0.100),Vector2(0.104,0.095),Vector2(0.070,0.067)],felt.lightened(0.12))
 	if look.has("cloak"):
 		# From the shoulders down the back, open in front, with a thick roll at the neck.
 		var cloth := Color(look.cloak)
@@ -88,7 +98,7 @@ static func _arm(figure: Node3D, side: String, armour: bool) -> void:
 	var robe := Color(look.robe)
 	var trim := Color(look.trim)
 	var under := Color(look.under)
-	var martial: bool = armour or look.model == "hong"
+	var martial: bool = armour or look.model in ["hong","yulan"]
 	var upper := Parts.new()
 	upper.fine = 0.9
 	upper.tube([Vector3(0,0.045,0),Vector3(0,0.015,0),Vector3(0,-0.085,0),Vector3(0,-0.17,-0.006),Vector3(0,-0.275,-0.008)],[Vector2(0.044,0.052),Vector2(0.067,0.063),Vector2(0.061,0.063),Vector2(0.054,0.057),Vector2(0.046,0.052)],robe)
@@ -112,6 +122,10 @@ static func _arm(figure: Node3D, side: String, armour: bool) -> void:
 		fore.add(Cloth._sleeve(0,0.92,0),fit,robe,0,0.32,under,0.025,-0.205)
 		fore.add(Cloth._sleeve(0.92,0.98,0.002),fit,trim,0,0.32,null,0.025,-0.205)
 		fore.add(Cloth._sleeve(0.98,1,0.003),fit,trim.lightened(0.35),0,0.32,null,0.025,-0.205)
+	if look.model == "yulan":
+		# The irons, with a link of the chain still on each. She has kept them.
+		fore.tube([Vector3(0,-0.196,0),Vector3(0,-0.222,0)],[Vector2(0.046,0.048),Vector2(0.046,0.048)],Color("55565e"))
+		fore.ring(Vector3(0,-0.232,0.044),0.016,0.005,Color("6d6f78"),0,Vector3(PI*0.5,0,0))
 	fore.tube([Vector3(0,-0.212,0),Vector3(0,-0.245,0)],[Vector2(0.031,0.033),Vector2(0.027,0.030)],trim.darkened(0.42))
 	figure._put("fore_"+side,fore)
 
@@ -127,7 +141,7 @@ static func _leg(figure: Node3D, side: String, armour: bool) -> void:
 	var shin := Parts.new()
 	shin.fine = 0.9
 	shin.tube([Vector3(0,0.02,0),Vector3(0,-0.17,0),Vector3(0,-0.40,0)],[0.052,0.046,0.032],under.lightened(0.16))
-	var high: float = -0.16 if armour or look.model == "hong" else -0.28
+	var high: float = -0.16 if armour or look.model in ["hong","yulan"] else -0.28
 	shin.tube([Vector3(0,high,0),Vector3(0,-0.38,0),Vector3(0,-0.43,0.022),Vector3(0,-0.441,0.087)],[Vector2(0.052,0.049),Vector2(0.044,0.036),Vector2(0.042,0.035),Vector2(0.034,0.020)],boot)
 	shin.tube([Vector3(0,high+0.003,0),Vector3(0,high-0.01,0)],[0.055,0.053],trim)
 	figure._put("shin_"+side,shin)
@@ -140,7 +154,7 @@ static func _skirt(figure: Node3D, armour: bool) -> void:
 	var sash := Color(look.sash)
 	var parts := Parts.new()
 	parts.fine = 0.85
-	var martial: bool = armour or look.model == "hong"
+	var martial: bool = armour or look.model in ["hong","yulan"]
 	var rows: Array = []
 	if martial:
 		# Split coat to the knees: exposes tall boots and reads as a fighter.
