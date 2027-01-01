@@ -34,11 +34,18 @@ func _ready() -> void:
 func advance() -> void:
 	visible = sim.outcome.is_empty()
 	var place: int = 0
+	var with_her: Array[Fighter] = Calls.sisters(sim)
 	for one: Fighter in _stages:
-		_stages[one].visible = false
-	for one in Calls.sisters(sim):
+		if not with_her.has(one):
+			_stages[one].visible = false
+	for one in with_her:
 		var stage: Control = _stage(one)
-		stage.visible = true
+		if not stage.visible:
+			stage.visible = true
+		# A face is drawn once, as nothing in it moves. Coming into view sets the
+		# stage drawing every frame, so it is told again.
+		if stage.room.render_target_update_mode not in [SubViewport.UPDATE_ONCE, SubViewport.UPDATE_DISABLED]:
+			stage.room.render_target_update_mode = SubViewport.UPDATE_ONCE
 		stage.position = Vector2(place * (ACROSS + GAP), 0)
 		stage.modulate = Color.WHITE if one.call_rest <= 0.0 else Color(0.62, 0.62, 0.72)
 		place += 1
@@ -54,8 +61,6 @@ func _stage(one: Fighter) -> Control:
 		stage.lamp(Vector3(-35, 30, 0), Color("fff0d8"), 0.8)
 		stage.show_model(Figure.new(one.info.look, one.info.weapon, int(one.stats.realm)))
 		stage.aim(Vector3(0.16, 1.66, 1.15), Vector3(0, 1.6, 0))
-		# A face is drawn once: nothing in it moves.
-		stage.room.render_target_update_mode = SubViewport.UPDATE_ONCE
 		add_child(stage)
 		_stages[one] = stage
 	return _stages[one]
