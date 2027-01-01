@@ -168,7 +168,7 @@ func _stand(node: Node3D, at: Vector2, turn: float = 0.0) -> Node3D:
 func _build_court() -> void:
 	var held: int = run.captured.size()
 	# The old plum tree, in fuller flower with every land won back.
-	_stand(Plants.plant("plum", [Transform3D(Basis.from_scale(Vector3.ONE * (1.45 + held * 0.2)), Vector3(0, 0.2, 0))]), Vector2(0, 1))
+	_stand(Plants.plant("old_plum", [Transform3D(Basis.from_scale(Vector3.ONE * (1.45 + held * 0.2)), Vector3(0, 0.2, 0))]), Vector2(0, 1))
 	_stand(Works.planter(2.3), Vector2(0, 1))
 	_blocks.append(Vector3(0, 1, 2.3))
 	_stand(Halls.gate(7.5, 5.2, ROOF), Vector2(0, 24))

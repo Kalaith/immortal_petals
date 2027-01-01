@@ -8,6 +8,8 @@ const Instances = preload("res://addons/hatchery/draw/instances.gd")
 const BARK := Color("5b4036")
 
 static var _meshes: Dictionary = {}
+static var _fan: ArrayMesh
+static var _blade: ArrayMesh
 
 
 static func mesh(kind: String) -> ArrayMesh:
@@ -16,8 +18,8 @@ static func mesh(kind: String) -> ArrayMesh:
 		rng.seed = hash(kind)
 		var parts := PartMesh.new()
 		match kind:
-			"plum":
-				_tree(parts, rng, [Color("f7b9cf"), Color("fbd6e2"), Color("ee93b5")], 3.6, 1.15)
+			"plum", "old_plum":
+				_tree(parts, rng, [Color("f7b9cf"), Color("fbd6e2"), Color("ee93b5")], 3.6, 1.15, kind == "old_plum")
 			"maple":
 				_tree(parts, rng, [Color("d9512f"), Color("ea8035"), Color("b93527")], 4.4, 1.4)
 			"willow":
@@ -39,6 +41,9 @@ static func mesh(kind: String) -> ArrayMesh:
 static func plant(kind: String, places: Array, shadows: bool = true) -> MultiMeshInstance3D:
 	var many: MultiMeshInstance3D = Instances.build(mesh(kind), places)
 	many.material_override = Buildings.material()
+	if kind in ["maple", "plum", "pine", "willow", "bamboo"]:
+		# Fine twigs disappear early, especially in the unshadowed hillside woods.
+		many.lod_bias = 0.42 if shadows else 0.15
 	if not shadows:
 		many.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return many
@@ -48,63 +53,114 @@ static func place(at: Vector3, size: float, rng: RandomNumberGenerator) -> Trans
 	return Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size), at)
 
 
-static func _puff(parts: PartMesh, at: Vector3, size: Vector3, colour: Color) -> void:
-	# Scallop the outline without adding leaf cards or a second draw.
-	var ball := SphereMesh.new()
-	ball.radius = 1.0
-	ball.height = 2.0
-	ball.radial_segments = 12
-	ball.rings = 4
-	var arrays: Array = ball.surface_get_arrays(0)
-	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var phase: float = at.x * 5.0 + at.z * 3.0
-	for i in points.size():
-		var v: Vector3 = points[i]
-		var lobe: float = sin(v.x * 7.0 + phase + v.y * 3.0) * cos(v.z * 6.0 - phase)
-		points[i] = v * (1.0 + 0.19 * lobe) + Vector3.UP * (0.12 * lobe + 0.14 * v.x)
-	arrays[Mesh.ARRAY_VERTEX] = points
-	var crown := ArrayMesh.new()
-	crown.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var previous: int = parts.grain
+# A folded spray with a broken edge. All crowns reuse this opaque mesh,
+# including the smaller tufts that break up the outline against the sky.
+static func _spray(parts: PartMesh, at: Vector3, size: Vector3, turn: Vector3, tint: Color) -> void:
+	if _fan == null:
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		tool.set_normal(Vector3.UP)
+		tool.add_vertex(Vector3(0, 0.32, 0))
+		for i in 16:
+			var angle: float = TAU * i / 16.0
+			var ray := Vector3(sin(angle), 0, cos(angle))
+			var length: float = (0.79 if i % 2 else 1.0) + sin(i * 4.1) * 0.13
+			tool.set_normal((Vector3.UP + ray * 0.45).normalized())
+			tool.add_vertex(ray * length + Vector3.UP * (0.13 * sin(i * 2.5) - 0.09))
+		for i in 16:
+			tool.add_index(0)
+			tool.add_index(1 + (i + 1) % 16)
+			tool.add_index(1 + i)
+		_fan = tool.commit()
+	var basis := Basis.from_euler(turn) * Basis.from_scale(size)
 	parts.grain = PartMesh.FOLIAGE
-	parts.add(crown, Transform3D(Basis.from_scale(size), at), colour.darkened(0.06), 0.025, 0.0, colour.darkened(0.34), 0.75, -0.95)
-	parts.grain = previous
-
-
-
-static func _tree(parts: PartMesh, rng: RandomNumberGenerator, blooms: Array, tall: float, puff: float) -> void:
+	parts.add(_fan, Transform3D(basis, at), tint, 0.035, 0.16, tint.darkened(0.19), 0.32, -0.27)
 	parts.grain = PartMesh.BARK
-	for root in 4:
-		var out := Vector3(sin(root * 1.57), 0, cos(root * 1.57))
-		parts.rod(Vector3(-0.07, 0.35, 0), out * 0.58 - Vector3.UP * 0.04, 0.13, BARK, 0.0, 0.035)
-	var fork := Vector3(0.25, tall * 0.48, 0.1)
-	parts.tube([Vector3.ZERO, Vector3(-0.18, tall * 0.25, 0), fork], [0.24, 0.17, 0.13], BARK)
-	for branch in 5:
-		var angle: float = TAU * branch / 5.0 + rng.randf() * 0.5
-		var out := Vector3(sin(angle), 0, cos(angle)) * rng.randf_range(1.1, 1.9)
-		var tip: Vector3 = fork + out + Vector3(0, rng.randf_range(0.7, 1.7), 0)
-		parts.tube([fork, fork + out * 0.5 + Vector3(0, 0.25, 0), tip], [0.11, 0.08, 0.04], BARK)
-		for cluster in 3:
-			var at: Vector3 = tip + Vector3(rng.randf_range(-0.7, 0.7), rng.randf_range(-0.2, 0.6), rng.randf_range(-0.7, 0.7))
-			_puff(parts, at, Vector3(1.0, 0.62, 1.0) * puff * rng.randf_range(0.6, 0.95), blooms[rng.randi() % blooms.size()])
+
+
+static func _leaves(parts: PartMesh, rng: RandomNumberGenerator, tip: Vector3, size: float, tint: Color, flat: float = 1.0, detailed: bool = false) -> void:
+	# Only the solitary courtyard plum is seen close enough for small blossom sprays.
+	var count: int = 17 if detailed else 4
+	for i in count:
+		var angle: float = i * 2.4 + tip.x
+		var out := Vector3(sin(angle), 0, cos(angle))
+		var offset: Vector3 = out * (0.0 if i == 0 else 0.44) + Vector3.UP * (0.24 - i * 0.095) * flat
+		var reach: float = 0.94 if i == 0 else rng.randf_range(0.44, 0.75)
+		if detailed:
+			var radius: float = sqrt(float(i) / count)
+			offset = out * radius * 0.85 + Vector3.UP * (0.42 - radius * 0.52 + rng.randf_range(-0.18, 0.18))
+			reach = rng.randf_range(0.29, 0.57) * (1.15 - 0.54 * radius)
+		var tilt := Vector3(rng.randf_range(-0.35, 0.65) * flat, angle, rng.randf_range(-0.5, 0.5) * flat)
+		_spray(parts, tip + offset * size, Vector3(0.92, flat, 1.1) * reach * size, tilt, tint.darkened(float(i) / count * 0.15))
+
+
+static func _tree(parts: PartMesh, rng: RandomNumberGenerator, blooms: Array, tall: float, spread: float, detailed: bool = false) -> void:
+	parts.grain = PartMesh.BARK
+	parts.fine = 0.65 if detailed else 0.45
+	for root in 5:
+		var out := Vector3(sin(root * 2.4), 0, cos(root * 2.4))
+		parts.rod(Vector3(-0.09, 0.4, 0), out * rng.randf_range(0.45, 0.73) - Vector3.UP * 0.04, 0.145, BARK, 0.0, 0.035)
+	# Branches leave the bends of a crooked leader at different heights.
+	var trunk: Array[Vector3] = [Vector3.ZERO, Vector3(-0.22, tall * 0.24, 0.06),
+		Vector3(0.16, tall * 0.43, 0.12), Vector3(0.52, tall * 0.56, -0.08),
+		Vector3(0.29, tall * 0.76, -0.18), Vector3(0.64, tall * 0.94, 0.0)]
+	parts.tube(trunk, [0.29, 0.205, 0.165, 0.125, 0.078, 0.035], BARK)
+	_leaves(parts, rng, trunk.back(), spread * 0.94, blooms[1], 1.0, detailed)
+	for branch in 7:
+		var start: Vector3 = trunk[1 + (branch + 1) / 2]
+		var angle: float = -1.43 + branch * 2.4
+		var out := Vector3(sin(angle), 0, cos(angle))
+		var side := Vector3(out.z, 0, -out.x)
+		var reach: float = spread * (1.68 - branch * 0.115)
+		var elbow: Vector3 = start + out * reach * 0.41 + Vector3.UP * rng.randf_range(0.25, 0.55)
+		var fork: Vector3 = elbow + (out * 0.32 + side * 0.14) * reach + Vector3.UP * 0.12
+		var tip: Vector3 = fork + out * reach * 0.27 + Vector3.UP * rng.randf_range(0.31, 0.72)
+		var thick: float = 0.125 - branch * 0.01
+		parts.tube([start, elbow, fork, tip], [thick, thick * 0.72, 0.045, 0.018], BARK, 0.0, 0.0, null, side)
+		_leaves(parts, rng, tip, spread * rng.randf_range(0.69, 0.9), blooms[branch % 3], 1.0, detailed)
+		for sign_side: float in [-1.0, 1.0]:
+			var base: Vector3 = elbow if sign_side < 0 else fork
+			var split: Vector3 = base + (side * sign_side + out * 0.35) * spread * 0.54
+			var end: Vector3 = split + side * sign_side * 0.18 + Vector3.UP * rng.randf_range(0.25, 0.7)
+			parts.tube([base, split + Vector3.UP * 0.15, end], [0.044, 0.025, 0.008], BARK)
+			_leaves(parts, rng, end, spread * rng.randf_range(0.37, 0.62), blooms[rng.randi_range(0, 2)], 1.0, detailed)
 
 
 static func _willow(parts: PartMesh, rng: RandomNumberGenerator) -> void:
-	var crown := Vector3(0.3, 3.6, 0)
-	parts.tube([Vector3.ZERO, Vector3(-0.2, 1.7, 0.1), crown], [0.34, 0.24, 0.2], BARK)
-	for step in 5:
-		_puff(parts, crown + Vector3(rng.randf_range(-1.1, 1.1), rng.randf_range(0.2, 0.9), rng.randf_range(-1.1, 1.1)), Vector3(1.3, 0.8, 1.3), Color("86ad55"))
-	for strand in 30:
-		var angle: float = rng.randf() * TAU
-		var far: float = rng.randf_range(0.9, 2.5)
-		var top: Vector3 = crown + Vector3(sin(angle) * far * 0.8, 0.7 - far * 0.12, cos(angle) * far * 0.8)
-		var drop: float = rng.randf_range(1.8, 3.4)
-		parts.tube([top, top + Vector3(sin(angle) * 0.35, -drop * 0.45, cos(angle) * 0.35), top + Vector3(sin(angle) * 0.4, -drop, cos(angle) * 0.4)],
-			[Vector2(0.09, 0.04), Vector2(0.13, 0.05), Vector2(0.03, 0.02)], Color("7ba24e"), 0.05, 1.0, Color("b7d077"), Vector3(cos(angle), 0, -sin(angle)))
+	parts.fine = 0.45
+	parts.grain = PartMesh.BARK
+	var crown := Vector3(0.3, 3.3, 0)
+	parts.tube([Vector3.ZERO, Vector3(-0.2, 1.7, 0.1), crown], [0.34, 0.22, 0.15], BARK)
+	_leaves(parts, rng, crown + Vector3.UP, 1.4, Color("93ba61"))
+	for limb in 9:
+		var angle: float = limb * 2.4
+		var out := Vector3(sin(angle), 0, cos(angle))
+		var reach: float = rng.randf_range(1.12, 2.12)
+		var top: Vector3 = crown + out * reach + Vector3.UP * (1.6 - reach * 0.68)
+		parts.grain = PartMesh.BARK
+		parts.tube([crown, crown + out * 0.8 + Vector3.UP * 0.79, top], [0.102, 0.065, 0.018], BARK)
+		_leaves(parts, rng, top, 1.02, Color("86ad55"))
+		parts.grain = PartMesh.PLAIN
+		for strand in 5:
+			var side := Vector3(out.z, 0, -out.x)
+			var start: Vector3 = top + side * (strand - 2) * 0.22
+			var drop: float = rng.randf_range(1.6, 3.35)
+			var end: Vector3 = start + out * 0.46 - Vector3.UP * drop
+			parts.tube([start, start + out * 0.39 - Vector3.UP * drop * 0.35, end],
+				[Vector2(0.11, 0.04), Vector2(0.14, 0.05), Vector2(0.008, 0.008)], Color("69964a"), 0.05, 1.0, Color("bad66c"), side)
 
 
 static func _bamboo(parts: PartMesh, rng: RandomNumberGenerator) -> void:
 	parts.fine = 0.4
+	if _blade == null:
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for point: Vector3 in [Vector3.ZERO, Vector3(-0.09, 0.08, 0.24), Vector3(0, 0.13, 0.24), Vector3(0.09, 0.08, 0.24), Vector3(0, -0.14, 0.73)]:
+			tool.set_normal(Vector3.UP)
+			tool.add_vertex(point)
+		for index: int in [0, 2, 1, 0, 3, 2, 1, 2, 4, 2, 3, 4]:
+			tool.add_index(index)
+		_blade = tool.commit()
 	for stalk in 6:
 		var foot := Vector3(rng.randf_range(-0.9, 0.9), 0, rng.randf_range(-0.9, 0.9))
 		var tall: float = rng.randf_range(5.0, 8.0)
@@ -114,22 +170,35 @@ static func _bamboo(parts: PartMesh, rng: RandomNumberGenerator) -> void:
 		for joint in 7:
 			var share: float = (joint + 1) / 7.0
 			var next: Vector3 = foot + Vector3(0, tall * share, 0) + lean * share * share
-			parts.rod(last, next - Vector3(0, 0.03, 0), 0.075 - share * 0.03, tint)
+			parts.rod(last, next, 0.075 - share * 0.03, tint)
 			if joint >= 3:
-				for leaf in 4:
-					var angle: float = rng.randf() * TAU
-					var out := Vector3(sin(angle), rng.randf_range(-0.35, 0.1), cos(angle))
-					parts.ball(next + out * 0.5, Vector3(0.09, 0.03, 0.55), Color("7fb562").lerp(Color("4f8a4e"), rng.randf()), 0.04, Vector3(0.4, angle, 0))
+				var angle: float = rng.randf() * TAU
+				var out := Vector3(sin(angle), 0.27, cos(angle))
+				parts.rod(next, next + out * 0.89, 0.026, tint, 0.0, 0.008)
+				for leaf in 6:
+					var turn: float = angle + (-0.78 if leaf % 2 else 0.78)
+					var start: Vector3 = next + out * (0.22 + leaf * 0.13)
+					var tilt := Vector3(rng.randf_range(0.2, 0.8), turn, 0.3)
+					var colour: Color = Color("89b562").lerp(Color("4f8a4e"), rng.randf())
+					parts.add(_blade, Transform3D(Basis.from_euler(tilt), start), colour, 0.04, 0.6, colour.lightened(0.12), 0.0, -0.14)
 			last = next
 
 
 static func _pine(parts: PartMesh, rng: RandomNumberGenerator) -> void:
-	parts.tube([Vector3.ZERO, Vector3(0.3, 1.8, 0), Vector3(-0.1, 3.4, 0.2), Vector3(0.3, 4.8, 0)], [0.26, 0.2, 0.14, 0.06], BARK)
-	for shelf in 6:
-		var high: float = 2.0 + shelf * 0.58
+	parts.fine = 0.5
+	parts.grain = PartMesh.BARK
+	var bends: Array[Vector3] = [Vector3.ZERO, Vector3(0.3, 1.8, 0), Vector3(-0.1, 3.4, 0.2), Vector3(0.3, 4.8, 0)]
+	parts.tube(bends, [0.26, 0.2, 0.14, 0.06], BARK)
+	for shelf in 10:
+		var high: float = 1.8 + shelf * 0.29
+		var segment: int = 1 if high < 3.4 else 2
+		var start: Vector3 = bends[segment].lerp(bends[segment + 1], inverse_lerp(bends[segment].y, bends[segment + 1].y, high))
 		var angle: float = shelf * 2.4
-		var out: float = 1.25 - shelf * 0.14
-		_puff(parts, Vector3(sin(angle) * out, high, cos(angle) * out), Vector3(1.35 - shelf * 0.12, 0.3, 1.1 - shelf * 0.1), Color("3f6f56").lerp(Color("5f8f5f"), rng.randf()))
+		var out := Vector3(sin(angle), 0, cos(angle)) * (1.49 - shelf * 0.093)
+		var tip: Vector3 = start + out + Vector3.UP * 0.31
+		parts.tube([start, start + out * 0.63, tip], [0.079, 0.047, 0.012], BARK)
+		_leaves(parts, rng, tip, 1.17 - shelf * 0.044, Color("36654d").lerp(Color("69985e"), rng.randf()), 0.53)
+	_leaves(parts, rng, bends.back(), 0.91, Color("689659"), 0.66)
 
 
 ## A weathered boulder, radius about 1: a few chipped lumps with flat faces, and
