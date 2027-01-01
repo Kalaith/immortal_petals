@@ -16,10 +16,12 @@ func _battle(land: String, kind: int, keep: int) -> RefCounted:
 func check_shields():
 	var sim := BattleSim.new(Sects.sect_for("mist_vale", 3).battle_setup("mist_vale", "lian"))
 	for camp: Dictionary in sim.camps:
+		# The garrisons that matter carry them; outposts and bands on the road do not.
+		var bears: bool = camp.kind not in ["band", "outpost"]
 		var index: int = sim.camps.find(camp)
 		var all: Array = sim.troops.filter(func(one: Trooper) -> bool: return one.camp == index)
 		var shields: int = all.filter(func(one: Trooper) -> bool: return one.kind == Trooper.SHIELD).size()
-		_check("%s has its shields, and nobody more" % camp.name, shields == int(camp.shields) and shields > 0 and all.size() == int(camp.troops), str([shields, all.size()]))
+		_check("%s has its shields, and nobody more" % camp.name, shields == int(camp.shields) and (shields > 0) == bears and all.size() == int(camp.troops), str([shields, all.size()]))
 		_check("%s can break without opening one" % camp.name, int(camp.hold) <= all.size() - shields)
 	sim.release()
 	sim = _battle("mist_vale", Trooper.SHIELD, 1)

@@ -90,6 +90,9 @@ func check_challenge_broken():
 		var sim: RefCounted = _facing("crimson_gate", 0)
 		var captain: RefCounted = sim.camps[0].captain
 		var hero: RefCounted = sim.hero
+		# He must outlast the blow below: if it fells him the duel is won, not broken.
+		captain.max_hp = 99999.0
+		captain.hp = 99999.0
 		Challenge.bow(sim)
 		_ticks(sim, 240)
 		captain.enter("stunned")
