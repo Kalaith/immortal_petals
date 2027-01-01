@@ -1,6 +1,6 @@
 # Lian Ruoxue in Willow Ford
 
-For the playable rig, open Lian_Ruoxue_v08.blend and read the [production checklist, edit guide and measurements](PRODUCTION.md). The instructions below cover the original study only.
+For the playable rig, open Lian_Ruoxue_v09.blend and read the [production checklist, edit guide and measurements](PRODUCTION.md). The instructions below cover the original study only.
 
 ## High-resolution reference
 

@@ -13,12 +13,13 @@ The default Lian is [the skinned scene](../../assets/characters/lian_ruoxue/lian
 - [x] Compare frame timings and allocations. Run simulation and integration checks.
 - [x] Check all 56 humanoid profile entries for unique targets and matching ancestor chains.
 - [ ] Validate external humanoid animation retargeting, particularly twist axes and rest correction.
-- [ ] Finish close-up polish for overlapping surfaces at finger roots, wrist folds, locks and inner hems.
+- [x] Join the fingers to the palm and check the grip, wrist lining and nails in close-up.
+- [ ] Finish close-up polish for overlapping surfaces at locks and inner hems.
 - [ ] Review sustained lateral motion and chained attacks for residual foot drift and cloth intersections.
 
 ## Which source to change
 
-Open **Lian_Ruoxue_v08.blend** in Blender 5.0 for posing and weight edits. Save manual work to a new version and change the input filename in export.py before exporting it. The studio folder has a Godot ignore marker. Keep the production files there.
+Open **Lian_Ruoxue_v09.blend** in Blender 5.0 for posing and weight edits. Save manual work to a new version and change the input filename in check_rig.py and export.py before exporting it. The studio folder has a Godot ignore marker. Keep the production files there.
 
 | Version | Purpose | Builder |
 | --- | --- | --- |
@@ -26,6 +27,11 @@ Open **Lian_Ruoxue_v08.blend** in Blender 5.0 for posing and weight edits. Save 
 | 06 | Neutral character in metres, fitted ankle and hand sections, local surface UVs | rest.py |
 | 07 | Bind cage and deformation groups | rig.py |
 | 08 | Rounded and closed finger sections, rigid bracelets, IK properties | refine.py |
+| 09 | Continuous palms and fingers, fitted grip, nail plates and cuff lining | hands_v09.py |
+
+For hand edits, adjust the sections in hand_forms.py and run hands_v09.py on the saved v08. The builder places the finger joints, fits the pads around the shaft and projects the nails onto the smoothed skin. The wrist and Sword retain their bind transforms. check_rig.py tests the three hand surfaces, nail clearance, contact with the handle and thumb placement in the bind pose.
+
+Run `./tools/Capture.ps1 -Tour res://tools/capture_ruoxue.gd -GameArgs '--hands'` after import for just the [thumb](../../docs/verification/lian_grasp_thumb.png), [knuckles](../../docs/verification/lian_grasp_guard.png), both sides of a spin, [free left hand](../../docs/verification/lian_free_left.png) and [unarmed right hand](../../docs/verification/lian_open_right.png).
 
 The rest builder reads the original grid meshes and reverses the study pose. It also uses the surface functions from build.py and hands.py to reconstruct the skirt, fingers and nails before the wind displacement and voxel hand union. Keep those source definitions and collection names together. This is a clothed character. The fitted wrap and stockings supply the covered torso and leg contours. There is no independent full-body sculpt under the dress.
 
@@ -45,12 +51,12 @@ In lian.gd, sample selects a clip, plant_feet estimates sole height, gesture cur
 
 ### Rebuilding from the project root
 
-Each builder writes its named version. Skip the first three commands in the loop to preserve a manually edited v08. Run only check_rig and export in that case. The export strips controls in memory without saving back to Blender. The swatch atlas packs colour and roughness in RGBA. Surface UVs reuse padded swatches. The facial paint stays on vertices. Embroidery, piping and jewellery are geometry. Godot generates mesh LODs on import. Keep the GLB import sidecar.
+Each builder writes its named version. To preserve a manually edited v09, run only check_rig and export in the loop. The export strips controls in memory without saving back to Blender. The swatch atlas packs colour and roughness in RGBA. Surface UVs reuse padded swatches. The face and hands use vertex paint. Embroidery, piping and jewellery are geometry. Godot generates mesh LODs on import. Keep the GLB import sidecar.
 
 ```powershell
 $blender = 'C:\Program Files\Blender Foundation\Blender 5.0\blender.exe'
 $godot = 'C:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe'
-foreach ($step in 'rest','rig','refine','check_rig','export') {
+foreach ($step in 'rest','rig','refine','hands_v09','check_rig','export') {
     & $blender -b --factory-startup --python-exit-code 1 -P "studio/lian_ruoxue/$step.py"
     if ($LASTEXITCODE) { throw $step }
 }
@@ -79,6 +85,6 @@ Run capture_frames alone with `-GameArgs '--leader=lian','--at=6,20','--still'` 
 
 Live means at 6 and 20 seconds went from 3.7 and 3.6 ms to 4.1 and 3.5 ms. The 99th percentiles went from 6.7 and 6.8 ms to 9.9 and 7.5 ms. Live simulation samples differ in soldier counts. Battle construction took 748 ms before and 745 ms after in live runs. The first integrated version drew 692 thousand opening triangles. The distance adjustment reduced that to 570 thousand.
 
-The headless check measured roughly 1.86 versus 11.4 MiB of Godot static allocation for the first Core figure, including shared resources and excluding GPU memory. In one paired run, first construction and update took 173 versus 49 ms. A 1,200-step running loop averaged 0.020 versus 0.126 ms per Figure step. Rendering is excluded from this microbenchmark. Near the camera an armed base-realm Lian uses four visible surfaces and about 182 thousand source triangles.
+The v08 headless check measured roughly 1.86 versus 11.4 MiB of Godot static allocation for the first Core figure, including shared resources and excluding GPU memory. In one paired run, first construction and update took 173 versus 49 ms. A 1,200-step running loop averaged 0.020 versus 0.126 ms per Figure step. Rendering is excluded from this microbenchmark. The armed figure has four visible surfaces with about 182 thousand source triangles in v08 and 197 thousand in v09.
 
 The Windows release was built locally. The headless rig check ran with the executable as Godot's main pack. Rendered gameplay was checked in project runs. The Web export and a complete manual campaign remain unverified.

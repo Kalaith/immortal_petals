@@ -1,6 +1,7 @@
 extends "res://addons/hatchery/testing/capture_runner.gd"
 ## Lian review, using the same lighting as the other disciples.
 ## Run: .\tools\Capture.ps1 -Tour res://tools/capture_ruoxue.gd
+## Add -GameArgs '--hands' for the grip and both open hands only.
 const Figure = preload("res://scripts/presentation/world/figure.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 
@@ -29,6 +30,11 @@ func tour() -> void:
 	var info := Catalog.disciple("lian")
 	var one := Figure.new(info.look,info.weapon)
 	stage.add_child(one)
+	if "--hands" in OS.get_cmdline_user_args():
+		await spin_grip(one,camera,sun)
+		await hands(one,camera,sun)
+		stage.free()
+		return
 	camera.position = Vector3(0,1.25,4.1)
 	camera.look_at(Vector3(0,0.88,0))
 	for label: String in ["guard","relax","walk","run","talk","SIT","CHAIR","DODGE","HURT","STUNNED","down","KNEEL"]:
@@ -76,16 +82,7 @@ func tour() -> void:
 			one.hold_walk(0,.016,true)
 			one.advance(.016)
 		await shot("lian_face_"+expression)
-	for step in 60:
-		one.strike("spin",0.18,0.18,0.56)
-		one._spin = 0
-		one.advance(.016)
-	var at: Vector3 = one.actor.skeleton.get_bone_global_pose(one.actor.skeleton.find_bone("Sword")).origin
-	for side: int in [-1,1]:
-		camera.position = at+Vector3(side*.17,side*.14,side*.38)
-		sun.rotation_degrees = Vector3(-40,30 if side>0 else 215,0)
-		camera.look_at(at)
-		await shot("lian_grasp_"+str(side))
+	await spin_grip(one,camera,sun)
 	one.free()
 	sun.rotation_degrees = Vector3(-42,35,0)
 	for realm in 3:
@@ -99,3 +96,53 @@ func tour() -> void:
 		await shot("lian_realm_"+str(realm))
 		one.free()
 	stage.free()
+
+
+func spin_grip(one: Figure, camera: Camera3D, sun: DirectionalLight3D) -> void:
+	for step in 60:
+		one.strike("spin",0.18,0.18,0.56)
+		one._spin = 0
+		one.advance(.016)
+	var at: Vector3 = one.actor.skeleton.get_bone_global_pose(one.actor.skeleton.find_bone("Sword")).origin
+	for side: int in [-1,1]:
+		camera.position = at+Vector3(side*.17,side*.14,side*.38)
+		sun.rotation_degrees = Vector3(-40,30 if side>0 else 215,0)
+		camera.look_at(at)
+		await shot("lian_grasp_"+str(side))
+
+
+func hands(one: Figure, camera: Camera3D, sun: DirectionalLight3D) -> void:
+	var sk: Skeleton3D = one.actor.skeleton
+	for step in 48:
+		one.hold_walk(0,.016)
+		one.advance(.016)
+	var right := wrist(sk, "RightHand")
+	var left := wrist(sk, "LeftHand")
+	frame_hand(camera, sun, right, Vector3(-.080,-.037,.004), Vector3(-.041,-.108,.327), Vector3(-.09,1,0))
+	await shot("lian_grasp_thumb")
+	frame_hand(camera, sun, right, Vector3(-.088,-.040,0), Vector3(-.059,-.053,-.293), Vector3(-.26,1,0))
+	await shot("lian_grasp_guard")
+	frame_hand(camera, sun, left, Vector3(.069,-.015,.008), Vector3(.021,.294,.035), Vector3(.18,0,-1))
+	await shot("lian_free_left")
+	for step in 48:
+		one.hold_walk(0,.016,true)
+		one.advance(.016)
+	right = wrist(sk, "RightHand")
+	frame_hand(camera, sun, right, Vector3(-.069,-.010,.01), Vector3(-.054,.264,.07), Vector3(.31,0,1))
+	await shot("lian_open_right")
+
+
+## Undo the arm's A-pose angle so the camera follows each posed wrist in sleeve coordinates.
+func wrist(sk: Skeleton3D, hand: String) -> Transform3D:
+	var id := sk.find_bone(hand)
+	var pose := sk.global_transform * sk.get_bone_global_pose(id)
+	var angle := .55 if hand == "RightHand" else -.55
+	var axes := pose.basis * sk.get_bone_global_rest(id).basis.inverse()
+	return Transform3D(axes * Basis(Vector3.BACK, angle), pose.origin)
+
+
+func frame_hand(camera: Camera3D, sun: DirectionalLight3D, frame: Transform3D,
+		center: Vector3, offset: Vector3, up: Vector3) -> void:
+	camera.position = frame * (center + offset)
+	camera.look_at(frame * center, frame.basis * up)
+	sun.basis = camera.basis * Basis.from_euler(Vector3(-.62,.55,0))
