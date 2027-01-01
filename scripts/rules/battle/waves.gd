@@ -41,7 +41,7 @@ static func tick(sim: RefCounted) -> void:
 		if not wave.struck and hero.pos.distance_to(wave.middle) <= float(wave.radius):
 			wave.struck = true
 			if not in_gap(wave, hero.pos):
-				sim.hurt_hero(power, hero.pos - wave.middle, float(wave.hit.push))
+				sim.hurt_hero(power, hero.pos - wave.middle, float(wave.hit.push), "wave")
 		for other: Trooper in sim.troops:
 			if other.team == wave.owner.team or other.state == Trooper.DEAD:
 				continue

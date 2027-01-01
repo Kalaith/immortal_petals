@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-One improvement to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Five improvements to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -43,18 +43,6 @@ timeout 55 "$GODOT" --path . --headless --audio-driver Dummy --script res://tool
 ```
 
 Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools/<tour>.gd` and looked at. Run `--only=limits` after adding files.
-
----
-
-## 13. She learns from each way of losing
-
-One milestone. Small, and last because it reads what the others add.
-
-- **Player sees:** after a defeat, one plain line about what felled her and what answers it: "Most of her wounds came from Oracle Bai's fans. Dodge through them, or call Hong." There is a button to set out again at once.
-- **Change:** `hurt_hero` is not told who struck. Pass the source, and keep a sum for each in `result()`. Replace the fixed `gains_lost_note` in `gains_panel.gd` with the line for the largest. Advice is one text for each source, and never mentions something the sect does not have yet.
-- **Depends on:** nothing. Write the advice after 4, 5 and 6 so it can name them.
-- **Done when:** every source of harm in the game has a line. Setting out again keeps the land, the leader and any vows. A win shows none of it.
-- **Verify:** `check_defeat_lines` for every officer and kind of soldier. `battle_spread.gd` can then use the same sums instead of guessing from amounts. Capture the page.
 
 ---
 
@@ -196,9 +184,9 @@ At 1.2 to 1.3 ms a tick a battle of five minutes takes the bot over 20 seconds, 
 
 # The story: fifteen lands
 
-Playtests went well and the three lands read clearly, so the campaign grows from three to fifteen in four chapters, with the tribulation (12) as its last page. The three that exist are Chapter One: F9 to F11 redraw their ground, and their story does not change.
+Playtests went well and the three lands read clearly, so the campaign grows from three to fifteen in four chapters, with the tribulation (Heaven's Step, already in the game) as its last page. The three that exist are Chapter One: F9 to F11 redraw their ground, and their story does not change.
 
-**When:** do the battle list first, since every land gains from them. Then the larger lands, F1 to F11. Then M1 to M3, then the lands in order. Each land names the battle milestones it needs, so the two lists can be worked in turn: a chapter, then a few from the battle.
+**When:** the larger lands first, F1 to F11. Then M1 to M3, then the lands in order. Each land names the battle milestones it needs, so the two lists can be worked in turn: a chapter, then a few from the battle.
 
 ## What happened ten years ago
 

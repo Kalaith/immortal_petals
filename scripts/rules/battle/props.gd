@@ -52,7 +52,7 @@ static func _go_off(sim: RefCounted, prop: Dictionary) -> void:
 		if not other.standing() or other.shielded or other.pos.distance_to(at) > wide + other.radius:
 			continue
 		if other.is_hero:
-			sim.hurt_hero(other.max_hp * float(rule.hero), other.pos - at, float(rule.push))
+			sim.hurt_hero(other.max_hp * float(rule.hero), other.pos - at, float(rule.push), prop.kind)
 		elif other.team == Fighter.THEIRS:
 			var amount: float = minf(other.max_hp * float(rule.officer), other.hp - 1.0)
 			if amount > 0.0:

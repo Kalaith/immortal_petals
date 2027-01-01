@@ -76,7 +76,7 @@ func check_dodge_and_spirit():
 	sim.press("dodge")
 	sim.tick()
 	_check("she dodges", sim.hero.state == "dodge")
-	_check("a blow passes her", not sim.hurt_hero(20.0, Vector2.UP, 6.0) and sim.hero.hp == sim.hero.max_hp)
+	_check("a blow passes her", not sim.hurt_hero(20.0, Vector2.UP, 6.0, "foot") and sim.hero.hp == sim.hero.max_hp)
 	_check("and pays spirit", sim.hero.spirit >= float(sim.rules.spirit_perfect))
 	sim.hero.spirit = 100.0
 	_check("no secret art before Foundation", sim.can_cast("art") and not sim.can_cast("secret"))
@@ -85,6 +85,31 @@ func check_dodge_and_spirit():
 
 
 ## The sect as it would stand when this territory is first attempted.
+func check_defeat_lines():
+	var Wounds: GDScript = load("res://scripts/rules/battle/wounds.gd")
+	var words: GDScript = load("res://scripts/core/text.gd")
+	for source: String in Wounds.sources():
+		_check("%s has a line and an answer" % source, words.has("wounds_" + source) and words.has("answer_" + source))
+	var sim := BattleSim.new(sect_for("crimson_gate", 3).battle_setup("crimson_gate", "lian"))
+	var bot := Bot.new(3)
+	bot.care = 0.0
+	var lost: float = 0.0
+	while sim.outcome.is_empty() and sim.clock < 60.0:
+		bot.act(sim)
+		sim.tick()
+		for event: Dictionary in sim.take_events():
+			lost += event.amount if event.kind == "hurt" else 0.0
+	var told: float = 0.0
+	for source: String in sim.wounds:
+		told += sim.wounds[source]
+		_check("%s is a source with a line" % source, Wounds.sources().has(source))
+	_check("every wound has a source", absf(told - lost) < 0.01 and told > 0.0, str([told, lost]))
+	_check("the battle carries them home", sim.result().wounds == sim.wounds)
+	_check("the worst is the largest", Wounds.worst({"foot": 3.0, "archer": 7.0}) == {"source": "archer", "share": 0.7} and Wounds.worst({}).is_empty())
+	sim.release()
+	return verdict()
+
+
 static func sect_for(land: String, seed_value: int) -> RefCounted:
 	var run: RefCounted = Run.new_game(seed_value)
 	if land == "willow_ford":

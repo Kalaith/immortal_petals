@@ -65,6 +65,10 @@ static func name_of(id: String) -> String:
 	return person(id).get("name", id)
 
 
+static func officers() -> Array:
+	return data.entries("officers", "officers")
+
+
 static func officer(id: String) -> Dictionary:
 	return data.find("officers", "officers", id)
 

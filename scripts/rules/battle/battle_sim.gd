@@ -25,6 +25,7 @@ const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Props = preload("res://scripts/rules/battle/props.gd")
 const Layout = preload("res://scripts/rules/battle/layout.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
+const Wounds = preload("res://scripts/rules/battle/wounds.gd")
 const Bloom = preload("res://scripts/rules/battle/bloom.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
@@ -69,6 +70,8 @@ var props: Array[Dictionary] = []
 var trial: Dictionary = {}
 var strikes: Array[Dictionary] = []
 var summit: float = 0.0
+## Health she has lost to each source (wounds.gd).
+var wounds: Dictionary = {}
 ## Elements that met on one body this tick (reactions.gd).
 var reacting: Array[Dictionary] = []
 var camps: Array[Dictionary] = []
@@ -480,7 +483,7 @@ func hurt_fighter(other: Fighter, by: Fighter, hit: Dictionary, middle: Vector2)
 	if other.team == Fighter.OURS and not other.is_hero or Challenge.watches(self, other):
 		return false
 	if other.is_hero:
-		return hurt_hero(by.power * float(hit.dmg), other.pos - middle, float(hit.push))
+		return hurt_hero(by.power * float(hit.dmg), other.pos - middle, float(hit.push), by.id)
 	if other.shielded:
 		emit("blocked", {"who": other})
 		return false
@@ -524,8 +527,9 @@ func _wound_officer(other: Fighter, amount: float) -> void:
 		_finish("won")
 
 
-## Damage to the played disciple. Dodging through a blow rewards spirit.
-func hurt_hero(amount: float, away: Vector2, shove: float) -> bool:
+## Damage to the played disciple, from a source of wounds.gd. Dodging through a
+## blow rewards spirit.
+func hurt_hero(amount: float, away: Vector2, shove: float, source: String) -> bool:
 	if not hero.standing() or not outcome.is_empty():
 		return false
 	if hero.state == "dodge" and hero.time < float(rules.dodge_safe):
@@ -537,6 +541,7 @@ func hurt_hero(amount: float, away: Vector2, shove: float) -> bool:
 		return false
 	if hero.state == "attack" and hero.move_kind in UNBROKEN:
 		return false
+	Wounds.add(self, source, amount)
 	hero.hp -= amount
 	hero.since_hurt = 0.0
 	if shove >= 5.0:
@@ -716,7 +721,7 @@ func result() -> Dictionary:
 		"territory": land.id, "leader": leader, "won": outcome == "won", "kos": kos, "officers": officers_beaten,
 		"treasures": treasures.duplicate(), "recruit": recruit if outcome == "won" else "",
 		"seconds": clock, "best_streak": best_streak, "honour": honour,
-		"vows": vows.duplicate(), "cache": cache,
+		"vows": vows.duplicate(), "cache": cache, "wounds": wounds.duplicate(),
 	}
 
 

@@ -24,7 +24,7 @@ func _init() -> void:
 	var left: Array[int] = []
 	var seconds: Array[int] = []
 	## Share of her health each kind of enemy takes in a battle, on average.
-	var hurt: Dictionary = {"foot": 0.0, "arrows": 0.0, "officers": 0.0}
+	var hurt: Dictionary = {"foot": 0.0, "arrows": 0.0, "officers": 0.0, "ground": 0.0}
 	## Strongholds still to take when she fell.
 	var fell: Array[int] = []
 	while played < count and Time.get_ticks_msec() < 45000:
@@ -46,17 +46,15 @@ func _init() -> void:
 		bot.bows = LaunchArgs.has("bow")
 		bot.far_first = LaunchArgs.has("far")
 		bot.care = float(LaunchArgs.value("care", "0.6"))
-		var foot: float = float(sim.rules.troop.foot.damage) * sqrt(sim.level)
-		var arrow: float = float(sim.rules.troop.archer.damage) * sqrt(sim.level)
 		while sim.outcome.is_empty() and sim.clock < 400.0:
 			bot.act(sim)
 			sim.tick()
 			for event: Dictionary in sim.take_events():
 				if event.kind == "bloom":
 					blooms += 1
-				if event.kind == "hurt":
-					var from: String = "foot" if is_equal_approx(event.amount, foot) else ("arrows" if is_equal_approx(event.amount, arrow) else "officers")
-					hurt[from] += event.amount / sim.hero.max_hp / 14.0
+		for source: String in sim.wounds:
+			var from: String = {"foot": "foot", "shield": "foot", "drummer": "foot", "archer": "arrows", "ground": "ground", "jar": "ground", "brazier": "ground"}.get(source, "officers")
+			hurt[from] += sim.wounds[source] / sim.hero.max_hp
 		if sim.outcome != "won":
 			fell.append(sim.camps_left())
 		played += 1
@@ -65,6 +63,6 @@ func _init() -> void:
 		seconds.append(roundi(sim.clock))
 		sim.release()
 	print("%s %s%s: won %d of %d, health left %s, seconds %s" % [land, leader, " open" if LaunchArgs.has("open") else "", wins, played, left, seconds])
-	print("  she loses: foot %.2f, arrows %.2f, officers %.2f of her health; fell with %s strongholds left" % [hurt.foot * 14.0 / played, hurt.arrows * 14.0 / played, hurt.officers * 14.0 / played, fell])
+	print("  she loses: foot %.2f, arrows %.2f, officers %.2f, fire underfoot %.2f of her health; fell with %s strongholds left" % [hurt.foot / played, hurt.arrows / played, hurt.officers / played, hurt.ground / played, fell])
 	print("  + %s blooms %d" % [land, blooms])
 	quit()

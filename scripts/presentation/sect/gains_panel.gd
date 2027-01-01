@@ -1,6 +1,7 @@
 extends "res://scripts/presentation/sect/panel.gd"
 ## What an expedition brought home; or, once the last gate is open, how the
 ## sect stands at the end of its story.
+const Wounds = preload("res://scripts/rules/battle/wounds.gd")
 
 var gains: Dictionary
 var ending: bool
@@ -32,11 +33,13 @@ func fill() -> void:
 	row.add_child(facts)
 	if gains.has("trial"):
 		facts.add_child(note(Text.format("gains_trial_%s_note" % ("won" if gains.won else "lost"), {"name": Catalog.disciple(gains.leader).name}), null, 27))
-		close_button(Text.label("gains_go_on"))
+		_tell_wounds(facts)
+		_ways_on()
 		return
 	facts.add_child(note(Text.format("gains_kos", {"kos": gains.kos, "streak": gains.best_streak, "minutes": int(gains.seconds) / 60, "seconds": int(gains.seconds) % 60})))
 	facts.add_child(note(Text.format("gains_qi", {"name": Catalog.disciple(gains.leader).name, "qi": gains.qi, "share": roundi(gains.qi * Balance.number("qi.sister_share"))})))
 	if not gains.won:
+		_tell_wounds(facts)
 		facts.add_child(note(Text.label("gains_lost_note"), Style.palette.muted))
 	else:
 		facts.add_child(note(Text.format("gains_store", {"cost": cost_words(gains)}), Style.palette.good))
@@ -52,7 +55,28 @@ func fill() -> void:
 	for key in ["recruit", "guest"]:
 		if not str(gains[key]).is_empty() and gains.won:
 			facts.add_child(note(Text.format("gains_" + key, {"name": Catalog.disciple(gains[key]).name}), Style.palette.accent, 28))
-	close_button(Text.label("gains_go_on"))
+	_ways_on()
+
+
+## After a defeat: what felled her, and what answers it.
+func _tell_wounds(facts: Container) -> void:
+	var worst: Dictionary = Wounds.worst(gains.get("wounds", {}))
+	if gains.won or worst.is_empty():
+		return
+	facts.add_child(note(Text.format("gains_felled_most" if worst.share > 0.5 else "gains_felled_worst", {"what": Text.label("wounds_" + worst.source)}), Style.palette.warn, 26))
+	facts.add_child(note(Text.label("answer_" + worst.source), null, 25))
+
+
+func _ways_on() -> void:
+	if gains.won:
+		close_button(Text.label("gains_go_on"))
+		return
+	body.add_child(Style.ui.spacer())
+	var row: HBoxContainer = Style.ui.hbox(14)
+	row.alignment = BoxContainer.ALIGNMENT_END
+	body.add_child(row)
+	row.add_child(Style.ui.button(Text.label("gains_again"), func() -> void: main.start_battle(gains.territory, gains.leader, gains.get("vows", [])), true))
+	row.add_child(Style.ui.button(Text.label("gains_go_on"), close))
 
 
 func _tell_ending() -> void:

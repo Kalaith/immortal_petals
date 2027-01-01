@@ -320,7 +320,7 @@ static func _land(sim: RefCounted, one: Trooper, kind: Dictionary) -> void:
 		return
 	if one.target is Fighter:
 		if one.target.is_hero:
-			sim.hurt_hero(float(kind.damage) * sqrt(sim.level), one.dir, 1.0)
+			sim.hurt_hero(float(kind.damage) * sqrt(sim.level), one.dir, 1.0, Trooper.NAMES[one.kind])
 		elif one.target.team == Fighter.THEIRS:
 			pass
 	else:

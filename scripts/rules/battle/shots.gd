@@ -97,7 +97,7 @@ static func _lands(sim: RefCounted, shot: Dictionary) -> bool:
 			continue
 		if shot.arrow:
 			if other.is_hero:
-				sim.hurt_hero(float(shot.damage), shot.dir, 1.0)
+				sim.hurt_hero(float(shot.damage), shot.dir, 1.0, "archer")
 			return true
 		shot.struck.append(other)
 		if sim.hurt_fighter(other, shot.owner, shot.hit, at - shot.dir):

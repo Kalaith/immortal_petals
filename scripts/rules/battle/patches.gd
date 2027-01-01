@@ -77,4 +77,4 @@ static func tick(sim: RefCounted) -> void:
 						other.burn_rate = float(sim.rules.patches.soldier) * sim.level
 	# Twice a second it burns; passing over it in a dodge is neither hurt nor won.
 	if sim.ticks % 30 == 0 and sim.hero.state != "dodge" and under(sim, sim.hero.pos).get("element") == "fire":
-		sim.hurt_hero(sim.hero.max_hp * float(sim.rules.patches.burn) * 0.5, Vector2.ZERO, 0.0)
+		sim.hurt_hero(sim.hero.max_hp * float(sim.rules.patches.burn) * 0.5, Vector2.ZERO, 0.0, "ground")

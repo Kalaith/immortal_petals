@@ -188,7 +188,7 @@ static func _fall(sim: RefCounted) -> void:
 			continue
 		var fresh: bool = not hero.dodge_rewarded
 		var rule: Dictionary = sim.trial.plan.storm
-		if not sim.hurt_hero(hero.max_hp * float(rule.hurt), hero.pos - strike.pos, 6.0) and hero.state == "dodge" and fresh and hero.dodge_rewarded:
+		if not sim.hurt_hero(hero.max_hp * float(rule.hurt), hero.pos - strike.pos, 6.0, "lightning") and hero.state == "dodge" and fresh and hero.dodge_rewarded:
 			# Lightning passed through is spirit, more than any blow is.
 			sim.add_spirit(float(rule.spirit))
 	sim.strikes = sim.strikes.filter(func(strike: Dictionary) -> bool: return strike.left > 0.0)
