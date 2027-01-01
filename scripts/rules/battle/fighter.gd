@@ -51,6 +51,13 @@ var camp: int = -1
 var awake: bool = false
 var shielded: bool = false
 
+# A sister only: seconds until she can be called again, seconds she has left to
+# run in once called, and where and which way she casts.
+var call_rest: float = 0.0
+var call_left: float = 0.0
+var call_spot := Vector2.ZERO
+var call_dir := Vector2(0, -1)
+
 # The played disciple only.
 var combo: int = 0
 var combo_left: float = 0.0

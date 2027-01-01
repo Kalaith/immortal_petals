@@ -15,6 +15,8 @@ const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Shots = preload("res://scripts/rules/battle/shots.gd")
 const Openings = preload("res://scripts/rules/battle/openings.gd")
+const Calls = preload("res://scripts/rules/battle/calls.gd")
+const Reactions = preload("res://scripts/rules/battle/reactions.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
 const STEP: float = 1.0 / 60.0
@@ -31,11 +33,15 @@ var half := Vector2(50, 60)
 var level: float = 1.0
 var clock: float = 0.0
 var ticks: int = 0
+## Who is played now, and who set out (see Calls.change_places).
 var hero: Fighter
+var leader: String = ""
 var commander: Fighter
 var fighters: Array[Fighter] = []
 var troops: Array[Trooper] = []
 var shots: Array[Dictionary] = []
+## Elements that met on one body this tick (reactions.gd).
+var reacting: Array[Dictionary] = []
 var camps: Array[Dictionary] = []
 ## Rocks and trunks: (x, y, radius).
 var obstacles: Array[Vector3] = []
@@ -78,6 +84,7 @@ func _init(setup: Dictionary) -> void:
 	var start: Vector2 = Balance.vec(land.start)
 	hero = add_disciple(setup.leader, setup.stats, start)
 	hero.is_hero = true
+	leader = hero.id
 	var place: int = 0
 	for sister: Dictionary in setup.sisters:
 		place += 1
@@ -249,6 +256,7 @@ func tick() -> void:
 	for one in fighters:
 		_move_fighter(one)
 	Shots.tick(self)
+	Reactions.tick(self)
 	_hold_camps()
 	Crowd.tick(self)
 	if locked != null and (not locked.standing() or locked.pos.distance_to(hero.pos) > 32.0):
@@ -476,7 +484,7 @@ func hurt_fighter(other: Fighter, by: Fighter, hit: Dictionary, middle: Vector2)
 	if other.shielded:
 		emit("blocked", {"who": other})
 		return false
-	var amount: float = by.power * float(hit.dmg) * (1.0 if by.is_hero else SISTER_POWER) * rng.randf_range(0.92, 1.08)
+	var amount: float = by.power * float(hit.dmg) * Calls.strength(self, by, false) * rng.randf_range(0.92, 1.08)
 	if by.team == Fighter.OURS and other.afflicted():
 		amount *= float(by.stats.vs_afflicted)
 	if hit.get("element", false):
@@ -545,8 +553,7 @@ func hurt_hero(amount: float, away: Vector2, shove: float) -> bool:
 func hurt_trooper(other: Trooper, by: Fighter, hit: Dictionary, middle: Vector2, share: float = 1.0) -> void:
 	var amount: float = by.power * float(hit.dmg) * share
 	if by.team == Fighter.OURS:
-		if not by.is_hero:
-			amount *= SISTER_POWER * 2.0
+		amount *= Calls.strength(self, by, true)
 		if other.chill > 0.0 or other.burn > 0.0:
 			amount *= float(by.stats.vs_afflicted)
 	var away: Vector2 = (other.pos - middle).normalized()
@@ -564,7 +571,7 @@ func hurt_trooper(other: Trooper, by: Fighter, hit: Dictionary, middle: Vector2,
 
 ## Leaves the attacker's element on `other` (a fighter or a trooper).
 func _afflict(other: RefCounted, by: Fighter) -> void:
-	if by.team != Fighter.OURS:
+	if by.team != Fighter.OURS or Reactions.meet(self, other, by):
 		return
 	match by.element:
 		"frost":
@@ -692,7 +699,7 @@ func _finish(how: String) -> void:
 ## What the campaign needs to know (run.gd `finish_battle`).
 func result() -> Dictionary:
 	return {
-		"territory": land.id, "leader": hero.id, "won": outcome == "won", "kos": kos, "officers": officers_beaten,
+		"territory": land.id, "leader": leader, "won": outcome == "won", "kos": kos, "officers": officers_beaten,
 		"treasures": treasures.duplicate(), "recruit": recruit if outcome == "won" else "",
 		"seconds": clock, "best_streak": best_streak,
 	}
@@ -707,6 +714,7 @@ func release() -> void:
 	grid = {}
 	troops.clear()
 	shots.clear()
+	reacting.clear()
 	for camp in camps:
 		camp.captain = null
 	fighters.clear()

@@ -4,6 +4,7 @@ extends RefCounted
 ## and spends spirit when it has it. For checks and balance reports.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Openings = preload("res://scripts/rules/battle/openings.gd")
+const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 var rng := RandomNumberGenerator.new()
@@ -36,6 +37,9 @@ func act(sim: RefCounted) -> void:
 					sim.steer(one.pos.direction_to(hero.pos).orthogonal())
 					sim.press("dodge")
 					return
+	# Hemmed in, or face to face with an officer, she calls for help.
+	if sim.ticks % 45 == 0 and Calls.ready(sim) != null and (sim.inside >= 4 or _officer_near(sim)):
+		Calls.call_sister(sim)
 	if hero.state == "dodge":
 		if hero.time > 0.2 and hero.wanted.is_empty():
 			sim.press("light")
@@ -67,6 +71,10 @@ func act(sim: RefCounted) -> void:
 		sim.press("art")
 	else:
 		sim.press("heavy" if hero.combo >= 3 and rng.randf() < 0.6 else "light")
+
+
+func _officer_near(sim: RefCounted) -> bool:
+	return sim.fighters.any(func(one: Fighter) -> bool: return one.team == Fighter.THEIRS and one.awake and one.standing() and not one.shielded and one.pos.distance_to(sim.hero.pos) < 6.0)
 
 
 ## `way`, turned to slide along a rock or building instead of running into it.

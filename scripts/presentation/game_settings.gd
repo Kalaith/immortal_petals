@@ -28,13 +28,13 @@ const SECTIONS: Array = [
 const KEY_ACTIONS: Dictionary = {
 	"move_up": "Move up", "move_down": "Move down", "move_left": "Move left", "move_right": "Move right",
 	"interact": "Interact", "attack_light": "Light attack", "attack_heavy": "Heavy attack", "dodge": "Dodge",
-	"art": "Technique", "secret_art": "Secret art", "lock_on": "Face an officer",
+	"art": "Technique", "secret_art": "Secret art", "lock_on": "Face an officer", "call_sister": "Call a sister",
 }
 ## Rebindable gamepad buttons. Start (settings) and B (back) stay fixed, and so
 ## does A for Interact in the sanctuary, where nothing else uses it.
 const PAD_ACTIONS: Dictionary = {
 	"attack_light": "Light attack", "attack_heavy": "Heavy attack", "dodge": "Dodge",
-	"art": "Technique", "secret_art": "Secret art", "lock_on": "Face an officer",
+	"art": "Technique", "secret_art": "Secret art", "lock_on": "Face an officer", "call_sister": "Call a sister",
 }
 
 

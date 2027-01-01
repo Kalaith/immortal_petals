@@ -63,6 +63,9 @@
 		"blow_glance": 0.12,
 		"arrow_speed": 15.0,
 		"arrow_stray": 9.0,
+		"call_rest": 24.0,
+		"call_run": 0.9,
+		"call_power": 0.8,
 		"turn_window": 0.08,
 		"turn_after": 0.08,
 		"turn_damage": 40,
@@ -71,6 +74,12 @@
 		"frost": {"seconds": 2.2, "slow": 0.55},
 		"fire": {"seconds": 3.0, "share": 0.35},
 		"wind": {"pull": 3.2},
+		"reactions": {
+			"most": 3,
+			"steam": {"radius": 3.6, "dmg": 1.3, "push": 8.0, "lift": 7.0},
+			"spread": {"radius": 5.0, "dmg": 0.3, "push": 0.5, "lift": 0.0},
+			"shatter": {"radius": 7.0, "angle": 110, "dmg": 1.3, "push": 5.0, "lift": 2.0}
+		},
 		"poise_recover": 7.0,
 		"stun_seconds": 2.6,
 		"finish_reach": 5.0,

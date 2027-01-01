@@ -6,6 +6,7 @@ const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const BattleView = preload("res://scripts/presentation/battle/battle_view.gd")
 const Hud = preload("res://scripts/presentation/battle/hud.gd")
 const Threats = preload("res://scripts/presentation/battle/threats.gd")
+const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Text = preload("res://scripts/core/text.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Display = preload("res://addons/hatchery/settings/display.gd")
@@ -14,6 +15,8 @@ const BUTTONS: Dictionary = {"attack_light": "light", "attack_heavy": "heavy", "
 ## Seconds on the field once it is lost, or won: long enough to see the dance out.
 const LINGER: float = 4.0
 const LINGER_WON: float = 6.4
+## The call button held this long changes places instead.
+const HOLD: float = 0.3
 
 var main: Node
 var sim: RefCounted
@@ -27,6 +30,8 @@ var _after: float = -1.0
 var _told: bool = false
 ## A press of the attack buttons held down keeps the light chain going.
 var _held: float = 0.0
+## Seconds the call button has been down, or below nothing when it is not.
+var _calling: float = -1.0
 
 
 func _init(owner_main: Node, setup: Dictionary) -> void:
@@ -45,6 +50,8 @@ func _ready() -> void:
 	_follow_settings()
 	main.settings.changed.connect(_follow_settings)
 	hud.announce(sim.land.name, Text.format("battle_goal", {"rival": sim.land.rival}))
+	if not Calls.sisters(sim).is_empty() and main.run.first_time("call_sister"):
+		hud.teach("call")
 	_speak("start")
 	main.sound.set_mood("battle")
 	main.sound.cue("gong")
@@ -98,6 +105,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			sim.press(BUTTONS[action])
 			get_viewport().set_input_as_handled()
 			return
+	if event.is_action_pressed("call_sister"):
+		_calling = 0.0
+		get_viewport().set_input_as_handled()
+	elif event.is_action_released("call_sister") and _calling >= 0.0:
+		_calling = -1.0
+		Calls.call_sister(sim)
+		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("lock_on"):
 		sim.toggle_lock()
 		hud.learned("lock")
@@ -112,6 +126,11 @@ func _steer(delta: float) -> void:
 	_held = _held + delta if Input.is_action_pressed("attack_light") else 0.0
 	if _held > 0.25 and sim.hero.wanted.is_empty():
 		sim.press("light")
+	if _calling >= 0.0:
+		_calling += delta
+		if _calling > HOLD and Calls.change_block(sim) != "busy":
+			_calling = -1.0
+			Calls.change_places(sim)
 	var look: Vector2 = Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 	var rate: float = (1.4 + 3.2 * float(main.settings.store.values.camera_speed)) * delta
 	view.yaw -= look.x * rate
@@ -199,6 +218,17 @@ func _react(event: Dictionary) -> void:
 		"perfect":
 			sound.cue("perfect")
 			_stilled = 0.07
+		"reaction":
+			sound.cue({"steam": "fire", "spread": "fire", "shatter": "frost"}[event.what], {"steam": 1.7, "spread": 0.8, "shatter": 1.3}[event.what])
+			sound.cue({"steam": "wind", "spread": "wind", "shatter": "clash"}[event.what], 1.2)
+			if main.run.first_time("reaction_" + event.what):
+				hud.announce(Text.label("reaction_" + event.what), Text.label("reaction_%s_note" % event.what))
+		"called":
+			hud.learned("call")
+			sound.shout(event.who.id, "art")
+		"changed":
+			sound.cue("cast", 1.25, -3.0)
+			sound.shout(event.who.id, "art")
 		"refused":
 			sound.cue("refuse")
 		"cast":

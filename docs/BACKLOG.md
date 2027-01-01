@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Nine improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Eight improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -9,7 +9,6 @@ When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and del
 What the code and the history show today:
 
 - **A streak is only a number.**
-- **Sisters cannot be directed.** They follow, strike at 35% strength and never use a technique.
 - **Every camp is the same job:** fell three quarters, beat the captain. There are two kinds of soldier in the whole game.
 - **The lands are small.** Each is one open rectangle with four or five camps in sight of each other, over in a minute and a half. There is no road to choose and nothing to come upon.
 - **The end runs out.** Core Formation needs the third land, which is the last, so its doubled strength has nothing to meet. The new lands answer most of this. A held land is the same battle for half the spoils, and its optional camp yields nothing new.
@@ -48,32 +47,6 @@ timeout 55 "$GODOT" --path . --headless --audio-driver Dummy --script res://tool
 Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools/<tour>.gd` and looked at. Run `--only=limits` after adding files.
 
 ---
-
-## 5. Sisters fight with her, not near her
-
-### 5.1 Call a sister
-
-- **Player does:** presses one button to call the nearest ready sister. She runs in and uses her own technique where the leader is facing. Each sister has her own rest before she can be called again, shown by her face on the HUD.
-- **Change:** a new `calls.gd` and an action `call_sister`. `duelists.gd` `_sister` gets a called state which uses `info.art` at a strength of its own in `balance.json`, not `SISTER_POWER`. Say what the button does the first time there is a sister. **Balance.**
-- **Depends on:** nothing.
-- **Done when:** with one sister and with two, calls take turns. With none, the button and its faces are not shown. Calling never moves the leader or spends her spirit.
-- **Verify:** `check_calls` for turns, rest, no sister, and a sister far away. Teach the bot to call when surrounded. Capture Hong's technique called by Lian.
-
-### 5.2 Elements answer each other
-
-- **Player sees:** fire on a chilled crowd bursts into steam that throws them. Wind on a burning one spreads the fire. Wind on a chilled one scatters ice at those behind. The choice of who to call, and when, now matters.
-- **Change:** `_afflict` keeps chill and burn as separate timers and never looks at one when setting the other. Add a `reactions` table to `balance.json` and a `reactions.gd`: meeting a different element uses up the first and sets off one result around the spot. Cap how many go off in a blow, so a hundred soldiers do not set off a hundred. Name each the first time it happens. **Balance.**
-- **Depends on:** 5.1.
-- **Done when:** the three pairs each have their own look and sound and can be made with one call. A reaction cannot set off itself. One disciple alone never causes any.
-- **Verify:** `check_reactions` for each pair, used up, capped, and the same seed twice. Watch the time per tick printed by `check_crimson_gate_won`: under 10% more.
-
-### 5.3 Change places in mid-battle
-
-- **Player does:** holds the call button to become that sister. The one who was leading fights on as a sister.
-- **Change:** `hero` moves from one `Fighter` to another. The share of health and the spirit carry over, so changing is never a second health bar. `steer`, lock, hints and the HUD already read `sim.hero`, and the camera glides across. Check each use of `is_hero`. The result must still name who set out, and a place where only Foundation may lead must still hold for who can be changed to.
-- **Depends on:** 5.1.
-- **Done when:** it can be done while free, not in an attack, stun or finishing blow. Soldiers and officers turn to the new leader. The victory dance gathers round whoever leads at the end.
-- **Verify:** `check_change_places` for health share, spirit, targets, `result().leader`, and refusal at the wrong moment. Capture before and after in a crowd.
 
 ## 6. Soldiers worth telling apart
 
@@ -139,8 +112,8 @@ At present an officer picks any move in reach at random, from full health to non
 ### 8.3 The Sovereign borrows her strength
 
 - **Player sees:** in the second half the Sovereign takes on the element she uses least, leaving burning or frozen ground where blows land. It can be answered with the right sister's call.
-- **Change:** ground patches as plain data in the simulation (`pos`, `radius`, `element`, `left`), drawn as decals, at most six. They slow or burn her while she stands in them, and a reaction from 5.2 clears them. **Balance:** the gate is already the hardest.
-- **Depends on:** 8.1, 5.2.
+- **Change:** ground patches as plain data in the simulation (`pos`, `radius`, `element`, `left`), drawn as decals, at most six. They slow or burn her while she stands in them, and a reaction (`reactions.gd`) clears them. **Balance:** the gate is already the hardest.
+- **Depends on:** 8.1.
 - **Done when:** there is always open ground to fight on. Patches are gone when the Sovereign is beaten. A leader without the matching sister can still win.
 - **Verify:** `check_patches` for cap, effect, clearing and end. Gate spread for all three leaders, run side by side.
 
@@ -209,7 +182,7 @@ The last page of the story, after the fifteenth land: a disciple strong enough i
 
 - **Player sees:** between storms, the shades of Peng, Elder Mo and the Sovereign, and later the Registrar, rise one at a time, pale, fighting as they did. Her sisters stand at the edge, each called once.
 - **Change:** officers from `officers.json` at reduced health with a tint, put into the order of `tribulation.gd`. Calls are limited to one for each sister.
-- **Depends on:** 12.1, 5.1. Better with 8.1 and 8.2.
+- **Depends on:** 12.1. Better with 8.1 and 8.2.
 - **Done when:** shades have their own names and give no qi or treasure. The whole stays under three minutes.
 - **Verify:** `check_shades` for order, one call each and no rewards. Spread for each leader at the highest realm: won more often than lost.
 
@@ -642,7 +615,7 @@ The sisters live together and hardly speak. This gives the sect a reason to be v
 
 - **Player sees:** a close pair fight as one. When one leads and calls the other, they strike together with a move named for the two of them.
 - **Change:** a `pairs` table in `disciples.json`: a name and a few hits for each of the three pairs, used by `calls.gd` in place of the ordinary call once they are close. The map table shows who is close to whoever leads, so it is a reason to choose her. **Balance.**
-- **Depends on:** S2.1, 5.1. Better with 5.2.
+- **Depends on:** S2.1.
 - **Done when:** each pair has its own move, whichever of the two leads. Without a bond, calls are exactly as before.
 - **Verify:** `check_pair_moves` for both ways round and for no bond. Capture one.
 

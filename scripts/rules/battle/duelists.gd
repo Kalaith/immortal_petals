@@ -3,6 +3,7 @@ extends RefCounted
 ## close in, show what they are about to do, strike and rest; sisters stay near
 ## the leader and fight whatever comes closest.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
+const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 const SIGHT: float = 17.0
@@ -85,7 +86,10 @@ static func _stalk(sim: RefCounted, one: Fighter, far: float) -> void:
 
 static func _sister(sim: RefCounted, one: Fighter) -> void:
 	if one.state == "attack":
+		one.call_rest = maxf(one.call_rest - sim.STEP, 0.0)
 		sim.run_move(one, 1.0)
+		return
+	if Calls.answer(sim, one):
 		return
 	one.rest -= sim.STEP
 	var mark: Variant = null

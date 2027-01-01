@@ -10,6 +10,8 @@ const Fx = preload("res://scripts/presentation/battle/fx.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Openings = preload("res://scripts/rules/battle/openings.gd")
+const SisterFaces = preload("res://scripts/presentation/battle/sister_faces.gd")
+const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 
 const GROUND := Color(0.05, 0.05, 0.09, 0.62)
@@ -37,6 +39,7 @@ var _plain: Font
 ## Moves still to be tried, in the order of the lines of `battle_controls`:
 ## name -> times left. A line goes once its move has been used.
 var _to_learn: Dictionary = {}
+var _faces: SisterFaces
 
 
 func _init(battle: RefCounted, view_camera: Camera3D, with_hints: bool) -> void:
@@ -50,6 +53,15 @@ func _init(battle: RefCounted, view_camera: Camera3D, with_hints: bool) -> void:
 	numbers = DamageNumbers.new(_display, _on_screen)
 	if with_hints:
 		_to_learn = {"move": 60, "light": 4, "heavy": 2, "launch": 1, "dodge": 2, "dash": 2, "art": 1, "lock": 1}
+		if not Calls.sisters(sim).is_empty():
+			teach("call")
+	_faces = SisterFaces.new(sim)
+	add_child(_faces)
+
+
+## Shows the hint for one move until it has been used.
+func teach(what: String) -> void:
+	_to_learn[what] = 1
 
 
 func say(who: String, words: String) -> void:
@@ -94,6 +106,8 @@ func advance(delta: float) -> void:
 			if not _lines.is_empty():
 				_line_left = _line_time(_lines[0][1])
 	_pick_foe(delta)
+	_faces.position = Vector2(60, size.y - 276.0)
+	_faces.advance()
 	queue_redraw()
 
 
@@ -328,7 +342,7 @@ func _draw_hints() -> void:
 	if _to_learn.is_empty():
 		return
 	var lines: PackedStringArray = Text.label("battle_controls_pad" if Text.on_pad else "battle_controls").split("\n")
-	var names: Array[String] = ["move", "light", "heavy", "launch", "dodge", "dash", "art", "lock"]
+	var names: Array[String] = ["move", "light", "heavy", "launch", "dodge", "dash", "art", "lock", "call"]
 	var at := Vector2(56, 414)
 	draw_rect(Rect2(at, Vector2(470, 32.0 * _to_learn.size() + 28.0)), Color(0.05, 0.05, 0.09, 0.62))
 	# The one to try now stands out; a technique waits until it can be cast.

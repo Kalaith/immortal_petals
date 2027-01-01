@@ -1,9 +1,16 @@
 {
 	"schema_version": 1,
 	"labels": {
-		"battle_controls": "{key:move_up}{key:move_left}{key:move_down}{key:move_right}   move, mouse to look\n{press:attack_light}   light attack\n{press:attack_heavy}   heavy attack\nLight, light, heavy   launches a crowd\n{key:dodge}   dodge; through a blow it gives spirit\nDodge, attack   strikes out of the dodge\n{key:art}   technique, when spirit allows\n{press:lock_on}   face an officer",
+		"battle_controls": "{key:move_up}{key:move_left}{key:move_down}{key:move_right}   move, mouse to look\n{press:attack_light}   light attack\n{press:attack_heavy}   heavy attack\nLight, light, heavy   launches a crowd\n{key:dodge}   dodge; through a blow it gives spirit\nDodge, attack   strikes out of the dodge\n{key:art}   technique, when spirit allows\n{press:lock_on}   face an officer\n{key:call_sister}   calls a sister; hold to change places",
 		"battle_goal": "Take the strongholds, then defeat the leader of the {rival}",
-		"battle_controls_pad": "Left stick   move, right stick to look\n{key:attack_light}   light attack\n{key:attack_heavy}   heavy attack\nLight, light, heavy   launches a crowd\n{key:dodge}   dodge; through a blow it gives spirit\nDodge, attack   strikes out of the dodge\n{key:art}   technique, when spirit allows\n{key:lock_on}   face an officer",
+		"battle_controls_pad": "Left stick   move, right stick to look\n{key:attack_light}   light attack\n{key:attack_heavy}   heavy attack\nLight, light, heavy   launches a crowd\n{key:dodge}   dodge; through a blow it gives spirit\nDodge, attack   strikes out of the dodge\n{key:art}   technique, when spirit allows\n{key:lock_on}   face an officer\n{key:call_sister}   calls a sister; hold to change places",
+		"battle_call": "{key:call_sister}   call, hold to change",
+		"reaction_steam": "Steam",
+		"reaction_steam_note": "Fire and frost on one body burst and throw those around it",
+		"reaction_spread": "Wildfire",
+		"reaction_spread_note": "Wind on a burning enemy carries the fire to everyone near",
+		"reaction_shatter": "Shattered ice",
+		"reaction_shatter_note": "Wind on a chilled enemy scatters ice at those behind",
 		"battle_finish": "{press:attack_heavy}   Finish it",
 		"battle_ringed": "Surrounded",
 		"battle_ringed_note": "The ring has closed. Break it from the inside",

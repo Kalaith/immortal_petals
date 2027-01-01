@@ -399,6 +399,13 @@ func react(event: Dictionary) -> void:
 			shake.add(0.6)
 		"riposte":
 			fx.ring(event.pos, 2.4, Fx.TONES[sim.hero.element], 0.3)
+		"reaction":
+			_show_reaction(event)
+		"called":
+			fx.ring(event.who.pos, 2.4, Fx.TONES[event.who.element], 0.35)
+		"changed":
+			fx.ring(event.who.pos, 4.0, Fx.TONES[event.who.element], 0.5)
+			fx.pillar(event.who.pos, Color(event.who.info.look.glow), 0.9, 0.8)
 		"turned":
 			fx.spark(event.pos, "none", event.back)
 		"perfect":
@@ -424,6 +431,22 @@ func react(event: Dictionary) -> void:
 			_gather_dancers()
 		"rescued":
 			fx.pillar(event.who.pos, Color(event.who.info.look.glow), 2.0, 2.4)
+
+
+## Each meeting of two elements has a look of its own.
+func _show_reaction(event: Dictionary) -> void:
+	match event.what:
+		"steam":
+			fx.burst(event.pos, event.radius, "steam")
+			fx.ring(event.pos, event.radius * 1.2, Color.WHITE, 0.5, 0.6)
+		"spread":
+			fx.burst(event.pos, event.radius, "fire")
+			fx.ring(event.pos, event.radius * 1.3, Fx.TONES.wind, 0.5)
+		"shatter":
+			for step in 3:
+				fx.burst(event.pos + event.dir * (1.5 + step * 2.0), 1.0 + step * 0.5, "frost")
+			fx.slash(event.pos, event.dir, event.radius, 110.0, "slash_r", "frost", 0.35)
+	shake.add(0.16)
 
 
 func take_camp(index: int) -> void:
