@@ -7,6 +7,7 @@ const BattleView = preload("res://scripts/presentation/battle/battle_view.gd")
 const Hud = preload("res://scripts/presentation/battle/hud.gd")
 const Threats = preload("res://scripts/presentation/battle/threats.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
+const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Text = preload("res://scripts/core/text.gd")
@@ -125,7 +126,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		hud.open_map(event.is_pressed())
 		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("bow") or (event is not InputEventJoypadButton and event.is_action_pressed("interact")):
-		Challenge.bow(sim)
+		if not Ladder.ask(sim):
+			Challenge.bow(sim)
 		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("lock_on"):
 		sim.toggle_lock()
@@ -359,6 +361,9 @@ func _react(event: Dictionary) -> void:
 				sound.cue("gong")
 				_speak("cornered")
 				hud.announce(Text.format("battle_cornered", {"name": event.who.name}))
+		"tea":
+			sound.cue("bell", 1.4, -3.0)
+			hud.announce(Text.label("climb_tea"), Text.label("climb_tea_note"))
 		"riders":
 			sound.cue("gong", 1.2)
 			hud.announce(Text.label("battle_riders"), Text.format("battle_riders_note", {"name": sim.ward.name}))
@@ -377,7 +382,8 @@ func _react(event: Dictionary) -> void:
 			_speak("rescued")
 		"yielded":
 			sound.cue("bell", 0.8)
-			_speak("yielded")
+			var own: String = "yielded_" + event.who.id
+			_speak(own if Text.has("say_%s_%s" % [sim.land.id, own]) else "yielded")
 		"beaten":
 			sound.cue("gong", 1.3)
 			if not event.who.is_commander:
@@ -389,7 +395,7 @@ func _react(event: Dictionary) -> void:
 			if not sim.trial.is_empty():
 				hud.announce(Text.label("trial_" + event.kind), Text.format("trial_%s_note" % event.kind, {"name": sim.hero.name}))
 				return
-			hud.announce(Text.label("battle_" + event.kind), Text.format("battle_%s_note" % event.kind, {"land": sim.land.name}))
+			hud.announce(Text.label("battle_" + event.kind), Text.format("climb_won_note" if event.kind == "won" and not sim.climb.is_empty() else "battle_%s_note" % event.kind, {"land": sim.land.name}))
 
 
 ## Explains something in the field the first time it is met.
@@ -399,6 +405,8 @@ func _teach(what: String) -> void:
 
 
 func _taken_note(camp: Dictionary) -> String:
+	if not sim.climb.is_empty():
+		return Text.label("climb_won")
 	if camp.honour:
 		return Text.label("duel_won")
 	if camp.returns == "cache":

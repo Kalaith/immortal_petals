@@ -160,6 +160,7 @@
 		"gains_found": "Found on the way: {cost}",
 		"gains_cache": "From their stores: {cost}",
 		"gains_vows": "Vows kept: {vows}",
+		"gains_honour_climb": "The monks bow to her as she leaves. Courts won without asking for anything: {count}",
 		"gains_honour": "Won with honour. Camps that laid down their arms: {count}",
 		"gains_felled_most": "Most of her wounds came from {what}.",
 		"gains_felled_worst": "Her worst wounds came from {what}.",

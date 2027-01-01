@@ -9,7 +9,7 @@ const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 
 func tour() -> void:
 	var land: String = LaunchArgs.value("land", "willow_ford")
-	var leader: String = {"willow_ford": "lian", "mist_vale": "su", "crimson_gate": "hong", "nine_bend": "su", "salt_flats": "hong"}.get(land, "lian")
+	var leader: String = {"willow_ford": "lian", "mist_vale": "su", "crimson_gate": "hong", "nine_bend": "su", "salt_flats": "hong", "snow_crane": "lian"}.get(land, "lian")
 	var main: Node = await open_scene("res://scenes/main.tscn")
 	main.run = Sects.sect_for(land, 21)
 	main.start_battle(land, leader)

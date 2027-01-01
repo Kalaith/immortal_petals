@@ -137,9 +137,8 @@ The master stays nameless and undescribed. Others may say what they remember of 
 | L3 | Crimson Gate Pass | One | L2 | 1.75 | Strongholds | As now | The gate had two sides |
 | L4 | Lantern Market | Two | L3 | 2.0 | Strongholds | Night; each camp taken lights the streets | Who paid Duan |
 | L5 | Nine Bend Gorge | Two | L4 | 2.15 | Pursuit | Cliffs and switchbacks | Where the ledger went |
-| L7 | Snow Crane Monastery | Two | L5, L6 | 2.4 | Ladder of duels | Snow, and almost no soldiers | Yulan is alive |
-| L8 | Drowned Library | Three | L7 | 2.6 | Strongholds | Causeways over a lake | What the Court is |
-| L9 | Ember Quarry | Three | L7 | 2.6 | Strongholds | Vents that burn both sides | Where the bells are cast |
+| L8 | Drowned Library | Three | - | 2.6 | Strongholds | Causeways over a lake | What the Court is |
+| L9 | Ember Quarry | Three | - | 2.6 | Strongholds | Vents that burn both sides | Where the bells are cast |
 | L10 | Lotus Marsh | Three | L8 | 2.8 | Break the bells | The fallen rise while a bell rings | What a tenth costs |
 | L11 | Foot of the Mountain | Three | L9 and L10 | 3.0 | Hold the road | They come to her | The sect is worth defending |
 | L12 | Moonlit Tombs | Four | L11 | 3.15 | Two fronts | The field is split in two | Every sect that paid |
@@ -157,7 +156,7 @@ There is no M4: walls, water and the way round them are `ground.gd` and `ways.gd
 
 One session each, unless it says otherwise. What is always needed, so the entries below need not repeat it:
 
-- A large land, as F1 to F8 made them: roads, clearings, gates, six to eight outposts, bands, and a find in every dead end. `capture_land.gd` shows one whole. The `Change` below says what is different about its ground. Duels (L7, L14) are the exception and stay small.
+- A large land, as F1 to F8 made them: roads, clearings, gates, six to eight outposts, bands, and a find in every dead end. `capture_land.gd` shows one whole. The `Change` below says what is different about its ground. Duels (Snow Crane, L14) are the exception and stay small.
 - An entry in `territories.json` with `chapter`, `map`, `needs`, `look`, `theme`, rewards and one treasure in an optional camp. Two new officers and a commander in `officers.json`, each with one move that no other has. The strongholds' `holds`, `props` in the camps, and a `bow` for each captain.
 - Lines in `text_battle.json`: start, each officer, shield down. After it, a `talk_<id>_<lands held>` for each disciple and for Mei Yun, and a scene at the sect where the story moves. Short and dry, as they are now.
 - **Settled, and still holds:** the whole garrison stands on the field from the start, and the ground is flat. "Stairs" and "cliffs" are walls and scenery.
@@ -165,14 +164,6 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 - **Verify:** `check_<land>_won` beside the present ones, run by name or by chapter: one a call, since two long battles would pass 60 seconds. `battle_spread.gd` for each leader. `capture_battle.gd` with its table of leaders extended, and `capture_frames.gd` against Crimson Gate.
 
 ## Chapter Two: the ten-year road
-
-### L7. Snow Crane Monastery
-
-- **Player sees:** snow falling on empty courts, one above another. No crowd: monks line the walls and watch. One duel in each court, harder each time, and no healing between except by asking for it, which costs her honour with them.
-- **Rival:** nobody's enemy. Abbot Kongming tests all who climb. At the top the Court's own guest waits, in a mask.
-- **Change:** a third job, `ladder`, which is the ring of `challenge.gd` without the bow: officers one after another. Snow theme, pines bent white, and footprints if they are cheap. About thirty monks who never fight. Few fallen means little qi, so its reward in qi is higher.
-- **Depends on:** nothing. Yulan (`yulan` in `disciples.json`) is ready to join, but `run.join` starts everyone at realm 0: she needs the realm, dao and tempering of the others when she comes.
-- **Story:** the mask is Yulan. She loses on purpose, or says so. She comes home, and Lian does not speak to her for a day.
 
 ## Chapter Three: the weighing of the world
 
@@ -242,8 +233,8 @@ Two sessions: **L12a** the job, **L12b** the land.
 ### L14. Mirror Lake
 
 - **Player sees:** still water, no soldiers, and her own reflection stepping out of it. Then her sisters'. Each fights with that disciple's own moves and dao, and says what she would never say aloud.
-- **Change:** the ladder from L7, with disciples as officers from S3. The reflection takes its numbers from `run.stats`, so it is as strong as she is, less a share. Water as the ground, with a cheap mirrored copy of the fighters drawn under it, and no reflection of the crowd needed.
-- **Depends on:** L7, S3.
+- **Change:** the `ladder` job (`ladder.gd`), with disciples as officers from S3. The reflection takes its numbers from `run.stats`, so it is as strong as she is, less a share. Water as the ground, with a cheap mirrored copy of the fighters drawn under it, and no reflection of the crowd needed.
+- **Depends on:** S3.
 - **Done when:** it works for any leader and any sisters, with any dao. What was chosen at the breakthrough is plainly seen coming back.
 - **Story:** one line each. Lian's is that she stayed because she was afraid to leave.
 

@@ -37,7 +37,8 @@ func check_challenge():
 	for land: Dictionary in Catalog.territories():
 		for index in land.strongholds.size():
 			var hold: Dictionary = land.strongholds[index]
-			if not hold.has("captain"):
+			# A climb's duels begin by themselves: check_ladder.
+			if not hold.has("captain") or land.get("job", "") == "ladder":
 				continue
 			var sim: RefCounted = _facing(land.id, index)
 			var captain: RefCounted = sim.camps[index].captain

@@ -33,9 +33,15 @@ static func bow(sim: RefCounted) -> bool:
 	var captain: Fighter = offer(sim)
 	if captain == null:
 		return false
+	begin(sim, captain, (sim.hero.pos + captain.pos) * 0.5, float(sim.rules.duel.radius))
+	return true
+
+
+## The two bow to each other in a ring of this size.
+static func begin(sim: RefCounted, captain: Fighter, middle: Vector2, radius: float) -> void:
 	var rule: Dictionary = sim.rules.duel
 	var hero: Fighter = sim.hero
-	sim.duel = {"captain": captain, "middle": (hero.pos + captain.pos) * 0.5, "radius": float(rule.radius), "power": captain.power, "speed": captain.speed}
+	sim.duel = {"captain": captain, "middle": middle, "radius": radius, "power": captain.power, "speed": captain.speed}
 	captain.power *= float(rule.power)
 	captain.speed *= float(rule.speed)
 	captain.enter("bow" if captain.info.bow.bows else "free")
@@ -59,11 +65,12 @@ static func bow(sim: RefCounted) -> bool:
 			one.state = Trooper.WALK
 		one.chill = 0.0
 	sim.emit("bowed", {"who": captain})
-	return true
 
 
 ## Whether `other` only watches, out of reach of every blow.
 static func watches(sim: RefCounted, other: Fighter) -> bool:
+	if not sim.climb.is_empty() and sim.duel.is_empty():
+		return other != sim.hero
 	return not sim.duel.is_empty() and other != sim.hero and other != sim.duel.captain
 
 
@@ -71,6 +78,9 @@ static func watches(sim: RefCounted, other: Fighter) -> bool:
 ## harm: they duck back from one meant for the captain. One meant for them, with
 ## the captain nowhere before her, breaks the duel.
 static func spares(sim: RefCounted, by: RefCounted) -> bool:
+	# In a climb nobody else is ever fought.
+	if not sim.climb.is_empty():
+		return true
 	if sim.duel.is_empty():
 		return false
 	if by != sim.hero:
@@ -102,7 +112,7 @@ static func tick(sim: RefCounted) -> void:
 		return
 	# Thrown, lunging or rolling, she is stopped at the edge. Only walking on
 	# from there is leaving.
-	if hero.state == "free" and hero.push.length() < 0.5 and hero.velocity.dot(hero.pos - middle) > 0.0:
+	if sim.climb.is_empty() and hero.state == "free" and hero.push.length() < 0.5 and hero.velocity.dot(hero.pos - middle) > 0.0:
 		_break(sim)
 	else:
 		hero.pos = middle + (hero.pos - middle).limit_length(edge - 0.05)

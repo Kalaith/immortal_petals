@@ -22,7 +22,8 @@ func _ours(sim: RefCounted) -> int:
 func check_holdings():
 	var met: Dictionary = {}
 	for land: Dictionary in Catalog.territories():
-		for index in land.strongholds.size():
+		# The courts of a climb hold nothing over the rest: check_ladder.
+		for index in land.strongholds.size() if land.get("job", "") != "ladder" else 0:
 			var sim: RefCounted = _battle(land.id)
 			var camp: Dictionary = sim.camps[index]
 			var what: String = camp.holds
@@ -65,7 +66,7 @@ func check_holdings():
 func check_props():
 	for land: Dictionary in Catalog.territories():
 		var sim: RefCounted = _battle(land.id)
-		_check("%s has some" % land.name, sim.props.size() >= 6)
+		_check("%s has some" % land.name, sim.props.size() >= 6 or not sim.climb.is_empty())
 		for prop: Dictionary in sim.props:
 			_check("%s: a %s stands clear, in a camp" % [land.name, prop.kind], sim.keep_clear(prop.pos, 0.6) == prop.pos and sim.camps.any(func(camp: Dictionary) -> bool: return prop.pos.distance_to(camp.pos) < float(camp.radius)))
 		sim.release()

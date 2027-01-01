@@ -14,7 +14,7 @@ const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
 const ELEMENTS: Array = ["none", "frost", "fire", "wind", "thunder"]
 const POSES: Array = ["slash_r", "slash_l", "thrust", "spin", "rise", "overhead", "cast", "fans"]
-const WEAPONS: Array = ["jian", "glaive", "fans", "greatsabre", "sabre", "bell", "abacus"]
+const WEAPONS: Array = ["jian", "glaive", "fans", "greatsabre", "staff", "sabre", "bell", "abacus"]
 const JOINS: Array = ["founder", "yield", "heal"]
 const BUILDINGS: Array[String] = ["meditation", "alchemy", "forge", "lodge"]
 
@@ -144,7 +144,7 @@ static func scene(id: String) -> Array:
 ## An officer's look: a disciple met as an enemy wears her own.
 static func look_of(officer_data: Dictionary) -> Dictionary:
 	if officer_data.has("disciple"):
-		return disciple(officer_data.disciple).look
+		return disciple(officer_data.disciple).look.merged(officer_data.get("look", {}), true)
 	return officer_data.look
 
 
@@ -469,8 +469,9 @@ static func _check_territories(errors: Array[String]) -> void:
 			at.integer_between(hold, "troops", 1, 220)
 			at.optional(hold, "ring", "boolean")
 			_check_ranks(at, hold)
-			at.one_of(hold, "holds", Holdings.EFFECTS)
-			if not Text.has("holds_%s_%s" % [entry.get("id", "?"), hold.get("id", "?")]):
+			if Jobs.of(entry) != "ladder":
+				at.one_of(hold, "holds", Holdings.EFFECTS)
+			if hold.has("holds") and not Text.has("holds_%s_%s" % [entry.get("id", "?"), hold.get("id", "?")]):
 				at.fail("no words for what %s holds" % hold.get("id", "?"))
 			if hold.has("captain") and not officer(hold.captain).has("bow"):
 				at.fail("%s has no answer to a bow" % hold.captain)
@@ -483,7 +484,11 @@ static func _check_territories(errors: Array[String]) -> void:
 		_check_ranks(at, entry.commander)
 		if officer(entry.commander.officer).is_empty():
 			at.fail("unknown commander " + str(entry.commander.officer))
+		if entry.commander.has("again") and officer(entry.commander.again).is_empty():
+			at.fail("unknown commander " + str(entry.commander.again))
+		if entry.has("gift") and treasure(entry.gift).is_empty():
+			at.fail("unknown treasure " + str(entry.gift))
 		if entry.has("recruit"):
 			at.at("recruit").one_of(entry.recruit, "how", ["yield", "rescue"])
-			if disciple(entry.recruit.id).is_empty() or not names.has(entry.recruit.stronghold):
+			if disciple(entry.recruit.id).is_empty() or not (names + ["commander"]).has(entry.recruit.stronghold):
 				at.fail("recruit names an unknown disciple or stronghold")

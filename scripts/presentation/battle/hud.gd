@@ -11,6 +11,7 @@ const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Openings = preload("res://scripts/rules/battle/openings.gd")
 const SisterFaces = preload("res://scripts/presentation/battle/sister_faces.gd")
+const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
@@ -280,7 +281,7 @@ func _draw_post(at: Vector2) -> bool:
 
 
 func _draw_count() -> void:
-	if not sim.trial.is_empty():
+	if not sim.trial.is_empty() or not sim.climb.is_empty():
 		return
 	var right: float = size.x - 60
 	_words(_display, Vector2(right - 300, size.y - 64), str(sim.kos), 54, Color("fff3df"), HORIZONTAL_ALIGNMENT_RIGHT, 300)
@@ -332,7 +333,9 @@ func _draw_marker() -> void:
 	if captain != null:
 		var over: Vector2 = camera.unproject_position(Vector3(captain.pos.x, 2.9 * float(captain.info.scale), captain.pos.y))
 		_words(_plain, over + Vector2(-250, 0), Text.format("duel_offer_pad" if Text.on_pad else "duel_offer", {"name": captain.name}), 26, Color("fff0c0"), HORIZONTAL_ALIGNMENT_CENTER, 500)
-	if not sim.duel.is_empty() and sim.hero.pos.distance_to(sim.duel.middle) > float(sim.duel.radius) - 0.4:
+	if Ladder.offers(sim) >= 0 and sim.hero.hp < sim.hero.max_hp:
+		_words(_plain, Vector2(0, size.y * 0.68), Text.label("climb_ask_pad" if Text.on_pad else "climb_ask"), 26, Color("fff0c0"), HORIZONTAL_ALIGNMENT_CENTER, size.x)
+	if sim.climb.is_empty() and not sim.duel.is_empty() and sim.hero.pos.distance_to(sim.duel.middle) > float(sim.duel.radius) - 0.4:
 		_words(_plain, Vector2(0, size.y * 0.68), Text.label("duel_edge"), 26, Color("ffcf8a"), HORIZONTAL_ALIGNMENT_CENTER, size.x)
 	if sim.locked != null:
 		var at: Vector2 = camera.unproject_position(Vector3(sim.locked.pos.x, 1.2, sim.locked.pos.y))

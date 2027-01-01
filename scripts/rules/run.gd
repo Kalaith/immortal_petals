@@ -360,6 +360,8 @@ func finish_battle(result: Dictionary) -> Dictionary:
 				gains.guest = met
 			else:
 				join(met)
+				# One who was far along before comes most of the way at once.
+				roster[met].qi = int(land.recruit.get("qi", 0))
 				gains.recruit = met
 		if first:
 			captured.append(land.id)

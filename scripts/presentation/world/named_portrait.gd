@@ -45,6 +45,14 @@ static func build(figure: Node3D) -> void:
 		Face._stroke(face,[Vector2(0.004,0.182),Vector2(-0.004,0.171),Vector2(0.004,0.167),Vector2(-0.003,0.154)],0.0016,Color("8f6fd0"),0.002)
 	elif id == "ford_captain":
 		Face._stroke(face,[Vector2(0.063,0.159),Vector2(0.058,0.137),Vector2(0.051,0.109),Vector2(0.04,0.091)],0.002,Color("9a5042"),0.003)
+	if look.has("mask"):
+		# White lacquer with two slits and a gold line down the middle.
+		var plate := Color(look.mask)
+		face.ball(Vector3(0,0.108,0.050),Vector3(0.088,0.116,0.066),plate)
+		for side: float in [-1.0,1.0]:
+			face.ball(Vector3(side*0.036,0.118,0.108),Vector3(0.020,0.0045,0.010),Color("1c1820"))
+		face.rod(Vector3(0,0.135,0.117),Vector3(0,0.200,0.088),0.003,trim)
+		face.ball(Vector3(0,0.062,0.106),Vector3(0.010,0.0035,0.008),trim)
 	figure._put("head",face,false).scale = size
 	var cap := Parts.new()
 	cap.fine = 1.0 if not male else 0.90

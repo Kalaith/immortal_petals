@@ -29,6 +29,8 @@ static func spots(theme: String, half: Vector2) -> Array[Vector3]:
 		"salt":
 			return [Vector3(-half.x - 22.0, -half.y * 0.4, 0.4), Vector3(half.x + 20.0, half.y * 0.15, -0.5), Vector3(half.x * 0.4, -half.y - 24.0, 0.1),
 				Vector3(-half.x - 30.0, half.y * 0.5, 1.0), Vector3(-half.x * 0.5, -half.y - 32.0, -0.2)]
+		"snow":
+			return [Vector3(0, -half.y - 26.0, 0), Vector3(-half.x - 18.0, -half.y * 0.2, 0.4), Vector3(half.x + 20.0, half.y * 0.3, -0.5)]
 		"sect":
 			return [Vector3(-half.x - 14.0, -half.y - 20.0, 0.4)]
 	return []
@@ -73,6 +75,9 @@ static func build(root: Node3D, theme: String, half: Vector2, river := Vector2.Z
 			var pump: ArrayMesh = _salt_mill()
 			for index in places.size():
 				_stand(root, pump if index in [1, 4] else heaps, places[index], half, river, lie)
+		"snow":
+			for index in places.size():
+				_stand(root, _pagoda(7 - index * 2, 7.0 - index, Color("566b7a")), places[index], half, river, lie)
 		"sect":
 			_stand(root, _pagoda(6, 6.5, Color("3f7a78")), places[0], half, river)
 

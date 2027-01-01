@@ -5,6 +5,7 @@ extends RefCounted
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Openings = preload("res://scripts/rules/battle/openings.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
+const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Waves = preload("res://scripts/rules/battle/waves.gd")
 const Patches = preload("res://scripts/rules/battle/patches.gd")
@@ -69,6 +70,9 @@ func act(sim: RefCounted) -> void:
 		return
 	if bows and Challenge.bow(sim):
 		return
+	# Tea when it is needed, and not before.
+	if Ladder.offers(sim) >= 0 and hero.hp < hero.max_hp * 0.5:
+		Ladder.ask(sim)
 	# Hemmed in, or face to face with an officer, she calls for help.
 	if sim.ticks % 45 == 0 and Calls.ready(sim) != null and (sim.inside >= 4 or _officer_near(sim)):
 		Calls.call_sister(sim)
@@ -92,7 +96,7 @@ func act(sim: RefCounted) -> void:
 			best = one.pos.distance_to(hero.pos)
 			mark = one.pos
 	var shield: bool = false
-	for one: Trooper in sim.troops if sim.duel.is_empty() else []:
+	for one: Trooper in sim.troops if sim.duel.is_empty() and sim.climb.is_empty() else []:
 		if one.team != Fighter.THEIRS or one.state == Trooper.DEAD:
 			continue
 		# A drum is worth crossing the crowd for.

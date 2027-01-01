@@ -21,6 +21,8 @@ const THEMES: Dictionary = {
 		"grass_a": "62795e", "grass_b": "526a5b", "earth": "a8957c", "trees": ["pine", "plum", "pine"], "peaks": "39456e", "petals": "ffd890", "grass": 1500},
 	"salt": {"light": 0.8, "high": "79aede", "low": "f3efe6", "mist": "ece7dd", "sun": "fff6e2", "shade": "c3cbe0", "sun_turn": Vector3(-58, 24, 0), "stone": "b9ae9c", "water": "8fc7cf",
 		"grass_a": "d8d2c8", "grass_b": "c6c0ba", "earth": "b9a07c", "trees": ["scrub"], "peaks": "a7a3b0", "petals": "ffffff", "grass": 260, "edges": {"rock": "crust", "bush": "scrub", "grass": "scrub", "flower": "scrub"}},
+	"snow": {"light": 0.84, "high": "8fa6c4", "low": "e6ebf0", "mist": "dde4ec", "sun": "fff2e0", "shade": "b9c6e0", "sun_turn": Vector3(-34, -28, 0), "stone": "8e98a4", "fog": 0.0075,
+		"grass_a": "e3e9f0", "grass_b": "d2dbe6", "earth": "b4b9c0", "trees": ["snow_pine", "snow_pine", "snow_pine"], "peaks": "9aaac2", "petals": "ffffff", "grass": 0, "edges": {"rock": "snow_rock", "bush": "snow_rock", "grass": "scrub", "flower": "scrub"}},
 	"gorge": {"light": 0.95, "high": "4f8fc0", "low": "f6e2c2", "mist": "e9cfa9", "sun": "fff0cc", "shade": "c3b6cc", "sun_turn": Vector3(-40, -46, 0), "stone": "b5845f",
 		"grass_a": "b79d66", "grass_b": "a68752", "earth": "d9a877", "trees": ["pine", "scrub", "pine"], "peaks": "b5704a", "petals": "ecd09a", "grass": 800, "edges": {"rock": "sandstone", "bush": "scrub", "flower": "scrub"}},
 	"summit": {"light": 0.8, "high": "2b2f52", "low": "8d86b4", "mist": "a9a4c9", "sun": "e6dcff", "shade": "8f96c8", "sun_turn": Vector3(-50, 30, 0),
@@ -221,6 +223,15 @@ static func petals(carrier: Node3D, theme: String, reach := Vector3(16, 6, 16), 
 	drift.angle_max = 180.0
 	drift.angular_velocity_min = -120.0
 	drift.angular_velocity_max = 120.0
+	if theme == "snow":
+		# Thick, slow and nearly straight down.
+		leaf.size = Vector2(0.075, 0.075)
+		paint.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		paint.disable_fog = true
+		drift.amount = count * 7
+		drift.direction = Vector3(0.25, -1.0, 0.1)
+		drift.initial_velocity_min = 0.9
+		drift.initial_velocity_max = 1.6
 	drift.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	carrier.add_child(drift)
 	return drift

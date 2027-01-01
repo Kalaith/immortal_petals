@@ -28,6 +28,10 @@ static func mesh(kind: String) -> ArrayMesh:
 				_bamboo(parts, rng)
 			"pine":
 				_pine(parts, rng)
+			"snow_pine":
+				_pine(parts, rng, true)
+			"snow_rock":
+				_rock(parts, rng, [Color("7d8794"), Color("a9b3bf"), Color("f0f4f8")])
 			"rock":
 				_rock(parts, rng, [Color("85837f"), Color("a09888"), Color("7d9159")])
 			"sandstone":
@@ -50,7 +54,7 @@ static func mesh(kind: String) -> ArrayMesh:
 static func plant(kind: String, places: Array, shadows: bool = true) -> MultiMeshInstance3D:
 	var many: MultiMeshInstance3D = Instances.build(mesh(kind), places)
 	many.material_override = Buildings.material()
-	if kind in ["maple", "plum", "pine", "willow", "bamboo"]:
+	if kind in ["maple", "plum", "pine", "snow_pine", "willow", "bamboo"]:
 		# Fine twigs disappear early, especially in the unshadowed hillside woods.
 		many.lod_bias = 0.42 if shadows else 0.15
 	if not shadows:
@@ -193,7 +197,7 @@ static func _bamboo(parts: PartMesh, rng: RandomNumberGenerator) -> void:
 			last = next
 
 
-static func _pine(parts: PartMesh, rng: RandomNumberGenerator) -> void:
+static func _pine(parts: PartMesh, rng: RandomNumberGenerator, snow: bool = false) -> void:
 	parts.fine = 0.5
 	parts.grain = PartMesh.BARK
 	var bends: Array[Vector3] = [Vector3.ZERO, Vector3(0.3, 1.8, 0), Vector3(-0.1, 3.4, 0.2), Vector3(0.3, 4.8, 0)]
@@ -206,8 +210,13 @@ static func _pine(parts: PartMesh, rng: RandomNumberGenerator) -> void:
 		var out := Vector3(sin(angle), 0, cos(angle)) * (1.49 - shelf * 0.093)
 		var tip: Vector3 = start + out + Vector3.UP * 0.31
 		parts.tube([start, start + out * 0.63, tip], [0.079, 0.047, 0.012], BARK)
-		_leaves(parts, rng, tip, 1.17 - shelf * 0.044, Color("36654d").lerp(Color("69985e"), rng.randf()), 0.53)
-	_leaves(parts, rng, bends.back(), 0.91, Color("689659"), 0.66)
+		# Bent under what has fallen on it.
+		if snow:
+			tip.y -= 0.34
+		_leaves(parts, rng, tip, 1.17 - shelf * 0.044, Color("36654d").lerp(Color("69985e"), rng.randf()) if not snow else Color("3d6157").lerp(Color("52776a"), rng.randf()), 0.53)
+		if snow:
+			_leaves(parts, rng, tip + Vector3.UP * 0.2, 1.05 - shelf * 0.044, Color("eef3f8"), 0.36)
+	_leaves(parts, rng, bends.back(), 0.91, Color("689659") if not snow else Color("f4f7fb"), 0.66)
 
 
 ## A weathered boulder, radius about 1: a few chipped lumps with flat faces, and

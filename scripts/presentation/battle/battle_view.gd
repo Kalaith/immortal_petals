@@ -217,7 +217,7 @@ func _build_camp(index: int) -> void:
 		gate.position = back + Vector3(0, 0, 2.5)
 		root.add_child(gate)
 		clear.add(gate, Vector2(4.2, 1.1), gate.get_aabb().end.y, false)
-	for at: Vector2 in [] if post else Layout.tents(sim, camp):
+	for at: Vector2 in [] if post or not sim.climb.is_empty() else Layout.tents(sim, camp):
 		var side: float = signf(at.x - camp.pos.x)
 		var tent: MeshInstance3D = Buildings.tent(_look("cloth"))
 		tent.position = Vector3(at.x - camp.pos.x, 0, at.y - camp.pos.y)

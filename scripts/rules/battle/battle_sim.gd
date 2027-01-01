@@ -127,6 +127,8 @@ var bloom: bool = false
 var chase: Dictionary = {}
 ## Whoever is being brought across, and how far they have come (escort.gd).
 var ward: Fighter = null
+## A climb of duels, or empty (ladder.gd).
+var climb: Dictionary = {}
 var way: Dictionary = {}
 ## battle.* from balance.json, read once.
 var rules: Dictionary = {}
@@ -190,7 +192,8 @@ func _init(setup: Dictionary) -> void:
 	Jobs.set_out(self)
 	Holdings.set_out(self)
 	Props.stand(self)
-	Crowd.muster_allies(self, int(setup.allies), start)
+	# Nobody brings soldiers to a climb.
+	Crowd.muster_allies(self, int(setup.allies) if climb.is_empty() else 0, start)
 
 
 # --- Setting up ---------------------------------------------------------------
@@ -294,7 +297,7 @@ func _drive_hero() -> void:
 		hero.combo_left -= STEP
 		if hero.combo_left <= 0.0:
 			hero.combo = 0
-	if hero.since_hurt > float(rules.heal_seconds) and duel.is_empty():
+	if hero.since_hurt > float(rules.heal_seconds) and duel.is_empty() and climb.is_empty():
 		heal(float(rules.heal_rate) * STEP)
 	LightFoot.tick(self)
 	match hero.state:

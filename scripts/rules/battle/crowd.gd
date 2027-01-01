@@ -10,6 +10,7 @@ const Props = preload("res://scripts/rules/battle/props.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 
 const Escort = preload("res://scripts/rules/battle/escort.gd")
+const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const LightFoot = preload("res://scripts/rules/battle/light_foot.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 
@@ -87,6 +88,9 @@ static func rout(sim: RefCounted, camp_index: int) -> void:
 
 
 static func wound(sim: RefCounted, one: Trooper, amount: float, shove: Vector2, lift: float, by: RefCounted) -> void:
+	# Monks who watch a climb are nobody's enemy.
+	if not sim.climb.is_empty():
+		return
 	one.hp -= amount
 	one.flash = 0.16
 	if one.hp <= 0.0:
@@ -171,6 +175,10 @@ static func tick(sim: RefCounted) -> void:
 			one.chill -= step
 			continue
 		if _asleep(sim, one):
+			continue
+		if not sim.climb.is_empty():
+			Ladder.attend(sim, one)
+			_jostle(sim, one, grid, step)
 			continue
 		if not sim.duel.is_empty():
 			Challenge.watch(sim, one)

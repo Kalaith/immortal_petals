@@ -50,9 +50,13 @@ static func keep(run: RefCounted, land: String, vows: Array) -> void:
 ## What the optional camp of `land` holds on a return: "" while it is as it was
 ## the first time, CACHE, PRISONERS, or the id of a captain from another land.
 static func waiting(run: RefCounted, land: String) -> String:
-	if not run.captured.has(land) or run.has_unfinished_business(land):
+	if not run.captured.has(land) or run.has_unfinished_business(land) or not _has_room(land):
 		return ""
 	return run.returns.get(land, CACHE)
+
+
+static func _has_room(land: String) -> bool:
+	return Catalog.territory(land).strongholds.any(func(hold: Dictionary) -> bool: return hold.get("optional", false))
 
 
 ## Chosen as an expedition comes home, so that the map table can say it.

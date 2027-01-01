@@ -25,6 +25,8 @@ static func piece(weapon: String, glow: Color, trim: Color, lit: float) -> PartM
 			return _glaive(glow, trim, lit)
 		"fans":
 			return _fan(glow, trim, lit)
+		"staff":
+			return _staff(trim)
 		"greatsabre":
 			return _greatsabre(glow, trim, lit)
 		"sabre":
@@ -105,6 +107,16 @@ static func _sabre(trim: Color) -> PartMesh:
 	for step in 6:
 		var share: float = step / 5.0
 		parts.block(at + Vector3(0, share * share * 0.09, 0.18 + share * 0.66), Vector3(0.014, 0.065 + share * 0.045, 0.16), STEEL, 0.05, Vector3(-share * 0.25, 0, 0))
+	return parts
+
+
+## Plain ash, bound where the hands go.
+static func _staff(trim: Color) -> PartMesh:
+	var parts := PartMesh.new()
+	var at := Vector3(0, -0.05, 0)
+	parts.rod(at + Vector3(0, 0, -0.95), at + Vector3(0, 0, 1.15), 0.018, Color("8a6a48"))
+	for z: float in [-0.9, -0.3, 0.35, 1.1]:
+		parts.rod(at + Vector3(0, 0, z - 0.05), at + Vector3(0, 0, z + 0.05), 0.022, trim)
 	return parts
 
 

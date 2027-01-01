@@ -4,6 +4,7 @@ extends RefCounted
 ## on the road is a camp of a kind that is never a goal and gives nothing.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
+const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Layout = preload("res://scripts/rules/battle/layout.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
@@ -64,6 +65,9 @@ static func _left_behind(sim: RefCounted, index: int, near: float) -> bool:
 static func take(sim: RefCounted, index: int) -> void:
 	var camp: Dictionary = sim.camps[index]
 	camp.taken = true
+	if not sim.climb.is_empty():
+		Ladder.won(sim, index)
+		return
 	Crowd.rout(sim, index)
 	if camp.kind == "band":
 		return

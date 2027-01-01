@@ -5,6 +5,7 @@ extends RefCounted
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
+const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Second = preload("res://scripts/rules/battle/second.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
@@ -23,6 +24,9 @@ static func tick(sim: RefCounted) -> void:
 		if one.is_hero or not one.standing():
 			continue
 		one.time += sim.STEP
+		if not sim.climb.is_empty() and sim.duel.is_empty():
+			Ladder.wait(sim, one)
+			continue
 		if Challenge.watches(sim, one):
 			one.call_rest = maxf(one.call_rest - sim.STEP, 0.0)
 			Challenge.stand_aside(sim, one)

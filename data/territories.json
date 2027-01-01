@@ -223,6 +223,26 @@
 				{"id": "cellar", "holds": "captives", "name": "Salt Cellar", "pos": [-44, -72], "radius": 9, "troops": 70, "archers": 4, "optional": true, "treasure": "salt_charm"}
 			],
 			"commander": {"officer": "batu", "pos": [0, -82], "name": "The Chief's Carpet", "radius": 13, "troops": 120, "archers": 4, "shields": 8}
+		},
+		{
+			"id": "snow_crane", "chapter": "two", "name": "Snow Crane Monastery", "rival": "nobody's enemy", "map": [0.74, 0.27], "theme": "snow", "look": {"cloth": "5d7f95", "trim": "f4f1e6", "roof": "4f6675", "storeys": 3}, "level": 3.2,
+			"job": "ladder", "gift": "crane_feather", "shut": "cliff",
+			"blurb": "The gate stands open and nobody is turned away. In each court one of them will test you. Somebody came up before you, by another road, and is waiting at the top.",
+			"yields": "A place to be quiet in",
+			"needs": {"captured": ["nine_bend", "salt_flats"], "realm": 2},
+			"rewards": {"stones": 120, "herbs": 16, "iron": 6, "qi": 420},
+			"half": [40, 92], "start": [0, 84],
+			"roads": [
+				{"width": 12, "points": [[0, 84], [0, 54], [-12, 20], [12, -16], [0, -56]]}
+			],
+			"clearings": [{"pos": [0, 54], "radius": 15}, {"pos": [-12, 20], "radius": 15}, {"pos": [12, -16], "radius": 15}, {"pos": [0, -56], "radius": 18}],
+			"strongholds": [
+				{"id": "sweeping", "name": "Sweeping Court", "pos": [0, 54], "radius": 9.5, "troops": 8, "captain": "crane_novice"},
+				{"id": "bell", "name": "Bell Court", "pos": [-12, 20], "radius": 9.5, "troops": 8, "captain": "crane_sister"},
+				{"id": "abbot", "name": "Abbot's Court", "pos": [12, -16], "radius": 9.5, "troops": 8, "captain": "crane_abbot"}
+			],
+			"commander": {"officer": "masked_guest", "again": "crane_cook", "pos": [0, -56], "name": "Court of First Snow", "radius": 11, "troops": 10},
+			"recruit": {"id": "yulan", "how": "yield", "stronghold": "commander", "qi": 450}
 		}
 	],
 	"trials": [
@@ -252,6 +272,7 @@
 		{"id": "phoenix_seal", "name": "Phoenix Seal", "text": "Every disciple strikes 15% harder.", "effects": {"power": 1.15}},
 		{"id": "jade_abacus", "name": "Abacus of Small Debts", "text": "Every disciple's technique costs 8 less spirit.", "effects": {"art_cost": -8}},
 		{"id": "red_bridle", "name": "Bridle of the Red Mare", "text": "Every disciple runs 6% faster.", "effects": {"speed": 1.06}},
-		{"id": "salt_charm", "name": "White Scar Salt Charm", "text": "Every disciple has 10% more health.", "effects": {"hp": 1.1}}
+		{"id": "salt_charm", "name": "White Scar Salt Charm", "text": "Every disciple has 10% more health.", "effects": {"hp": 1.1}},
+		{"id": "crane_feather", "name": "Snow Crane Feather", "text": "Every disciple gathers spirit 15% faster.", "effects": {"spirit_gain": 1.15}}
 	]
 }

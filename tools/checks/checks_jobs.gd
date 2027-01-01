@@ -1,11 +1,14 @@
 extends "res://addons/hatchery/testing/check_module.gd"
 ## What a land asks for (jobs.gd): strongholds as ever, and
 ## one who runs from place to place.
+const Sects = preload("res://tools/checks/checks_battle.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Bot = preload("res://tools/battle_bot.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Grounds = preload("res://tools/checks/checks_ground.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
+const Ladder = preload("res://scripts/rules/battle/ladder.gd")
+const Returns = preload("res://scripts/rules/returns.gd")
 const Escort = preload("res://scripts/rules/battle/escort.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
@@ -24,6 +27,57 @@ static func crossing() -> Dictionary:
 	made.escort = {"who": "qiu", "road": [[0, 80], [0, 55], [26, 40], [44, 0], [10, -34], [22, -52], [10, -72]]}
 	made.bands = [{"pos": [-45, 8], "troops": 12, "rides": 20}]
 	return made
+
+
+func check_ladder():
+	var run: RefCounted = Sects.sect_for("snow_crane", 3)
+	_check("she has to have both roads first", run.territory_block("snow_crane", "lian").is_empty() and not run.knows("yulan"))
+	var sim: RefCounted = BattleSim.new(run.battle_setup("snow_crane", "lian"))
+	var monks: int = sim.troops.size()
+	_check("no soldiers of hers, and no barrier", monks == 34 and not sim.commander.shielded and sim.commander.disciple == "yulan", str(monks))
+	_check("tea is for whoever has won something", Ladder.offers(sim) == -1)
+	# Nobody is fought before the duel, and nobody in turn.
+	sim.hero.pos = sim.commander.pos + Vector2(0, 2)
+	wait(sim, 0.5, func() -> bool: return false)
+	_check("the top waits for the courts below", sim.duel.is_empty())
+	var blow: Dictionary = sim.hero.info.heavies[2].hits[0]
+	sim._strike(sim.hero, blow, 5.0)
+	_check("no blow touches one who waits, or a monk", sim.commander.hp == sim.commander.max_hp and sim.troops.size() == monks and sim.kos == 0)
+	for index in 3:
+		var camp: Dictionary = sim.camps[index]
+		sim.hero.pos = camp.pos + Vector2(0, 4)
+		_check("%s begins as she steps in" % camp.name, wait(sim, 0.2, func() -> bool: return not sim.duel.is_empty()) and sim.duel.captain == camp.captain)
+		sim.hero.enter("free")
+		for step in 90:
+			sim.steer(Vector2(0, 1))
+			sim.hero.hp = sim.hero.max_hp
+			sim.tick()
+		_check("there is no walking out", not sim.duel.is_empty() and sim.hero.pos.distance_to(camp.pos) < float(camp.radius) + 1.5)
+		sim.steer(Vector2.ZERO)
+		sim.hero.hp = sim.hero.max_hp * 0.3
+		sim._wound_officer(camp.captain, 99999.0)
+		for step in 3:
+			sim.tick()
+		_check("won, and nothing is mended", camp.taken and sim.hero.hp <= sim.hero.max_hp * 0.3)
+		sim.hero.enter("free")
+		if index == 1:
+			_check("she asks, once", sim.honour == 2 and Ladder.ask(sim) and not Ladder.ask(sim) and sim.hero.hp > sim.hero.max_hp * 0.6 and sim.honour == 1)
+	sim.hero.pos = sim.commander.pos + Vector2(0, 4)
+	wait(sim, 0.2, func() -> bool: return not sim.duel.is_empty())
+	sim._wound_officer(sim.commander, 99999.0)
+	sim.tick()
+	_check("the top is the end of it", sim.outcome == "won" and sim.recruit == "yulan" and sim.treasures.is_empty())
+	# She comes as a beginner who was far along before.
+	var gains: Dictionary = run.finish_battle(sim.result())
+	_check("Yulan is home", gains.recruit == "yulan" and run.realm_of("yulan") == 0 and run.roster.yulan.qi >= 420 and run.roster.yulan.dao == "")
+	sim.release()
+	# A second time somebody else waits, and asking for nothing is rewarded.
+	sim = BattleSim.new(run.battle_setup("snow_crane", "yulan"))
+	_check("another waits at the top", sim.commander.id == "crane_cook" and Returns.waiting(run, "snow_crane").is_empty())
+	sim._wound_officer(sim.commander, 99999.0)
+	_check("a feather for who asked nothing", sim.outcome == "won" and sim.result().treasures == ["crane_feather"])
+	sim.release()
+	return verdict()
 
 
 ## Plays on with her standing still and unhurt until `done`, or the seconds are

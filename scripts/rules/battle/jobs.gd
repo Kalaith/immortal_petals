@@ -13,16 +13,19 @@ extends RefCounted
 ## "escort": someone is brought across alive (escort.gd). There is no barrier
 ## either, and the commander stands on the road.
 ##
+## "ladder": duels one after another, and nobody else to fight (ladder.gd).
+##
 ## battle_sim's `chase` is empty but in a pursuit: {stops, running, left, leave}.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Ground = preload("res://scripts/rules/battle/ground.gd")
 const Escort = preload("res://scripts/rules/battle/escort.gd")
+const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 
-const ALL: Array = ["strongholds", "pursuit", "escort"]
+const ALL: Array = ["strongholds", "pursuit", "escort", "ladder"]
 ## Where in a camp he stands, beside its captain.
 const BESIDE := Vector2(3.0, -2.0)
 
@@ -32,8 +35,11 @@ static func of(land: Dictionary) -> String:
 
 
 static func set_out(sim: RefCounted) -> void:
-	if of(sim.land) == "escort":
-		Escort.set_out(sim)
+	match of(sim.land):
+		"escort":
+			Escort.set_out(sim)
+		"ladder":
+			Ladder.set_out(sim)
 	if of(sim.land) != "pursuit":
 		return
 	var stops: Array[int] = []
@@ -53,10 +59,14 @@ static func set_out(sim: RefCounted) -> void:
 static func tick(sim: RefCounted) -> void:
 	if sim.ward != null:
 		Escort.tick(sim)
+	if not sim.climb.is_empty():
+		Ladder.tick(sim)
 
 
 ## The commander has fallen. True when that is the end of it.
 static func won_by_commander(sim: RefCounted) -> bool:
+	if not sim.climb.is_empty():
+		Ladder.reward(sim)
 	if sim.ward == null:
 		return true
 	var seat: int = sim.commander.camp
@@ -161,6 +171,8 @@ static func goals(sim: RefCounted) -> Array[Dictionary]:
 		found.append({"key": how, "name": sim.commander.name, "place": sim.camps[sim.commander.camp].name, "tone": "open", "camp": {}})
 	if sim.ward != null:
 		found.append({"key": "goal_ward_" + Escort.state(sim), "name": sim.ward.name, "place": str(roundi(sim.way.long - sim.way.gone)), "tone": "open", "camp": {}})
+	if not sim.climb.is_empty():
+		return _climb_goals(sim)
 	for camp: Dictionary in sim.camps:
 		if camp.kind in ["outpost", "band"] or (hunted and camp.kind == "seat"):
 			continue
@@ -170,6 +182,18 @@ static func goals(sim: RefCounted) -> Array[Dictionary]:
 		elif camp.taken:
 			line.merge({"key": "goal_taken", "tone": "ours"}, true)
 		found.append(line)
+	return found
+
+
+## Each court in turn, and how she stands with the monks.
+static func _climb_goals(sim: RefCounted) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	var next: bool = true
+	for camp: Dictionary in sim.camps:
+		var who: String = camp.captain.name if camp.captain != null else ""
+		found.append({"key": "goal_court_won" if camp.taken else "goal_court", "name": who, "place": camp.name, "tone": "ours" if camp.taken else "open" if next else "shut", "camp": camp})
+		next = next and camp.taken
+	found.append({"key": "goal_honour", "name": "", "place": str(sim.honour), "tone": "open", "camp": {}})
 	return found
 
 
