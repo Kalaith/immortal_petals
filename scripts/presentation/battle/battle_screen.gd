@@ -10,7 +10,9 @@ const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Display = preload("res://addons/hatchery/settings/display.gd")
 
 const BUTTONS: Dictionary = {"attack_light": "light", "attack_heavy": "heavy", "dodge": "dodge", "art": "art", "secret_art": "secret"}
+## Seconds on the field once it is lost, or won: long enough to see the dance out.
 const LINGER: float = 4.0
+const LINGER_WON: float = 6.4
 
 var main: Node
 var sim: RefCounted
@@ -138,7 +140,7 @@ func _process(delta: float) -> void:
 		_after += delta
 		view.ending = maxf(view.ending, 0.01)
 		blend = 1.0
-		if _after > LINGER and not _told:
+		if _after > (LINGER_WON if sim.outcome == "won" else LINGER) and not _told:
 			_told = true
 			main.battle_over(sim.result())
 			return
@@ -228,8 +230,6 @@ func _react(event: Dictionary) -> void:
 			if not event.who.is_commander:
 				hud.announce(Text.format("battle_beaten", {"name": event.who.name}))
 		"won", "lost":
-			if event.kind == "won" and view.figure_of(sim.hero).actor != null:
-				view.figure_of(sim.hero).actor.celebrate("victory")
 			_after = 0.0
 			sound.set_mood("")
 			sound.cue("bell" if event.kind == "won" else "gong", 0.75)

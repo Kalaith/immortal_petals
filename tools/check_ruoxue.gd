@@ -89,8 +89,11 @@ func test_rig(body: Node3D,info: Dictionary) -> void:
 		body.hold_walk(0,.016)
 		body.advance(.016)
 	check(actor._sway.length()<.001,"secondary motion must settle")
-	for name_tag: String in ["victory","breakthrough"]:
-		actor.celebrate(name_tag)
+	for i in 300:
+		body.hold_dance("lian",i*.016)
 		body.advance(.016)
-		check(actor.action==name_tag,"celebration")
+		check(actor.action=="dance" and sk.get_node("Jian").visible,"victory dance")
+	actor.celebrate("breakthrough")
+	body.advance(.016)
+	check(actor.action=="breakthrough","celebration")
 	print("Clips ",actor.library.get_animation_list().size())

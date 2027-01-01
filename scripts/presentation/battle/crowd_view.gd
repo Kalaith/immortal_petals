@@ -15,6 +15,11 @@ const FAR: float = 30.0
 ## shadow or spear that reaches into it.
 const SPARE: float = 4.0
 
+## The open round the soldiers leave about the dancers once the battle is won,
+## wider than the camera stands off, and the seconds they take to clear it.
+const ROUND: float = 7.5
+const CLEARING: float = 0.9
+
 const CLOTH := Color(1, 0, 0)
 const TRIM := Color(0, 1, 0)
 
@@ -142,8 +147,10 @@ static func _arrow() -> Mesh:
 	return parts.commit(false)
 
 
-## Draws every soldier and shot, `blend` of the way from the last tick.
-func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera3D) -> void:
+## Draws every soldier and shot, `blend` of the way from the last tick. `won` is
+## the seconds since victory: they step back from the leader and look on.
+func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera3D, won: float = 0.0) -> void:
+	var cleared: float = smoothstep(0.0, CLEARING, won)
 	var counts: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0, 0]
 	# Left and right edges of the picture, facing outwards.
 	var sides: Array[Plane] = camera.get_frustum()
@@ -154,6 +161,17 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 	for one: Trooper in sim.troops:
 		var group: int = 2 if one.team == 0 else (1 if one.archer else 0)
 		var at: Vector2 = one.prev.lerp(one.pos, blend)
+		var facing: Vector2 = one.dir
+		var stepping: bool = false
+		if won > 0.0 and one.state != Trooper.DEAD:
+			var apart: Vector2 = at - sim.hero.pos
+			var off: float = apart.length()
+			if off > 0.05 and off < ROUND + 2.0:
+				# Those nearest end at the edge of the round, the rest a little behind.
+				var back: float = ROUND + off * 2.0 / (ROUND + 2.0)
+				at = sim.hero.pos + apart / off * lerpf(off, maxf(off, back), cleared)
+				facing = one.dir.slerp(-apart / off, cleared) if absf(one.dir.dot(apart / off)) < 0.99 else -apart / off
+				stepping = cleared < 1.0
 		var out: Vector2 = at - eye
 		# Nobody is drawn who stands well behind the camera.
 		if out.dot(ahead) < -4.0:
@@ -168,7 +186,7 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 			group += 3
 		if counts[group] >= MOST:
 			continue
-		var turn := Basis(Vector3.UP, atan2(one.dir.x, one.dir.y))
+		var turn := Basis(Vector3.UP, atan2(facing.x, facing.y))
 		var size: float = 1.0
 		var high: float = one.height
 		if one.state == Trooper.DEAD or (one.state == Trooper.TUMBLE and one.height > 0.05):
@@ -186,8 +204,12 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 			swing = 0.05 + minf(one.time / (1.1 if one.archer else 0.65), 1.0) * 0.64
 		elif one.state == Trooper.STRIKE:
 			swing = 0.7 + minf(one.time / 0.35, 1.0) * 0.3
+		var stride: float = one.stride * 2.6 if one.velocity.length() > 0.3 else 0.0
+		if won > 0.0:
+			stride = won * 11.0 if stepping else 0.0
+			swing = 0.0
 		var heat: float = one.flash * 5.0 + (0.25 if one.burn > 0.0 else 0.0)
-		_many[group].set_instance_custom_data(counts[group], Color(one.stride * 2.6 if one.velocity.length() > 0.3 else 0.0, swing, heat, 1.0 if one.chill > 0.0 else 0.0))
+		_many[group].set_instance_custom_data(counts[group], Color(stride, swing, heat, 1.0 if one.chill > 0.0 else 0.0))
 		counts[group] += 1
 	for group in counts.size():
 		_many[group].visible_instance_count = counts[group]

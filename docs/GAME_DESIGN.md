@@ -73,6 +73,7 @@ It stands outside the wall, on the road below the gate, and is open from the sta
 - The controls stay on screen in the first two battles until each has been used.
 - At most six soldiers on foot and two archers may strike at the played disciple at once. Without the cap on archers, arrows did most of the harm and no skill answered it.
 - Dodging through a blow gives spirit, so the good answer to danger is to stay close.
+- A won battle ends in a dance, each disciple's her own (`dances.gd`). Sisters within 25 m, and one who has just yielded, run to the leader's side; the soldiers step back and the instruments clear.
 - A battle in progress is not saved; the sect is saved as it sets out.
 - Battle numbers are judged by win rate over many seeds (`tools/battle_spread.gd`), never by one run. The bot stands for a middling player: it should win the ford and the vale most of the time, and the vale nearly always after a breakthrough.
 

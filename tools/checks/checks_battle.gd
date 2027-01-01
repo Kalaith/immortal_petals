@@ -6,6 +6,10 @@ const Run = preload("res://scripts/rules/run.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Bot = preload("res://tools/battle_bot.gd")
+const Catalog = preload("res://scripts/core/catalog.gd")
+const Dances = preload("res://scripts/presentation/world/dances.gd")
+const BattleView = preload("res://scripts/presentation/battle/battle_view.gd")
+const BattleScreen = preload("res://scripts/presentation/battle/battle_screen.gd")
 
 
 func check_willow_ford_won():
@@ -51,6 +55,19 @@ func check_commander_waits_behind_shield():
 	sim._strike(sim.hero, sim.hero.info.heavies[2].hits[0], 1.0)
 	_check("then he can be hurt", sim.commander.hp < sim.commander.max_hp)
 	sim.release()
+	return verdict()
+
+
+func check_every_disciple_has_a_dance():
+	for id: String in Catalog.disciple_ids():
+		_check("%s dances" % id, Dances.STEPS.has(id))
+		var last: float = -1.0
+		for step: Array in Dances.STEPS[id]:
+			_check("%s keeps time" % id, float(step[0]) > last)
+			last = float(step[0])
+		var end: Dictionary = Dances.at(id, 99.0)
+		_check("%s ends facing us, on her feet" % id, fmod(end.turn, 360.0) == 0.0 and end.lift == 0.0)
+		_check("%s is done before the field is left" % id, BattleView.DANCE_AT + Dances.length(id) < BattleScreen.LINGER_WON)
 	return verdict()
 
 

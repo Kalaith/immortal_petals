@@ -2,6 +2,7 @@ extends RefCounted
 ## Animation times are fractions of an action. The adapter maps contact to the
 ## simulation clock and gait to distance, including the accelerated frost dao.
 const P = preload("res://scripts/presentation/world/poses.gd")
+const Dances = preload("res://scripts/presentation/world/dances.gd")
 const CHANNELS := {
 	"torso":"Spine", "head":"Head", "arm_r":"RightUpperArm", "arm_l":"LeftUpperArm",
 	"fore_r":"RightLowerArm", "fore_l":"LeftLowerArm", "hand_l":"LeftHand", "hand_r":"RightHand",
@@ -23,7 +24,7 @@ func build(s: Skeleton3D) -> AnimationLibrary:
 	clip("relax",[0.0,0.4,0.7,1.0],[REST,change(REST,{"head":Vector3(-4,14,1)}),
 		change(REST,{"head":Vector3(3,-6,-3),"torso":Vector3(1,-6,1)}),REST])
 	clip("talk",[0.0,0.35,0.72,1.0],[REST,P.TALK,change(P.TALK,{"head":Vector3(9,8,0),"fore_l":Vector3(-50,0,10)}),REST])
-	clip("victory",[0.0,0.4,0.72,1.0],[GUARD,P.STRIKE.rise,change(GUARD,{"head":Vector3(-14,0,0)}),GUARD])
+	dance()
 	clip("breakthrough",[0.0,0.44,0.8,1.0],[REST,P.WINDUP.cast,P.STRIKE.cast,REST])
 	for label: String in ["walk","run","back","left","right","turn","stroll"]:
 		gait(label)
@@ -73,6 +74,15 @@ func change(base: Dictionary, values: Dictionary) -> Dictionary:
 	var result := base.duplicate()
 	result.merge(values,true)
 	return result
+
+## Her turns and hops are the figure's; the clip holds only the limbs.
+func dance() -> void:
+	var times: Array[float] = []
+	var poses: Array[Dictionary] = []
+	for i in 49:
+		times.append(i/48.0)
+		poses.append(Dances.at("lian",Dances.length("lian")*i/48.0).pose)
+	clip("dance",times,poses)
 
 func gait(label: String) -> void:
 	var times: Array[float] = []

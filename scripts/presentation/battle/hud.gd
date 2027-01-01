@@ -134,6 +134,11 @@ func _draw() -> void:
 		for step in 5:
 			var edge: float = 26.0 * (step + 1)
 			draw_rect(Rect2(Vector2.ZERO, size).grow(-edge * 0.5), Color(0.8, 0.08, 0.08, 0.13 * _hurt), false, edge)
+	# A won field is left to the dancers.
+	if sim.outcome == "won":
+		_draw_banner()
+		_draw_line_of_speech()
+		return
 	_draw_hero()
 	_draw_map()
 	_draw_goals()

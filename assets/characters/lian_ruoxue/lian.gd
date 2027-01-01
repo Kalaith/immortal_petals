@@ -145,6 +145,9 @@ func animate(body: Node3D, dt: float) -> void:
 	if hit!="":
 		label = hit
 		at = hit_phase
+	elif body._dance>=0:
+		label = "dance"
+		at = body._dance
 	elif body._lean.x < -60:
 		label = "down"
 	elif body._wanted == P.TALK:
@@ -182,6 +185,8 @@ func animate(body: Node3D, dt: float) -> void:
 	var expression := "neutral"
 	if hit!="":
 		expression = "determined"
+	elif label=="dance":
+		expression = "smile"
 	elif label=="talk":
 		expression = "amused"
 	elif label in ["HURT","STUNNED","KNEEL"]:

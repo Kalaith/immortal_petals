@@ -17,6 +17,11 @@ const ENEMY: Dictionary = {
 }
 const OURS := Color("7fb6ff")
 const THEIRS := Color("e2493b")
+## Seconds after the win before the dance begins: weapons lowered, sisters running in.
+const DANCE_AT: float = 0.9
+## Sisters this near run to her side to dance; any further off dance where they are.
+const GATHER_REACH: float = 25.0
+const GATHER_PACE: float = 12.0
 
 var sim: RefCounted
 var camera := Camera3D.new()
@@ -31,6 +36,8 @@ var distance: float = 8.2
 var press: float = 0.0
 ## Slow circling after the battle is decided.
 var ending: float = 0.0
+## Fighter -> where she dances, once the battle is won.
+var dancers: Dictionary = {}
 
 ## Fighter -> Figure.
 var _figures: Dictionary = {}
@@ -201,11 +208,14 @@ func draw_state(blend: float, delta: float) -> void:
 	fx.advance(delta)
 	_aim_camera(blend, delta)
 	# After the camera has moved: only those it sees are drawn.
-	crowd.show_state(sim, blend, Fx.TONES, camera)
+	crowd.show_state(sim, blend, Fx.TONES, camera, ending if not dancers.is_empty() else 0.0)
 
 
 func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
 	var body: Figure = figure_of(one)
+	if dancers.has(one):
+		_draw_dancer(one, body, delta)
+		return
 	var at: Vector2 = one.prev.lerp(one.pos, blend)
 	body.position = Vector3(at.x, 0, at.y)
 	body.rotation.y = lerp_angle(body.rotation.y, atan2(one.dir.x, one.dir.y), 1.0 - exp(-22.0 * delta))
@@ -238,6 +248,48 @@ func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
 	_draw_warning(one, body)
 
 
+## Every disciple on the winning side, one who has just yielded to it included,
+## with the sisters either side of the leader as the camera sees them.
+func _gather_dancers() -> void:
+	dancers[sim.hero] = sim.hero.pos
+	var side: float = 1.0
+	for one: Fighter in sim.fighters:
+		var ours: bool = one.team == Fighter.OURS and one.standing()
+		if one.is_hero or one.disciple == "" or not (ours or one.state == "yielded"):
+			continue
+		dancers[one] = one.pos
+		if one.pos.distance_to(sim.hero.pos) > GATHER_REACH:
+			continue
+		var spot: Vector2 = sim.hero.pos + to_field(Vector2(side * 2.7, -0.7))
+		if _open_ground(spot):
+			dancers[one] = spot
+			side = -side if side > 0.0 else -side + 1.0
+
+
+func _open_ground(at: Vector2) -> bool:
+	for solid: Vector3 in sim.solids:
+		if at.distance_to(Vector2(solid.x, solid.y)) < solid.z + 0.5:
+			return false
+	return true
+
+
+func _draw_dancer(one: Fighter, body: Figure, delta: float) -> void:
+	var spot := Vector3(dancers[one].x, 0, dancers[one].y)
+	var way: Vector3 = spot - body.position
+	var facing: float = yaw
+	if way.length() > 0.05:
+		body.position = body.position.move_toward(spot, GATHER_PACE * delta)
+		facing = atan2(way.x, way.z)
+		body.hold_walk(7.0, delta)
+	elif ending < DANCE_AT:
+		body.hold_walk(0.0, delta)
+	else:
+		body.hold_dance(one.disciple, ending - DANCE_AT)
+	body.rotation.y = lerp_angle(body.rotation.y, facing, 1.0 - exp(-9.0 * delta))
+	body.tint(Color(0, 0, 0, 0))
+	body.advance(delta)
+
+
 func _draw_warning(one: Fighter, body: Figure) -> void:
 	if one.state != "windup":
 		if _warnings.has(one):
@@ -261,7 +313,8 @@ func _aim_camera(blend: float, delta: float) -> void:
 	_focus = _focus.lerp(want, 1.0 - exp(-14.0 * delta))
 	if ending > 0.0:
 		ending += delta
-		yaw += delta * 0.25
+		# It circles a lost field, and sways before the dancers of a won one.
+		yaw += delta * 0.25 * (1.0 if dancers.is_empty() else cos(ending * 0.9))
 		distance = lerpf(distance, 5.2, 1.0 - exp(-1.5 * delta))
 		pitch = lerpf(pitch, -0.12, 1.0 - exp(-1.5 * delta))
 	elif sim.locked != null:
@@ -326,6 +379,8 @@ func react(event: Dictionary) -> void:
 		"yielded", "beaten":
 			fx.pillar(event.who.pos, Color("fff3c9"), 1.4, 1.4)
 			shake.add(0.5)
+		"won":
+			_gather_dancers()
 		"rescued":
 			fx.pillar(event.who.pos, Color(event.who.info.look.glow), 2.0, 2.4)
 

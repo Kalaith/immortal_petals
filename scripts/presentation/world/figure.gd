@@ -11,6 +11,7 @@ const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 const LianModel = preload("res://scripts/presentation/world/lian_model.gd")
 const NamedModel = preload("res://scripts/presentation/world/named_model.gd")
 const Poses = preload("res://scripts/presentation/world/poses.gd")
+const Dances = preload("res://scripts/presentation/world/dances.gd")
 const Implements = preload("res://scripts/presentation/world/implements.gd")
 const Armoury = preload("res://scripts/presentation/world/armoury.gd")
 const FIGURE_SHADER: Shader = preload("res://scripts/presentation/shaders/figure.gdshader")
@@ -67,6 +68,8 @@ var _busy: bool = false
 ## The robe over the knees, in place of the skirt while in a chair.
 var _lap: MeshInstance3D = null
 var _in_chair: bool = false
+## How far through her dance she is, 0..1, or -1.
+var _dance: float = -1.0
 var _stride: float = 0.0
 var _clock: float = 0.0
 var _drag := Vector3.ZERO
@@ -356,6 +359,7 @@ func hold(pose: Dictionary, rate: float = 12.0) -> void:
 	_seat = 0.0
 	_in_chair = false
 	_busy = false
+	_dance = -1.0
 
 
 ## Standing or running at `pace` metres a second.
@@ -461,6 +465,16 @@ func strike(pose: String, time: float, lands: float, total: float, floats: bool 
 		_lift = sin(clampf(time / total, 0.0, 1.0) * PI) * 0.45
 	if floats:
 		_lift = sin(clampf(time / total, 0.0, 1.0) * PI) * 1.1
+
+
+## Her dance of victory, `time` seconds in; `who` is the disciple's id.
+func hold_dance(who: String, time: float) -> void:
+	var step: Dictionary = Dances.at(who, time)
+	hold(step.pose, 20.0)
+	_unarmed = false
+	_spin = step.turn
+	_lift = step.lift
+	_dance = clampf(time / Dances.length(who), 0.0, 1.0)
 
 
 func flash() -> void:
