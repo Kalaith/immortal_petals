@@ -115,7 +115,7 @@
 			"blurb": "Whoever holds the pass decides which sects may ascend. The Sovereign has never let one through.",
 			"yields": "The road to heaven",
 			"needs": {"captured": ["willow_ford", "mist_vale"], "realm": 1},
-			"rewards": {"stones": 250, "herbs": 14, "iron": 12, "qi": 165},
+			"rewards": {"stones": 250, "herbs": 14, "iron": 12, "qi": 120},
 			"half": [84, 120], "start": [0, 110],
 			"roads": [
 				{"width": 15, "points": [[0, 110], [0, 84]]},
@@ -159,6 +159,11 @@
 				{"kind": "cart", "pos": [60.4, -8.2], "turn": 0.5}, {"kind": "cart", "pos": [5.5, -44], "turn": 0.1}, {"kind": "shrine", "pos": [-3.4, -60], "turn": 1.5}, {"kind": "cart", "pos": [-61.8, -8.6], "turn": 0.4},
 				{"kind": "shrine", "pos": [-62, -36], "turn": 1.5}, {"kind": "shrine", "pos": [63.7, -34.9], "turn": -1.5}, {"kind": "cart", "pos": [44.3, -71.7], "turn": 0.7}, {"kind": "cart", "pos": [-42, -72.7], "turn": -0.7},
 				{"kind": "cart", "pos": [17, -87], "turn": 1.4}, {"kind": "cart", "pos": [-18, -86.4], "turn": 1.5}, {"kind": "shrine", "pos": [32, -82], "turn": 0}, {"kind": "shrine", "pos": [-31.8, -81.4], "turn": 0}
+			],
+			"walls": [
+				{"points": [[-50, 62], [50, 62]]},
+				{"points": [[-44, 20], [44, 16]]},
+				{"points": [[-62, -64], [60, -63]]}
 			],
 			"props": [
 				{"kind": "jar", "pos": [-46, 45.4]}, {"kind": "brazier", "pos": [-58.6, 43.6]}, {"kind": "jar", "pos": [58, 37.4]}, {"kind": "brazier", "pos": [45.4, 35.6]},

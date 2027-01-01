@@ -454,9 +454,9 @@ static func _check_territories(errors: Array[String]) -> void:
 		at.optional(entry, "river", "vec2")
 		for road: Dictionary in entry.get("roads", []):
 			at.at("roads").number_between(road, "width", 12.0, 60.0)
-		for line: Dictionary in entry.get("roads", []) + entry.get("waters", []):
+		for line: Dictionary in entry.get("roads", []) + entry.get("waters", []) + entry.get("walls", []):
 			if at.list(line, "points") and line.points.size() < 2:
-				at.fail("a road or water needs two points")
+				at.fail("a road, water or wall needs two points")
 		for clearing: Dictionary in entry.get("clearings", []):
 			at.at("clearings").vec2(clearing, "pos")
 			at.at("clearings").number_between(clearing, "radius", 4.0, 80.0)

@@ -5,7 +5,7 @@ Updated 2 January 2027 against master (00846f0). This is the agent work queue, n
 ## Current scope
 
 - 13 of 15 lands are implemented: Chapters One–Three and Moonlit Tombs / Cloud Stair in Chapter Four. Jiang Yulan is recruitable; Nascent Soul, Heaven's Step, vows, elemental reactions, sister calls and the victory dance already exist.
-- Willow Ford has the new road/outpost layout. Mist Bamboo Vale and Crimson Gate remain on the old open layouts. The final two lands are Mirror Lake and White Jade Registry.
+- Chapter One's three lands all have the road/outpost layout. The final two lands are Mirror Lake and White Jade Registry.
 - Keep the existing campaign, recruitment, rewards, save compatibility and cultivation pillars. No new playable characters, generic gear slots, multiplayer, open world or skill tree.
 - Character production and animation are separate work; do not rebuild named models, hands, rigs, or the crowd rig as part of these tasks. At revision time footwork changes were in progress in other files; don't overwrite or commit them.
 
@@ -30,16 +30,6 @@ $godot = 'C:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
 Use the exact check name or a narrow filter. Run long battles one at a time with a 60-second per-process limit (spread stops after 45 seconds); record actual seeds played, wins, time, remaining health and peak awake troops. For visuals use the appropriate existing capture or a short new targeted tour at 1920x1080, inspect the resulting screenshot. Use capture_frames.gd with matching land, seed, leader and --still for real frame comparisons, never FPS measured after skip(). Do not run all tours for a single feature.
-
-## 1. Finish the first chapter's battlefield layouts
-
-The goal is a readable country of clearings, roads, loops and gates, not an open rectangle containing extra camps. Preserve the ready-to-play version of each land throughout. Existing strongholds, story, treasures, officer IDs and recruitment remain intact.
-
-### F11c — Balance and finish fortress presentation (20–30 min)
-- **Player improvement:** the harder first-chapter finale reads clearly as a military fortress; dangerous officers, not endless travel, provide challenge.
-- **Change:** tune its garrison toward 900 distributed enemies and about five minutes; use existing masonry/roof assets and collision-aligned cover. Reduce fixed qi 165 toward 120 only if KO reward compensates. Keep the current active crowd cap.
-- **Depends / systems:** none; territories.json, officers.json only where Crimson Gate requires it, scenery.gd, capture_frames.gd.
-- **Acceptance / verify:** three matching seeds per Lian/Hong/Su across individual processes; all can win, gate harder than Vale, target 240–330 sec without frame/awake regression. Run check_crimson_gate_won and check_crimson_gate_won_with_fans separately; capture troop ring, commander and one fortress vista. If tuning needs another session, record the remaining offending case rather than retuning the campaign.
 
 ## 2. Complete the campaign
 
@@ -208,7 +198,7 @@ Do not change cosmetic grounds into mandatory power upgrades or add busywork. Ex
 ### M6a — Read the annals of Chapter One (20–30 min)
 - **Player improvement:** recap conquered lands and people from Su's written chronicle at the map table, then Scripture Pagoda once built.
 - **Change:** lightweight paginated annals panel backed by short text and existing map/art thumbnails in territories.json (or a separate indexed data file validated by Catalog). Derive read pages from run.captured; no new save progress. Include Chapter One summaries; for other held lands without authored summaries show their existing title only rather than leaks or fabricated history.
-- **Depends / systems:** none, best after F11; sect_screen.gd, map_panel.gd, existing panel style, Catalog.
+- **Depends / systems:** none; sect_screen.gd, map_panel.gd, existing panel style, Catalog.
 - **Acceptance / verify:** fresh save no story spoilers, three captured lands shown in coherent order, keyboard/pad back works, pagoda/table open same content. Add check_annals_known_lands; capture open page.
 
 ### M6b — Fill the history of the campaign (20–30 min)
@@ -222,13 +212,13 @@ Do not change cosmetic grounds into mandatory power upgrades or add busywork. Ex
 ### Q1 — Make campaign progression self-explanatory (20–30 min)
 - **Player improvement:** after a win, know which disciple needs breakthrough, which land is next and why a land is locked.
 - **Change:** narrow progression check through recruitment, Foundation, Chapter Two, Nascent Soul and endgame using real data; correct stale aim/reward/realm hints at those transitions. No full UI redesign; fix the one or two actual friction points found.
-- **Depends / systems:** L15a, F11c; sect_screen.next_aim, map_panel, run.territory_block, chapters.gd, text_sect/text_ui.json.
+- **Depends / systems:** L15a; sect_screen.next_aim, map_panel, run.territory_block, chapters.gd, text_sect/text_ui.json.
 - **Acceptance / verify:** each route exposes next actionable step, no inaccessible goal or need to guess which realm, migration still works. Run check_chapters, check_realm_pace, check_map_pages separately; capture affected transition. Report scripted validation as such.
 
 ### Q2 — Protect crowded battle performance (20–30 min)
 - **Player improvement:** large late-game battles remain responsive and readable without sacrificing important character detail.
 - **Change:** compare same still and moving moments on a developed crowded field; identify one actual bottleneck and fix it using existing crowd LOD, visible-region batches or effect lifetimes (do not redo rigs/assets, do not simply strip enemies). If the sample already meets the previous frame budget and preserves warning visibility, record the matched evidence and close this check without a speculative rewrite.
-- **Depends / systems:** F11c, L15h; capture_frames.gd, crowd_view.gd, fx.gd, battle_view.gd, PartMesh.
+- **Depends / systems:** L15h; capture_frames.gd, crowd_view.gd, fx.gd, battle_view.gd, PartMesh.
 - **Acceptance / verify:** compare actual frame times on matching seed/leader/camera/renderer; show no visual loss of attack indicators or active enemies. No unmeasured FPS claims; capture before/after, run focused affected check and verify export startup locally if changed rendering path. No publish.
 
 ## Parked deliberately

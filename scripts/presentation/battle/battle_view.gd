@@ -5,6 +5,7 @@ const Scenery = preload("res://scripts/presentation/world/scenery.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
 const Lie = preload("res://scripts/presentation/world/lie.gd")
 const Crags = preload("res://scripts/presentation/world/crags.gd")
+const Ramparts = preload("res://scripts/presentation/world/ramparts.gd")
 const Town = preload("res://scripts/presentation/world/town.gd")
 const Lamps = preload("res://scripts/presentation/battle/lamps.gd")
 const Landmarks = preload("res://scripts/presentation/world/landmarks.gd")
@@ -197,6 +198,8 @@ func _build_land(theme: String) -> void:
 		Tombs.build(self, _lie, clear)
 	if theme == "gorge" and _lie != null:
 		taken.append_array(Crags.build(self, _lie, Scenery.colour(theme, "peaks"), clear))
+	if _lie != null and sim.land.has("walls"):
+		taken.append_array(Ramparts.build(self, sim.land, _lie, _look("roof"), clear))
 	for patch: Array in Scenery.grow(self, theme, sim.half, taken, river, 110, _lie):
 		_watch_copies(patch[0], patch[1], false)
 	Landmarks.build(self, theme, sim.half, river, _lie)

@@ -31,7 +31,7 @@ static func grow(root: Node3D, theme: String, trees: Array, grass: float, lie: L
 			# A town has a tree here and there, in a yard.
 			if lie.ground.shut == "street" and (rng.randf() < 0.55 or not _clear(at, taken, 0.8)):
 				continue
-			if out < (4.0 if lie.ground.shut == "street" else TREES_FROM) or out > 34.0 or rng.randf() < 0.2 or lie.to_water(at) < 2.0 or Landmarks.covers(theme, at, lie.half):
+			if out < (4.0 if lie.ground.shut == "street" else TREES_FROM) or out > 34.0 or rng.randf() < 0.2 or lie.to_water(at) < 2.0 or Landmarks.covers(theme, at, lie.half) or (theme == "maple" and not _clear(at, taken, 0.5)):
 				continue
 			_bed(near if out < 15.0 else beds, trees[rng.randi() % trees.size()], at, lie.rise(at) - 0.1, rng.randf_range(0.85, 1.45), rng)
 	if lie.ground.shut not in ["street", "cloud"]:

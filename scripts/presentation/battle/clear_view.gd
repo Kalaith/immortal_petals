@@ -36,7 +36,7 @@ func add_copies(many: MultiMesh, places: Array, half: Vector2, tall: float, stay
 		var place: Transform3D = places[index]
 		var size: Vector3 = place.basis.get_scale()
 		_blockers.append({
-			"node": null, "many": many, "index": index, "place": place, "at": Vector2(place.origin.x, place.origin.z), "turn": 0.0,
+			"node": null, "many": many, "index": index, "place": place, "at": Vector2(place.origin.x, place.origin.z), "turn": place.basis.get_euler().y if half.x != half.y else 0.0,
 			"half": half * size.x, "tall": place.origin.y + tall * size.y, "low": STUMP / tall if stays else GONE, "stays": stays, "now": 1.0,
 		})
 
