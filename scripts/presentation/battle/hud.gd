@@ -4,7 +4,7 @@ extends Control
 ## and the voices of both sides.
 const Text = preload("res://scripts/core/text.gd")
 const Style = preload("res://scripts/presentation/ui/style.gd")
-const FloatText = preload("res://addons/hatchery/fx/float_text.gd")
+const DamageNumbers = preload("res://scripts/presentation/battle/damage_numbers.gd")
 const Fx = preload("res://scripts/presentation/battle/fx.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
@@ -17,7 +17,7 @@ const MAP_SIZE: float = 290.0
 
 var sim: RefCounted
 var camera: Camera3D
-var numbers := FloatText.new()
+var numbers: DamageNumbers
 ## Shown large in the middle for a moment.
 var _banner: String = ""
 var _banner_small: String = ""
@@ -45,12 +45,7 @@ func _init(battle: RefCounted, view_camera: Camera3D, with_hints: bool) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_display = Style.palette.display_font
 	_plain = Style.palette.body_font
-	numbers.font = _display
-	numbers.font_size = 30
-	numbers.outline_size = 8
-	numbers.life = 0.8
-	numbers.rise = 54.0
-	numbers.to_screen = _on_screen
+	numbers = DamageNumbers.new(_display, _on_screen)
 	if with_hints:
 		_to_learn = {"move": 60, "light": 4, "heavy": 2, "launch": 1, "dodge": 2, "art": 1, "lock": 1}
 
@@ -71,8 +66,13 @@ func announce(words: String, small: String = "") -> void:
 	_banner_left = 3.0
 
 
-func wound(at: Vector2, amount: float, big: bool) -> void:
-	numbers.add(at, str(roundi(amount)), Color("ffe08a") if big else Color("fff6e6"))
+## Her blow landed on an officer, or on a soldier of the crowd.
+func wound(at: Vector2, amount: float, big: bool, officer: bool) -> void:
+	if officer:
+		var right: Vector3 = camera.global_basis.x
+		numbers.strike_officer(at, amount, big, Vector2(right.x, right.z))
+	else:
+		numbers.strike_soldier(at, amount)
 
 
 func hurt(big: bool) -> void:

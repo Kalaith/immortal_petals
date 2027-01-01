@@ -37,14 +37,21 @@ func _init(owner_main: Node, setup: Dictionary) -> void:
 func _ready() -> void:
 	view = BattleView.new(sim)
 	add_child(view)
-	view.shake.enabled = bool(main.settings.store.values.shake)
 	hud = Hud.new(sim, view.camera, main.run.battles < 2)
 	add_child(hud)
+	_follow_settings()
+	main.settings.changed.connect(_follow_settings)
 	hud.announce(sim.land.name, Text.format("battle_goal", {"rival": sim.land.rival}))
 	_speak("start")
 	main.sound.set_mood("battle")
 	main.sound.cue("gong")
 	_take_mouse()
+
+
+## Settings can be changed from the pause menu, in the middle of a fight.
+func _follow_settings(_key: String = "") -> void:
+	view.shake.enabled = bool(main.settings.store.values.shake)
+	hud.numbers.enabled = bool(main.settings.store.values.damage_numbers)
 
 
 func _take_mouse() -> void:
@@ -166,12 +173,12 @@ func _react(event: Dictionary) -> void:
 			if event.who.team == Fighter.OURS and event.hit.get("element", false) and (event.who.is_hero or randf() < 0.3):
 				sound.cue(event.who.element, randf_range(0.9, 1.1), 0.0 if event.who.is_hero else -8.0)
 		"hit":
+			if event.by.is_hero:
+				hud.wound(event.pos, event.amount, event.big, event.who != null)
 			if event.who != null:
 				sound.cue("clash", randf_range(0.9, 1.1))
-				if event.by.is_hero:
-					hud.wound(event.pos, event.amount, event.big)
-					if event.big:
-						_stilled = 0.05
+				if event.by.is_hero and event.big:
+					_stilled = 0.05
 			else:
 				sound.cue("hit", randf_range(0.85, 1.2))
 		"blocked":

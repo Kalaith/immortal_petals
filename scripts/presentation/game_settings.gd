@@ -13,13 +13,13 @@ const Text = preload("res://scripts/core/text.gd")
 
 const DEFAULTS: Dictionary = {
 	"master": 0.8, "music": 0.7, "effects": 0.8, "muted": false, "fullscreen": false,
-	"camera_speed": 0.4, "shake": true,
+	"camera_speed": 0.4, "shake": true, "damage_numbers": true,
 	SignalsClient.SETTING_KEY: true,
 }
 const BUSES: Dictionary = {"Master": "master", "Music": "music", "Effects": "effects"}
 const SECTIONS: Array = [
 	{"title": "settings_sound", "sliders": ["master", "music", "effects"], "toggles": ["muted"]},
-	{"title": "settings_display", "toggles": ["fullscreen", "shake"]},
+	{"title": "settings_display", "toggles": ["fullscreen", "shake", "damage_numbers"]},
 	{"title": "settings_camera", "sliders": ["camera_speed"]},
 	{"title": "settings_privacy", "toggles": [SignalsClient.SETTING_KEY]},
 ]
