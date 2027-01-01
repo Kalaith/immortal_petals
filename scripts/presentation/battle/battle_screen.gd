@@ -112,7 +112,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if autopilot != null:
 		autopilot.act(sim)
-	elif not main.scripted:
+	else:
 		_steer(delta)
 	sim.tick()
 	for event in sim.take_events():

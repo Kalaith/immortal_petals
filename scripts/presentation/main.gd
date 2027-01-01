@@ -165,7 +165,17 @@ func open_settings() -> void:
 		# A fight waits while the page is open.
 		if run != null:
 			pause.open()
+			# Settings gives focus back to what had it, so the menu takes it now.
+			pause.resume_button.grab_focus()
 		settings_host.open(settings.make_page.bind(Style.ui))
+
+
+## Hints name the keys or the pad, whichever was touched last.
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
+		Text.on_pad = true
+	elif event is InputEventKey or event is InputEventMouseButton:
+		Text.on_pad = false
 
 
 func _unhandled_input(event: InputEvent) -> void:

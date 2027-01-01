@@ -3,6 +3,7 @@
 	"labels": {
 		"battle_controls": "{key:move_up}{key:move_left}{key:move_down}{key:move_right}   move, mouse to look\nLeft click or {key:attack_light}   light attack\nRight click or {key:attack_heavy}   heavy attack\nLight, light, heavy   launches a crowd\n{key:dodge}   dodge; through a blow it gives spirit\n{key:art}   technique, when spirit allows\nMiddle click or {key:lock_on}   face an officer",
 		"battle_goal": "Take the strongholds, then defeat the leader of the {rival}",
+		"battle_controls_pad": "Left stick   move, right stick to look\n{key:attack_light}   light attack\n{key:attack_heavy}   heavy attack\nLight, light, heavy   launches a crowd\n{key:dodge}   dodge; through a blow it gives spirit\n{key:art}   technique, when spirit allows\n{key:lock_on}   face an officer",
 		"battle_art": "{key:art}  {name}",
 		"battle_secret": "{key:secret_art}  {name}",
 		"battle_secret_shut": "Secret art: opens at Foundation Establishment",

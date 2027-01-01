@@ -32,7 +32,7 @@ var _clock: float = 0.0
 var _hurt: float = 0.0
 var _display: Font
 var _plain: Font
-var _hints: PackedStringArray
+var _hints: bool
 
 
 func _init(battle: RefCounted, view_camera: Camera3D, with_hints: bool) -> void:
@@ -49,8 +49,7 @@ func _init(battle: RefCounted, view_camera: Camera3D, with_hints: bool) -> void:
 	numbers.life = 0.8
 	numbers.rise = 54.0
 	numbers.to_screen = _on_screen
-	if with_hints:
-		_hints = Text.label("battle_controls").split("\n")
+	_hints = with_hints
 
 
 func say(who: String, words: String) -> void:
@@ -269,6 +268,9 @@ func _mark(spot: Vector3, title: String, far: float) -> void:
 	if behind:
 		at = Vector2(size.x - at.x, area.end.y)
 	at = at.clamp(area.position, area.end)
+	# Clear of the list of goals in the corner.
+	if at.x < 620.0:
+		at.y = maxf(at.y, 290.0)
 	var bob: float = sin(_clock * 4.0) * 5.0
 	draw_colored_polygon(PackedVector2Array([at + Vector2(0, 16 + bob), at + Vector2(-13, -4 + bob), at + Vector2(0, -12 + bob), at + Vector2(13, -4 + bob)]), Color("ffcf5a"))
 	_words(_plain, at + Vector2(-150, -24 + bob), "%s  %d m" % [title, roundi(far)], 21, Color("ffe9bd"), HORIZONTAL_ALIGNMENT_CENTER, 300)
@@ -299,11 +301,12 @@ func _draw_line_of_speech() -> void:
 
 
 func _draw_hints() -> void:
-	if _hints.is_empty() or _clock > 32.0:
+	if not _hints or _clock > 32.0:
 		return
 	var seen: float = minf(1.0, 32.0 - _clock)
-	var tall: float = 32.0 * _hints.size() + 28.0
+	var lines: PackedStringArray = Text.label("battle_controls_pad" if Text.on_pad else "battle_controls").split("\n")
+	var tall: float = 32.0 * lines.size() + 28.0
 	var at := Vector2(56, size.y * 0.5 - tall * 0.5)
 	draw_rect(Rect2(at, Vector2(470, tall)), Color(0.05, 0.05, 0.09, 0.62 * seen))
-	for index in _hints.size():
-		_words(_plain, at + Vector2(20, 36 + index * 32), _hints[index], 21, Color(Color("fff3df"), seen))
+	for index in lines.size():
+		_words(_plain, at + Vector2(20, 36 + index * 32), lines[index], 21, Color(Color("fff3df"), seen))

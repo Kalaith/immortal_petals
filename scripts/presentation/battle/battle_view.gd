@@ -22,7 +22,7 @@ var camera := Camera3D.new()
 var fx := Fx.new()
 var crowd: CrowdView
 var shake := Shake.new(4)
-var yaw: float = PI
+var yaw: float = 0.0
 var pitch: float = -0.36
 var distance: float = 8.2
 ## Slow circling after the battle is decided.
@@ -79,7 +79,7 @@ func _build_land(theme: String) -> void:
 	rng.seed = hash(theme)
 	var rocks: Array = []
 	for rock: Vector3 in sim.obstacles:
-		rocks.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rock.z, rock.z * 1.15, rock.z)), Vector3(rock.x, 0, rock.y)))
+		rocks.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rock.z, rock.z * 0.62, rock.z)), Vector3(rock.x, 0, rock.y)))
 		taken.append(rock)
 	for path in paths:
 		for step in 9:

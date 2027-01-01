@@ -1,3 +1,398 @@
 extends Control
-func _init(_main: Node, _gains: Dictionary) -> void:
-	pass
+## The sanctuary as it is played: the master walks it, talks to the disciples
+## and uses its halls. Pages, conversations and breakthroughs take turns over
+## the same view; only one of them is open at a time.
+const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
+const Panel_ = preload("res://scripts/presentation/sect/panel.gd")
+const MapPanel = preload("res://scripts/presentation/sect/map_panel.gd")
+const CultivationPanel = preload("res://scripts/presentation/sect/cultivation_panel.gd")
+const WorkshopPanel = preload("res://scripts/presentation/sect/workshop_panel.gd")
+const GainsPanel = preload("res://scripts/presentation/sect/gains_panel.gd")
+const Text = preload("res://scripts/core/text.gd")
+const Style = preload("res://scripts/presentation/ui/style.gd")
+const Catalog = preload("res://scripts/core/catalog.gd")
+const Balance = preload("res://addons/hatchery/core/balance.gd")
+
+const ALTAR := Vector2(0, -8.2)
+const STORES: Array[String] = ["stones", "herbs", "iron", "pills"]
+
+var main: Node
+var run: RefCounted
+var view: SectView
+var panel: Panel_ = null
+## Conversation under way: lines left, and what follows it.
+var _lines: Array = []
+var _then: Callable = Callable()
+var _speaker: String = ""
+## Seconds into a breakthrough, or -1.
+var _rite: float = -1.0
+var _rite_who: String = ""
+var _rite_turned: bool = false
+
+var _gains: Dictionary
+var _header: PanelContainer
+var _stores: Label
+var _aim: Label
+var _prompt: Label
+var _talk: PanelContainer
+var _talk_name: Label
+var _talk_words: Label
+var _talk_hint: Label
+var _flash: ColorRect
+var _card: VBoxContainer
+var _card_title: Label
+var _card_note: Label
+
+
+func _init(owner_main: Node, gains: Dictionary) -> void:
+	main = owner_main
+	run = owner_main.run
+	_gains = gains
+	name = "SectScreen"
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _ready() -> void:
+	view = SectView.new(run)
+	add_child(view)
+	_build_overlay()
+	_refresh()
+	main.sound.set_mood("calm")
+	_open_day.call_deferred()
+
+
+func _exit_tree() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## What greets the master: the story's start, or the last battle's news.
+func _open_day() -> void:
+	if not _gains.is_empty():
+		open(GainsPanel.new(main, _gains))
+		panel.closed.connect(_tell_news)
+	elif run.first_time("intro"):
+		view.summon("lian", Vector2(1.2, 12.2), "talk", Vector2(-0.4, 1))
+		play_scene("intro")
+
+
+func _tell_news() -> void:
+	if str(_gains.recruit) == "hong" and run.first_time("hong_joined"):
+		play_scene("hong_joined")
+	elif not str(_gains.guest).is_empty() and run.first_time("su_guest"):
+		play_scene("su_guest")
+	elif run.finished() and run.first_time("ending"):
+		play_scene("ending", func() -> void: open(GainsPanel.new(main, {}, true)))
+
+
+# --- Overlay ------------------------------------------------------------------
+
+func _build_overlay() -> void:
+	var top: PanelContainer = Style.ui.panel(0.8, 18)
+	top.position = Vector2(40, 34)
+	var column: VBoxContainer = Style.ui.vbox(4)
+	top.add_child(column)
+	column.add_child(Style.ui.heading(Text.label("sect_name"), 34))
+	_stores = Style.ui.label("", 24)
+	column.add_child(_stores)
+	_aim = Style.ui.label("", 22, Style.palette.accent)
+	column.add_child(_aim)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(top)
+	_header = top
+	_prompt = Style.ui.label("", 30)
+	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_prompt.offset_top = -170
+	_prompt.add_theme_constant_override("outline_size", 10)
+	_prompt.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.12, 0.85))
+	add_child(_prompt)
+	_talk = Style.ui.panel(0.94, 26)
+	_talk.custom_minimum_size = Vector2(1180, 190)
+	_talk.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_talk.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_talk.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_talk.offset_bottom = -60
+	var words: VBoxContainer = Style.ui.vbox(8)
+	_talk.add_child(words)
+	_talk_name = Style.ui.heading("", 32)
+	words.add_child(_talk_name)
+	_talk_words = Style.ui.wrapped("", 28, Style.palette.text)
+	words.add_child(_talk_words)
+	_talk_hint = Style.ui.label("", 19, Style.palette.muted)
+	_talk_hint.size_flags_horizontal = Control.SIZE_SHRINK_END
+	words.add_child(_talk_hint)
+	_talk.visible = false
+	add_child(_talk)
+	_card = Style.ui.vbox(6)
+	_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_card.offset_top = 150
+	_card_title = Style.ui.heading("", 72)
+	_card_note = Style.ui.label("", 30)
+	for label: Label in [_card_title, _card_note]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_constant_override("outline_size", 12)
+		label.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.12, 0.85))
+		_card.add_child(label)
+	_card.modulate.a = 0.0
+	add_child(_card)
+	_flash = ColorRect.new()
+	_flash.color = Color(1, 0.98, 0.92, 0)
+	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_flash)
+
+
+func _refresh() -> void:
+	var words: PackedStringArray = []
+	for key in STORES:
+		words.append("%s %d" % [Text.label("store_" + key), run.get(key)])
+	_stores.text = "     ".join(words)
+	_aim.text = Text.label("aim_" + next_aim(run))
+
+
+## The next useful thing to do, for the line under the sect's name.
+static func next_aim(campaign: RefCounted) -> String:
+	if campaign.captured.is_empty():
+		return "ford"
+	if campaign.finished():
+		return "done"
+	for id: String in campaign.roster:
+		if campaign.realm_of(id) == 0 and campaign.breakthrough_block(id).is_empty():
+			return "breakthrough"
+	if campaign.best_realm() == 0:
+		if int(campaign.buildings.alchemy) == 0:
+			return "alchemy"
+		if campaign.pills == 0 and campaign.herbs >= Balance.integer("pill_herbs"):
+			return "pill"
+	if not campaign.guests.is_empty():
+		var block: String = campaign.heal_block(campaign.guests[0])
+		if block.is_empty():
+			return "heal"
+		if block == "lodge":
+			return "lodge"
+	if not campaign.captured.has("mist_vale"):
+		return "vale"
+	if campaign.best_realm() == 0:
+		return "qi" if campaign.pills > 0 else "herbs"
+	return "gate"
+
+
+func _changed() -> void:
+	main.save()
+	_refresh()
+
+
+# --- Pages --------------------------------------------------------------------
+
+func open(page: Panel_) -> void:
+	shut()
+	panel = page
+	panel.closed.connect(shut)
+	panel.changed.connect(_changed)
+	add_child(panel)
+
+
+func shut() -> void:
+	if panel != null:
+		panel.queue_free()
+		panel = null
+
+
+func use_place(id: String) -> void:
+	main.sound.cue("click")
+	match id:
+		"map":
+			open(MapPanel.new(main))
+		"meditation":
+			var page := CultivationPanel.new(main)
+			page.breaking.connect(_begin_rite)
+			open(page)
+		_:
+			var page := WorkshopPanel.new(main, id)
+			page.raised.connect(func(place: String) -> void:
+				shut()
+				view.raise(place, true))
+			page.healed.connect(func(who: String) -> void:
+				shut()
+				play_scene(who + "_joined"))
+			open(page)
+
+
+# --- Conversation -------------------------------------------------------------
+
+func play_scene(id: String, then: Callable = Callable()) -> void:
+	_then = then
+	_lines = Catalog.scene(id).duplicate()
+	if _lines.is_empty():
+		_end_talk()
+		return
+	# Everyone with something to say gathers by the master.
+	var cast: Array = []
+	for line: Array in _lines:
+		if line[0] != "master" and not cast.has(line[0]) and view.people.has(line[0]):
+			cast.append(line[0])
+	if cast.size() > 1:
+		for index in cast.size():
+			var at: Vector2 = view.master_at + Vector2((index - (cast.size() - 1) * 0.5) * 1.9, -2.4)
+			view.summon(cast[index], at, "talk", at.direction_to(view.master_at))
+		view.master_dir = Vector2(0, -1)
+	_next_line()
+
+
+func talk_to(id: String) -> void:
+	view.face(id)
+	var held: int = run.captured.size()
+	while held > 0 and Catalog.scene("talk_%s_%d" % [id, held]).is_empty():
+		held -= 1
+	if run.guests.has(id):
+		play_scene("su_guest")
+	else:
+		play_scene("talk_%s_%d" % [id, held])
+
+
+func _next_line() -> void:
+	if _lines.is_empty():
+		_end_talk()
+		return
+	var line: Array = _lines.pop_front()
+	_speaker = line[0]
+	_talk.visible = true
+	_talk_name.text = Text.label("speaker_master") if _speaker == "master" else Catalog.disciple(_speaker).name
+	_talk_words.text = line[1]
+	_talk_hint.text = Text.label("prompt_next")
+	main.sound.cue("click", 0.8, -4.0)
+	if view.people.has(_speaker):
+		view.look_at_person(_speaker)
+	else:
+		var at := Vector3(view.master_at.x, 1.4, view.master_at.y)
+		view.gaze = {"from": at + Vector3(view.master_dir.x, 0.15, view.master_dir.y).rotated(Vector3.UP, 0.5) * 2.9, "at": at}
+
+
+func _end_talk() -> void:
+	_talk.visible = false
+	_speaker = ""
+	view.gaze = {}
+	for id: String in view.people:
+		view.dismiss(id)
+	_changed()
+	var then: Callable = _then
+	_then = Callable()
+	if then.is_valid():
+		then.call()
+
+
+# --- Breakthrough -------------------------------------------------------------
+
+func _begin_rite(id: String, dao: String) -> void:
+	if not run.breakthrough(id, dao):
+		return
+	shut()
+	main.save()
+	_rite = 0.0
+	_rite_who = id
+	_rite_turned = false
+	view.summon(id, ALTAR, "sit")
+	view.people[id].figure.position = Vector3(ALTAR.x, 0, ALTAR.y)
+	main.sound.cue("cast")
+
+
+## Qi gathers for four seconds, breaks in a white flash, and she rises changed.
+func _run_rite(delta: float) -> void:
+	var before: float = _rite
+	_rite += delta
+	var info: Dictionary = Catalog.disciple(_rite_who)
+	var glow := Color(info.look.glow)
+	# Comes round to her face as she rises.
+	var turn: float = -1.35 + _rite * 0.3
+	var far: float = lerpf(6.4, 3.4, smoothstep(0.0, 4.0, _rite)) if _rite < 4.2 else 4.3
+	var at := Vector3(ALTAR.x, 0.9 if _rite < 4.2 else 1.25, ALTAR.y)
+	view.gaze = {"from": at + Vector3(sin(turn) * far, 0.7, cos(turn) * far), "at": at}
+	if int(before / 0.55) != int(_rite / 0.55) and _rite < 4.0:
+		view.fx.ring(ALTAR, 1.6 + _rite * 1.3, glow, 0.7)
+		main.sound.strings.cue("string_%d" % mini(int(_rite / 0.45), 9), 1.0, 4.0)
+	if int(before / 1.3) != int(_rite / 1.3) and _rite < 4.0:
+		view.fx.burst(ALTAR, 2.6 + _rite * 0.6, info.element)
+	if _rite >= 4.0 and not _rite_turned:
+		_rite_turned = true
+		view.transform_disciple(_rite_who)
+		view.summon(_rite_who, ALTAR, "stand")
+		view.fx.pillar(ALTAR, glow, 3.0, 3.2)
+		view.fx.burst(ALTAR, 7.5, info.element)
+		view.fx.ring(ALTAR, 14.0, glow, 1.3)
+		main.sound.cue("bell", 0.9)
+		main.sound.cue(info.element)
+		_card_title.text = Catalog.realms()[run.realm_of(_rite_who)].name
+		_card_note.text = Text.format("broke_through_note", {"name": info.name})
+	_flash.color.a = clampf(1.0 - absf(_rite - 4.0) * 2.6, 0.0, 1.0)
+	_card.modulate.a = smoothstep(4.3, 4.9, _rite) * (1.0 - smoothstep(7.4, 7.9, _rite))
+	if _rite > 8.0:
+		_rite = -1.0
+		_flash.color.a = 0.0
+		_refresh()
+		var scene: String = "foundation_" + _rite_who if run.realm_of(_rite_who) == 1 else "core"
+		view.master_at = ALTAR + Vector2(0.6, 2.4)
+		if run.first_time(scene):
+			view.face(_rite_who)
+			play_scene(scene)
+		else:
+			_end_talk()
+
+
+# --- Every frame --------------------------------------------------------------
+
+func _walking() -> bool:
+	return panel == null and _speaker.is_empty() and _rite < 0.0
+
+
+func _process(delta: float) -> void:
+	var push := Vector2.ZERO
+	if _walking():
+		push = view.to_field(Input.get_vector("move_left", "move_right", "move_up", "move_down"))
+		var look: Vector2 = Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
+		var rate: float = (1.4 + 3.2 * float(main.settings.store.values.camera_speed)) * delta
+		view.yaw -= look.x * rate
+		view.pitch = clampf(view.pitch - look.y * rate * 0.6, -0.9, 0.1)
+	elif _rite >= 0.0:
+		_run_rite(delta)
+	view.advance(delta, push)
+	_show_prompt()
+	if not main.scripted:
+		var want: Input.MouseMode = Input.MOUSE_MODE_CAPTURED if _walking() else Input.MOUSE_MODE_VISIBLE
+		if Input.mouse_mode != want:
+			Input.mouse_mode = want
+
+
+func _show_prompt() -> void:
+	# The wide pages cover the header, and a breakthrough has the screen to itself.
+	_header.visible = _rite < 0.0 and (panel == null or panel is WorkshopPanel)
+	var near: Dictionary = view.within_reach() if _walking() else {}
+	_prompt.visible = not near.is_empty()
+	if near.is_empty():
+		return
+	_prompt.text = Text.format("prompt_talk", {"name": Catalog.disciple(near.id).name}) if near.kind == "person" else Text.format("prompt_use", {"name": Text.label("place_" + near.id)})
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _speaker.is_empty():
+		var clicked: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+		if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or clicked:
+			get_viewport().set_input_as_handled()
+			_next_line()
+		return
+	if not _walking():
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var rate: float = 0.0012 + 0.0042 * float(main.settings.store.values.camera_speed)
+		view.yaw -= event.relative.x * rate
+		view.pitch = clampf(view.pitch - event.relative.y * rate, -0.9, 0.1)
+	elif event.is_action_pressed("interact"):
+		var near: Dictionary = view.within_reach()
+		if not near.is_empty():
+			get_viewport().set_input_as_handled()
+			if near.kind == "person":
+				talk_to(near.id)
+			else:
+				use_place(near.id)
