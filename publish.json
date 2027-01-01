@@ -1,0 +1,10 @@
+{
+  "slug": "immortal_petals",
+  "display_name": "Immortal Petals",
+  "description": "Immortal Petals",
+  "godot_version": "4.7.2",
+  "executable": "ImmortalPetals.exe",
+  "targets": ["web", "windows"],
+  "itch_target": "webhatchery/immortal-petals",
+  "itch_channels": { "html5": "html5", "windows": "windows" }
+}
