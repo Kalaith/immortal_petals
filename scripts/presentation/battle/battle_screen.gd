@@ -286,7 +286,7 @@ func _react(event: Dictionary) -> void:
 		"captured":
 			var camp: Dictionary = sim.camps[event.camp]
 			sound.cue("bell")
-			hud.announce(Text.format("battle_taken", {"name": camp.name}), _taken_note(camp))
+			hud.announce(Text.format("battle_taken", {"name": camp.name}), _taken_note(camp) + ("" if str(camp.holds).is_empty() else ".  " + Text.label("lifted_" + camp.holds)))
 		"ringed":
 			sound.cue("gong")
 			hud.announce(Text.label("battle_ringed"), Text.label("battle_ringed_note"))

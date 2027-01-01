@@ -16,6 +16,8 @@ var team: int = 1
 var kind: int = FOOT
 ## Seconds left of the last beat of a drum it stands under (ranks.gd).
 var driven: float = 0.0
+## Set out from its camp to meet her (holdings.gd).
+var marching: bool = false
 var hp: float = 20.0
 var state: int = WALK
 var time: float = 0.0

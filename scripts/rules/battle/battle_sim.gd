@@ -21,6 +21,7 @@ const Ranks = preload("res://scripts/rules/battle/ranks.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Waves = preload("res://scripts/rules/battle/waves.gd")
 const Patches = preload("res://scripts/rules/battle/patches.gd")
+const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
 const STEP: float = 1.0 / 60.0
@@ -50,6 +51,8 @@ var waves: Array[Dictionary] = []
 ## each element.
 var patches: Array[Dictionary] = []
 var used: Dictionary = {}
+## What the strongholds still held do for the enemy (holdings.gd).
+var held: Dictionary = {}
 ## Elements that met on one body this tick (reactions.gd).
 var reacting: Array[Dictionary] = []
 var camps: Array[Dictionary] = []
@@ -116,6 +119,7 @@ func _init(setup: Dictionary) -> void:
 	_square_solids()
 	for index in camps.size():
 		Crowd.garrison(self, index)
+	Holdings.set_out(self)
 	Crowd.muster_allies(self, int(setup.allies), start)
 
 
@@ -151,7 +155,7 @@ func _add_camp(entry: Dictionary, seat: bool) -> void:
 		"hold": ceili(int(entry.troops) * float(rules.break_share)), "archers": int(entry.get("archers", 0)),
 		"shields": int(entry.get("shields", 0)), "drummers": int(entry.get("drummers", 0)), "taken": false, "awake": false,
 		"optional": bool(entry.get("optional", false)), "commander": seat, "captain": null,
-		"treasure": entry.get("treasure", ""),
+		"treasure": entry.get("treasure", ""), "holds": entry.get("holds", ""),
 		# A ring garrison waits round its court, then closes on her from all sides.
 		"ring": bool(entry.get("ring", false)), "sprung": false, "spurned": false, "honour": false, "full": ceili(int(entry.troops) * float(rules.break_share)),
 	})
@@ -524,7 +528,7 @@ func hurt_fighter(other: Fighter, by: Fighter, hit: Dictionary, middle: Vector2)
 	other.awake = true
 	other.push += (other.pos - middle).normalized() * float(hit.push) * 0.35
 	if other.state not in ["stunned", "thrown", "turning"] and by.is_hero:
-		other.poise -= float(hit.dmg) * 14.0
+		other.poise -= float(hit.dmg) * 14.0 / Holdings.factor(self, "guard")
 		if other.poise <= 0.0:
 			other.poise = other.max_poise
 			other.enter("stunned")
@@ -718,6 +722,7 @@ func _take_camp(index: int) -> void:
 	add_spirit(25.0)
 	# More of the sect come in from the near edge of the field.
 	Crowd.muster_allies(self, int(rules.capture_allies), Vector2(half.x * (1.0 if camp.pos.x > 0.0 else -1.0), camp.pos.y))
+	Crowd.muster_allies(self, Holdings.lift(self, camp), camp.pos + Vector2(0, -float(camp.radius) * 0.6))
 	emit("captured", {"camp": index})
 	if not str(camp.treasure).is_empty():
 		treasures.append(camp.treasure)

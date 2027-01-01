@@ -6,6 +6,8 @@ extends RefCounted
 const DataFiles = preload("res://addons/hatchery/core/data_files.gd")
 const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
+const Text = preload("res://scripts/core/text.gd")
+const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
 const ELEMENTS: Array = ["none", "frost", "fire", "wind"]
 const POSES: Array = ["slash_r", "slash_l", "thrust", "spin", "rise", "overhead", "cast", "fans"]
@@ -328,6 +330,9 @@ static func _check_territories(errors: Array[String]) -> void:
 			at.integer_between(hold, "troops", 1, 220)
 			at.optional(hold, "ring", "boolean")
 			_check_ranks(at, hold)
+			at.one_of(hold, "holds", Holdings.EFFECTS)
+			if not Text.has("holds_%s_%s" % [entry.get("id", "?"), hold.get("id", "?")]):
+				at.fail("no words for what %s holds" % hold.get("id", "?"))
 			if hold.has("captain") and not officer(hold.captain).has("bow"):
 				at.fail("%s has no answer to a bow" % hold.captain)
 			if hold.has("captain") and officer(hold.captain).is_empty():

@@ -52,15 +52,6 @@ Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools
 
 Camps differ only in size. Each now does something for the enemy until it falls, shown on the map table and by its goal in battle, so the order is a plan and the optional camp is worth the detour.
 
-### 9.1 What each camp holds over the field
-
-- **Player sees:** "Old Jetty: sends boats of bandits across the ford", "Lower Belfry: its bell wakes the whole vale", "West Watch: its archers see further". Taking it ends that at once, with a word on screen.
-- **With larger lands:** this is for strongholds. Outposts have their own reason (F4), and eleven effects at once could not be read.
-- **Change:** `holds` for each stronghold in `territories.json`, from a small set of effects: archers' reach, the wake distance, captains' poise, allies who come in when it falls. Apply and lift them in a new `holdings.gd`. No soldier may appear from nowhere: this is settled in `GAME_DESIGN.md`, so "boats" means that camp's own garrison sets out to meet her, seen from the start. **Balance.**
-- **Depends on:** nothing. Best after 6.2.
-- **Done when:** every stronghold has one effect, said in one line before the battle and during it. Lifting it can be noticed without reading.
-- **Verify:** `check_holdings` applies and lifts each. Spread with the bot taking the nearest first and the furthest first: both can win, at different cost.
-
 ### 9.2 The ground can be used
 
 - **Player does:** knocks over oil jars and braziers in the camps. Jars burst into fire that hurts both sides, and soldiers thrown against a wall or into the river go down for good.
@@ -427,7 +418,7 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 - **Player sees:** a library sunk to its second floor in a still lake. Causeways join the islands, and a soldier knocked off one is gone.
 - **Rival:** the Silent Index, librarians of the Court. Archivist Yao blots out the ground with ink where her brush lands.
 - **Change:** F1's `water`, with one rule added: soldiers thrown in are out. She cannot fall in. Narrow causeways make wide arcs worth less and lines worth more, so Su and Lian do well.
-- **Depends on:** F1, M3, M5. Use 8.3's patches for the ink.
+- **Depends on:** F1, M3, M5. Use `patches.gd` for the ink.
 - **Story:** the Court's own account of itself. Su finds that her archive was one of its branches, and that she was guarding its books for eleven years.
 
 ### L9. Ember Quarry

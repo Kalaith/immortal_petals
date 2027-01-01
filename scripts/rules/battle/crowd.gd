@@ -5,6 +5,7 @@ extends RefCounted
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Ranks = preload("res://scripts/rules/battle/ranks.gd")
+const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 
 const CELL: float = 1.7
@@ -180,7 +181,7 @@ static func tick(sim: RefCounted) -> void:
 
 ## A camp too far off to matter stands still until the disciple comes near.
 static func _asleep(sim: RefCounted, one: Trooper) -> bool:
-	return one.camp >= 0 and not sim.camps[one.camp].awake
+	return one.camp >= 0 and not one.marching and not sim.camps[one.camp].awake
 
 
 static func _alive(target: RefCounted) -> bool:
@@ -206,7 +207,7 @@ static func _choose(sim: RefCounted, one: Trooper, foes: Array) -> RefCounted:
 	var found: RefCounted = null
 	var best: float = 16.0
 	if one.team == Fighter.THEIRS:
-		best = 24.0 if one.kind == Trooper.ARCHER else 18.0
+		best = (24.0 if one.kind == Trooper.ARCHER else 18.0) * Holdings.factor(sim, "alarm")
 		var far: float = one.pos.distance_to(sim.hero.pos)
 		if sim.hero.standing() and far < best:
 			# The disciple is the one worth fighting.
@@ -230,7 +231,7 @@ static func attackers(sim: RefCounted) -> int:
 ## Walks, circles or strikes. True when it has just begun a blow at the hero.
 static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 	var kind: Dictionary = sim.rules.troop[Trooper.NAMES[one.kind]]
-	one.rest -= step
+	one.rest -= step * (Holdings.factor(sim, "drive") if one.team == Fighter.THEIRS else 1.0)
 	if one.driven > 0.0:
 		one.driven -= step
 		one.rest -= step * float(sim.rules.drum.haste)
@@ -248,14 +249,17 @@ static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 				one.state = Trooper.WALK
 				one.rest = float(kind.rest) * sim.rng.randf_range(0.7, 1.4)
 			return false
+	var range_to: float = float(kind.reach) * (Holdings.factor(sim, "sight") if one.kind == Trooper.ARCHER and one.team == Fighter.THEIRS else 1.0)
 	var spot: Vector2 = one.pos
 	var hold_at: float = 0.0
 	if one.target != null:
 		spot = one.target.pos
-		hold_at = float(kind.reach) * (0.75 if one.kind == Trooper.ARCHER else 0.8)
+		hold_at = range_to * (0.75 if one.kind == Trooper.ARCHER else 0.8)
 	elif one.team == Fighter.OURS:
 		spot = sim.hero.pos + Vector2(sin(one.slot * 2.4), cos(one.slot * 1.7)) * (4.0 + one.slot * 0.25)
 		hold_at = 1.5
+	elif one.marching:
+		spot = sim.hero.pos
 	else:
 		spot = one.home
 		hold_at = 1.0
@@ -267,7 +271,7 @@ static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 	if far > 0.3:
 		one.dir = ahead if one.dir.dot(ahead) < -0.95 else one.dir.lerp(ahead, 0.16).normalized()
 	var wish := Vector2.ZERO
-	if one.target != null and far <= float(kind.reach):
+	if one.target != null and far <= range_to:
 		var may: bool = one.target != sim.hero or busy < (int(sim.rules.shooters) if one.kind == Trooper.ARCHER else attackers(sim))
 		if one.rest <= 0.0 and may:
 			one.state = Trooper.WINDUP
@@ -301,7 +305,7 @@ static func _land(sim: RefCounted, one: Trooper, kind: Dictionary) -> void:
 		var stray: float = deg_to_rad(float(sim.rules.arrow_stray))
 		var aim: Vector2 = one.pos.direction_to(one.target.pos).rotated(sim.rng.randf_range(-stray, stray))
 		sim.shots.append({
-			"pos": one.pos + aim * 0.7, "prev": one.pos, "dir": aim, "speed": float(sim.rules.arrow_speed), "left": 20.0,
+			"pos": one.pos + aim * 0.7, "prev": one.pos, "dir": aim, "speed": float(sim.rules.arrow_speed), "left": float(kind.reach) * Holdings.factor(sim, "sight") + 5.0,
 			"width": 0.5, "hit": {}, "owner": null, "archer": one, "team": one.team, "arrow": true, "struck": [], "damage": float(kind.damage) * sqrt(sim.level),
 		})
 		sim.emit("arrow", {"pos": one.pos})

@@ -17,7 +17,10 @@ var thorough: bool = true
 var care: float = 0.6
 ## Bows to every captain who would answer.
 var bows: bool = false
+## Takes the strongholds furthest from the start first.
+var far_first: bool = false
 var _read: Dictionary = {}
+var _start := Vector2.ZERO
 
 
 func _init(seed_value: int = 5) -> void:
@@ -33,6 +36,8 @@ func play(sim: RefCounted, most_seconds: float) -> void:
 
 func act(sim: RefCounted) -> void:
 	var hero: Fighter = sim.hero
+	if sim.ticks == 0:
+		_start = hero.pos
 	for one: Fighter in sim.fighters:
 		if one.team == Fighter.THEIRS and one.state == "windup" and one.time > float(one.move.windup) - 0.12:
 			var key: String = "%s:%d" % [one.id, one.swings]
@@ -123,13 +128,13 @@ func _goal(sim: RefCounted) -> Vector2:
 	for camp: Dictionary in sim.camps:
 		if camp.taken or camp.commander or (camp.optional and not thorough):
 			continue
-		var far: float = sim.hero.pos.distance_to(camp.pos)
+		var far: float = 999.0 - _start.distance_to(camp.pos) if far_first else sim.hero.pos.distance_to(camp.pos)
 		if far < best:
 			best = far
 			found = camp.pos
 			if camp.captain != null and camp.captain.standing():
 				found = camp.captain.pos
-			elif far < float(camp.radius):
+			elif sim.hero.pos.distance_to(camp.pos) < float(camp.radius):
 				found = _straggler(sim, found)
 	return found
 

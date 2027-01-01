@@ -9,9 +9,9 @@
 			"rewards": {"stones": 130, "herbs": 6, "iron": 4, "qi": 30},
 			"half": [44, 60], "start": [0, 50],
 			"strongholds": [
-				{"id": "jetty", "name": "Old Jetty", "pos": [-20, 20], "radius": 11, "troops": 95, "archers": 0, "captain": "ford_captain"},
-				{"id": "mill", "name": "Broken Mill", "pos": [21, -6], "radius": 12, "troops": 140, "ring": true, "archers": 0, "captain": "hong_hired"},
-				{"id": "barge", "name": "Smugglers' Barge", "pos": [-28, -22], "radius": 9, "troops": 70, "archers": 2, "optional": true, "treasure": "willow_pendant"}
+				{"id": "jetty", "holds": "march", "name": "Old Jetty", "pos": [-20, 20], "radius": 11, "troops": 95, "archers": 0, "captain": "ford_captain"},
+				{"id": "mill", "holds": "guard", "name": "Broken Mill", "pos": [21, -6], "radius": 12, "troops": 140, "ring": true, "archers": 0, "captain": "hong_hired"},
+				{"id": "barge", "holds": "captives", "name": "Smugglers' Barge", "pos": [-28, -22], "radius": 9, "troops": 70, "archers": 2, "optional": true, "treasure": "willow_pendant"}
 			],
 			"commander": {"officer": "ford_lord", "pos": [2, -44], "name": "Fang Camp", "radius": 13, "troops": 110, "archers": 2},
 			"recruit": {"id": "hong", "how": "yield", "stronghold": "mill"}
@@ -24,9 +24,9 @@
 			"rewards": {"stones": 120, "herbs": 10, "iron": 6, "qi": 45},
 			"half": [50, 64], "start": [-30, 54],
 			"strongholds": [
-				{"id": "terrace", "name": "Herb Terrace", "pos": [-24, 22], "radius": 12, "troops": 115, "archers": 4, "shields": 12, "captain": "bell_acolyte"},
-				{"id": "belfry", "name": "Lower Belfry", "pos": [22, 8], "radius": 12, "troops": 125, "archers": 4, "shields": 16, "captain": "bell_warden"},
-				{"id": "archive", "name": "Sealed Archive", "pos": [-30, -20], "radius": 10, "troops": 90, "archers": 4, "shields": 10, "optional": true, "treasure": "heron_scroll"}
+				{"id": "terrace", "holds": "drive", "name": "Herb Terrace", "pos": [-24, 22], "radius": 12, "troops": 115, "archers": 4, "shields": 12, "captain": "bell_acolyte"},
+				{"id": "belfry", "holds": "alarm", "name": "Lower Belfry", "pos": [22, 8], "radius": 12, "troops": 125, "archers": 4, "shields": 16, "captain": "bell_warden"},
+				{"id": "archive", "holds": "captives", "name": "Sealed Archive", "pos": [-30, -20], "radius": 10, "troops": 90, "archers": 4, "shields": 10, "optional": true, "treasure": "heron_scroll"}
 			],
 			"commander": {"officer": "bell_elder", "pos": [14, -46], "name": "The Great Bell", "radius": 14, "troops": 125, "archers": 5, "shields": 18},
 			"recruit": {"id": "su", "how": "rescue", "stronghold": "archive"}
@@ -39,10 +39,10 @@
 			"rewards": {"stones": 250, "herbs": 14, "iron": 12, "qi": 120},
 			"half": [52, 72], "start": [0, 62],
 			"strongholds": [
-				{"id": "west_tower", "name": "West Watch", "pos": [-28, 26], "radius": 12, "troops": 120, "archers": 5, "drummers": 1, "captain": "gate_guard"},
-				{"id": "east_tower", "name": "East Watch", "pos": [28, 14], "radius": 12, "troops": 120, "archers": 5, "drummers": 1, "captain": "gate_twin"},
-				{"id": "drum", "name": "War Drum Court", "pos": [-16, -14], "radius": 13, "troops": 180, "ring": true, "archers": 4, "drummers": 2},
-				{"id": "vault", "name": "Tribute Vault", "pos": [32, -24], "radius": 9, "troops": 95, "archers": 5, "optional": true, "treasure": "phoenix_seal"}
+				{"id": "west_tower", "holds": "sight", "name": "West Watch", "pos": [-28, 26], "radius": 12, "troops": 120, "archers": 5, "drummers": 1, "captain": "gate_guard"},
+				{"id": "east_tower", "holds": "guard", "name": "East Watch", "pos": [28, 14], "radius": 12, "troops": 120, "archers": 5, "drummers": 1, "captain": "gate_twin"},
+				{"id": "drum", "holds": "drive", "name": "War Drum Court", "pos": [-16, -14], "radius": 13, "troops": 180, "ring": true, "archers": 4, "drummers": 2},
+				{"id": "vault", "holds": "captives", "name": "Tribute Vault", "pos": [32, -24], "radius": 9, "troops": 95, "archers": 5, "optional": true, "treasure": "phoenix_seal"}
 			],
 			"commander": {"officer": "sovereign", "pos": [0, -54], "name": "The Golden Throne", "radius": 15, "troops": 140, "archers": 5}
 		}

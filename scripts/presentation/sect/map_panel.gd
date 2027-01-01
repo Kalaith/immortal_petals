@@ -54,6 +54,8 @@ func _tell() -> void:
 	_side.add_child(note(Text.format("map_spoils", {"cost": cost_words(spoils)}), Style.palette.muted, 22))
 	if held and run.has_unfinished_business(land):
 		_side.add_child(note(Text.label("map_business"), Style.palette.accent, 22))
+	for hold: Dictionary in info.strongholds:
+		_side.add_child(note("%s:  %s" % [hold.name, Text.label("holds_%s_%s" % [land, hold.id])], Style.palette.muted, 19))
 	_side.add_child(Style.ui.spacer())
 	_side.add_child(Style.ui.label(Text.label("map_leader"), 26, Style.palette.accent))
 	var group := ButtonGroup.new()
