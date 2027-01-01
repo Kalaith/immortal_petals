@@ -36,6 +36,9 @@ var burn: float = 0.0
 var burn_rate: float = 0.0
 ## The fighter or trooper this one is after.
 var target: RefCounted = null
+## The corner to make for while the ground between is shut (ways.gd).
+var corner := Vector2.ZERO
+var going_round: bool = false
 ## Which share of ticks it thinks on, and which side it circles to.
 var slot: int = 0
 

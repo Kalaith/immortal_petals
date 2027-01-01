@@ -9,6 +9,7 @@ const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Waves = preload("res://scripts/rules/battle/waves.gd")
 const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
+const Ways = preload("res://scripts/rules/battle/ways.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 var rng := RandomNumberGenerator.new()
@@ -80,7 +81,7 @@ func act(sim: RefCounted) -> void:
 	var mark: Variant = null
 	var best: float = 9.0
 	for one: Fighter in sim.fighters:
-		if one.team == Fighter.THEIRS and one.standing() and one.awake and not one.shielded and one.pos.distance_to(hero.pos) < best + 3.0:
+		if one.team == Fighter.THEIRS and one.standing() and one.awake and not one.shielded and one.pos.distance_to(hero.pos) < best + 3.0 and Ways.straight(sim, hero.pos, one.pos):
 			best = one.pos.distance_to(hero.pos)
 			mark = one.pos
 	var shield: bool = false
@@ -89,7 +90,7 @@ func act(sim: RefCounted) -> void:
 			continue
 		# A drum is worth crossing the crowd for.
 		var far: float = one.pos.distance_to(hero.pos) * (0.4 if one.kind == Trooper.DRUMMER else 1.0)
-		if far < best:
+		if far < best and Ways.straight(sim, hero.pos, one.pos):
 			best = far
 			mark = one.pos
 			shield = one.kind == Trooper.SHIELD
@@ -156,19 +157,22 @@ func _around(sim: RefCounted, way: Vector2) -> Vector2:
 
 func _goal(sim: RefCounted) -> Vector2:
 	var found: Vector2 = sim.commander.pos
+	var place: int = sim.camps.size() - 1
 	var best: float = 9999.0
-	for camp: Dictionary in sim.camps:
+	for index in sim.camps.size():
+		var camp: Dictionary = sim.camps[index]
 		if camp.taken or camp.commander or (camp.optional and not thorough):
 			continue
-		var far: float = 999.0 - _start.distance_to(camp.pos) if far_first else sim.hero.pos.distance_to(camp.pos)
+		var far: float = 999.0 - _start.distance_to(camp.pos) if far_first else Ways.walk_to_camp(sim, index, sim.hero.pos)
 		if far < best:
 			best = far
+			place = index
 			found = camp.pos
 			if camp.captain != null and camp.captain.standing():
 				found = camp.captain.pos
 			elif sim.hero.pos.distance_to(camp.pos) < float(camp.radius):
 				found = _straggler(sim, found)
-	return found
+	return Ways.round_to_camp(sim, place, sim.hero.pos, found)
 
 
 ## The nearest enemy soldier, for a camp whose last defenders keep their distance.

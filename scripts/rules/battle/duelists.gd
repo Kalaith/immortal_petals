@@ -7,10 +7,13 @@ const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Second = preload("res://scripts/rules/battle/second.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
+const Ways = preload("res://scripts/rules/battle/ways.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 const SIGHT: float = 17.0
 const LEASH: float = 30.0
+## A sister left further behind than this runs to catch up.
+const LEFT_BEHIND: float = 28.0
 
 
 static func tick(sim: RefCounted) -> void:
@@ -32,7 +35,7 @@ static func tick(sim: RefCounted) -> void:
 
 static func _officer(sim: RefCounted, one: Fighter) -> void:
 	var hero: Fighter = sim.hero
-	var far: float = one.pos.distance_to(hero.pos)
+	var far: float = Ways.walk_to_her(sim, one.pos)
 	if not one.awake:
 		if far < SIGHT:
 			one.awake = true
@@ -77,15 +80,16 @@ static func _stalk(sim: RefCounted, one: Fighter, far: float) -> void:
 	var hero: Fighter = sim.hero
 	# A captain who has been bowed to gives her no time to breathe.
 	one.rest -= sim.STEP * (1.0 if sim.duel.is_empty() else float(sim.rules.duel.haste))
-	if hero.pos.distance_to(one.home) > LEASH and far > 12.0:
-		var back: Vector2 = one.home - one.pos
+	var astray: float = hero.pos.distance_to(one.home) if one.camp < 0 else Ways.walk_to_camp(sim, one.camp, hero.pos)
+	if astray > LEASH and far > 12.0:
+		var back: Vector2 = (one.home if one.camp < 0 else Ways.round_to_camp(sim, one.camp, one.pos, one.home)) - one.pos
 		one.velocity = back.normalized() * one.speed if back.length() > 1.0 else Vector2.ZERO
 		if back.length() > 1.0:
 			one.dir = back.normalized()
 		else:
 			one.hp = minf(one.hp + one.max_hp * 0.02 * sim.STEP, one.max_hp)
 		return
-	var towards: Vector2 = one.pos.direction_to(hero.pos)
+	var towards: Vector2 = one.pos.direction_to(Ways.round_to_her(sim, one.pos, hero.pos))
 	one.dir = sim._turn(one.dir, towards, 6.0 * sim.STEP)
 	if Second.special(sim, one):
 		return
@@ -118,7 +122,7 @@ static func _sister(sim: RefCounted, one: Fighter) -> void:
 	var mark: Variant = null
 	var best: float = 11.0
 	for other: Fighter in sim.fighters:
-		if other.team != Fighter.OURS and other.standing() and other.awake and not other.shielded and other.pos.distance_to(one.pos) < best:
+		if other.team != Fighter.OURS and other.standing() and other.awake and not other.shielded and other.pos.distance_to(one.pos) < best and Ways.straight(sim, one.pos, other.pos):
 			best = other.pos.distance_to(one.pos)
 			mark = other.pos
 	# She looks the crowd over a few times a second and keeps to one meanwhile.
@@ -126,18 +130,21 @@ static func _sister(sim: RefCounted, one: Fighter) -> void:
 		one.quarry = null
 		var near: float = 11.0
 		for other: Trooper in sim.troops:
-			if other.team != Fighter.OURS and other.state != Trooper.DEAD and other.pos.distance_to(one.pos) < near:
+			if other.team != Fighter.OURS and other.state != Trooper.DEAD and other.pos.distance_to(one.pos) < near and Ways.straight(sim, one.pos, other.pos):
 				near = other.pos.distance_to(one.pos)
 				one.quarry = other
 	if one.quarry != null and one.quarry.pos.distance_to(one.pos) < best:
 		best = one.quarry.pos.distance_to(one.pos)
 		mark = one.quarry.pos
 	var leader: Vector2 = sim.hero.pos
-	if mark == null or one.pos.distance_to(leader) > 16.0:
+	if mark == null or Ways.walk_to_her(sim, one.pos) > 16.0:
 		var side: Vector2 = Vector2(3.5, 2.5) if sim.fighters.find(one) % 2 else Vector2(-3.5, 2.5)
 		var spot: Vector2 = leader + side
-		var apart: Vector2 = spot - one.pos
-		one.velocity = apart.limit_length(1.0) * one.speed * 1.1 if apart.length() > 1.2 else Vector2.ZERO
+		if not Ways.straight(sim, leader, spot):
+			spot = leader
+		var haste: float = 1.1 if sim.ground == null or Ways.walk_to_her(sim, one.pos) < LEFT_BEHIND else 2.0
+		var apart: Vector2 = Ways.round_to_her(sim, one.pos, spot) - one.pos
+		one.velocity = apart.limit_length(1.0) * one.speed * haste if apart.length() > 1.2 else Vector2.ZERO
 		if apart.length() > 1.2:
 			one.dir = sim._turn(one.dir, apart.normalized(), 8.0 * sim.STEP)
 		return

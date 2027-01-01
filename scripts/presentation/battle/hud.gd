@@ -15,6 +15,7 @@ const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const Ways = preload("res://scripts/rules/battle/ways.gd")
 
 const GROUND := Color(0.05, 0.05, 0.09, 0.62)
 const OURS := Color("7fb6ff")
@@ -305,10 +306,11 @@ func _draw_marker() -> void:
 	var goal: Variant = null
 	var title: String = ""
 	var best: float = 9999.0
-	for camp: Dictionary in sim.camps:
+	for index in sim.camps.size():
+		var camp: Dictionary = sim.camps[index]
 		if camp.taken or camp.optional or (camp.commander and sim.camps_left() > 0):
 			continue
-		var far: float = sim.hero.pos.distance_to(camp.pos)
+		var far: float = Ways.walk_to_camp(sim, index, sim.hero.pos)
 		if far < best:
 			best = far
 			goal = camp

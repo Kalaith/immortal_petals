@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Five improvements to the sect (S1 to S5), larger maps with many outposts (F2 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Five improvements to the sect (S1 to S5), larger maps with many outposts (F3 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -72,15 +72,7 @@ Three maps were the models: a parchment dungeon, an open-world map, and a castle
 
 The fight itself keeps its density. No more soldiers are awake round her than now: the rest are further along the road. Her run is 6.6 to 7.9 m a second, so the longest land is about half a minute from end to end with nobody in the way.
 
-**Order:** F2 to F5 build it, F6 to F8 make it pleasant, F9 to F11 redraw the lands. The old fields keep working until each is redrawn, so the game can be played after every one.
-
-### F2. Everyone knows the way round
-
-- **Player sees:** soldiers, officers and sisters come round a cliff rather than press against it.
-- **Change:** a new `ways.gd`. Everybody now walks in a straight line at the target. Flood out from her over squares of 2 m, to about 60 m, and let whoever has shut ground between them and her follow that one shared field. Do the flood a few hundred squares a tick and swap it in when finished, so no single frame pays for it. For places, flood once from each at the start and again when a gate opens: the bot, the goal marker, sisters left behind and `LEASH` use those. Sisters who are far off and out of the picture may catch up at twice the pace.
-- **Depends on:** nothing.
-- **Done when:** nobody is stuck in a field shaped like a U. Same seed, same battle. Under 15% more time a tick than the gate's 1.3 ms, measured on 2 January 2027.
-- **Verify:** `check_ways`: round a U, through a gate after it opens, a shut room, and no cost in a land without roads. The bot crosses the test land (`checks_ground.gd`).
+**Order:** F3 to F5 build it, F6 to F8 make it pleasant, F9 to F11 redraw the lands. The old fields keep working until each is redrawn, so the game can be played after every one.
 
 ### F3. Cliffs, thickets and banks
 
@@ -94,9 +86,9 @@ The fight itself keeps its density. No more soldiers are awake round her than no
 ### F4. Outposts and gates
 
 - **Player does:** takes small posts on the way: 25 to 40 soldiers, a watchtower, a flag and no captain, over in ten to twenty seconds. When the flag changes, the gate beside it swings open.
-- **Change:** `kind` on a camp: `outpost`, `stronghold` or `seat`, in place of reading `commander` and `optional`. Gates are `{"at", "width", "opens"}` in the land: shut squares in the grid of `ground.gd` until the place named falls, then cleared, with F2 told. Only strongholds hold up the commander's barrier; `camps_left` must not count outposts. Each outpost is worth taking for one reason, said in its line on the map: it opens a gate, brings allies, or has healing. `battle_view.gd` `_build_camp` and `_add_buildings` get a small tower and a gate, and both must change together.
+- **Change:** `kind` on a camp: `outpost`, `stronghold` or `seat`, in place of reading `commander` and `optional`. Gates are `{"at", "width", "opens"}` in the land: shut squares in the grid of `ground.gd` until the place named falls, then cleared, with `ways.gd` told (`changed`). Only strongholds hold up the commander's barrier; `camps_left` must not count outposts. Each outpost is worth taking for one reason, said in its line on the map: it opens a gate, brings allies, or has healing. `battle_view.gd` `_build_camp` and `_add_buildings` get a small tower and a gate, and both must change together.
 - **Balance:** taking a camp now heals 45%, gives 25 spirit and brings 8 allies, which seven more camps would make far too much. Start outposts at 10%, 10 and 3, and leave strongholds alone.
-- **Depends on:** F2.
+- **Depends on:** nothing.
 - **Done when:** an outpost can be passed by if its gate is not needed. No order of taking places can shut her in or leave a stronghold out of reach.
 - **Verify:** `check_outposts` for falling, the gate and the barrier. `Catalog.problems()` walks the gates of every land and refuses one that cannot be finished. Capture an outpost before and after.
 
@@ -105,7 +97,7 @@ The fight itself keeps its density. No more soldiers are awake round her than no
 - **Player sees:** small bands on the road between places, seen from the last bend, and villagers' carts or a shrine where nobody is.
 - **Change:** a `bands` list: a place on a road, 8 to 20 soldiers, perhaps two archers. They are camps of a kind that is never shown as a goal and has nothing to take. `_asleep` already leaves anyone far off standing at no cost: wake them by the way round and not in a straight line, or a camp behind a cliff wakes for nothing. The same goes for `wake_distance` in `_hold_camps`.
 - **Balance:** no more than about 200 enemies awake at once. A camp she has left behind goes back to its place and to sleep.
-- **Depends on:** F2, F4.
+- **Depends on:** F4.
 - **Done when:** there is never more than about 12 seconds of road with nothing on it. The whole garrison still stands on the field from the start.
 - **Verify:** `check_bands` for waking, going home and never counting as a goal. The most awake at once is printed by `battle_spread.gd`.
 
@@ -123,7 +115,7 @@ The fight itself keeps its density. No more soldiers are awake round her than no
 - **Player does:** glances at the corner for what is near, and holds a button for the whole land: roads, gates, who holds what, and what has been found.
 - **Change:** the HUD's map fits the whole field into 290 pixels and draws every soldier. At 240 m that is hardly more than a pixel a metre: show about 50 m round her instead. Draw the whole land on a parchment from the grid of `ground.gd`, kept as a texture and drawn once. It is a new action and needs all that "A new button" lists above. The battle goes on behind it.
 - **Also:** the goal list is one line for each camp and would run into the hints below it. Show strongholds and the commander, and one line for the nearest outpost. The marker follows F2's road to the next goal instead of pointing through a cliff. The map table shows the same parchment before setting out.
-- **Depends on:** F1, F4.
+- **Depends on:** F4.
 - **Done when:** somebody new finds the second stronghold without being told. Gates shut and open can be told apart without colour alone.
 - **Verify:** `check_field_map` for what each page holds. Capture both maps in the ford and the gate.
 
@@ -177,7 +169,7 @@ At 1.2 to 1.3 ms a tick a battle of five minutes takes the bot over 20 seconds, 
 
 Playtests went well and the three lands read clearly, so the campaign grows from three to fifteen in four chapters, with the tribulation (Heaven's Step, already in the game) as its last page. The three that exist are Chapter One: F9 to F11 redraw their ground, and their story does not change.
 
-**When:** the larger lands first, F2 to F11. Then M1 to M3, then the lands in order. Each land names what it needs.
+**When:** the larger lands first, F3 to F11. Then M1 to M3, then the lands in order. Each land names what it needs.
 
 ## What happened ten years ago
 
@@ -238,7 +230,7 @@ Two lands are open at once in the middle of each later chapter, so the player ch
 - **Done when:** the first three lands look exactly as before. `Catalog.problems()` refuses a land with no look.
 - **Verify:** `check_looks` builds every land. Compare `capture_battle.gd` for the first three. Capture the two new themes with a crowd on them: soldiers must stand out at 20 m.
 
-There is no M4: walls, water and the way round them are F1 and F2.
+There is no M4: walls, water and the way round them are `ground.gd` and `ways.gd`.
 
 ### M5. The realm beyond the Core
 
@@ -273,7 +265,7 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 
 - **Player does:** chases someone who will not stand and fight. The courier runs to the next camp whenever hurt badly enough or left too long. Camps not yet taken give shelter and healing, so clearing the road first or riding straight after are both plans.
 - **Change:** `job` on a territory, "strongholds" by default, with what wins and what the goals say in a new `jobs.gd` in place of fixed rules in `_hold_camps` and `_draw_goals`. Pursuit is the first job in it: a commander who has no barrier and moves between camps by F2's `ways.gd`. The courier never leaves the field, so the battle cannot be lost by slowness, only made longer.
-- **Depends on:** F2, F4.
+- **Depends on:** F4.
 - **Done when:** the three old lands run through `jobs.gd` and are unchanged. The courier can be caught at the first camp by good play. The goal marker follows.
 - **Verify:** `check_pursuit` for running, healing, caught early and caught at the last. `check_same_seed_same_battle`.
 

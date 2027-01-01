@@ -9,6 +9,8 @@ const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Props = preload("res://scripts/rules/battle/props.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 
+const Ways = preload("res://scripts/rules/battle/ways.gd")
+
 const CELL: float = 1.7
 const BODY: float = 1.15
 ## The open circle the crowd leaves about the disciple: only those whose turn
@@ -175,6 +177,8 @@ static func tick(sim: RefCounted) -> void:
 			continue
 		if (sim.ticks + one.slot) % THINK_TICKS == 0 or (one.target != null and not _alive(one.target)):
 			one.target = _choose(sim, one, sides[1 - one.team])
+			if sim.ground != null:
+				_look_round(sim, one)
 		if _act(sim, one, step, busy[int(one.kind == Trooper.ARCHER)]):
 			busy[int(one.kind == Trooper.ARCHER)] += 1
 		# One who stands at ease in place needs no elbow room worked out.
@@ -217,6 +221,9 @@ static func _choose(sim: RefCounted, one: Trooper, foes: Array) -> RefCounted:
 	if one.team == Fighter.THEIRS:
 		best = (24.0 if one.kind == Trooper.ARCHER else 18.0) * Holdings.factor(sim, "alarm")
 		var far: float = one.pos.distance_to(sim.hero.pos)
+		if sim.ground != null and far < best and not _faces(sim, one, sim.hero.pos):
+			# Behind a cliff she is as far off as the road is long.
+			far = Ways.walk_to_her(sim, one.pos)
 		if sim.hero.standing() and far < best:
 			# The disciple is the one worth fighting.
 			found = sim.hero
@@ -228,7 +235,31 @@ static func _choose(sim: RefCounted, one: Trooper, foes: Array) -> RefCounted:
 			if far < best:
 				best = far
 				found = other
+	if found is Trooper and sim.ground != null and not _faces(sim, one, found.pos):
+		return null
 	return found
+
+
+## Whether someone could strike at a spot, or shoot at it, with nothing between.
+static func _faces(sim: RefCounted, one: Trooper, at: Vector2) -> bool:
+	return sim.ground.sees(one.pos, at) if one.kind == Trooper.ARCHER else sim.ground.clear(one.pos, at, 0.0)
+
+
+## Settles whether someone must go round what is shut, and by which corner.
+static func _look_round(sim: RefCounted, one: Trooper) -> void:
+	one.going_round = false
+	var hero: Vector2 = sim.hero.pos
+	if one.target is Trooper:
+		return
+	# An archer across the water shoots from where they are, if it is near enough.
+	if one.kind == Trooper.ARCHER and one.target != null and one.pos.distance_to(hero) < float(sim.rules.troop.archer.reach) and _faces(sim, one, hero):
+		return
+	if one.target != null or one.team == Fighter.OURS or one.marching:
+		one.corner = Ways.round_to_her(sim, one.pos, hero)
+		one.going_round = one.corner != hero
+	elif one.camp >= 0:
+		one.corner = Ways.round_to_camp(sim, one.camp, one.pos, one.home)
+		one.going_round = one.corner != one.home
 
 
 ## How many may strike at her at once: a few more while a drum drives them.
@@ -257,6 +288,13 @@ static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 				one.state = Trooper.WALK
 				one.rest = float(kind.rest) * sim.rng.randf_range(0.7, 1.4)
 			return false
+	if one.going_round:
+		var way: Vector2 = one.pos.direction_to(one.corner)
+		one.dir = way if one.dir.dot(way) < -0.95 else one.dir.lerp(way, 0.16).normalized()
+		one.velocity = one.velocity.lerp(way * float(kind.speed), 0.15)
+		if one.pos.distance_squared_to(one.corner) < 1.5:
+			_look_round(sim, one)
+		return false
 	var range_to: float = float(kind.reach) * (Holdings.factor(sim, "sight") if one.kind == Trooper.ARCHER and one.team == Fighter.THEIRS else 1.0)
 	var spot: Vector2 = one.pos
 	var hold_at: float = 0.0

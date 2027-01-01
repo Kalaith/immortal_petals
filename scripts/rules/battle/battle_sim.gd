@@ -27,6 +27,7 @@ const Layout = preload("res://scripts/rules/battle/layout.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
 const Wounds = preload("res://scripts/rules/battle/wounds.gd")
 const Ground = preload("res://scripts/rules/battle/ground.gd")
+const Ways = preload("res://scripts/rules/battle/ways.gd")
 const Bloom = preload("res://scripts/rules/battle/bloom.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
@@ -78,6 +79,8 @@ var reacting: Array[Dictionary] = []
 var camps: Array[Dictionary] = []
 ## Which ground is open (ground.gd), or null when all of it is.
 var ground: Ground = null
+## The way round what is shut, one place for each camp; null without `ground`.
+var ways: Ways = null
 ## Rocks and trunks: (x, y, radius).
 var obstacles: Array[Vector3] = []
 ## Rocks and the camps' halls and tents together: all that cannot be walked through.
@@ -153,6 +156,10 @@ func _init(setup: Dictionary) -> void:
 	for camp in camps:
 		Layout.add_buildings(self, camp)
 	_square_solids()
+	if ground != null:
+		var spots: Array[Vector2] = []
+		spots.assign(camps.map(func(camp: Dictionary) -> Vector2: return camp.pos))
+		ways = Ways.new(ground, spots, start)
 	for index in camps.size():
 		Crowd.garrison(self, index)
 	Holdings.set_out(self)
@@ -230,6 +237,8 @@ func tick() -> void:
 	Bloom.tick(self)
 	_drive_hero()
 	Openings.tick(self)
+	if ways != null:
+		ways.tick(hero.pos)
 	Duelists.tick(self)
 	for one in fighters:
 		_move_fighter(one)

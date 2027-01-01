@@ -82,6 +82,33 @@ func inside(at: Vector2) -> float:
 	return lerpf(lerpf(depth[index], depth[index + 1], part.x), lerpf(depth[index + across], depth[index + across + 1], part.x), part.y)
 
 
+## Whether all the line between two spots has this much open ground about it.
+func clear(from: Vector2, to: Vector2, room: float) -> bool:
+	var long: float = from.distance_to(to)
+	var way: Vector2 = from.direction_to(to)
+	var along: float = 0.0
+	while true:
+		var deep: float = inside(from + way * along) - room
+		if deep < 0.0:
+			return false
+		if along >= long:
+			return true
+		# Nothing shut is nearer than it is deep.
+		along = minf(along + maxf(deep, 0.5), long)
+	return true
+
+
+## Whether an arrow could fly between two spots.
+func sees(from: Vector2, to: Vector2) -> bool:
+	if clear(from, to, 0.0):
+		return true
+	var steps: int = ceili(from.distance_to(to))
+	for step in steps:
+		if kind_at(from.lerp(to, step / float(steps))) not in ["", "water"]:
+			return false
+	return true
+
+
 ## `at` brought back so that a body of this size stands wholly in the open.
 func hold(at: Vector2, body: float) -> Vector2:
 	var deep: float = inside(at)
