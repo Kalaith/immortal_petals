@@ -49,14 +49,15 @@ func _ready() -> void:
 		report.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		column.add_child(report)
 	var can_continue: bool = playable and SaveGame.exists()
-	var continue_button: Button = _button(column, "title_continue", main.continue_game)
+	var continue_button: Button = _button(column, "title_continue", main.load_behind_cover.bind(main.continue_game))
 	continue_button.disabled = not can_continue
 	var new_button: Button = _button(column, "title_new_game", Callable())
 	new_button.disabled = not playable
+	var start_new: Callable = main.load_behind_cover.bind(main.new_game)
 	if can_continue:
-		Confirm.press_twice(new_button, Text.label("title_new_confirm"), main.new_game)
+		Confirm.press_twice(new_button, Text.label("title_new_confirm"), start_new)
 	else:
-		new_button.pressed.connect(main.new_game)
+		new_button.pressed.connect(start_new)
 	_button(column, "title_settings", main.open_settings)
 	_button(column, "title_credits", func() -> void: CreditsPage.open(self, Style.ui, CREDITS))
 	if Display.can_quit():

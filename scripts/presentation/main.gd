@@ -18,6 +18,7 @@ const Run = preload("res://scripts/rules/run.gd")
 const GameSettings = preload("res://scripts/presentation/game_settings.gd")
 const Style = preload("res://scripts/presentation/ui/style.gd")
 const TitleScreen = preload("res://scripts/presentation/ui/title_screen.gd")
+const TitleArt = preload("res://scripts/presentation/ui/title_art.gd")
 const SectScreen = preload("res://scripts/presentation/sect/sect_screen.gd")
 const BattleScreen = preload("res://scripts/presentation/battle/battle_screen.gd")
 const Sound = preload("res://scripts/presentation/audio/sound.gd")
@@ -37,6 +38,8 @@ var run: RefCounted = null
 var sound: Sound
 ## True under a check or a capture tour: the mouse is left alone.
 var scripted: bool = false
+## The loading screen while play is being built, or null.
+var loading: CanvasLayer = null
 ## Problems in the game's data; play stays shut while there are any.
 var data_errors: Array[String] = []
 
@@ -81,6 +84,31 @@ func show_title() -> void:
 	run = null
 	sound.set_mood("calm")
 	screens.show(TitleScreen.new(self, data_errors))
+
+
+## Runs `work` (continue_game or new_game) behind the loading screen. Building
+## the sanctuary holds the game still, for seconds on a phone, so the screen is
+## drawn first, and it stays until the first frames of play are drawn too:
+## those compile the shaders.
+func load_behind_cover(work: Callable) -> void:
+	if loading != null:
+		return
+	loading = CanvasLayer.new()
+	loading.layer = 100
+	var art := TitleArt.new()
+	art.page = TitleArt.Page.LOADING
+	loading.add_child(art)
+	add_child(loading)
+	await _frames(2)
+	work.call()
+	await _frames(2)
+	loading.queue_free()
+	loading = null
+
+
+func _frames(count: int) -> void:
+	for index in count:
+		await get_tree().process_frame
 
 
 func continue_game() -> void:
@@ -179,6 +207,9 @@ func _input(event: InputEvent) -> void:
 		Text.on_pad = true
 	elif event is InputEventKey or event is InputEventMouseButton:
 		Text.on_pad = false
+	# Nothing behind the loading screen hears a press meant for the title.
+	if loading != null:
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
