@@ -68,6 +68,7 @@ It stands outside the wall, on the road below the gate, and is open from the sta
 - The master is never named or described beyond the hat, so the player can be anyone.
 - A camp's whole garrison stands in it from the start and nobody is ever added, so no enemy appears out of nowhere. The camp breaks when three quarters of it has fallen.
 - Broken Mill (the first land) and War Drum Court (the last) are rings: the garrison waits round an open court, then over a hundred close on her from every side. The crowd keeps an open circle about her and the camera draws back, so she is never lost in it. `tools/capture_ring.gd` fails if fewer than a hundred are in the picture or the ring has more than one gap.
+- Nothing hides her: what stands between her and the camera sinks, to a low stump if it still stops her feet and out of sight if not (`clear_view.gd`). A building is judged by its footprint, never its centre. Soldiers by the lens are left undrawn, but never one in reach of her or striking at her. `tools/capture_clear_view.gd` shows it in each land.
 - A blow fells only the nearest few (`blow_bodies`), or one technique would clear the ring.
 - Arrows stray, so archers often miss.
 - The controls stay on screen in the first two battles until each has been used.

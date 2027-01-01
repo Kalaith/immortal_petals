@@ -104,11 +104,13 @@ static func peaks(root: Node3D, theme: String, clear: float, count: int = 22) ->
 
 
 ## Trees in a thick belt round the field and grass across it. `taken` are
-## circles (x, z, radius) to keep clear.
-static func grow(root: Node3D, theme: String, half: Vector2, taken: Array[Vector3], river := Vector2.ZERO, belt: int = 110) -> void:
+## circles (x, z, radius) to keep clear. Returns the belt by patches, each
+## [planted node, its places].
+static func grow(root: Node3D, theme: String, half: Vector2, taken: Array[Vector3], river := Vector2.ZERO, belt: int = 110) -> Array[Array]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(theme) + 1
 	var groves: Dictionary = {}
+	var planted: Array[Array] = []
 	for step in belt:
 		var side: int = step % 4
 		var along: float = rng.randf_range(-1.1, 1.1)
@@ -128,7 +130,8 @@ static func grow(root: Node3D, theme: String, half: Vector2, taken: Array[Vector
 		for spot: Transform3D in groves[kind]:
 			patches.get_or_add(Vector2i((Vector2(spot.origin.x, spot.origin.z) / PATCH).floor()), []).append(spot)
 		for patch: Vector2i in patches:
-			root.add_child(Plants.plant(kind, patches[patch]))
+			planted.append([Plants.plant(kind, patches[patch]), patches[patch]])
+			root.add_child(planted[-1][0])
 	_wood(root, theme, half, river, rng)
 	var tufts: Array = []
 	var blooms: Array = []
@@ -138,6 +141,7 @@ static func grow(root: Node3D, theme: String, half: Vector2, taken: Array[Vector
 			(blooms if step % 7 == 0 else tufts).append(Plants.place(at, rng.randf_range(0.7, 1.5), rng))
 	root.add_child(Plants.plant("grass", tufts, false))
 	root.add_child(Plants.plant("flower", blooms, false))
+	return planted
 
 
 ## Woods on the slopes beyond the field, in wide patches and without shadows.

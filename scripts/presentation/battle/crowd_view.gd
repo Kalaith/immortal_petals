@@ -5,6 +5,7 @@ extends Node3D
 ## numbers.
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
+const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
 const SOLDIER: Shader = preload("res://scripts/presentation/shaders/soldier.gdshader")
 const MOST: int = 640
 ## Metres from the eye at which the plainer model takes over, and at which its
@@ -14,6 +15,8 @@ const FAR: float = 30.0
 ## Metres outside the picture within which a soldier is still drawn, for the
 ## shadow or spear that reaches into it.
 const SPARE: float = 4.0
+## Nobody this near her is ever left out, so all who can reach her are seen.
+const IN_REACH: float = 2.6
 
 ## The open round the soldiers leave about the dancers once the battle is won,
 ## wider than the camera stands off, and the seconds they take to clear it.
@@ -156,6 +159,7 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 	var sides: Array[Plane] = camera.get_frustum()
 	var left: Plane = sides[2]
 	var right: Plane = sides[4]
+	var hero: Vector2 = sim.hero.prev.lerp(sim.hero.pos, blend)
 	var eye := Vector2(camera.position.x, camera.position.z)
 	var ahead := -Vector2(camera.basis.z.x, camera.basis.z.z).normalized()
 	for one: Trooper in sim.troops:
@@ -178,6 +182,9 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 			continue
 		var body := Vector3(at.x, 1.0, at.y)
 		if left.distance_to(body) > SPARE or right.distance_to(body) > SPARE:
+			continue
+		# Nor one whose back would fill the picture, unless he is about to strike her.
+		if won <= 0.0 and not (one.state == Trooper.WINDUP and one.target == sim.hero) and ClearView.soldier_covers(hero, camera.position, at, IN_REACH):
 			continue
 		var far: float = out.length_squared()
 		if far > FAR * FAR:

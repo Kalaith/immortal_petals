@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Thirteen improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Twelve improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -8,7 +8,6 @@ When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and del
 
 What the code and the history show today:
 
-- **Scenery hides the fight.** `battle_view.gd` `_aim_camera` never asks what stands between the eye and the disciple.
 - **Officers do the harm, and some of it is not announced.** A wind-up draws only the first hit of a move. The second, wider ring of Duan, Elder Mo and the Sovereign (up to 9.5 m) has no warning, and nothing warns of an officer out of the picture.
 - **Good play pays little.** Breaking a guard gives 50% more damage for 2.6 seconds and no move of its own. Nothing follows from a dodge. A streak is only a number.
 - **Sisters cannot be directed.** They follow, strike at 35% strength and never use a technique.
@@ -50,35 +49,6 @@ timeout 55 "$GODOT" --path . --headless --audio-driver Dummy --script res://tool
 Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools/<tour>.gd` and looked at. Run `--only=limits` after adding files.
 
 ---
-
-## 1. Nothing stands between her and the camera
-
-What blocks the view sinks away and rises again once it no longer does, as tall furniture and walls do in Familiar Disaster. The model is `_between` and `_ease` in `../familiar_disaster/scripts/presentation/world/dungeon/hall.gd`: a corridor from the character to the eye, eased by height, never counting what is beside or just behind her.
-
-### 1.1 Halls, gates, tents and banners sink
-
-- **Player sees:** backing against a keep or a tent no longer fills the screen with roof.
-- **Change:** a new `scripts/presentation/battle/clear_view.gd` holds each blocker's node, ground footprint (half-size and turn) and height. Each frame after `_aim_camera` it tests the footprint against the corridor from hero to camera and eases `scale.y` at the rate Familiar Disaster uses. A building sinks to a low stump (about 0.12), because its footprint still stops her feet. Banners, lanterns and racks have no collision and disappear. `_build_camp` registers each piece as it makes it.
-- **Detail:** use the footprint, not the centre. The commander's hall is 12 by 7 m, so a centre test would miss its corners. Something already sunk needs a slightly wider corridor to rise again, so it does not flicker at the edge. Also sink whatever the camera itself is inside.
-- **Depends on:** nothing. `sim.solids` is unchanged.
-- **Done when:** with the hero in front of, beside and behind each kind of building, she is in clear view from every yaw within half a second. Buildings beyond her never sink. Circling steadily produces no flicker.
-- **Verify:** `check_clear_view` tests the corridor function: in the way, beside, beyond, a wide building's corner, the eye inside. A new `capture_clear_view.gd` places her south of the camera's path to the Fang Camp hall and a tent, and shoots before and after.
-
-### 1.2 Trees and rocks sink too
-
-- **Player sees:** fighting at the field's edge is not fought through a willow.
-- **Change:** trees and rocks are copies in a `MultiMesh`, so no node can be hidden. `Scenery.grow` returns the belt's patches with their places. `clear_view.gd` rewrites only the transforms of copies that are changing (`set_instance_transform`). Trees shrink to nothing, and rocks sink to a stump because they block. The far woods of `_wood` are out of the camera's reach and are left alone.
-- **Depends on:** 1.1.
-- **Done when:** she is visible from every yaw at the four corners and edges of all three lands. A tree returns to exactly its old transform. The sanctuary, which also calls `grow`, looks as before.
-- **Verify:** extend `check_clear_view` with a copy sunk and restored. Capture a corner of each land. Compare `capture_frames.gd -- --still` before and after: no measurable loss.
-
-### 1.3 The crowd does not cover the lens
-
-- **Player sees:** with the camera low, no soldier's back fills the picture.
-- **Change:** `crowd_view.gd` `show_state` skips a soldier who stands close to the eye and inside the corridor. Skip only the drawing: he still fights, and the minimap still shows him. Never skip one who is winding up at her.
-- **Depends on:** 1.1 for the corridor function.
-- **Done when:** at the lowest pitch in the closed ring at Broken Mill she is visible from head to foot, and every attacker in reach of her is still drawn.
-- **Verify:** a low-pitch shot added to `capture_clear_view.gd`. `capture_ring.gd` still counts its hundred.
 
 ## 2. Every heavy blow can be read
 

@@ -7,6 +7,7 @@ const Landmarks = preload("res://scripts/presentation/world/landmarks.gd")
 const Plants = preload("res://scripts/presentation/world/plants.gd")
 const Figure = preload("res://scripts/presentation/world/figure.gd")
 const CrowdView = preload("res://scripts/presentation/battle/crowd_view.gd")
+const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
 const Fx = preload("res://scripts/presentation/battle/fx.gd")
 const Shake = preload("res://addons/hatchery/fx/shake.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
@@ -28,6 +29,8 @@ var camera := Camera3D.new()
 var fx := Fx.new()
 var crowd: CrowdView
 var shake := Shake.new(4)
+## What sinks when it comes between her and the eye.
+var clear := ClearView.new()
 var yaw: float = 0.0
 var pitch: float = -0.36
 var distance: float = 8.2
@@ -100,9 +103,18 @@ func _build_land(theme: String) -> void:
 		for step in 26:
 			var x: float = -sim.half.x - 8.0 + step * 4.2
 			taken.append(Vector3(x, river.x + sin(x * 0.07) * 3.0, 4.6))
-	add_child(Plants.plant("rock", rocks))
-	Scenery.grow(self, theme, sim.half, taken, river)
+	var stones: MultiMeshInstance3D = Plants.plant("rock", rocks)
+	add_child(stones)
+	_watch_copies(stones, rocks, true)
+	for patch: Array in Scenery.grow(self, theme, sim.half, taken, river):
+		_watch_copies(patch[0], patch[1], false)
 	Landmarks.build(self, theme, sim.half, river)
+
+
+## Measured from the mesh itself; a crown's outermost twigs hide nobody.
+func _watch_copies(planted: MultiMeshInstance3D, places: Array, stays: bool) -> void:
+	var box: AABB = planted.multimesh.mesh.get_aabb()
+	clear.add_copies(planted.multimesh, places, Vector2.ONE * minf(box.size.x, box.size.z) * (0.5 if stays else 0.4), box.end.y, stays)
 
 
 func _build_camp(index: int) -> void:
@@ -117,6 +129,7 @@ func _build_camp(index: int) -> void:
 		var banner: Array[MeshInstance3D] = Buildings.banner(4.6)
 		banner[0].position = Vector3(sin(angle), 0, cos(angle)) * wide
 		root.add_child(banner[0])
+		clear.add(banner[0], Vector2(1.2, 0.3), 4.8, false)
 		var silk: ShaderMaterial = _silk(ENEMY[sim.land.id][0])
 		banner[1].material_override = silk
 		cloths.append(silk)
@@ -126,27 +139,33 @@ func _build_camp(index: int) -> void:
 		var keep: MeshInstance3D = Buildings.hall(12.0, 7.0, 4.2, roof, false, 2 if sim.land.theme != "willow" else 1)
 		keep.position = back + Vector3(0, 0, -3.0)
 		root.add_child(keep)
+		clear.add(keep, Vector2(6.0, 3.5), keep.get_aabb().end.y, true)
 		_barrier = _shield()
 		root.add_child(_barrier)
 	elif camp.optional:
 		var shrine: MeshInstance3D = Buildings.hall(5.0, 4.2, 3.0, roof, false)
 		shrine.position = back
 		root.add_child(shrine)
+		clear.add(shrine, Vector2(2.5, 2.1), shrine.get_aabb().end.y, true)
 	else:
 		var gate: MeshInstance3D = Buildings.gate(6.5, 4.6, roof)
 		gate.position = back + Vector3(0, 0, 2.5)
 		root.add_child(gate)
+		clear.add(gate, Vector2(4.2, 1.1), gate.get_aabb().end.y, false)
 	for side: float in [-1.0, 1.0]:
 		var tent: MeshInstance3D = Buildings.tent(ENEMY[sim.land.id][0])
 		tent.position = Vector3(side * (wide + 3.0), 0, -wide * 0.35)
 		tent.rotation.y = -side * 1.2
 		root.add_child(tent)
+		clear.add(tent, Vector2(1.9, 1.9), tent.get_aabb().end.y, true)
 		var lamp: MeshInstance3D = Buildings.lantern()
 		lamp.position = Vector3(side * 3.2, 0, wide + 0.6)
 		root.add_child(lamp)
+		clear.add(lamp, Vector2(0.4, 0.4), 1.7, false)
 	var rack: MeshInstance3D = Buildings.rack()
 	rack.position = Vector3(wide * 0.7, 0, -wide * 0.95)
 	root.add_child(rack)
+	clear.add(rack, Vector2(1.1, 0.3), 2.2, false)
 	var edge := MeshInstance3D.new()
 	edge.mesh = Fx.sector(wide - 0.25, wide, 360.0)
 	var mark := StandardMaterial3D.new()
@@ -207,6 +226,7 @@ func draw_state(blend: float, delta: float) -> void:
 		_barrier.rotation.y += delta
 	fx.advance(delta)
 	_aim_camera(blend, delta)
+	clear.update(sim.hero.prev.lerp(sim.hero.pos, blend), camera.position, delta)
 	# After the camera has moved: only those it sees are drawn.
 	crowd.show_state(sim, blend, Fx.TONES, camera, ending if not dancers.is_empty() else 0.0)
 
