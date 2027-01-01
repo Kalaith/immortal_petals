@@ -4,6 +4,7 @@ extends SceneTree
 ## Stops after 45 s with what it has; run one per land side by side.
 ## Run: godot --headless --path . --script res://tools/battle_spread.gd
 ##      -- --land=crimson_gate --leader=su [--care=0.6] [--realm=1] [--open] (no buildings in the way)
+## [--first=1] [--count=14] the seeds to play, to share them between several runs
 const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Bot = preload("res://tools/battle_bot.gd")
@@ -14,6 +15,8 @@ const Checks = preload("res://tools/checks/checks_battle.gd")
 func _init() -> void:
 	var land: String = LaunchArgs.value("land", "crimson_gate")
 	var leader: String = LaunchArgs.value("leader", "lian")
+	var first: int = int(LaunchArgs.value("first", "1"))
+	var count: int = int(LaunchArgs.value("count", "14"))
 	var wins: int = 0
 	var played: int = 0
 	var left: Array[int] = []
@@ -22,8 +25,8 @@ func _init() -> void:
 	var hurt: Dictionary = {"foot": 0.0, "arrows": 0.0, "officers": 0.0}
 	## Strongholds still to take when she fell.
 	var fell: Array[int] = []
-	while played < 14 and Time.get_ticks_msec() < 45000:
-		var run: RefCounted = Checks.sect_for(land, played + 1)
+	while played < count and Time.get_ticks_msec() < 45000:
+		var run: RefCounted = Checks.sect_for(land, first + played)
 		if leader not in run.roster:
 			run.join(leader)
 		if not LaunchArgs.value("realm").is_empty():
@@ -32,7 +35,7 @@ func _init() -> void:
 		var sim := BattleSim.new(run.battle_setup(land, leader))
 		if LaunchArgs.has("open"):
 			sim.solids = sim.obstacles.duplicate()
-		var bot := Bot.new(played + 1)
+		var bot := Bot.new(first + played)
 		bot.care = float(LaunchArgs.value("care", "0.6"))
 		var foot: float = float(sim.rules.troop.foot.damage) * sqrt(sim.level)
 		var arrow: float = float(sim.rules.troop.archer.damage) * sqrt(sim.level)
