@@ -429,58 +429,10 @@ for s in (-1, 1):
             [(s * (623 + i * 11), 32 * cos(a * 0.1), 1257 + 32 * sin(a * 0.1)) for a in range(64)],
             6,
         )
-    strand(
-        "Wrist and palm",
-        skin,
-        [
-            (s * 630, 0, 1258, 24),
-            (s * 670, 0, 1255 + (9 if s < 0 else 0), 23),
-            (s * 707, 0, 1250 + (5 if s < 0 else 0), 34),
-            (s * 742, 0, 1249, 30),
-            (s * (758 if s < 0 else 750), 0, 1249, 0.2),
-        ],
-        axis=(0, 0, 1),
-        ratio=0.54,
-    )
-    for j in range(4):
-        y = -24 + j * 16
-        if s > 0:
-            pts = [
-                (728, y, 1249, 9),
-                (764, y * 1.14, 1250, 8),
-                (797 - j * 3, y * 1.44, 1256 - j * 3, 6),
-                (813 - 5 * j, y * 1.6, 1258 - j * 4, 4),
-                (817 - 5 * j, y * 1.6, 1258 - j * 4, 0.1),
-            ]
-        else:
-            # Index to little finger. Seat the proximal joints into the palm,
-            # then curl the middle and distal phalanges around the bare grip.
-            x = -750 + 17.5 * j
-            z = 1233 + 0.166 * (x + 728)
-            r = [9.1, 9.35, 8.65, 7.65][j]
-            pts = [
-                (x + 5, 3, z + 22, r * 0.9),
-                (x + 1, 15, z + 18 - j, r * 1.08),
-                (x, 21, z + 9 - j, r * 0.94),
-                (x - 1, 22, z - 6, r),
-                (x - 1, 15, z - 16, r * 0.86),
-                (x, 4, z - 21, r * 0.83),
-                (x + 1, -10, z - 18, r * 0.74),
-                (x + 2, -18, z - 10 - j, r * 0.73),
-                (x + 2, -19, z - 4 - j, 0.4),
-            ]
-        strand("Digit", skin, pts, axis=(1, 0, 0) if s < 0 else (0, 1, 0), steps=48, sides=24)
-    thumb = [(693, -16, 1252, 13), (707, -35, 1243, 11), (731, -47, 1237, 8), (740, -48, 1235, 0.2)]
-    if s < 0:
-        thumb = [
-            (-693, -9, 1256, 13),
-            (-705, -23, 1250, 12),
-            (-721, -25, 1237, 10),
-            (-735, -24, 1228, 9),
-            (-743, -22, 1225, 7),
-            (-748, -21, 1225, 0.3),
-        ]
-    strand("Thumb", skin, thumb, steps=40, sides=24)
+
+from hands import build_hands
+
+build_hands(surface, interp, paint, skin)
 
 
 group("07 | Frost jian")
@@ -535,6 +487,10 @@ for obj in list(bpy.data.objects):
             reach = 0
             if part == "06":
                 reach = max(0, min(1, (abs(x) - 175) / 508))
+                # Ease the last part of the reach into the wrist without a sharp bend.
+                if reach > 0.92:
+                    t = (reach - 0.92) / 0.08
+                    reach = 0.92 + 0.08 * t * (1 + t - t * t)
             if part == "07":
                 reach = 1
             vert.co = (x - 74 * lean, y - 83 * lean - 204 * reach**2, z - reach * (98 if x > 0 else 40))
@@ -562,6 +518,8 @@ def camera(name, loc, target, width):
 
 
 cams = {
+    "hand": camera("Open hand", (0.82, -0.71, 2.32), (0.673, -0.29, 1.156), 0.265),
+    "thumb": camera("Opposition", (-1.18, -1.41, 1.55), (-0.8, -0.29, 1.2), 0.29),
     "boots": camera("Footwork", (-1.68, -3.0, 0.82), (0, -0.11, 0.18), 1.24),
     "heel": camera("Heel", (-2.5, 1.5, 0.48), (-0.34, -0.02, 0.13), 0.56),
     "grip": camera("Sword hand", (-1.33, 1, 1.01), (-0.816, -0.284, 1.2), 0.43),
@@ -604,7 +562,7 @@ for screen in bpy.data.screens:
             space.shading.color_type = "MATERIAL"
             space.region_3d.view_perspective = "CAMERA"
 bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=str(here / "Lian_Ruoxue_v03.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=str(here / "Lian_Ruoxue_v04.blend"))
 views = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 for view in views:
     scene.camera = cams[view]
