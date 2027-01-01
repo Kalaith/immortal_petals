@@ -14,6 +14,8 @@ static func parts(kind: String) -> PartMesh:
 			_shrine(made)
 		"stall":
 			_stall(made)
+		"casting":
+			casting(made, 1.0)
 		"shelf":
 			return Drowned.bookcase(1)
 		"wreck":
@@ -57,6 +59,21 @@ static func _stall(parts: PartMesh) -> void:
 		parts.rod(Vector3(0.45 + 0.14 * step, 0.96, -0.35), Vector3(0.45 + 0.14 * step, 0.96, 0.2), 0.055, Color("efe6cf"))
 	parts.rod(Vector3(-0.5, 0.95, 0.5), Vector3(0.7, 0.95, 0.5), 0.02, Color("dfe8f2"))
 	parts.ball(Vector3(1.15, 1.75, 0.85), Vector3(0.2, 0.25, 0.2), Color("ffc060"), 1.0)
+
+
+## A bell still half in its clay, as tall as `size` times a tall man.
+static func casting(parts: PartMesh, size: float) -> void:
+	var bronze := Color("9a6a3c")
+	var rows: Array = [[0.1, 1.0], [0.35, 0.94], [0.9, 0.8], [1.5, 0.72], [1.9, 0.6], [2.15, 0.3]]
+	for index in rows.size() - 1:
+		parts.rod(Vector3(0, rows[index][0], 0) * size, Vector3(0, rows[index + 1][0], 0) * size, rows[index][1] * size, bronze.darkened(0.05 * (index % 2)), 0.05, rows[index + 1][1] * size)
+	for high: float in [0.14, 0.95, 1.86]:
+		parts.ring(Vector3(0, high, 0) * size, (1.0 if high < 0.5 else 0.81 if high < 1.5 else 0.63) * size, 0.05 * size, Color("ffb25a"), 0.9 if high < 0.5 else 0.25)
+	parts.ring(Vector3(0, 2.3, 0) * size, 0.2 * size, 0.06 * size, bronze, 0.0, Vector3(PI * 0.5, 0, 0))
+	# The clay of the mould, broken away from one side.
+	for slab in 6:
+		var turn: float = 1.9 + slab * 0.55
+		parts.block(Vector3(sin(turn) * 1.12, 0.55 + 0.25 * (slab % 3), cos(turn) * 1.12) * size, Vector3(0.62, 1.1 + 0.5 * (slab % 3), 0.2) * size, Color("6d4f43").darkened(0.06 * (slab % 2)), 0.0, Vector3(0, turn, 0))
 
 
 ## A roofed stone with a bowl before it and a red cloth.

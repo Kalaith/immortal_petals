@@ -2,6 +2,7 @@ extends RefCounted
 ## What stands beyond the edge of each land, never in the way of the fight: the
 ## pass's great wall, the vale's pagodas, the ford's cottages and bridges. Each
 ## is one plain mesh without a shadow.
+const Wayside = preload("res://scripts/presentation/world/wayside.gd")
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
 const Lie = preload("res://scripts/presentation/world/lie.gd")
@@ -33,6 +34,8 @@ static func spots(theme: String, half: Vector2) -> Array[Vector3]:
 			return [Vector3(0, -half.y - 26.0, 0), Vector3(-half.x - 18.0, -half.y * 0.2, 0.4), Vector3(half.x + 20.0, half.y * 0.3, -0.5)]
 		"lake":
 			return [Vector3(0, -half.y - 30.0, 0), Vector3(-half.x - 22.0, half.y * 0.1, 0.3), Vector3(half.x + 24.0, -half.y * 0.4, -0.4)]
+		"ember":
+			return [Vector3(half.x * 0.2, -half.y - 24.0, 0.5), Vector3(-half.x - 18.0, half.y * 0.2, 0.3), Vector3(half.x + 20.0, -half.y * 0.1, -0.4)]
 		"sect":
 			return [Vector3(-half.x - 14.0, -half.y - 20.0, 0.4)]
 	return []
@@ -83,6 +86,12 @@ static func build(root: Node3D, theme: String, half: Vector2, river := Vector2.Z
 		"lake":
 			for index in places.size():
 				_stand(root, _pagoda(8 - index, 8.0 - index, Color("4c5f5e")), places[index], half, river, lie)
+		"ember":
+			var bell := PartMesh.new()
+			Wayside.casting(bell, 9.0)
+			_stand(root, bell.commit(), places[0], half, river, lie)
+			for index in [1, 2]:
+				_stand(root, _furnace(), places[index], half, river, lie)
 		"sect":
 			_stand(root, _pagoda(6, 6.5, Color("3f7a78")), places[0], half, river)
 
@@ -208,6 +217,18 @@ static func _salt_heaps() -> ArrayMesh:
 
 
 ## A wind pump with four cloth sails, over its shed.
+static func _furnace() -> ArrayMesh:
+	var parts := PartMesh.new()
+	parts.grain = PartMesh.MASONRY
+	parts.rod(Vector3(0, -2.0, 0), Vector3(0, 15.0, 0), 5.2, Color("57474a"), 0.0, 2.6)
+	parts.grain = PartMesh.PLAIN
+	parts.ring(Vector3(0, 15.0, 0), 2.6, 0.5, Color("3b3236"))
+	parts.ball(Vector3(0, 15.1, 0), Vector3(2.3, 0.5, 2.3), Color("ffb04a"), 1.8)
+	for turn: float in [0.0, 2.1, 4.2]:
+		parts.ball(Vector3(sin(turn) * 4.5, 2.6, cos(turn) * 4.5), Vector3(1.0, 1.5, 1.0), Color("ff6a2a"), 1.5)
+	return parts.commit()
+
+
 static func _salt_mill() -> ArrayMesh:
 	var parts := PartMesh.new()
 	parts.rod(Vector3(0, -1.0, 0), Vector3(0, 7.0, 0), 1.9, Buildings.PLASTER.darkened(0.1), 0.0, 1.2)

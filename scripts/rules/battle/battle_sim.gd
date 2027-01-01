@@ -20,6 +20,7 @@ const Reactions = preload("res://scripts/rules/battle/reactions.gd")
 const Ranks = preload("res://scripts/rules/battle/ranks.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Waves = preload("res://scripts/rules/battle/waves.gd")
+const Vents = preload("res://scripts/rules/battle/vents.gd")
 const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Props = preload("res://scripts/rules/battle/props.gd")
@@ -68,6 +69,8 @@ var waves: Array[Dictionary] = []
 ## Burning and frozen ground (patches.gd), and how often ours has struck with
 ## each element.
 var patches: Array[Dictionary] = []
+## Holes that breathe fire (vents.gd).
+var vents: Array[Dictionary] = []
 var used: Dictionary = {}
 ## What the strongholds still held do for the enemy (holdings.gd).
 var held: Dictionary = {}
@@ -192,6 +195,7 @@ func _init(setup: Dictionary) -> void:
 	Jobs.set_out(self)
 	Holdings.set_out(self)
 	Props.stand(self)
+	Vents.stand(self)
 	# Nobody brings soldiers to a climb.
 	Crowd.muster_allies(self, int(setup.allies) if climb.is_empty() else 0, start)
 
@@ -275,6 +279,7 @@ func tick() -> void:
 	Waves.tick(self)
 	Props.tick(self)
 	Patches.tick(self)
+	Vents.tick(self)
 	Reactions.tick(self)
 	Challenge.tick(self)
 	Tribulation.tick(self)
@@ -459,6 +464,7 @@ func run_move(one: Fighter, rate: float) -> void:
 			Patches.sweep(self, one, hit, reach)
 			Props.sweep(self, one, hit, reach)
 		Patches.leave(self, one, hit)
+		Vents.answer(self, one, hit)
 	if one.time >= float(one.move.t):
 		one.velocity = Vector2.ZERO
 		one.combo_left = float(rules.combo_window)

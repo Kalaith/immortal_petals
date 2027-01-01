@@ -292,6 +292,63 @@
 				{"id": "closed", "holds": "captives", "name": "Closed Shelves", "pos": [-50, -74], "radius": 9, "troops": 70, "archers": 4, "optional": true, "treasure": "index_inkstone"}
 			],
 			"commander": {"officer": "archivist_yao", "pos": [0, -82], "name": "The Reading Room", "radius": 13, "troops": 120, "archers": 5, "shields": 8}
+		},
+		{
+			"id": "ember_quarry", "chapter": "three", "name": "Ember Quarry", "rival": "Foundry of the Ninth Bell", "map": [0.73, 0.7], "theme": "ember", "look": {"cloth": "566070", "trim": "e6d3ae", "roof": "4a3f46", "storeys": 2}, "level": 3.75, "shut": "cliff",
+			"blurb": "Black rock with the fire still under it. They cast the great bells here, one for each land, and the ninth is cooling.",
+			"yields": "Iron, and bronze that has not been spoken for",
+			"needs": {"captured": ["snow_crane"], "realm": 2},
+			"rewards": {"stones": 220, "herbs": 10, "iron": 26, "qi": 330},
+			"half": [78, 104], "start": [-52, 92],
+			"roads": [
+				{"width": 13, "points": [[-52, 92], [-52, 56]]},
+				{"width": 13, "points": [[-52, 92], [-30, 82], [0, 76]]},
+				{"width": 13, "points": [[0, 76], [28, 76], [50, 60]]},
+				{"width": 13, "points": [[-52, 56], [-28, 42], [0, 38]]},
+				{"width": 13, "points": [[50, 60], [26, 46], [0, 38]]},
+				{"width": 13, "points": [[-52, 56], [-58, 30], [-50, 10], [-48, -12]]},
+				{"width": 13, "points": [[0, 38], [20, 26], [22, -14]]},
+				{"width": 13, "points": [[-48, -12], [-14, -22], [22, -14]]},
+				{"width": 13, "points": [[22, -14], [56, -16]]},
+				{"width": 13, "points": [[-48, -12], [-54, -32], [-48, -52]]},
+				{"width": 13, "points": [[22, -14], [8, -34], [0, -54]]},
+				{"width": 13, "points": [[-48, -52], [-24, -58], [0, -54]]},
+				{"width": 13, "points": [[0, -54], [22, -68], [44, -78]]},
+				{"width": 13, "points": [[56, -16], [64, -42], [44, -78]]},
+				{"width": 13, "points": [[-48, -52], [-40, -84]]},
+				{"width": 12, "points": [[50, 60], [66, 84]]},
+				{"width": 12, "points": [[-48, -12], [-70, -24]]}
+			],
+			"clearings": [{"pos": [0, 76], "radius": 10}, {"pos": [66, 84], "radius": 8}, {"pos": [-70, -24], "radius": 7}, {"pos": [62, -42], "radius": 10}, {"pos": [-54, 32], "radius": 9}],
+			"waters": [{"width": 9, "points": [[-84, 14], [-50, 8], [-20, 14], [4, 6], [22, 4], [50, 14], [84, 8]]}, {"width": 12, "points": [[41, -36], [37, -52]]}],
+			"bridges": [{"at": [-50, 8.5], "along": [0, 1], "length": 13, "width": 13}, {"at": [21, 4], "along": [0, 1], "length": 13, "width": 13}],
+			"outposts": [
+				{"id": "tally", "name": "Tally Shed", "pos": [0, 76], "radius": 6, "troops": 26, "gives": "allies"},
+				{"id": "bellows", "name": "Bellows House", "pos": [0, 38], "radius": 6, "troops": 28, "archers": 2, "gives": "healing"},
+				{"id": "ore", "name": "Ore Scales", "pos": [-48, -12], "radius": 6, "troops": 28, "gives": "gate"},
+				{"id": "chimney", "name": "Cold Chimney", "pos": [56, -16], "radius": 6, "troops": 30, "archers": 2, "gives": "gate"},
+				{"id": "quench", "name": "Quenching Pool", "pos": [-48, -52], "radius": 6, "troops": 28, "gives": "healing"},
+				{"id": "barracks", "name": "Hired Men's Row", "pos": [0, -54], "radius": 6, "troops": 30, "archers": 3, "gives": "allies"}
+			],
+			"gates": [{"at": [21, 16], "opens": "ore"}, {"at": [22, -68], "opens": "chimney"}],
+			"bands": [{"pos": [-52, 78], "troops": 12}, {"pos": [28, 75], "troops": 14}, {"pos": [-27, 42], "troops": 14, "archers": 2}, {"pos": [-54, 30], "troops": 14}, {"pos": [-14, -21], "troops": 14, "archers": 2}, {"pos": [-24, -57], "troops": 14}, {"pos": [62, -42], "troops": 16, "archers": 2}],
+			"finds": [{"kind": "stones", "pos": [66, 84], "amount": 40}, {"kind": "traveller", "pos": [-70, -24], "says": "find_ember_quarry", "friends": 8}],
+			"sights": [{"kind": "casting", "pos": [69, 87], "turn": 0.4}, {"kind": "casting", "pos": [-73.5, -25], "turn": 1.6}],
+			"vents": [
+				{"of": "slag", "pos": [-46, 62]}, {"of": "slag", "pos": [-59, 56]}, {"of": "slag", "pos": [-49, 48]}, {"of": "slag", "pos": [-55, 30]},
+				{"of": "moulds", "pos": [44, 64]}, {"of": "moulds", "pos": [56, 58]}, {"of": "moulds", "pos": [47, 53]}, {"of": "moulds", "pos": [26, 47]},
+				{"of": "floor", "pos": [15, -10]}, {"of": "floor", "pos": [27, -20]}, {"of": "floor", "pos": [22, -5]}, {"of": "floor", "pos": [-14, -21]}, {"of": "floor", "pos": [9, -33]},
+				{"of": "pay", "pos": [-36, -80]}, {"of": "pay", "pos": [-45, -86]},
+				{"of": "commander", "pos": [37, -74]}, {"of": "commander", "pos": [51, -74]}, {"of": "commander", "pos": [44, -86]}, {"of": "commander", "pos": [62, -46]}
+			],
+			"props": [{"kind": "jar", "pos": [-58, 63]}, {"kind": "brazier", "pos": [-44, 54]}, {"kind": "jar", "pos": [54, 67]}, {"kind": "brazier", "pos": [42, 57]}, {"kind": "jar", "pos": [29, -10]}, {"kind": "brazier", "pos": [15, -20]}, {"kind": "jar", "pos": [-36, -88]}, {"kind": "jar", "pos": [35, -84]}, {"kind": "brazier", "pos": [53, -84]}],
+			"strongholds": [
+				{"id": "slag", "holds": "alarm", "name": "Slag Heaps", "pos": [-52, 56], "radius": 11, "troops": 110, "archers": 4, "captain": "quarry_stoker"},
+				{"id": "moulds", "holds": "guard", "name": "Moulding Floor", "pos": [50, 60], "radius": 11, "troops": 110, "archers": 4, "shields": 8, "captain": "quarry_caster"},
+				{"id": "floor", "holds": "drive", "name": "Casting Pit", "pos": [22, -14], "radius": 12, "troops": 130, "ring": true, "drummers": 2},
+				{"id": "pay", "holds": "captives", "name": "Pay Office", "pos": [-40, -84], "radius": 9, "troops": 70, "archers": 4, "optional": true, "treasure": "ninth_clapper"}
+			],
+			"commander": {"officer": "forewoman_shi", "pos": [44, -78], "name": "The Ninth Bell", "radius": 13, "troops": 120, "archers": 4, "shields": 8}
 		}
 	],
 	"trials": [
@@ -323,6 +380,7 @@
 		{"id": "red_bridle", "name": "Bridle of the Red Mare", "text": "Every disciple runs 6% faster.", "effects": {"speed": 1.06}},
 		{"id": "salt_charm", "name": "White Scar Salt Charm", "text": "Every disciple has 10% more health.", "effects": {"hp": 1.1}},
 		{"id": "crane_feather", "name": "Snow Crane Feather", "text": "Every disciple gathers spirit 15% faster.", "effects": {"spirit_gain": 1.15}},
-		{"id": "index_inkstone", "name": "Inkstone of the Silent Index", "text": "Every disciple strikes 8% harder.", "effects": {"power": 1.08}}
+		{"id": "index_inkstone", "name": "Inkstone of the Silent Index", "text": "Every disciple strikes 8% harder.", "effects": {"power": 1.08}},
+		{"id": "ninth_clapper", "name": "Clapper of the Ninth Bell", "text": "Every disciple's technique costs 6 less spirit.", "effects": {"art_cost": -6}}
 	]
 }

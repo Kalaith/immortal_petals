@@ -29,6 +29,8 @@ static func piece(weapon: String, glow: Color, trim: Color, lit: float) -> PartM
 			return _brush(glow, trim)
 		"staff":
 			return _staff(trim)
+		"hammer":
+			return _hammer(glow, trim, lit)
 		"greatsabre":
 			return _greatsabre(glow, trim, lit)
 		"sabre":
@@ -121,6 +123,19 @@ static func _brush(glow: Color, trim: Color) -> PartMesh:
 	parts.rod(at + Vector3(0, 0, 0.9), at + Vector3(0, 0, 1.08), 0.05, trim, 0.1)
 	parts.rod(at + Vector3(0, 0, 1.08), at + Vector3(0, 0, 1.2), 0.055, Color("e9dfc9"), 0.0, 0.085)
 	parts.rod(at + Vector3(0, 0, 1.2), at + Vector3(0, 0, 1.52), 0.085, Color("1f1a2a").lerp(glow, 0.06), 0.05, 0.004)
+	return parts
+
+
+## For striking a casting out of its mould: a head as big as a bucket.
+static func _hammer(glow: Color, trim: Color, lit: float) -> PartMesh:
+	var parts := PartMesh.new()
+	var at := Vector3(0, -0.05, 0)
+	parts.rod(at + Vector3(0, 0, -0.6), at + Vector3(0, 0, 1.0), 0.02, Color("4a3226"))
+	parts.rod(at + Vector3(0, 0, -0.16), at + Vector3(0, 0, 0.16), 0.025, GRIP)
+	parts.block(at + Vector3(0, 0, 1.08), Vector3(0.24, 0.5, 0.26), Color("4b4650"))
+	for side: float in [-1.0, 1.0]:
+		parts.block(at + Vector3(0, side * 0.24, 1.08), Vector3(0.28, 0.06, 0.3), trim, 0.1)
+		parts.block(at + Vector3(0, side * 0.285, 1.08), Vector3(0.22, 0.03, 0.24), Color("6a5a55").lerp(glow, 0.7), 0.5 + lit)
 	return parts
 
 

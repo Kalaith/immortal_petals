@@ -14,6 +14,8 @@ const REACH: int = 84
 const SHARE: int = 40
 ## Room kept from an edge when a corner is cut.
 const ROOM: float = 0.7
+## Room a body needs to walk past a corner.
+const BODY: float = 0.55
 ## Squares looked ahead for one that can be walked at straight.
 const AHEAD: int = 12
 
@@ -174,6 +176,14 @@ static func straight(sim: RefCounted, from: Vector2, to: Vector2) -> bool:
 	return sim.ground == null or sim.ground.clear(from, to, 0.0)
 
 
+## The same with room for a body past every corner on the way; no more is asked
+## at either end than there is, for those who stand against a wall.
+static func passable(sim: RefCounted, from: Vector2, to: Vector2) -> bool:
+	if sim.ground == null:
+		return true
+	return sim.ground.clear(from, to, clampf(minf(sim.ground.inside(from), sim.ground.inside(to)) - 0.02, 0.0, BODY))
+
+
 ## How far someone is from her on foot.
 static func walk_to_her(sim: RefCounted, from: Vector2) -> float:
 	return from.distance_to(sim.hero.pos) if straight(sim, from, sim.hero.pos) else maxf(sim.ways.to_her(from), from.distance_to(sim.hero.pos))
@@ -187,9 +197,9 @@ static func walk_to_camp(sim: RefCounted, index: int, from: Vector2) -> float:
 
 ## Where to head from `from` to come to `to`, which is near her.
 static func round_to_her(sim: RefCounted, from: Vector2, to: Vector2) -> Vector2:
-	return to if straight(sim, from, to) else sim.ways.next_to_her(from)
+	return to if passable(sim, from, to) else sim.ways.next_to_her(from)
 
 
 ## Where to head from `from` to come to `to`, in or near a camp.
 static func round_to_camp(sim: RefCounted, index: int, from: Vector2, to: Vector2) -> Vector2:
-	return to if straight(sim, from, to) else sim.ways.next_to_place(index, from)
+	return to if passable(sim, from, to) else sim.ways.next_to_place(index, from)

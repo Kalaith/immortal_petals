@@ -21,6 +21,8 @@ uniform float paved = 0.0;
 // A land whose ground is partly shut (lie.gd): 1 by cliffs, 2 by thickets, 3 by houses, 4 by a lake. The
 // maps hold metres inside the open, from the middle of a road and from water.
 uniform float shut = 0.0;
+// 1 where the water is molten metal, and the rock about it cracked and red.
+uniform float molten = 0.0;
 uniform vec2 lie_corner = vec2(0.0);
 uniform vec2 lie_size = vec2(1.0);
 uniform sampler2D open_map : filter_linear, repeat_disable;
@@ -47,7 +49,7 @@ float to_line(vec2 p, vec2 a, vec2 b) {
 vec3 flood(vec3 base, vec2 at, float bank, float clear, float time) {
 	float ripple = noise(vec2(at.x * 0.5 + time * 0.9, at.y * 1.7)) * 0.6 + noise(vec2(at.x * 1.3 + time * 1.4, at.y * 3.1)) * 0.4;
 	vec3 flow = mix(water, water * 1.25 + 0.08, smoothstep(0.55, 0.72, ripple));
-	flow = mix(vec3(0.95, 0.98, 1.0), flow, smoothstep(0.0, 0.4, -bank + (ripple - 0.5) * 0.5));
+	flow = mix(mix(vec3(0.95, 0.98, 1.0), vec3(1.0, 0.86, 0.42), molten), flow, smoothstep(0.0, 0.4, -bank + (ripple - 0.5) * 0.5));
 	base = mix(base, earth * 0.85, smoothstep(1.1, 0.5, bank));
 	return mix(base, mix(flow, base, clear), step(bank, 0.0));
 }
@@ -154,5 +156,13 @@ void fragment() {
 		base = flood(base, at, wet, 0.55 * smoothstep(-0.2, 0.5, open), TIME);
 	}
 	base = mix(base, grass_b * vec3(0.72, 0.8, 0.76) * (0.9 + 0.2 * broad), smoothstep(1.0, 12.0, world.y));
+	if (molten > 0.5 && shut > 0.5) {
+		float away = texture(water_map, lie).r + wander * 0.25;
+		float ground_open = texture(open_map, lie).r;
+		float crack = abs(noise(at * 0.55) - 0.5) + abs(noise(at * 1.3 + 9.0) - 0.5) * 0.45;
+		float seam = smoothstep(0.07, 0.015, crack) * smoothstep(0.6, -1.2, ground_open) * (0.65 + 0.35 * sin(TIME * 1.3 + at.x * 0.3));
+		float flowing = step(away, 0.0) * smoothstep(0.3, -0.3, ground_open);
+		EMISSION = base * flowing * 0.75 + vec3(1.0, 0.3, 0.07) * (seam * 0.9 + 0.22 * smoothstep(5.0, 0.0, away) * (1.0 - flowing));
+	}
 	ALBEDO = in_lamplight(base, lamplit(at));
 }

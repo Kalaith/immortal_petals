@@ -116,6 +116,9 @@ It stands outside the wall, on the road below the gate, and is open from the sta
 - `shut: "lake"` is ground with water all round it. Arrows fly over it, nobody walks in it, and a thrown soldier who reaches the edge is gone at a light shove (`shove` in `props`, where walls and rivers need `hard`). She, her sisters and officers are always held at the edge. Nothing solid stands in a corner of a causeway, where someone could be wedged between it and the water.
 - Ink (`ink` on a hit, `patches.gd`) holds her feet and lets her gather no spirit while she stands in it. It never hurts. Any element of ours washes it off and is paid 10 spirit.
 - Drowned Library opens Chapter Three at level 3.75, after Snow Crane. Binder Tao's thread pulls her in, Reader Ziyu's pages come as a slow wall, Archivist Yao leaves ink. The bot won 27 of 28 over four leaders, in 125 to 205 s.
+- Vents (`vents.gd`, `vents` in a land) breathe on a beat of 5.6 s: quiet, a mark that fills for 1.3 s, then fire that kills soldiers, costs her 13% and an officer 5%. Kills in the fire are hers. Each is fed by one stronghold and goes cold when that falls, hold their breath in a duel, and answer a hammer blow with `vents` at once.
+- Ember Quarry is level 3.75, open beside Drowned Library after Snow Crane. Its rivers are molten: water by every rule, with `glow` in its theme. Soldiers there wear grey, so that fire is the only orange thing that matters. The bot won 28 of 28 over four leaders, in 150 to 177 s, ending between an eighth and all of its health.
+- Walking straight to a place needs room for a body past every corner (`Ways.passable`). Seeing and shooting do not (`Ways.straight`). Before this, anyone could be pinned for good against a corner they could see past.
 - A blow fells only the nearest few (`blow_bodies`), or one technique would clear the ring.
 - Arrows stray, so archers often miss.
 - The controls stay on screen in the first two battles until each has been used.

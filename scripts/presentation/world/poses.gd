@@ -53,12 +53,12 @@ const TALK: Dictionary = {"arm_r": Vector3(-25, 20, -6), "fore_r": Vector3(-95, 
 
 
 static func idle(weapon: String) -> Dictionary:
-	weapon = "glaive" if weapon in ["staff", "brush"] else weapon
+	weapon = "glaive" if weapon in ["staff", "brush"] else "greatsabre" if weapon == "hammer" else weapon
 	return IDLE.get(weapon, IDLE.none)
 
 
 static func run(weapon: String) -> Dictionary:
-	weapon = "glaive" if weapon in ["staff", "brush"] else weapon
+	weapon = "glaive" if weapon in ["staff", "brush"] else "greatsabre" if weapon == "hammer" else weapon
 	return RUN.get(weapon, RUN.jian)
 
 

@@ -16,6 +16,7 @@ const CLIFF := Color("b3a28c")
 const THICKET := Color("9dab7c")
 const HOUSES := Color("9a94a0")
 const WATER := Color("86b0bd")
+const MOLTEN := Color("d9683a")
 const ROAD := Color("a9825a")
 ## Pixels to a metre of the finished picture.
 const FINE: int = 3
@@ -54,7 +55,7 @@ static func _paint(land: Dictionary) -> Texture2D:
 					image.set_pixel(x, y, INK if deep > -0.5 else bar.lerp(INK, 0.35 * clampf(1.0 + (deep + 0.5) / 3.0, 0.0, 1.0)))
 	for water: Dictionary in _waters(land):
 		for index in water.points.size() - 1:
-			_wet(image, half, ground, Balance.vec(water.points[index]), Balance.vec(water.points[index + 1]), float(water.width) * 0.5)
+			_wet(image, half, ground, Balance.vec(water.points[index]), Balance.vec(water.points[index + 1]), float(water.width) * 0.5, MOLTEN if land.theme == "ember" else WATER)
 	image.resize(wide * FINE, tall * FINE, Image.INTERPOLATE_CUBIC)
 	for road: Dictionary in land.get("roads", []):
 		for index in road.points.size() - 1:
@@ -77,7 +78,7 @@ static func _waters(land: Dictionary) -> Array:
 	return [{"width": float(land.river[1]) * 2.0, "points": points}]
 
 
-static func _wet(image: Image, half: Vector2, ground: Ground, a: Vector2, b: Vector2, wide: float) -> void:
+static func _wet(image: Image, half: Vector2, ground: Ground, a: Vector2, b: Vector2, wide: float, wet: Color) -> void:
 	var from := Vector2i((a.min(b) + half - Vector2.ONE * (wide + 1.0)).floor()).max(Vector2i.ZERO)
 	var to := Vector2i((a.max(b) + half + Vector2.ONE * (wide + 1.0)).ceil()).min(image.get_size() - Vector2i.ONE)
 	for y in range(from.y, to.y + 1):
@@ -86,7 +87,7 @@ static func _wet(image: Image, half: Vector2, ground: Ground, a: Vector2, b: Vec
 			if Ground.to_line(at, a, b) <= wide:
 				# A ford, or a painted river, is pale: she can cross there.
 				var crossed: bool = ground == null or ground.inside(at) > 0.0
-				image.set_pixel(x, y, WATER.lerp(PAPER, 0.5) if crossed else WATER)
+				image.set_pixel(x, y, wet.lerp(PAPER, 0.5) if crossed else wet)
 
 
 ## What the map tells of: {kind, name, pos, held, shut, dir, width}. Before a

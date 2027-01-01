@@ -14,7 +14,7 @@ const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
 const ELEMENTS: Array = ["none", "frost", "fire", "wind", "thunder"]
 const POSES: Array = ["slash_r", "slash_l", "thrust", "spin", "rise", "overhead", "cast", "fans"]
-const WEAPONS: Array = ["jian", "glaive", "fans", "greatsabre", "staff", "brush", "sabre", "bell", "abacus"]
+const WEAPONS: Array = ["jian", "glaive", "fans", "greatsabre", "hammer", "staff", "brush", "sabre", "bell", "abacus"]
 const JOINS: Array = ["founder", "yield", "heal"]
 const BUILDINGS: Array[String] = ["meditation", "alchemy", "forge", "lodge"]
 
@@ -320,6 +320,7 @@ static func _check_move(at: RefCounted, move: Dictionary) -> void:
 		at.number_between(hit, "at", 0.0, float(move.t))
 		at.number_between(hit, "dmg", 0.0, 100.0)
 		at.optional(hit, "ink", "boolean")
+		at.optional(hit, "vents", "boolean")
 		if hit.has("bodies"):
 			at.integer_between(hit, "bodies", 1, 64)
 		at.number(hit, "push")
@@ -399,7 +400,7 @@ static func _check_roadside(at: RefCounted, entry: Dictionary) -> void:
 		_check_ranks(at, band)
 	for sight: Dictionary in entry.get("sights", []):
 		at.at("sights").vec2(sight, "pos")
-		at.at("sights").one_of(sight, "kind", ["cart", "shrine", "stall", "shelf"])
+		at.at("sights").one_of(sight, "kind", ["cart", "shrine", "stall", "shelf", "casting"])
 	for find: Dictionary in entry.get("finds", []):
 		at.at("finds").vec2(find, "pos")
 		at.at("finds").one_of(find, "kind", Finds.KINDS)
@@ -460,6 +461,10 @@ static func _check_territories(errors: Array[String]) -> void:
 			for key in ["length", "width"]:
 				at.at("bridges").number_between(bridge, key, 4.0, 40.0)
 		at.optional(entry, "dark", "boolean")
+		for vent: Dictionary in entry.get("vents", []):
+			at.at("vents").vec2(vent, "pos")
+			if vent.get("of") != "commander" and not entry.strongholds.any(func(hold: Dictionary) -> bool: return hold.id == vent.get("of")):
+				at.fail("a vent is fed by unknown " + str(vent.get("of")))
 		if entry.has("shut"):
 			at.one_of(entry, "shut", ["cliff", "thicket", "street", "lake"])
 		at.one_of({"job": Jobs.of(entry)}, "job", Jobs.ALL)

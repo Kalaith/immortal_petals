@@ -8,6 +8,7 @@ const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Waves = preload("res://scripts/rules/battle/waves.gd")
+const Vents = preload("res://scripts/rules/battle/vents.gd")
 const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
@@ -61,6 +62,21 @@ func act(sim: RefCounted) -> void:
 				sim.steer(hero.pos.direction_to(wave.middle))
 				sim.press("dodge")
 				return
+	# Out of a vent's mark, or through the burst when it is too late for that.
+	var vent: Dictionary = Vents.under(sim, hero.pos)
+	if not vent.is_empty() and hero.state in ["free", "attack"] and sim.duel.is_empty():
+		var late: bool = Vents.marked(sim, vent) > 0.88
+		if late and not vent.has("read"):
+			vent["read"] = rng.randf() < care
+			if vent.read:
+				sim.steer(vent.pos.direction_to(hero.pos))
+				sim.press("dodge")
+				return
+		elif not late:
+			vent.erase("read")
+			if hero.state == "free":
+				sim.steer(vent.pos.direction_to(hero.pos) if hero.pos != vent.pos else Vector2.DOWN)
+				return
 	# Off bad ground, most of the time she notices it.
 	var ground: Dictionary = Patches.under(sim, hero.pos)
 	if not ground.is_empty() and hero.state == "free" and rng.randf() < care:
@@ -111,7 +127,7 @@ func act(sim: RefCounted) -> void:
 	if mark == null:
 		for find: Dictionary in sim.finds:
 			# What it sees beside the road it goes and looks at.
-			if find.seen and not find.taken and find.pos.distance_to(hero.pos) < 30.0 and Ways.straight(sim, hero.pos, find.pos):
+			if find.seen and not find.taken and find.pos.distance_to(hero.pos) < 30.0 and (sim.ground == null or sim.ground.clear(hero.pos, find.pos, 0.8)):
 				sim.steer(hero.pos.direction_to(find.pos))
 				return
 		sim.steer(_around(sim, hero.pos.direction_to(goal)))

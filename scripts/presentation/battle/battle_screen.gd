@@ -259,6 +259,11 @@ func _react(event: Dictionary) -> void:
 			sound.cue("fire", 0.8 if event.what == "jar" else 1.2, 3.0)
 			if event.what == "jar":
 				sound.cue("drum", 0.6, 9.0)
+		"vent":
+			var off: float = event.pos.distance_to(sim.hero.pos)
+			if off < 30.0:
+				sound.cue("fire", 0.7, -off * 0.5)
+				_teach("vent")
 		"washed":
 			sound.cue(event.element, 1.2, -2.0)
 		"thrown_down":

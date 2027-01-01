@@ -25,6 +25,8 @@ const THEMES: Dictionary = {
 		"grass_a": "e3e9f0", "grass_b": "d2dbe6", "earth": "b4b9c0", "trees": ["snow_pine", "snow_pine", "snow_pine"], "peaks": "9aaac2", "petals": "ffffff", "grass": 0, "edges": {"rock": "snow_rock", "bush": "snow_rock", "grass": "scrub", "flower": "scrub"}},
 	"lake": {"light": 0.86, "high": "6f9fae", "low": "ece6cf", "mist": "cfdcd6", "sun": "fff0cc", "shade": "b3c6d0", "sun_turn": Vector3(-36, 44, 0), "stone": "aeb0a2", "water": "3d7480", "fog": 0.0065,
 		"grass_a": "8ba273", "grass_b": "76925f", "earth": "bdb396", "trees": ["willow", "pine", "willow"], "peaks": "6c8d92", "petals": "f6eed6", "grass": 2200},
+	"ember": {"light": 0.72, "high": "2c2430", "low": "b5533a", "mist": "5e4145", "sun": "ffdcc0", "shade": "b3a0ae", "sun_turn": Vector3(-42, -36, 0), "stone": "6f6468", "water": "ff6a1e", "glow": 1.0, "fog": 0.009,
+		"grass_a": "4c484e", "grass_b": "403b43", "earth": "6f6462", "trees": ["charred"], "peaks": "3f343c", "petals": "ff9a4a", "grass": 200, "edges": {"rock": "slag", "bush": "slag", "grass": "scrub", "flower": "scrub"}},
 	"gorge": {"light": 0.95, "high": "4f8fc0", "low": "f6e2c2", "mist": "e9cfa9", "sun": "fff0cc", "shade": "c3b6cc", "sun_turn": Vector3(-40, -46, 0), "stone": "b5845f",
 		"grass_a": "b79d66", "grass_b": "a68752", "earth": "d9a877", "trees": ["pine", "scrub", "pine"], "peaks": "b5704a", "petals": "ecd09a", "grass": 800, "edges": {"rock": "sandstone", "bush": "scrub", "flower": "scrub"}},
 	"summit": {"light": 0.8, "high": "2b2f52", "low": "8d86b4", "mist": "a9a4c9", "sun": "e6dcff", "shade": "8f96c8", "sun_turn": Vector3(-50, 30, 0),
@@ -105,6 +107,7 @@ static func ground_paint(theme: String, camps: Array[Vector3], paths: Array[Vect
 	for key in ["stone", "water"]:
 		if THEMES[theme].has(key):
 			paint.set_shader_parameter(key, colour(theme, key))
+	paint.set_shader_parameter("molten", float(THEMES[theme].get("glow", 0.0)))
 	var rows := PackedVector4Array(paths)
 	rows.resize(MOST)
 	var rounds := PackedVector3Array(camps)

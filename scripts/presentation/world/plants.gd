@@ -39,6 +39,10 @@ static func mesh(kind: String) -> ArrayMesh:
 			"bush":
 				for clump in 3:
 					_leaves(parts, rng, Vector3(sin(clump * 2.1) * 0.5, 0.45 + 0.18 * (clump % 2), cos(clump * 2.1) * 0.5), 0.95, [Color("6f8f52"), Color("7f9c58"), Color("5d7f4e")][clump], 1.5)
+			"charred":
+				_charred(parts, rng)
+			"slag":
+				_rock(parts, rng, [Color("2f2a2e"), Color("463d40"), Color("5b4a48")])
 			"lotus":
 				_lotus(parts, rng)
 			"crust":
@@ -252,6 +256,18 @@ static func _lotus(parts: PartMesh, rng: RandomNumberGenerator) -> void:
 		var turn: float = petal * TAU / 6.0
 		parts.ball(Vector3(sin(turn) * 0.13, 0.24, cos(turn) * 0.13), Vector3(0.06, 0.15, 0.06), Color("f2c6d2").lerp(Color("fff2f2"), rng.randf()), 0.05, Vector3(cos(turn) * 0.6, 0, -sin(turn) * 0.6))
 	parts.rod(Vector3(0, -0.1, 0), Vector3(0, 0.16, 0), 0.02, Color("6f9350"))
+
+
+## What the heat left of a pine.
+static func _charred(parts: PartMesh, rng: RandomNumberGenerator) -> void:
+	var bends: Array[Vector3] = [Vector3.ZERO, Vector3(0.25, 1.7, 0), Vector3(-0.1, 3.2, 0.2), Vector3(0.2, 4.5, 0)]
+	parts.tube(bends, [0.24, 0.17, 0.11, 0.02], Color("241f22"))
+	for branch in 7:
+		var high: float = 1.5 + branch * 0.38
+		var turn: float = branch * 2.4
+		var out := Vector3(sin(turn), 0.25 + rng.randf() * 0.4, cos(turn)) * (1.3 - branch * 0.12)
+		var from := Vector3(0.05, high, 0.05)
+		parts.tube([from, from + out * 0.55, from + out + Vector3.UP * 0.2], [0.07, 0.04, 0.008], Color("2c2528"))
 
 
 ## Dry stalks that grow where the salt lets them.

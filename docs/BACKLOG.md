@@ -137,9 +137,8 @@ The master stays nameless and undescribed. Others may say what they remember of 
 | L3 | Crimson Gate Pass | One | L2 | 1.75 | Strongholds | As now | The gate had two sides |
 | L4 | Lantern Market | Two | L3 | 2.0 | Strongholds | Night; each camp taken lights the streets | Who paid Duan |
 | L5 | Nine Bend Gorge | Two | L4 | 2.15 | Pursuit | Cliffs and switchbacks | Where the ledger went |
-| L9 | Ember Quarry | Three | - | 2.6 | Strongholds | Vents that burn both sides | Where the bells are cast |
-| L10 | Lotus Marsh | Three | L9 | 2.8 | Break the bells | The fallen rise while a bell rings | What a tenth costs |
-| L11 | Foot of the Mountain | Three | L9 and L10 | 3.0 | Hold the road | They come to her | The sect is worth defending |
+| L10 | Lotus Marsh | Three | Drowned Library | 2.8 | Break the bells | The fallen rise while a bell rings | What a tenth costs |
+| L11 | Foot of the Mountain | Three | Ember Quarry and L10 | 3.0 | Hold the road | They come to her | The sect is worth defending |
 | L12 | Moonlit Tombs | Four | L11 | 3.15 | Two fronts | The field is split in two | Every sect that paid |
 | L13 | Cloud Stair | Four | L12 | 3.3 | Strongholds | Gusts, narrow bridges | The collectors were people too |
 | L14 | Mirror Lake | Four | L12 | 3.3 | Duels | She fights herself and her sisters | What each of them fears |
@@ -165,14 +164,6 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 ## Chapter Two: the ten-year road
 
 ## Chapter Three: the weighing of the world
-
-### L9. Ember Quarry
-
-- **Player sees:** black rock, red light from below, and a half-cast bell as big as a house. Vents breathe out in a rhythm that can be learned, and do not care who stands on them.
-- **Rival:** the Foundry of the Ninth Bell. Forewoman Shi swings a casting hammer.
-- **Change:** vents as props (`props.gd`) on a clock: a mark, then fire, then quiet. Luring a crowd over one is the best blow in the land. Each camp taken stops its vents, and with them the chance to use them, so the order matters.
-- **Depends on:** nothing.
-- **Story:** Hong was hired here once and left without her pay. She knows the way in. Every bell is stamped with the land it will weigh, and the next has a plum blossom on it.
 
 ### L10. Lotus Marsh
 
