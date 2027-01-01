@@ -54,5 +54,5 @@ Losing costs nothing but the spoils. A land already held can be fought again for
 ## Open questions
 
 - Does a full campaign by hand take the intended 20 to 30 minutes? The bot needs about 100 seconds a battle; nobody has timed a person.
-- Sound is synthesised and has not been judged by ear.
+- Blades, ice, shouts and the forest are recordings, the rest is synthesised. The mix was set by measurement and has not been judged by ear.
 - Is there room for a second recruit condition that is not healing?

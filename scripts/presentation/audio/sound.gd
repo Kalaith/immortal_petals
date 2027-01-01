@@ -1,17 +1,41 @@
 extends Node
-## Every sound in the game, made in code at start: blows, techniques, bells,
-## and a guqin that plays itself. The music is a wandering pentatonic tune
+## Every sound in the game. Blades, ice, shouts and the forest are recordings
+## (assets/audio, sources in its CREDITS.txt); the rest is made in code at
+## start: impacts, bells, and a guqin that plays itself. The music is a wandering pentatonic tune
 ## plucked note by note; in battle it quickens over a drum.
 const Synth = preload("res://addons/hatchery/audio/synth.gd")
+const VoicePool = preload("res://addons/hatchery/audio/voice_pool.gd")
 const CueBank = preload("res://addons/hatchery/audio/cue_bank.gd")
 const Ambience = preload("res://addons/hatchery/audio/ambience.gd")
 const Levels = preload("res://addons/hatchery/audio/levels.gd")
 
 ## Semitones above the root of a five-note scale, over two octaves.
 const SCALE: Array = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21]
+const FOREST := preload("res://assets/audio/forest.ogg")
+const SLASHES: Array = [
+	preload("res://assets/audio/slash_1.ogg"), preload("res://assets/audio/slash_2.ogg"),
+	preload("res://assets/audio/slash_3.ogg"), preload("res://assets/audio/slash_4.ogg"),
+]
+const HEAVY_SLASHES: Array = [preload("res://assets/audio/slash_heavy_1.ogg"), preload("res://assets/audio/slash_heavy_2.ogg")]
+const ICE := preload("res://assets/audio/ice.ogg")
+const ICE_STORM := preload("res://assets/audio/ice_storm.ogg")
+const LIAN_SHOUTS: Array = [preload("res://assets/audio/lian_hah_1.ogg"), preload("res://assets/audio/lian_hah_2.ogg"), preload("res://assets/audio/lian_hah_3.ogg")]
+const HONG_SHOUTS: Array = [preload("res://assets/audio/hong_hah_1.ogg"), preload("res://assets/audio/hong_hah_2.ogg"), preload("res://assets/audio/hong_hah_3.ogg")]
+## Disciple -> her shouts and the pitch they are played at.
+const VOICES: Dictionary = {
+	"lian": {"clips": LIAN_SHOUTS, "pitch": 1.0},
+	"hong": {"clips": HONG_SHOUTS, "pitch": 1.0},
+	"su": {"clips": LIAN_SHOUTS, "pitch": 0.9},
+}
+## How often an attack of each kind comes with a shout.
+const SHOUT_CHANCE: Dictionary = {"light": 0.25, "heavy": 0.55, "art": 1.0, "secret": 1.0}
+## Seconds of quiet after a shout; only a technique breaks it.
+const SHOUT_GAP: float = 1.6
 
 var cues := CueBank.new()
 var strings := CueBank.new()
+## Her voice has players of its own, so a burst of blows never cuts it off.
+var voice := VoicePool.new()
 var ambience := Ambience.new()
 ## "", "calm", "battle" or "duel".
 var mood: String = ""
@@ -20,6 +44,9 @@ var _rng := RandomNumberGenerator.new()
 var _beat: float = 0.0
 var _step: int = 0
 var _note: int = 4
+var _shout_wait: float = 0.0
+## The last clip used of each set, so none is heard twice running.
+var _last: Dictionary = {}
 
 
 func _init() -> void:
@@ -31,9 +58,12 @@ func _ready() -> void:
 	for bus in ["Effects", "Music"]:
 		Levels.ensure_bus(bus)
 	cues.bus = &"Effects"
+	cues.voices = 14
+	voice.bus = &"Effects"
+	voice.voices = 2
 	strings.bus = &"Music"
 	ambience.bus = &"Music"
-	for node: Node in [cues, strings, ambience]:
+	for node: Node in [cues, strings, voice, ambience]:
 		add_child(node)
 	_rng.seed = 11
 	_make_cues()
@@ -41,14 +71,18 @@ func _ready() -> void:
 
 
 func _make_cues() -> void:
-	cues.add("swing", Synth.tone(_rng, [[180.0, 0.2]], 0.16, 0.85, 22.0), -17.0, 0.05)
-	cues.add("heavy", Synth.tone(_rng, [[110.0, 0.5]], 0.3, 0.75, 12.0), -11.0, 0.08)
+	cues.add("fan", Synth.tone(_rng, [[180.0, 0.2]], 0.16, 0.85, 22.0), -17.0, 0.05)
+	for index in SLASHES.size():
+		cues.add("slash_%d" % index, SLASHES[index], -11.0, 0.05)
+	for index in HEAVY_SLASHES.size():
+		cues.add("slash_heavy_%d" % index, HEAVY_SLASHES[index], -9.0, 0.08)
 	cues.add("hit", Synth.tone(_rng, [[150.0, 0.7], [95.0, 0.5]], 0.14, 0.45, 26.0), -11.0, 0.045)
 	cues.add("clash", Synth.tone(_rng, [[1240.0, 0.3], [1870.0, 0.25], [2630.0, 0.16], [210.0, 0.3]], 0.45, 0.12, 12.0), -14.0, 0.07)
 	cues.add("hurt", Synth.tone(_rng, [[88.0, 0.9], [130.0, 0.4]], 0.24, 0.3, 14.0), -6.0, 0.15)
 	cues.add("dodge", Synth.tone(_rng, [[420.0, 0.1]], 0.22, 0.9, 14.0), -18.0)
 	cues.add("perfect", Synth.tone(_rng, [[1318.0, 0.4], [1976.0, 0.3]], 0.8, 0.0, 5.0), -12.0, 0.2)
-	cues.add("frost", Synth.tone(_rng, [[2093.0, 0.25], [2793.0, 0.2], [3520.0, 0.15]], 0.8, 0.12, 6.0), -13.0, 0.1)
+	cues.add("frost", ICE, -9.0, 0.1)
+	cues.add("frost_cast", ICE_STORM, -7.0, 0.2)
 	cues.add("fire", Synth.tone(_rng, [[70.0, 0.6]], 0.75, 0.8, 5.5), -8.0, 0.1)
 	cues.add("wind", Synth.tone(_rng, [[520.0, 0.15], [780.0, 0.1]], 0.65, 0.88, 6.0), -12.0, 0.1)
 	cues.add("cast", Synth.tone(_rng, [[392.0, 0.4], [587.0, 0.3], [784.0, 0.25]], 1.4, 0.03, 2.6), -9.0, 0.2)
@@ -72,6 +106,36 @@ func cue(key: String, pitch: float = 1.0, db: float = 0.0) -> void:
 	cues.cue(key, pitch, db)
 
 
+## A weapon through the air: fans only whisper, blades ring.
+func swing(weapon: String, heavy: bool) -> void:
+	if weapon == "fans":
+		cue("fan", randf_range(0.8, 0.9) if heavy else randf_range(0.95, 1.15), 3.0)
+		return
+	var index: int = _fresh("heavy" if heavy else "light", HEAVY_SLASHES.size() if heavy else SLASHES.size())
+	cue(("slash_heavy_%d" if heavy else "slash_%d") % index, randf_range(0.93, 1.07))
+
+
+## Lets a disciple shout with an attack ("light", "heavy", "art", "secret"):
+## now and then for a blow, always for a technique. True when she did.
+func shout(who: String, what: String) -> bool:
+	var chance: float = float(SHOUT_CHANCE.get(what, 0.0))
+	if not VOICES.has(who) or (chance < 1.0 and (_shout_wait > 0.0 or randf() >= chance)):
+		return false
+	_shout_wait = SHOUT_GAP
+	var mine: Dictionary = VOICES[who]
+	voice.play(mine.clips[_fresh(who, mine.clips.size())], -5.0 if chance < 1.0 else -3.0, float(mine.pitch) * randf_range(0.96, 1.04))
+	return true
+
+
+## A random index below `count`, never the one `set_name` gave last time.
+func _fresh(set_name: String, count: int) -> int:
+	var index: int = randi() % count
+	if index == int(_last.get(set_name, -1)):
+		index = (index + 1 + randi() % (count - 1)) % count
+	_last[set_name] = index
+	return index
+
+
 func set_mood(next: String) -> void:
 	if mood == next:
 		return
@@ -83,10 +147,15 @@ func set_mood(next: String) -> void:
 	else:
 		var wind: RandomNumberGenerator = RandomNumberGenerator.new()
 		wind.seed = 5
-		ambience.play_bed("wind", [{"stream": Synth.wind_loop(wind, 6.0), "db": -19.0}])
+		# Birds and leaves in the open; a battle drowns most of them out.
+		ambience.play_bed("calm" if next == "calm" else "battle", [
+			{"stream": FOREST, "db": -5.0 if next == "calm" else -11.0},
+			{"stream": Synth.wind_loop(wind, 6.0), "db": -19.0 if next == "calm" else -15.0},
+		])
 
 
 func _process(delta: float) -> void:
+	_shout_wait = maxf(_shout_wait - delta, 0.0)
 	if mood.is_empty() or (mood != "calm" and get_tree().paused):
 		return
 	_beat -= delta

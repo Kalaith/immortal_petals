@@ -157,7 +157,8 @@ func _react(event: Dictionary) -> void:
 				hud.learned(event.what)
 				if event.what == "heavy" and event.move != sim.hero.info.heavies[0]:
 					hud.learned("launch")
-				sound.cue("heavy" if event.what == "heavy" else "swing", randf_range(0.9, 1.15))
+				sound.swing(event.who.info.weapon, event.what != "light")
+				sound.shout(event.who.info.id, event.what)
 		"release":
 			if event.who.team == Fighter.OURS and event.hit.get("element", false) and (event.who.is_hero or randf() < 0.3):
 				sound.cue(event.who.element, randf_range(0.9, 1.1), 0.0 if event.who.is_hero else -8.0)
@@ -185,6 +186,8 @@ func _react(event: Dictionary) -> void:
 			sound.cue("refuse")
 		"cast":
 			sound.cue("cast")
+			if event.who.element == "frost":
+				sound.cue("frost_cast")
 			_stilled = 0.1
 		"arrow":
 			sound.cue("arrow")

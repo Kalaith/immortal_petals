@@ -16,6 +16,8 @@ const CREDITS: Array[String] = [
 	"Immortal Petals", "A WebHatchery game.", "Made with the Godot Engine.",
 	"Fonts: Kaushan Script, Ma Shan Zheng,",
 	"Courgette and Philosopher, SIL Open Font License 1.1.",
+	"Recordings: Cici Fyre, StarNinjas, TinyWorlds",
+	"and bart, from OpenGameArt (CC0).",
 ]
 
 var main: Node
