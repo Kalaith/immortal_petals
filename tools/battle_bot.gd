@@ -49,15 +49,9 @@ func act(sim: RefCounted) -> void:
 			best = one.pos.distance_to(hero.pos)
 			mark = one.pos
 	if mark == null:
-		# Slides along a rock instead of running into it.
-		var way: Vector2 = hero.pos.direction_to(goal)
-		for rock: Vector3 in sim.obstacles:
-			var at := Vector2(rock.x, rock.y)
-			if hero.pos.distance_to(at) < rock.z + 1.6 and way.dot(hero.pos.direction_to(at)) > 0.3:
-				way = hero.pos.direction_to(at).orthogonal()
-		sim.steer(way)
+		sim.steer(_around(sim, hero.pos.direction_to(goal)))
 		return
-	sim.steer(hero.pos.direction_to(mark) * (1.0 if best > 2.2 else 0.3))
+	sim.steer(_around(sim, hero.pos.direction_to(mark)) * (1.0 if best > 2.2 else 0.3))
 	if best > (7.0 if hero.info.weapon == "fans" else 3.0) or sim.ticks % 9 != 0:
 		return
 	if sim.can_cast("secret") and rng.randf() < 0.3:
@@ -66,6 +60,17 @@ func act(sim: RefCounted) -> void:
 		sim.press("art")
 	else:
 		sim.press("heavy" if hero.combo >= 3 and rng.randf() < 0.6 else "light")
+
+
+## `way`, turned to slide along a rock or building instead of running into it.
+func _around(sim: RefCounted, way: Vector2) -> Vector2:
+	var hero: Fighter = sim.hero
+	for solid: Vector3 in sim.solids:
+		var apart := Vector2(solid.x, solid.y) - hero.pos
+		if apart.length() < solid.z + 1.6 and way.dot(apart.normalized()) > 0.3:
+			var side: Vector2 = apart.normalized().orthogonal()
+			return side if side.dot(way) >= 0.0 else -side
+	return way
 
 
 func _goal(sim: RefCounted) -> Vector2:
@@ -80,4 +85,17 @@ func _goal(sim: RefCounted) -> Vector2:
 			found = camp.pos
 			if camp.captain != null and camp.captain.standing():
 				found = camp.captain.pos
+			elif far < float(camp.radius):
+				found = _straggler(sim, found)
+	return found
+
+
+## The nearest enemy soldier, for a camp whose last defenders keep their distance.
+func _straggler(sim: RefCounted, otherwise: Vector2) -> Vector2:
+	var found: Vector2 = otherwise
+	var best: float = 30.0
+	for one: Trooper in sim.troops:
+		if one.team == Fighter.THEIRS and one.state != Trooper.DEAD and one.pos.distance_to(sim.hero.pos) < best:
+			best = one.pos.distance_to(sim.hero.pos)
+			found = one.pos
 	return found

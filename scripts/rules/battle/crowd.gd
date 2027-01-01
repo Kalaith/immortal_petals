@@ -99,7 +99,8 @@ static func _fall(one: Trooper, shove: Vector2, lift: float) -> void:
 static func tick(sim: RefCounted) -> void:
 	var step: float = sim.STEP
 	var grid: Dictionary = {}
-	var attackers: int = 0
+	# How many are striking at the hero now: [on foot, with bows].
+	var busy: Array[int] = [0, 0]
 	for one: Trooper in sim.troops:
 		if one.state == Trooper.DEAD:
 			continue
@@ -109,7 +110,7 @@ static func tick(sim: RefCounted) -> void:
 		else:
 			grid[cell] = [one]
 		if one.state == Trooper.WINDUP and one.target == sim.hero:
-			attackers += 1
+			busy[int(one.archer)] += 1
 	var gone: bool = false
 	for one: Trooper in sim.troops:
 		one.prev = one.pos
@@ -136,8 +137,8 @@ static func tick(sim: RefCounted) -> void:
 			continue
 		if (sim.ticks + one.slot) % THINK_TICKS == 0 or (one.target != null and not _alive(one.target)):
 			one.target = _choose(sim, one)
-		if _act(sim, one, step, attackers):
-			attackers += 1
+		if _act(sim, one, step, busy[int(one.archer)]):
+			busy[int(one.archer)] += 1
 		_jostle(sim, one, grid, step)
 	if gone:
 		sim.troops = sim.troops.filter(func(one: Trooper) -> bool: return one.state != Trooper.DEAD or one.time <= 1.3)
@@ -177,7 +178,7 @@ static func _choose(sim: RefCounted, one: Trooper) -> RefCounted:
 
 
 ## Walks, circles or strikes. True when it has just begun a blow at the hero.
-static func _act(sim: RefCounted, one: Trooper, step: float, attackers: int) -> bool:
+static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 	var kind: Dictionary = sim.rules.troop["archer" if one.archer else "foot"]
 	one.rest -= step
 	match one.state:
@@ -212,7 +213,7 @@ static func _act(sim: RefCounted, one: Trooper, step: float, attackers: int) -> 
 		one.dir = ahead if one.dir.dot(ahead) < -0.95 else one.dir.lerp(ahead, 0.16).normalized()
 	var wish := Vector2.ZERO
 	if one.target != null and far <= float(kind.reach):
-		var may: bool = one.target != sim.hero or one.archer or attackers < int(sim.rules.attackers)
+		var may: bool = one.target != sim.hero or busy < int(sim.rules.shooters if one.archer else sim.rules.attackers)
 		if one.rest <= 0.0 and may:
 			one.state = Trooper.WINDUP
 			one.time = 0.0

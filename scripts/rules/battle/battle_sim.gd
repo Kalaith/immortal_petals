@@ -32,6 +32,8 @@ var shots: Array[Dictionary] = []
 var camps: Array[Dictionary] = []
 ## Rocks and trunks: (x, y, radius).
 var obstacles: Array[Vector3] = []
+## Rocks and the camps' halls and tents together: all that cannot be walked through.
+var solids: Array[Vector3] = []
 var rng := RandomNumberGenerator.new()
 ## "", "won" or "lost".
 var outcome: String = ""
@@ -73,6 +75,9 @@ func _init(setup: Dictionary) -> void:
 	seat.merge({"id": "commander", "hold": 60, "captain": seat.officer})
 	_add_camp(seat, true)
 	_place_obstacles(start)
+	solids = obstacles.duplicate()
+	for camp in camps:
+		_add_buildings(camp)
 	Crowd.muster_allies(self, int(setup.allies), start)
 
 
@@ -156,6 +161,19 @@ func _place_obstacles(start: Vector2) -> void:
 			clear = clear and at.distance_to(Vector2(other.x, other.y)) > other.z + size + 5.0
 		if clear:
 			obstacles.append(Vector3(at.x, at.y, size))
+
+
+## Circles over a camp's buildings, where battle_view's `_build_camp` stands them.
+func _add_buildings(camp: Dictionary) -> void:
+	var wide: float = camp.radius
+	var back: Vector2 = camp.pos + Vector2(0, -wide - 3.5)
+	if camp.commander:
+		for step: float in [-4.2, 0.0, 4.2]:
+			solids.append(Vector3(back.x + step, back.y - 3.0, 3.3))
+	elif camp.optional:
+		solids.append(Vector3(back.x, back.y, 2.5))
+	for side: float in [-1.0, 1.0]:
+		solids.append(Vector3(camp.pos.x + side * (wide + 3.0), camp.pos.y - wide * 0.35, 2.0))
 
 
 # --- Steering -----------------------------------------------------------------
@@ -561,9 +579,9 @@ func _move_fighter(one: Fighter) -> void:
 	one.pos = keep_clear(one.pos, one.radius)
 
 
-## `at` moved out of rocks and back inside the battlefield.
+## `at` moved out of rocks and buildings and back inside the battlefield.
 func keep_clear(at: Vector2, body: float) -> Vector2:
-	for rock in obstacles:
+	for rock in solids:
 		var middle := Vector2(rock.x, rock.y)
 		var gap: float = rock.z + body
 		if absf(at.x - rock.x) < gap and at.distance_squared_to(middle) < gap * gap:
@@ -591,7 +609,7 @@ func _fly_shots() -> void:
 ## Strikes whoever the shot touches; true when that stops it.
 func _shot_lands(shot: Dictionary) -> bool:
 	var at: Vector2 = shot.pos
-	for rock in obstacles:
+	for rock in solids:
 		if at.distance_to(Vector2(rock.x, rock.y)) < rock.z:
 			return true
 	var wide: float = float(shot.width) * 0.5

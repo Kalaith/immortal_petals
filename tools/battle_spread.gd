@@ -1,0 +1,55 @@
+extends SceneTree
+## How often the bot, a middling player, wins one land over many seeds. Use it
+## after touching the numbers in balance.json, officers.json or the camps.
+## Stops after 45 s with what it has; run one per land side by side.
+## Run: godot --headless --path . --script res://tools/battle_spread.gd
+##      -- --land=crimson_gate --leader=su [--care=0.6] [--realm=1] [--open] (no buildings in the way)
+const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
+const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
+const Bot = preload("res://tools/battle_bot.gd")
+const Catalog = preload("res://scripts/core/catalog.gd")
+const Checks = preload("res://tools/checks/checks_battle.gd")
+
+
+func _init() -> void:
+	var land: String = LaunchArgs.value("land", "crimson_gate")
+	var leader: String = LaunchArgs.value("leader", "lian")
+	var wins: int = 0
+	var played: int = 0
+	var left: Array[int] = []
+	var seconds: Array[int] = []
+	## Share of her health each kind of enemy takes in a battle, on average.
+	var hurt: Dictionary = {"foot": 0.0, "arrows": 0.0, "officers": 0.0}
+	## Strongholds still to take when she fell.
+	var fell: Array[int] = []
+	while played < 14 and Time.get_ticks_msec() < 45000:
+		var run: RefCounted = Checks.sect_for(land, played + 1)
+		if leader not in run.roster:
+			run.join(leader)
+		if not LaunchArgs.value("realm").is_empty():
+			run.roster[leader].realm = LaunchArgs.int_value("realm")
+			run.roster[leader].dao = Catalog.disciple(leader).daos[0].id
+		var sim := BattleSim.new(run.battle_setup(land, leader))
+		if LaunchArgs.has("open"):
+			sim.solids = sim.obstacles.duplicate()
+		var bot := Bot.new(played + 1)
+		bot.care = float(LaunchArgs.value("care", "0.6"))
+		var foot: float = float(sim.rules.troop.foot.damage) * sqrt(sim.level)
+		var arrow: float = float(sim.rules.troop.archer.damage) * sqrt(sim.level)
+		while sim.outcome.is_empty() and sim.clock < 400.0:
+			bot.act(sim)
+			sim.tick()
+			for event: Dictionary in sim.take_events():
+				if event.kind == "hurt":
+					var from: String = "foot" if is_equal_approx(event.amount, foot) else ("arrows" if is_equal_approx(event.amount, arrow) else "officers")
+					hurt[from] += event.amount / sim.hero.max_hp / 14.0
+		if sim.outcome != "won":
+			fell.append(sim.camps_left())
+		played += 1
+		wins += 1 if sim.outcome == "won" else 0
+		left.append(roundi(100.0 * maxf(sim.hero.hp, 0.0) / sim.hero.max_hp))
+		seconds.append(roundi(sim.clock))
+		sim.release()
+	print("%s %s%s: won %d of %d, health left %s, seconds %s" % [land, leader, " open" if LaunchArgs.has("open") else "", wins, played, left, seconds])
+	print("  she loses: foot %.2f, arrows %.2f, officers %.2f of her health; fell with %s strongholds left" % [hurt.foot * 14.0 / played, hurt.arrows * 14.0 / played, hurt.officers * 14.0 / played, fell])
+	quit()
