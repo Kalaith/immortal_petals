@@ -12,6 +12,7 @@ const CultivationPanel = preload("res://scripts/presentation/sect/cultivation_pa
 const WorkshopPanel = preload("res://scripts/presentation/sect/workshop_panel.gd")
 const DicePanel = preload("res://scripts/presentation/sect/dice_panel.gd")
 const GroundsPanel = preload("res://scripts/presentation/sect/grounds_panel.gd")
+const YardPanel = preload("res://scripts/presentation/sect/yard_panel.gd")
 const GainsPanel = preload("res://scripts/presentation/sect/gains_panel.gd")
 const Text = preload("res://scripts/core/text.gd")
 const Style = preload("res://scripts/presentation/ui/style.gd")
@@ -274,6 +275,8 @@ func use_place(id: String) -> void:
 			var page := GroundsPanel.new(main)
 			page.finished.connect(_show_work)
 			open(page)
+		"yard":
+			open(YardPanel.new(main))
 		"meditation":
 			var page := CultivationPanel.new(main)
 			page.breaking.connect(_begin_rite)

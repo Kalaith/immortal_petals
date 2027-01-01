@@ -428,6 +428,22 @@ static func plan_stand() -> Node3D:
 	return Buildings.node(parts)
 
 
+## The wooden post in the yard that everyone learns to strike: arms at three
+## heights, a leg, and a red cloth about its worn middle.
+static func striking_post() -> Node3D:
+	var parts := PartMesh.new()
+	parts.rod(Vector3.ZERO, Vector3(0, 0.22, 0), 0.5, Halls.PALE_STONE, 0.0, 0.44)
+	parts.rod(Vector3(0, 0.2, 0), Vector3(0, 2.1, 0), 0.17, Halls.WOOD)
+	parts.ball(Vector3(0, 2.1, 0), Vector3(0.19, 0.1, 0.19), Halls.DARK)
+	for arm: Vector3 in [Vector3(-0.28, 1.62, 0.62), Vector3(0.28, 1.54, 0.62), Vector3(0.0, 1.14, 0.66)]:
+		parts.rod(Vector3(arm.x * 0.3, arm.y, 0), arm, 0.06, Halls.DARK, 0.0, 0.035)
+	parts.rod(Vector3(0, 0.72, 0), Vector3(0, 0.6, 0.5), 0.07, Halls.DARK)
+	parts.rod(Vector3(0, 0.6, 0.5), Vector3(0, 0.24, 0.56), 0.06, Halls.DARK)
+	for high: float in [1.28, 1.36, 1.44]:
+		parts.ring(Vector3(0, high, 0), 0.18, 0.04, Color("b8383f"))
+	return Buildings.node(parts)
+
+
 ## A raised bed of dressed stone round the old plum.
 static func planter(far: float) -> Node3D:
 	var parts := PartMesh.new()

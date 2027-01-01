@@ -57,7 +57,8 @@ static func muster_allies(sim: RefCounted, count: int, at: Vector2) -> void:
 	# Where the ground is shut they come closer together, to stay on the road.
 	var wide: float = 7.0 if sim.ground == null else 3.5
 	for i in mini(count, room):
-		_enlist(sim, Fighter.OURS, at + Vector2(sim.rng.randf_range(-wide, wide), sim.rng.randf_range(0, wide)), false)
+		var one: Trooper = _enlist(sim, Fighter.OURS, at + Vector2(sim.rng.randf_range(-wide, wide), sim.rng.randf_range(0, wide)), false)
+		one.hp *= float(sim.rules.company.health)
 
 
 static func _enlist(sim: RefCounted, team: int, at: Vector2, archer: bool) -> Trooper:
@@ -422,7 +423,10 @@ static func _land(sim: RefCounted, one: Trooper, kind: Dictionary) -> void:
 		elif one.target == sim.ward:
 			Escort.hurt(sim, float(kind.damage) * sqrt(sim.level))
 	else:
-		var amount: float = float(sim.rules.ally_damage) if one.team == Fighter.OURS else float(kind.damage) * 0.6
+		var amount: float = float(kind.damage) * 0.6
+		if one.team == Fighter.OURS:
+			# Those who came down from the halls to help were never drilled.
+			amount = float(sim.rules.ally_damage if one.helper else sim.rules.company.damage)
 		wound(sim, one.target, amount, one.dir, 0.0, one)
 
 

@@ -9,6 +9,7 @@ const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Returns = preload("res://scripts/rules/returns.gd")
 const Ascension = preload("res://scripts/rules/ascension.gd")
+const Training = preload("res://scripts/rules/training.gd")
 
 const MAX_COUNT: int = 100000000
 const STORES: Array[String] = ["stones", "herbs", "iron", "pills"]
@@ -22,6 +23,8 @@ var pills: int = 0
 ## Battles fought, won or lost.
 var battles: int = 0
 var buildings: Dictionary = {}
+## How often the soldiers have been taught in the yard (training.gd).
+var training: int = 0
 ## disciple id -> {realm, qi, dao, temper, kos}
 var roster: Dictionary = {}
 ## Rescued women who are not yet well enough to join.
@@ -176,7 +179,7 @@ func can_pay(cost: Dictionary) -> bool:
 	return true
 
 
-func _pay(cost: Dictionary) -> void:
+func pay(cost: Dictionary) -> void:
 	for key: String in cost:
 		set(key, int(get(key)) - int(cost[key]))
 
@@ -185,7 +188,7 @@ func build(id: String) -> bool:
 	var cost: Dictionary = building_cost(id)
 	if cost.is_empty() or not can_pay(cost):
 		return false
-	_pay(cost)
+	pay(cost)
 	buildings[id] = int(buildings[id]) + 1
 	return true
 
@@ -203,7 +206,7 @@ func work_block(id: String) -> String:
 func add_work(id: String) -> bool:
 	if not work_block(id).is_empty():
 		return false
-	_pay(Catalog.work(id).cost)
+	pay(Catalog.work(id).cost)
 	works.append(id)
 	return true
 
@@ -212,7 +215,7 @@ func brew_pill() -> bool:
 	var cost: Dictionary = {"herbs": Balance.integer("pill_herbs")}
 	if int(buildings.alchemy) < 1 or not can_pay(cost):
 		return false
-	_pay(cost)
+	pay(cost)
 	pills += 1
 	return true
 
@@ -229,7 +232,7 @@ func temper(id: String) -> bool:
 	var cost: Dictionary = temper_cost(id)
 	if int(buildings.forge) < 1 or cost.is_empty() or not can_pay(cost):
 		return false
-	_pay(cost)
+	pay(cost)
 	roster[id].temper = int(roster[id].temper) + 1
 	return true
 
@@ -304,7 +307,7 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 		"allies": Balance.integer("battle.allies") + int(buildings.lodge) * Balance.integer("battle.lodge_allies"),
 		"meet": met if to_meet else "", "meet_stats": stats(met) if to_meet else {},
 		"vows": vows, "returns": Returns.waiting(self, land),
-		"bowed": bowed.duplicate(), "helpers": attendants().size(),
+		"bowed": bowed.duplicate(), "helpers": attendants().size(), "training": training,
 		"seed": rng.randi(),
 	}
 
@@ -397,7 +400,7 @@ func first_time(key: String) -> bool:
 ## JSON-safe state. The save adds its own schema_version.
 func snapshot() -> Dictionary:
 	return {
-		"stones": stones, "herbs": herbs, "iron": iron, "pills": pills, "battles": battles,
+		"stones": stones, "herbs": herbs, "iron": iron, "pills": pills, "battles": battles, "training": training,
 		"buildings": buildings.duplicate(), "roster": roster.duplicate(true), "guests": guests.duplicate(),
 		"captured": captured.duplicate(), "treasures": treasures.duplicate(), "works": works.duplicate(), "seen": seen.duplicate(),
 		"vows_kept": vows_kept.duplicate(true), "returns": returns.duplicate(), "heaven": heaven.duplicate(), "bowed": bowed.duplicate(),
@@ -408,7 +411,7 @@ func snapshot() -> Dictionary:
 ## A run from a snapshot that `problems` accepted.
 static func from_snapshot(data: Dictionary) -> RefCounted:
 	var run: RefCounted = load("res://scripts/rules/run.gd").new()
-	for key in STORES + ["battles"]:
+	for key in STORES + ["battles", "training"]:
 		run.set(key, int(data[key]))
 	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns", "heaven", "bowed"]:
 		run.set(key, data[key].duplicate(true))
@@ -446,6 +449,7 @@ static func problems(data: Dictionary) -> Array[String]:
 	_known(rules, data, "works", Catalog.works().map(func(w: Dictionary) -> String: return w.id))
 	_known(rules, data, "bowed", Catalog.officers().map(func(one: Dictionary) -> String: return one.id))
 	rules.list(data, "seen")
+	Training.problems(rules, data)
 	Returns.problems(rules, data)
 	Ascension.problems(rules, data)
 	if not data.get("rng") is Dictionary or not Det.load_state(RandomNumberGenerator.new(), data.rng):

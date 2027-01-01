@@ -125,9 +125,9 @@ func note(words: String, colour: Variant = null, size_px: int = 24) -> Label:
 	return label
 
 
-## A disciple as she stands now, in a small world of her own.
+## Someone of the sect as they stand now, in a small world of her own.
 func portrait(id: String, across: Vector2, near: bool = false) -> Control:
-	var info: Dictionary = Catalog.disciple(id)
+	var info: Dictionary = Catalog.person(id)
 	var stage := ModelStage.new(across, 26.0)
 	stage.ambient(Color("c3c9e6"), 0.5)
 	stage.lamp(Vector3(-35, 30, 0), Color("fff0d8"), 0.58)

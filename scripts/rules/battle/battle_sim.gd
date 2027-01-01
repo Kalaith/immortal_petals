@@ -40,6 +40,7 @@ const Bloom = preload("res://scripts/rules/battle/bloom.gd")
 const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
+const Training = preload("res://scripts/rules/training.gd")
 
 const STEP: float = 1.0 / 60.0
 ## The attacks that gather spirit: techniques do not pay for themselves.
@@ -147,7 +148,7 @@ var front: Dictionary = {}
 var sides: Array[Dictionary] = []
 var bowed: Array = []
 var beaten_fairly: Array = []
-## battle.* from balance.json, read once.
+## battle.* from balance.json, read once, and our soldiers as trained (`company`).
 var rules: Dictionary = {}
 var locked: Fighter = null
 
@@ -158,7 +159,7 @@ var _meet_stats: Dictionary = {}
 
 
 func _init(setup: Dictionary) -> void:
-	rules = Balance.dict("battle")
+	rules = Training.equip(Balance.dict("battle"), int(setup.get("training", 0)))
 	rng.seed = int(setup.seed)
 	# Checks bring a land of their own.
 	land = setup.get("land", Catalog.territory(setup.territory))

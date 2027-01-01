@@ -162,6 +162,7 @@ static func problems() -> Array[String]:
 	_check_territories(errors)
 	_check_scenes(errors)
 	_check_works(errors)
+	_check_training(errors)
 	_check_teahouse(errors)
 	_check_attendants(errors)
 	return errors
@@ -224,6 +225,20 @@ static func _check_works(errors: Array[String]) -> void:
 		at.integer_between(entry, "captured", 0, territories().size())
 		if at.object(entry, "cost"):
 			at.integer_between(entry.cost, "stones", 1, 100000)
+
+
+static func _check_training(errors: Array[String]) -> void:
+	var rules := DataRules.new(errors, "balance.json training")
+	var plan: Dictionary = Balance.dict("training")
+	rules.integer_between(plan, "most", 1, 100)
+	for key in ["damage", "health"]:
+		rules.number_between(plan, key, 0.0, 1.0)
+	if rules.list(plan, "stones", false):
+		if plan.stones.size() != int(plan.most):
+			rules.fail("stones must hold a price for every rank")
+		for price: Variant in plan.stones:
+			if int(price) < 1:
+				rules.fail("every rank must cost something")
 
 
 static func _check_disciples(errors: Array[String]) -> void:

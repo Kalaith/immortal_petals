@@ -5,6 +5,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tools/battle_spread.gd
 ##      -- --land=crimson_gate --leader=su [--care=0.6] [--realm=1] [--open] (no buildings in the way)
 ##      [--vows=alone,archers] [--held=cache|prisoners|<captain>] (a land gone back to)
+##      [--training=3] the rank our soldiers have been trained to
 ## [--bow] bows to every captain. [--clear] in a pursuit, takes every shelter first. [--far] takes the furthest strongholds first. [--first=1] [--count=14] the seeds to play, to share them between several runs
 const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
@@ -39,6 +40,7 @@ func _init() -> void:
 		if not LaunchArgs.value("realm").is_empty():
 			run.roster[leader].realm = LaunchArgs.int_value("realm")
 			run.roster[leader].dao = Catalog.disciple(leader).daos[0].id
+		run.training = LaunchArgs.int_value("training")
 		var vows: PackedStringArray = LaunchArgs.value("vows").split(",", false)
 		if LaunchArgs.has("held") or not vows.is_empty():
 			run.captured.append(land)

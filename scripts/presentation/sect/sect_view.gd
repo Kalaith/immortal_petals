@@ -38,6 +38,7 @@ const PLACES: Dictionary = {
 	"lodge": [Vector2(18, 11), -PI * 0.5, Vector2(12.4, 11)],
 	"map": [Vector2(-8, 13), 0.0, Vector2(-8, 15)],
 	"grounds": [Vector2(8, 14.5), 0.0, Vector2(8, 16.3)],
+	"yard": [Vector2(-9.7, 3.0), PI * 0.5, Vector2(-8.3, 3.0)],
 	"dice": [Vector2(12.6, 35.7), -PI * 0.5, Vector2(11.15, 35.7)],
 }
 const PATHS: Array[Vector4] = [Vector4(0, 45, 0, -12), Vector4(0, 32.5, 7.5, 32.5), Vector4(0, -5, 15, -7), Vector4(0, -5, -15, -7), Vector4(0, 9, 13, 11), Vector4(0, 13, -8, 14)]
@@ -205,6 +206,8 @@ func _lay_out() -> void:
 	_build_map_table()
 	_stand(Works.plan_stand(), PLACES.grounds[0])
 	_blocks.append(Vector3(PLACES.grounds[0].x, PLACES.grounds[0].y, 1.1))
+	_stand(Works.striking_post(), PLACES.yard[0], PLACES.yard[1])
+	_blocks.append(Vector3(PLACES.yard[0].x, PLACES.yard[0].y, 0.6))
 
 
 ## Stands something on the land.
@@ -317,7 +320,7 @@ func _build_groves() -> void:
 	rng.seed = 41
 	var taken: Array[Vector3] = [Vector3(0, 1, 9.8), Vector3(-14, 7.5, 5.4), Vector3(TEA_AT.x, TEA_AT.y, 8.0), Vector3(6, 38, 3), Vector3(6, 27, 3), Vector3(-9, 31, 6), Vector3(-9, 39, 6)]
 	for id: String in PLACES:
-		taken.append(Vector3(PLACES[id][0].x, PLACES[id][0].y, 7.5 if id not in ["map", "grounds", "dice"] else 1.8))
+		taken.append(Vector3(PLACES[id][0].x, PLACES[id][0].y, 7.5 if id not in ["map", "grounds", "yard", "dice"] else 1.8))
 	for id: String in run.works:
 		if float(WORKS[id].clear) > 0.0:
 			taken.append(Vector3(WORKS[id].plot.x, WORKS[id].plot.y, WORKS[id].clear))
