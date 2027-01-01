@@ -1,5 +1,5 @@
 extends Node3D
-## The soldiers of both sides: enemy foot, enemy archers and the sect's own,
+## The soldiers of both sides: each kind of enemy and the sect's own,
 ## each as a near model, a plainer one further off and the same without a shadow
 ## beyond that. The shader walks them and swings their weapons from each copy's
 ## numbers.
@@ -23,6 +23,9 @@ const IN_REACH: float = 2.6
 const ROUND: float = 7.5
 const CLEARING: float = 0.9
 
+## Models to a tier: the four kinds of enemy, in the order of Trooper's kinds,
+## then the sect's own.
+const MODELS: int = 5
 const CLOTH := Color(1, 0, 0)
 const TRIM := Color(0, 1, 0)
 
@@ -36,9 +39,9 @@ func _init(cloth: Color, trim: Color) -> void:
 	for tier in 3:
 		var plain: bool = tier > 0
 		var shadow: bool = tier < 2
-		_add(_soldier(false, false, plain), cloth, trim, shadow)
-		_add(_soldier(true, false, plain), cloth.lightened(0.12), trim, shadow)
-		_add(_soldier(false, true, plain), Color("dbe7f3"), Color("5f8fc9"), shadow)
+		for kind in MODELS - 1:
+			_add(_soldier(kind, false, plain), cloth.lightened(0.12) if kind == Trooper.ARCHER else cloth, trim, shadow)
+		_add(_soldier(Trooper.FOOT, true, plain), Color("dbe7f3"), Color("5f8fc9"), shadow)
 	_shots = _shot_mesh(_arrow(), Color("3a2b22"))
 	_blades = _shot_mesh(preload("res://scripts/presentation/battle/fx.gd").sector(0.55, 1.0, 130.0), Color("ffffff"))
 
@@ -94,7 +97,8 @@ static func _limb(part: int, joint: float) -> Vector2:
 	return Vector2(part / 8.0, joint / 2.0)
 
 
-static func _soldier(archer: bool, ours: bool, far: bool) -> ArrayMesh:
+static func _soldier(kind: int, ours: bool, far: bool) -> ArrayMesh:
+	var archer: bool = kind == Trooper.ARCHER
 	var parts := PartMesh.new()
 	parts.fine = 0.3 if far else 0.62
 	var skin := Color("e8c4a4")
@@ -120,6 +124,26 @@ static func _soldier(archer: bool, ours: bool, far: bool) -> ArrayMesh:
 		hat.radial_segments = 6 if far else 10
 		hat.rings = 0
 		parts.add(hat, Transform3D(Basis.IDENTITY, Vector3(0, 1.68, 0)), TRIM if not archer else Color("b99b62"))
+	if kind == Trooper.SHIELD:
+		# A door of a shield, held square before the body.
+		parts.block(Vector3(0.1, 0.84, 0.36), Vector3(0.74, 1.36, 0.06), TRIM)
+		parts.block(Vector3(0.1, 0.84, 0.385), Vector3(0.62, 1.24, 0.05), CLOTH)
+		parts.ball(Vector3(0.1, 0.92, 0.42), Vector3(0.13, 0.13, 0.06), Color("d8dfe6"))
+		for high: float in [0.42, 1.3]:
+			parts.block(Vector3(0.1, high, 0.41), Vector3(0.62, 0.07, 0.03), Color("d8dfe6"))
+	elif kind == Trooper.DRUMMER:
+		# A tall drum on a frame at the back, over the head.
+		for side: float in [-0.34, 0.34]:
+			parts.rod(Vector3(side, 0.7, -0.3), Vector3(side, 2.75, -0.3), 0.035, dark)
+		parts.rod(Vector3(-0.42, 2.75, -0.3), Vector3(0.42, 2.75, -0.3), 0.045, TRIM)
+		for layer: Array in [[0.5, 0.56, Color("8f2a22")], [0.42, 0.62, Color("e2cd9f")]]:
+			var barrel := CylinderMesh.new()
+			barrel.top_radius = layer[0]
+			barrel.bottom_radius = layer[0]
+			barrel.height = layer[1]
+			barrel.radial_segments = 8 if far else 14
+			barrel.rings = 0
+			parts.add(barrel, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 2.22, -0.3)), layer[2])
 	for side in 2:
 		var x: float = 0.085 if side == 0 else -0.085
 		parts.mark = _limb(1 + side, 0.8)
@@ -131,7 +155,10 @@ static func _soldier(archer: bool, ours: bool, far: bool) -> ArrayMesh:
 		parts.mark = _limb(3 + side, 1.32)
 		parts.rod(Vector3(x, 1.34, 0), Vector3(x, 0.92, 0), 0.06, CLOTH, 0.0, 0.05)
 		parts.ball(Vector3(x, 0.88, 0), Vector3.ONE * 0.05, skin)
-		if side == 0 and not archer:
+		if kind == Trooper.DRUMMER:
+			parts.rod(Vector3(x, 0.9, 0), Vector3(x, 0.55, 0.12), 0.025, Color("e9d3a0"))
+			parts.ball(Vector3(x, 0.53, 0.13), Vector3.ONE * 0.06, TRIM)
+		elif side == 0 and not archer:
 			parts.rod(Vector3(x, 0.88, -0.6), Vector3(x, 0.88, 1.15), 0.02, Color("7a5a3a"))
 			parts.rod(Vector3(x, 0.88, 1.13), Vector3(x, 0.88, 1.45), 0.05, Color("d8dfe6"), 0.0, 0.002)
 		elif side == 1 and archer:
@@ -154,7 +181,8 @@ static func _arrow() -> Mesh:
 ## the seconds since victory: they step back from the leader and look on.
 func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera3D, won: float = 0.0) -> void:
 	var cleared: float = smoothstep(0.0, CLEARING, won)
-	var counts: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+	var counts: Array[int] = []
+	counts.resize(MODELS * 3)
 	# Left and right edges of the picture, facing outwards.
 	var sides: Array[Plane] = camera.get_frustum()
 	var left: Plane = sides[2]
@@ -163,7 +191,7 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 	var eye := Vector2(camera.position.x, camera.position.z)
 	var ahead := -Vector2(camera.basis.z.x, camera.basis.z.z).normalized()
 	for one: Trooper in sim.troops:
-		var group: int = 2 if one.team == 0 else (1 if one.archer else 0)
+		var group: int = MODELS - 1 if one.team == 0 else one.kind
 		var at: Vector2 = one.prev.lerp(one.pos, blend)
 		var facing: Vector2 = one.dir
 		var stepping: bool = false
@@ -188,9 +216,9 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 			continue
 		var far: float = out.length_squared()
 		if far > FAR * FAR:
-			group += 6
+			group += MODELS * 2
 		elif far > PLAIN * PLAIN:
-			group += 3
+			group += MODELS
 		if counts[group] >= MOST:
 			continue
 		var turn := Basis(Vector3.UP, atan2(facing.x, facing.y))
@@ -208,15 +236,17 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 		_many[group].set_instance_transform(counts[group], Transform3D(turn, Vector3(at.x, high, at.y)))
 		var swing: float = 0.0
 		if one.state == Trooper.WINDUP:
-			swing = 0.05 + minf(one.time / (1.1 if one.archer else 0.65), 1.0) * 0.64
+			swing = 0.05 + minf(one.time / (1.1 if one.kind == Trooper.ARCHER else 0.65), 1.0) * 0.64
 		elif one.state == Trooper.STRIKE:
 			swing = 0.7 + minf(one.time / 0.35, 1.0) * 0.3
+		elif one.kind == Trooper.DRUMMER and one.target == null and sim.camps[one.camp].awake:
+			swing = 0.05 + fmod(sim.clock * 1.82, 1.0) * 0.9
 		var stride: float = one.stride * 2.6 if one.velocity.length() > 0.3 else 0.0
 		if won > 0.0:
 			stride = won * 11.0 if stepping else 0.0
 			swing = 0.0
 		var heat: float = one.flash * 5.0 + (0.25 if one.burn > 0.0 else 0.0)
-		_many[group].set_instance_custom_data(counts[group], Color(stride, swing, heat, 1.0 if one.chill > 0.0 else 0.0))
+		_many[group].set_instance_custom_data(counts[group], Color(stride, swing, heat, 1.0 if one.chill > 0.0 else (-1.0 if one.driven > 0.0 else 0.0)))
 		counts[group] += 1
 	for group in counts.size():
 		_many[group].visible_instance_count = counts[group]

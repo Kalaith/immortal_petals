@@ -55,10 +55,16 @@ func act(sim: RefCounted) -> void:
 		if one.team == Fighter.THEIRS and one.standing() and one.awake and not one.shielded and one.pos.distance_to(hero.pos) < best + 3.0:
 			best = one.pos.distance_to(hero.pos)
 			mark = one.pos
+	var shield: bool = false
 	for one: Trooper in sim.troops:
-		if one.team == Fighter.THEIRS and one.state != Trooper.DEAD and one.pos.distance_to(hero.pos) < best:
-			best = one.pos.distance_to(hero.pos)
+		if one.team != Fighter.THEIRS or one.state == Trooper.DEAD:
+			continue
+		# A drum is worth crossing the crowd for.
+		var far: float = one.pos.distance_to(hero.pos) * (0.4 if one.kind == Trooper.DRUMMER else 1.0)
+		if far < best:
+			best = far
 			mark = one.pos
+			shield = one.kind == Trooper.SHIELD
 	if mark == null:
 		sim.steer(_around(sim, hero.pos.direction_to(goal)))
 		return
@@ -70,7 +76,7 @@ func act(sim: RefCounted) -> void:
 	elif sim.can_cast("art") and rng.randf() < 0.15 and int(hero.stats.realm) < 1:
 		sim.press("art")
 	else:
-		sim.press("heavy" if hero.combo >= 3 and rng.randf() < 0.6 else "light")
+		sim.press("heavy" if (shield and rng.randf() < 0.7) or hero.combo >= 3 and rng.randf() < 0.6 else "light")
 
 
 func _officer_near(sim: RefCounted) -> bool:

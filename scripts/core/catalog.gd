@@ -270,6 +270,15 @@ static func _check_move(at: RefCounted, move: Dictionary) -> void:
 				at.fail("unknown hit shape %s" % str(hit.get("shape")))
 
 
+## A camp must be able to break without one shield having been opened.
+static func _check_ranks(at: RefCounted, hold: Dictionary) -> void:
+	for key in ["archers", "shields", "drummers"]:
+		if hold.has(key):
+			at.integer_between(hold, key, 0, int(hold.troops))
+	if int(hold.get("shields", 0)) > int(hold.troops) * (1.0 - Balance.number("battle.break_share")):
+		at.fail("too many shields for the camp to break")
+
+
 static func _check_territories(errors: Array[String]) -> void:
 	var rules := DataRules.new(errors, "territories.json")
 	var ids: Array = rules.unique_ids(territories())
@@ -288,10 +297,12 @@ static func _check_territories(errors: Array[String]) -> void:
 		for hold: Dictionary in entry.strongholds:
 			at.integer_between(hold, "troops", 1, 220)
 			at.optional(hold, "ring", "boolean")
+			_check_ranks(at, hold)
 			if hold.has("captain") and officer(hold.captain).is_empty():
 				at.fail("unknown captain " + str(hold.captain))
 			if hold.has("treasure") and treasure(hold.treasure).is_empty():
 				at.fail("unknown treasure " + str(hold.treasure))
+		_check_ranks(at, entry.commander)
 		if officer(entry.commander.officer).is_empty():
 			at.fail("unknown commander " + str(entry.commander.officer))
 		if entry.has("recruit"):

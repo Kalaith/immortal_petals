@@ -2,7 +2,8 @@ shader_type spatial;
 render_mode cull_back;
 // A soldier of the crowd, many to a draw. UV.x names the part (0 body, 1 left
 // leg, 2 right leg, 3 weapon arm, 4 other arm) and UV.y its joint height.
-// INSTANCE_CUSTOM: x stride in radians, y weapon swing 0..1, z flash, w frost.
+// INSTANCE_CUSTOM: x stride in radians, y weapon swing 0..1, z flash, w frost (below
+// nothing: driven by a drum).
 uniform vec3 cloth : source_color = vec3(0.5);
 uniform vec3 trim : source_color = vec3(0.3);
 
@@ -34,12 +35,14 @@ void fragment() {
 	vec3 base = COLOR.rgb;
 	if (COLOR.r > 0.95 && COLOR.g < 0.05) base = cloth;
 	else if (COLOR.g > 0.95 && COLOR.r < 0.05) base = trim;
-	base = mix(base, vec3(0.55, 0.82, 1.0), struck.y * 0.75);
+	float cold = max(struck.y, 0.0);
+	float driven = max(-struck.y, 0.0);
+	base = mix(base, vec3(0.55, 0.82, 1.0), cold * 0.75);
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	ALBEDO = base;
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.1;
-	EMISSION = vec3(struck.x * 0.9) + vec3(0.9, 0.85, 0.75) * edge * 0.18 + vec3(0.1, 0.2, 0.3) * struck.y;
+	EMISSION = vec3(struck.x * 0.9) + vec3(0.9, 0.85, 0.75) * edge * 0.18 + vec3(0.1, 0.2, 0.3) * cold + vec3(1.0, 0.5, 0.1) * driven * (0.08 + edge * 0.9);
 }
 
 void light() {

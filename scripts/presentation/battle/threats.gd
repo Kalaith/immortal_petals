@@ -20,7 +20,7 @@ static func find(sim: RefCounted, seen: Callable) -> Array[Dictionary]:
 			found.append({"pos": one.pos, "share": one.time / float(one.move.windup) if one.state == "windup" else 1.0, "officer": true})
 	var draw: float = float(sim.rules.troop.archer.windup)
 	for one: Trooper in sim.troops:
-		if one.archer and one.state == Trooper.WINDUP and one.target == sim.hero and not seen.call(one.pos):
+		if one.kind == Trooper.ARCHER and one.state == Trooper.WINDUP and one.target == sim.hero and not seen.call(one.pos):
 			found.append({"pos": one.pos, "share": minf(one.time / draw, 1.0), "officer": false})
 	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.share) + 2.0 * int(a.officer) > float(b.share) + 2.0 * int(b.officer))
 	return found.slice(0, MOST)

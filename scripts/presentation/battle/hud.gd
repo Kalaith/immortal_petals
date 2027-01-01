@@ -207,6 +207,8 @@ func _draw_map() -> void:
 	for one: Trooper in sim.troops:
 		if one.state != Trooper.DEAD:
 			draw_rect(Rect2(middle + one.pos * scale_by - Vector2.ONE * 1.5, Vector2.ONE * 3.0), OURS if one.team == 0 else THEIRS)
+		if one.kind == Trooper.DRUMMER and one.state != Trooper.DEAD:
+			draw_circle(middle + one.pos * scale_by, 4.0, Color("ffb03a"))
 	for one: Fighter in sim.fighters:
 		if one.standing() and not one.is_hero:
 			var at: Vector2 = middle + one.pos * scale_by

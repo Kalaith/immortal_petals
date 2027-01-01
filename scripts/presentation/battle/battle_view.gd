@@ -9,6 +9,7 @@ const Figure = preload("res://scripts/presentation/world/figure.gd")
 const CrowdView = preload("res://scripts/presentation/battle/crowd_view.gd")
 const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
 const Warnings = preload("res://scripts/presentation/battle/warnings.gd")
+const Drums = preload("res://scripts/presentation/battle/drums.gd")
 const Fx = preload("res://scripts/presentation/battle/fx.gd")
 const Shake = preload("res://addons/hatchery/fx/shake.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
@@ -29,6 +30,7 @@ var sim: RefCounted
 var camera := Camera3D.new()
 var fx := Fx.new()
 var crowd: CrowdView
+var drums := Drums.new()
 var shake := Shake.new(4)
 ## What sinks when it comes between her and the eye.
 var clear := ClearView.new()
@@ -69,6 +71,7 @@ func _ready() -> void:
 	crowd = CrowdView.new(ENEMY[sim.land.id][0], ENEMY[sim.land.id][1])
 	add_child(crowd)
 	add_child(fx)
+	add_child(drums)
 	camera.fov = 62.0
 	camera.far = 260.0
 	camera.current = true
@@ -229,6 +232,7 @@ func draw_state(blend: float, delta: float) -> void:
 		_barrier.global_position = figure_of(sim.commander).global_position + Vector3(0, 1.2, 0)
 		_barrier.rotation.y += delta
 	fx.advance(delta)
+	drums.show_state(sim, blend, delta)
 	_aim_camera(blend, delta)
 	clear.update(sim.hero.prev.lerp(sim.hero.pos, blend), camera.position, delta)
 	# After the camera has moved: only those it sees are drawn.
@@ -406,6 +410,10 @@ func react(event: Dictionary) -> void:
 		"changed":
 			fx.ring(event.who.pos, 4.0, Fx.TONES[event.who.element], 0.5)
 			fx.pillar(event.who.pos, Color(event.who.info.look.glow), 0.9, 0.8)
+		"warded":
+			fx.spark(event.pos, "none", false)
+		"drum_silenced":
+			fx.ring(event.pos, float(sim.rules.drum.radius), Drums.TONE, 0.6)
 		"turned":
 			fx.spark(event.pos, "none", event.back)
 		"perfect":

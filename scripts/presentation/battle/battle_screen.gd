@@ -152,6 +152,8 @@ func _physics_process(delta: float) -> void:
 	sim.tick()
 	for event in sim.take_events():
 		_react(event)
+	if sim.drummed and _after < 0.0:
+		_teach("drummed")
 
 
 func _process(delta: float) -> void:
@@ -221,8 +223,14 @@ func _react(event: Dictionary) -> void:
 		"reaction":
 			sound.cue({"steam": "fire", "spread": "fire", "shatter": "frost"}[event.what], {"steam": 1.7, "spread": 0.8, "shatter": 1.3}[event.what])
 			sound.cue({"steam": "wind", "spread": "wind", "shatter": "clash"}[event.what], 1.2)
-			if main.run.first_time("reaction_" + event.what):
-				hud.announce(Text.label("reaction_" + event.what), Text.label("reaction_%s_note" % event.what))
+			_teach("reaction_" + event.what)
+		"warded":
+			if event.by.is_hero:
+				sound.cue("clash", randf_range(0.75, 0.85), -2.0)
+				_teach("warded")
+		"drum_silenced":
+			sound.cue("drum", 0.7, 8.0)
+			hud.announce(Text.label("drum_silenced"))
 		"called":
 			hud.learned("call")
 			sound.shout(event.who.id, "art")
@@ -275,6 +283,12 @@ func _react(event: Dictionary) -> void:
 			sound.set_mood("")
 			sound.cue("bell" if event.kind == "won" else "gong", 0.75)
 			hud.announce(Text.label("battle_" + event.kind), Text.format("battle_%s_note" % event.kind, {"land": sim.land.name}))
+
+
+## Explains something in the field the first time it is met.
+func _teach(what: String) -> void:
+	if main.run.first_time(what):
+		hud.announce(Text.label(what), Text.label(what + "_note"))
 
 
 func _taken_note(camp: Dictionary) -> String:

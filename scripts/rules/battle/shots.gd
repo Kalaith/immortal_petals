@@ -110,7 +110,8 @@ static func _lands(sim: RefCounted, shot: Dictionary) -> bool:
 		if shot.struck.has(other):
 			continue
 		shot.struck.append(other)
-		sim.hurt_trooper(other, shot.owner, shot.hit, at - shot.dir)
+		if not sim.hurt_trooper(other, shot.owner, shot.hit, at - shot.dir):
+			continue
 		gained += float(sim.rules.spirit_troop)
 	if not shot.arrow:
 		sim._reward(shot.owner, gained)

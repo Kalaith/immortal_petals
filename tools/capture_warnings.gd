@@ -32,7 +32,7 @@ func tour() -> void:
 	_stand(screen, oracle.pos + Vector2(0, -12.0), 0.0)
 	_start(oracle, 0)
 	for one: Trooper in _sim.troops:
-		if one.archer and one.camp == oracle.camp:
+		if one.kind == Trooper.ARCHER and one.camp == oracle.camp:
 			one.pos = _sim.hero.pos + Vector2(13, 6)
 			one.target = _sim.hero
 			one.state = Trooper.WINDUP

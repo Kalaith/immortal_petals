@@ -17,6 +17,7 @@ const Shots = preload("res://scripts/rules/battle/shots.gd")
 const Openings = preload("res://scripts/rules/battle/openings.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Reactions = preload("res://scripts/rules/battle/reactions.gd")
+const Ranks = preload("res://scripts/rules/battle/ranks.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
 const STEP: float = 1.0 / 60.0
@@ -51,6 +52,8 @@ var solids: Array[Vector3] = []
 var _solid_squares: Dictionary = {}
 ## Waking soldiers by Crowd.CELL square, as of the last tick.
 var grid: Dictionary = {}
+## She stands in the ring of a beating drum (ranks.gd).
+var drummed: bool = false
 ## Enemies on foot inside the open circle about the disciple (Crowd.CIRCLE).
 var inside: int = 0
 var rng := RandomNumberGenerator.new()
@@ -133,7 +136,8 @@ func _add_camp(entry: Dictionary, seat: bool) -> void:
 	camps.append({
 		"id": entry.id, "name": entry.name, "pos": at, "radius": float(entry.radius), "troops": int(entry.troops),
 		# How many must fall before the rest throw down their arms.
-		"hold": ceili(int(entry.troops) * float(rules.break_share)), "archers": int(entry.get("archers", 0)), "taken": false, "awake": false,
+		"hold": ceili(int(entry.troops) * float(rules.break_share)), "archers": int(entry.get("archers", 0)),
+		"shields": int(entry.get("shields", 0)), "drummers": int(entry.get("drummers", 0)), "taken": false, "awake": false,
 		"optional": bool(entry.get("optional", false)), "commander": seat, "captain": null,
 		"treasure": entry.get("treasure", ""),
 		# A ring garrison waits round its court, then closes on her from all sides.
@@ -442,7 +446,8 @@ func _strike(one: Fighter, hit: Dictionary, reach: float) -> void:
 	if struck.size() > bodies:
 		struck.sort_custom(func(a: Trooper, b: Trooper) -> bool: return a.pos.distance_squared_to(one.pos) < b.pos.distance_squared_to(one.pos))
 	for index in struck.size():
-		hurt_trooper(struck[index], one, hit, middle, 1.0 if index < bodies else float(rules.blow_glance))
+		if not hurt_trooper(struck[index], one, hit, middle, 1.0 if index < bodies else float(rules.blow_glance)):
+			continue
 		gained += float(rules.spirit_troop)
 	_reward(one, gained)
 
@@ -550,7 +555,12 @@ func hurt_hero(amount: float, away: Vector2, shove: float) -> bool:
 	return true
 
 
-func hurt_trooper(other: Trooper, by: Fighter, hit: Dictionary, middle: Vector2, share: float = 1.0) -> void:
+## Damage to a soldier. False when it only rang on a shield.
+func hurt_trooper(other: Trooper, by: Fighter, hit: Dictionary, middle: Vector2, share: float = 1.0) -> bool:
+	if Ranks.wards(other, by, hit):
+		other.push_back(by.pos)
+		emit("warded", {"pos": other.pos, "by": by})
+		return false
 	var amount: float = by.power * float(hit.dmg) * share
 	if by.team == Fighter.OURS:
 		amount *= Calls.strength(self, by, true)
@@ -567,6 +577,7 @@ func hurt_trooper(other: Trooper, by: Fighter, hit: Dictionary, middle: Vector2,
 	var big: bool = float(hit.dmg) >= 1.6
 	emit("hit", {"pos": other.pos, "amount": amount, "who": null, "by": by, "element": by.element if hit.get("element", false) else "none", "big": big})
 	Crowd.wound(self, other, amount, shove, float(hit.get("lift", 0.0)), by)
+	return true
 
 
 ## Leaves the attacker's element on `other` (a fighter or a trooper).

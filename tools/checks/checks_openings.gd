@@ -109,7 +109,7 @@ func _arrow(way: Vector2, into: int, what: String = "light") -> RefCounted:
 	var run: RefCounted = Run.new_game(3)
 	run.captured.append("willow_ford")
 	var sim := BattleSim.new(run.battle_setup("mist_vale", "lian"))
-	var archer: RefCounted = sim.troops.filter(func(one: RefCounted) -> bool: return one.archer)[0]
+	var archer: RefCounted = sim.troops.filter(func(one: RefCounted) -> bool: return one.kind == Trooper.ARCHER)[0]
 	sim.troops = [archer] as Array[Trooper]
 	sim.hero.pos = Vector2(0, 50)
 	sim.hero.dir = Vector2(0, -1)

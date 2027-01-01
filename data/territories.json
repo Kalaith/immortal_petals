@@ -24,11 +24,11 @@
 			"rewards": {"stones": 120, "herbs": 10, "iron": 6, "qi": 45},
 			"half": [50, 64], "start": [-30, 54],
 			"strongholds": [
-				{"id": "terrace", "name": "Herb Terrace", "pos": [-24, 22], "radius": 12, "troops": 115, "archers": 4, "captain": "bell_acolyte"},
-				{"id": "belfry", "name": "Lower Belfry", "pos": [22, 8], "radius": 12, "troops": 125, "archers": 4, "captain": "bell_warden"},
-				{"id": "archive", "name": "Sealed Archive", "pos": [-30, -20], "radius": 10, "troops": 90, "archers": 4, "optional": true, "treasure": "heron_scroll"}
+				{"id": "terrace", "name": "Herb Terrace", "pos": [-24, 22], "radius": 12, "troops": 115, "archers": 4, "shields": 12, "captain": "bell_acolyte"},
+				{"id": "belfry", "name": "Lower Belfry", "pos": [22, 8], "radius": 12, "troops": 125, "archers": 4, "shields": 16, "captain": "bell_warden"},
+				{"id": "archive", "name": "Sealed Archive", "pos": [-30, -20], "radius": 10, "troops": 90, "archers": 4, "shields": 10, "optional": true, "treasure": "heron_scroll"}
 			],
-			"commander": {"officer": "bell_elder", "pos": [14, -46], "name": "The Great Bell", "radius": 14, "troops": 125, "archers": 5},
+			"commander": {"officer": "bell_elder", "pos": [14, -46], "name": "The Great Bell", "radius": 14, "troops": 125, "archers": 5, "shields": 18},
 			"recruit": {"id": "su", "how": "rescue", "stronghold": "archive"}
 		},
 		{
@@ -39,9 +39,9 @@
 			"rewards": {"stones": 250, "herbs": 14, "iron": 12, "qi": 120},
 			"half": [52, 72], "start": [0, 62],
 			"strongholds": [
-				{"id": "west_tower", "name": "West Watch", "pos": [-28, 26], "radius": 12, "troops": 120, "archers": 5, "captain": "gate_guard"},
-				{"id": "east_tower", "name": "East Watch", "pos": [28, 14], "radius": 12, "troops": 120, "archers": 5, "captain": "gate_twin"},
-				{"id": "drum", "name": "War Drum Court", "pos": [-16, -14], "radius": 13, "troops": 180, "ring": true, "archers": 4},
+				{"id": "west_tower", "name": "West Watch", "pos": [-28, 26], "radius": 12, "troops": 120, "archers": 5, "drummers": 1, "captain": "gate_guard"},
+				{"id": "east_tower", "name": "East Watch", "pos": [28, 14], "radius": 12, "troops": 120, "archers": 5, "drummers": 1, "captain": "gate_twin"},
+				{"id": "drum", "name": "War Drum Court", "pos": [-16, -14], "radius": 13, "troops": 180, "ring": true, "archers": 4, "drummers": 2},
 				{"id": "vault", "name": "Tribute Vault", "pos": [32, -24], "radius": 9, "troops": 95, "archers": 5, "optional": true, "treasure": "phoenix_seal"}
 			],
 			"commander": {"officer": "sovereign", "pos": [0, -54], "name": "The Golden Throne", "radius": 15, "troops": 140, "archers": 5}

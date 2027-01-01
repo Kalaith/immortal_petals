@@ -2,6 +2,9 @@ extends RefCounted
 ## One soldier of the crowd. Plain state; battle_sim.gd moves it.
 
 enum {WALK, WINDUP, STRIKE, TUMBLE, DEAD}
+enum {FOOT, ARCHER, SHIELD, DRUMMER}
+## Each kind's numbers in balance.json `battle.troop`.
+const NAMES: Array[String] = ["foot", "archer", "shield", "drummer"]
 
 var pos := Vector2.ZERO
 var prev := Vector2.ZERO
@@ -10,7 +13,9 @@ var home := Vector2.ZERO
 var dir := Vector2(0, 1)
 var velocity := Vector2.ZERO
 var team: int = 1
-var archer: bool = false
+var kind: int = FOOT
+## Seconds left of the last beat of a drum it stands under (ranks.gd).
+var driven: float = 0.0
 var hp: float = 20.0
 var state: int = WALK
 var time: float = 0.0
@@ -29,3 +34,9 @@ var burn_rate: float = 0.0
 var target: RefCounted = null
 ## Which share of ticks it thinks on, and which side it circles to.
 var slot: int = 0
+
+
+## Gives a little ground before a blow it has warded off.
+func push_back(from: Vector2) -> void:
+	if state == WALK:
+		velocity = from.direction_to(pos) * 1.6

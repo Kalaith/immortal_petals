@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Eight improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Seven improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -9,7 +9,7 @@ When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and del
 What the code and the history show today:
 
 - **A streak is only a number.**
-- **Every camp is the same job:** fell three quarters, beat the captain. There are two kinds of soldier in the whole game.
+- **Every camp is the same job:** fell three quarters, beat the captain.
 - **The lands are small.** Each is one open rectangle with four or five camps in sight of each other, over in a minute and a half. There is no road to choose and nothing to come upon.
 - **The end runs out.** Core Formation needs the third land, which is the last, so its doubled strength has nothing to meet. The new lands answer most of this. A held land is the same battle for half the spoils, and its optional camp yields nothing new.
 
@@ -47,26 +47,6 @@ timeout 55 "$GODOT" --path . --headless --audio-driver Dummy --script res://tool
 Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools/<tour>.gd` and looked at. Run `--only=limits` after adding files.
 
 ---
-
-## 6. Soldiers worth telling apart
-
-Two new kinds, each with one answer that can be seen. The crowd stays the same size: they replace foot soldiers in a garrison.
-
-### 6.1 Shield-bearers in the vale
-
-- **Player sees:** a wall of tall shields. Light attacks from the front only ring on them. A heavy, a technique, a dash or a blow from behind opens them.
-- **Change:** `Trooper` has a single `archer: bool`. Replace it with a kind, used by `crowd.gd`, `crowd_view.gd` and the camp's data (`"shields": 12`). `hurt_trooper` asks the kind before it wounds. Add the mesh to all three distance tiers. **Balance.**
-- **Depends on:** nothing.
-- **Done when:** they can be told from foot soldiers at 15 m. A blocked blow has its own sound and spark. No camp has so many that its count cannot be brought down by light attacks elsewhere.
-- **Verify:** `check_shields` for front, behind, heavy and technique. `capture_ring.gd` and `capture_frames.gd -- --still` hold. Teach the bot to use heavies on them.
-
-### 6.2 Drummers at the Crimson Gate
-
-- **Player sees:** a drummer with a tall drum behind the lines. While the drum beats, those in its ring glow and strike more often. Felling the drummer silences it, and the soldiers near falter for a moment.
-- **Change:** a second kind with an aura in `crowd.gd`, worked out once per drummer a few times a second. The drummer keeps away from her instead of attacking. Put them at the two Watches and War Drum Court, which finally earns its name. The `attackers` cap may rise by one or two inside the ring, never more. **Balance.**
-- **Depends on:** 6.1 for kinds.
-- **Done when:** the drum can be heard from its direction, the ring shows who is under it, and it ends the moment the drummer falls.
-- **Verify:** `check_drummers` for aura on, off and overlapping. Gate spread before and after. Capture War Drum Court.
 
 ## 7. The challenge: a bow before the duel
 

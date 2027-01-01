@@ -97,7 +97,7 @@ func check_threats():
 	for soldier: Trooper in sim.troops:
 		if bows < 6 and soldier.team == 1:
 			bows += 1
-			soldier.archer = true
+			soldier.kind = Trooper.ARCHER
 			soldier.state = Trooper.WINDUP
 			soldier.target = sim.hero
 			soldier.pos = sim.hero.pos + Vector2(bows, 8)
