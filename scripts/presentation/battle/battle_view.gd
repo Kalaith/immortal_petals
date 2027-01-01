@@ -13,6 +13,7 @@ const Drums = preload("res://scripts/presentation/battle/drums.gd")
 const WaveView = preload("res://scripts/presentation/battle/wave_view.gd")
 const PatchView = preload("res://scripts/presentation/battle/patch_view.gd")
 const PropView = preload("res://scripts/presentation/battle/prop_view.gd")
+const PetalView = preload("res://scripts/presentation/battle/petal_view.gd")
 const Fx = preload("res://scripts/presentation/battle/fx.gd")
 const RING_TONE := Color("fff0c0")
 const Shake = preload("res://addons/hatchery/fx/shake.gd")
@@ -40,6 +41,7 @@ var drums := Drums.new()
 var waves := WaveView.new()
 var patches := PatchView.new()
 var props := PropView.new()
+var petals := PetalView.new()
 var shake := Shake.new(4)
 ## What sinks when it comes between her and the eye.
 var clear := ClearView.new()
@@ -85,6 +87,7 @@ func _ready() -> void:
 	add_child(patches)
 	add_child(props)
 	props.build(sim)
+	add_child(petals)
 	camera.fov = 62.0
 	camera.far = 260.0
 	camera.current = true
@@ -250,6 +253,7 @@ func draw_state(blend: float, delta: float) -> void:
 	waves.show_state(sim)
 	patches.show_state(sim, fx, delta)
 	props.show_state(sim, delta)
+	petals.show_state(sim, blend, delta)
 	_aim_camera(blend, delta)
 	clear.update(sim.hero.prev.lerp(sim.hero.pos, blend), camera.position, delta)
 	# After the camera has moved: only those it sees are drawn.
@@ -463,6 +467,8 @@ func react(event: Dictionary) -> void:
 				shake.add(0.5)
 		"thrown_down":
 			fx.burst(event.pos, 1.0, "steam" if event.how == "river" else "none")
+		"bloom", "bloom_lost":
+			fx.ring(sim.hero.pos, 3.4, Fx.TONES[sim.hero.element] if event.kind == "bloom" else Color("9a8f9a"), 0.5)
 		"wave":
 			shake.add(0.25)
 		"second":

@@ -72,6 +72,8 @@ var wanted: String = ""
 var wanted_left: float = 0.0
 var dodge_gap: float = 0.0
 var dodge_rewarded: bool = false
+## The technique under way was paid for by a bloom.
+var bloomed: bool = false
 var since_hurt: float = 99.0
 ## The officer a finishing blow is falling on.
 var victim: RefCounted = null

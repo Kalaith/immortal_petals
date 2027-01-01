@@ -24,6 +24,7 @@ const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Props = preload("res://scripts/rules/battle/props.gd")
 const Layout = preload("res://scripts/rules/battle/layout.gd")
+const Bloom = preload("res://scripts/rules/battle/bloom.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
 const STEP: float = 1.0 / 60.0
@@ -85,6 +86,9 @@ var recruit: String = ""
 var streak: int = 0
 var streak_left: float = 0.0
 var best_streak: int = 0
+## The next bloom gathering, and whether one is waiting to be spent (bloom.gd).
+var petals: float = 0.0
+var bloom: bool = false
 ## battle.* from balance.json, read once.
 var rules: Dictionary = {}
 var locked: Fighter = null
@@ -195,10 +199,7 @@ func tick() -> void:
 		return
 	ticks += 1
 	clock += STEP
-	if streak_left > 0.0:
-		streak_left -= STEP
-		if streak_left <= 0.0:
-			streak = 0
+	Bloom.tick(self)
 	_drive_hero()
 	Openings.tick(self)
 	Duelists.tick(self)
@@ -288,7 +289,9 @@ func _answer() -> void:
 				emit("refused", {"what": wanted})
 				return
 			hero.spirit -= cast_cost(wanted)
+			var bloomed: bool = Bloom.spend(self, wanted)
 			begin_move(hero, hero.info[wanted], wanted)
+			hero.bloomed = bloomed
 			hero.combo = 0
 			emit("cast", {"who": hero, "what": wanted, "name": hero.info[wanted].name})
 		_:
@@ -297,6 +300,8 @@ func _answer() -> void:
 
 
 func cast_cost(what: String) -> float:
+	if what == "art" and bloom:
+		return 0.0
 	var cost: float = float(hero.info[what].cost)
 	return cost + (float(hero.stats.art_cost) if what == "art" else 0.0)
 
@@ -312,6 +317,7 @@ func can_cast(what: String) -> bool:
 func begin_move(one: Fighter, move: Dictionary, kind: String) -> void:
 	one.move = move
 	one.move_kind = kind
+	one.bloomed = false
 	one.next_hit = 0
 	one.swings += 1
 	one.enter("attack")
@@ -368,7 +374,7 @@ func run_move(one: Fighter, rate: float) -> void:
 		one.next_hit += 1
 		var reach: float = 1.0
 		if one.team == Fighter.OURS and one.move_kind in ["art", "secret"]:
-			reach = float(one.stats.art_reach)
+			reach = float(one.stats.art_reach) * (float(rules.bloom.reach) if one.bloomed else 1.0)
 		emit("release", {"who": one, "hit": hit, "what": one.move_kind, "reach": reach, "pose": one.move.pose})
 		if one.team == Fighter.OURS and one.move_kind in UNBROKEN:
 			Shots.clear(self, one, hit, reach)
@@ -499,12 +505,15 @@ func hurt_hero(amount: float, away: Vector2, shove: float) -> bool:
 		if not hero.dodge_rewarded:
 			hero.dodge_rewarded = true
 			add_spirit(float(rules.spirit_perfect))
+			Bloom.keep(self)
 			emit("perfect", {"pos": hero.pos})
 		return false
 	if hero.state == "attack" and hero.move_kind in UNBROKEN:
 		return false
 	hero.hp -= amount
 	hero.since_hurt = 0.0
+	if shove >= 5.0:
+		Bloom.scatter(self)
 	emit("hurt", {"amount": amount, "pos": hero.pos, "big": shove >= 5.0})
 	if hero.hp <= 0.0:
 		hero.hp = 0.0
@@ -561,9 +570,7 @@ func _afflict(other: RefCounted, by: Fighter) -> void:
 func count_ko(by: RefCounted, at: Vector2) -> void:
 	kos += 1
 	if by == hero:
-		streak += 1
-		streak_left = 3.0
-		best_streak = maxi(best_streak, streak)
+		Bloom.count(self)
 	emit("ko", {"pos": at, "hero": by == hero})
 
 

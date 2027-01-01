@@ -248,6 +248,11 @@ func _react(event: Dictionary) -> void:
 				sound.cue("drum", 0.6, 9.0)
 		"thrown_down":
 			sound.cue("hit" if event.how == "wall" else "wind", 0.6, 3.0)
+		"bloom":
+			sound.cue("perfect", 0.75, 3.0)
+			_teach("bloom")
+		"bloom_lost":
+			sound.cue("refuse", 0.8)
 		"wave":
 			sound.cue("bell", 0.62, 5.0)
 			_teach("wave")

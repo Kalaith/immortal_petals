@@ -192,6 +192,8 @@ func _draw_hero() -> void:
 	draw_line(Vector2(mark, low + 34), Vector2(mark, low + 56), Color.WHITE, 2.0)
 	var ready: float = 0.72 + 0.28 * sin(_clock * 7.0)
 	var open: bool = int(hero.stats.realm) >= 1
+	if sim.bloom:
+		tone = Color("ffc4dc")
 	_words(_plain, Vector2(left, low + 86), Text.format("battle_art", {"name": hero.info.art.name}), 22, Color(tone, ready) if sim.can_cast("art") else Color(1, 1, 1, 0.5))
 	var secret: String = Text.format("battle_secret", {"name": hero.info.secret.name}) if open else Text.label("battle_secret_shut")
 	_words(_plain, Vector2(left + 400, low + 86), secret, 22, Color(Color("ffe08a"), ready) if sim.can_cast("secret") else Color(1, 1, 1, 0.5))
@@ -259,8 +261,7 @@ func _draw_count() -> void:
 	_words(_display, Vector2(right - 300, size.y - 64), str(sim.kos), 54, Color("fff3df"), HORIZONTAL_ALIGNMENT_RIGHT, 300)
 	_words(_plain, Vector2(right - 300, size.y - 34), Text.label("battle_kos"), 20, Color(1, 1, 1, 0.75), HORIZONTAL_ALIGNMENT_RIGHT, 300)
 	if sim.streak >= 5:
-		var swell: int = 40 + mini(sim.streak / 5, 24)
-		_words(_display, Vector2(right - 500, size.y - 142), Text.format("battle_streak", {"count": sim.streak}), swell, Color("ffcf5a"), HORIZONTAL_ALIGNMENT_RIGHT, 500)
+		_words(_display, Vector2(right - 500, size.y - 142), Text.format("battle_streak", {"count": sim.streak}), 40, Color("ffcf5a"), HORIZONTAL_ALIGNMENT_RIGHT, 500)
 
 
 func _draw_foe() -> void:

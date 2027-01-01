@@ -19,6 +19,7 @@ func _init() -> void:
 	var count: int = int(LaunchArgs.value("count", "14"))
 	var wins: int = 0
 	var played: int = 0
+	var blooms: int = 0
 	var left: Array[int] = []
 	var seconds: Array[int] = []
 	## Share of her health each kind of enemy takes in a battle, on average.
@@ -45,6 +46,8 @@ func _init() -> void:
 			bot.act(sim)
 			sim.tick()
 			for event: Dictionary in sim.take_events():
+				if event.kind == "bloom":
+					blooms += 1
 				if event.kind == "hurt":
 					var from: String = "foot" if is_equal_approx(event.amount, foot) else ("arrows" if is_equal_approx(event.amount, arrow) else "officers")
 					hurt[from] += event.amount / sim.hero.max_hp / 14.0
@@ -57,4 +60,5 @@ func _init() -> void:
 		sim.release()
 	print("%s %s%s: won %d of %d, health left %s, seconds %s" % [land, leader, " open" if LaunchArgs.has("open") else "", wins, played, left, seconds])
 	print("  she loses: foot %.2f, arrows %.2f, officers %.2f of her health; fell with %s strongholds left" % [hurt.foot * 14.0 / played, hurt.arrows * 14.0 / played, hurt.officers * 14.0 / played, fell])
+	print("  + %s blooms %d" % [land, blooms])
 	quit()

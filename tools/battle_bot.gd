@@ -99,7 +99,9 @@ func act(sim: RefCounted) -> void:
 	sim.steer(_around(sim, hero.pos.direction_to(mark)) * (1.0 if best > 2.2 else 0.3))
 	if best > (7.0 if hero.info.weapon == "fans" else 3.0) or sim.ticks % 9 != 0:
 		return
-	if sim.can_cast("secret") and rng.randf() < 0.3:
+	if sim.bloom and best < 3.0 and (sim.inside >= 3 or _officer_near(sim)):
+		sim.press("art")
+	elif sim.can_cast("secret") and rng.randf() < 0.3:
 		sim.press("secret")
 	elif sim.can_cast("art") and rng.randf() < 0.15 and int(hero.stats.realm) < 1:
 		sim.press("art")

@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Four improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Three improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -8,7 +8,6 @@ When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and del
 
 What the code and the history show today:
 
-- **A streak is only a number.**
 - **The lands are small.** Each is one open rectangle with four or five camps in sight of each other, over in a minute and a half. There is no road to choose and nothing to come upon.
 - **The end runs out.** Core Formation needs the third land, which is the last, so its doubled strength has nothing to meet. The new lands answer most of this. A held land is the same battle for half the spoils, and its optional camp yields nothing new.
 
@@ -46,16 +45,6 @@ timeout 55 "$GODOT" --path . --headless --audio-driver Dummy --script res://tool
 Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools/<tour>.gd` and looked at. Run `--only=limits` after adding files.
 
 ---
-
-## 10. A streak blooms
-
-One milestone.
-
-- **Player sees:** the streak becomes something to protect. At 40 in a row petals gather round her and the next technique is free and wider. Being struck hard loses it, and a dodge through a blow keeps it going.
-- **Change:** `streak` is now only a number on a three-second clock. Add `bloom` with its count in `balance.json`. `cast_cost` and `art_reach` respect it, and it is spent by the cast. Petals in her element's colour, in place of the growing number. **Balance.**
-- **Depends on:** nothing.
-- **Done when:** it can be won at Qi Refining on the ford by good play, but not by holding the light attack down among the sisters' kills. It never stores more than one.
-- **Verify:** `check_bloom` for reached, lost, kept and spent. Teach the bot to spend it. Count blooms in a ford battle: about two to four.
 
 ## 11. Held lands are worth going back to
 

@@ -28,6 +28,63 @@ func _ticks(sim: RefCounted, count: int) -> void:
 		sim.tick()
 
 
+func check_bloom():
+	var sim: RefCounted = _duel()
+	var hero: RefCounted = sim.hero
+	var need: int = int(sim.rules.bloom.count)
+	hero.move_kind = "heavy"
+	hero.spirit = 0.0
+	for index in need - 1:
+		sim.count_ko(hero, hero.pos)
+	_check("not one too early", not sim.bloom and not sim.can_cast("art"))
+	sim.count_ko(hero, hero.pos)
+	_check("it blooms, and the technique is free", sim.bloom and sim.cast_cost("art") == 0.0 and sim.can_cast("art"))
+	_check("the secret art is not", sim.cast_cost("secret") > 0.0)
+	for index in need * 2:
+		sim.count_ko(hero, hero.pos)
+	_ticks(sim, 1)
+	_check("it waits once the streak has run out", sim.bloom)
+	sim.press("art")
+	_ticks(sim, 1)
+	_check("casting spends it, whatever the streak was", hero.move_kind == "art" and hero.bloomed and not sim.bloom and hero.spirit >= 0.0)
+	var wide: float = 0.0
+	for event: Dictionary in sim.take_events() + _run(sim, 40):
+		if event.kind == "release" and event.what == "art":
+			wide = event.reach
+	_check("and it reaches further", is_equal_approx(wide, float(hero.stats.art_reach) * float(sim.rules.bloom.reach)), str(wide))
+	_ticks(sim, 90)
+	sim.streak = 0
+	sim.petals = 0.0
+	hero.move_kind = "light"
+	for index in need:
+		sim.count_ko(hero, hero.pos)
+	_check("light blows alone take twice as many", not sim.bloom and sim.petals > 0.0)
+	var sister: RefCounted = sim.commander
+	var had: float = sim.petals
+	sim.count_ko(sister, hero.pos)
+	_check("nobody else's count", sim.petals == had)
+	hero.enter("dodge")
+	sim.streak_left = 0.1
+	sim.hurt_hero(5.0, Vector2.UP, 6.0)
+	_check("a dodge through a blow keeps it going", sim.streak_left > 2.0 and sim.petals == had)
+	hero.enter("free")
+	sim.hurt_hero(5.0, Vector2.UP, 1.0)
+	_check("a scratch does not end it", sim.petals == had)
+	sim.bloom = true
+	sim.hurt_hero(5.0, Vector2.UP, 6.0)
+	_check("a heavy blow scatters it", not sim.bloom and sim.petals == 0.0 and sim.streak == 0)
+	sim.release()
+	return verdict()
+
+
+func _run(sim: RefCounted, count: int) -> Array:
+	var heard: Array = []
+	for step in count:
+		sim.tick()
+		heard.append_array(sim.take_events())
+	return heard
+
+
 func check_dash():
 	for id: String in Catalog.disciple_ids():
 		var dealt: Array[float] = []
