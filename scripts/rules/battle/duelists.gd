@@ -6,6 +6,7 @@ const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Ladder = preload("res://scripts/rules/battle/ladder.gd")
+const Fronts = preload("res://scripts/rules/battle/fronts.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Second = preload("res://scripts/rules/battle/second.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
@@ -27,7 +28,7 @@ static func tick(sim: RefCounted) -> void:
 		if not sim.climb.is_empty() and sim.duel.is_empty():
 			Ladder.wait(sim, one)
 			continue
-		if Challenge.watches(sim, one):
+		if Challenge.watches(sim, one) and not Fronts.away(sim, one.pos):
 			one.call_rest = maxf(one.call_rest - sim.STEP, 0.0)
 			Challenge.stand_aside(sim, one)
 			continue
@@ -144,8 +145,17 @@ static func _sister(sim: RefCounted, one: Fighter) -> void:
 	if one.quarry != null and one.quarry.pos.distance_to(one.pos) < best:
 		best = one.quarry.pos.distance_to(one.pos)
 		mark = one.quarry.pos
+	if Fronts.away(sim, one.pos):
+		# She keeps to the post of her own side, and fights who comes to it.
+		var post: Vector2 = Fronts.post(sim, one.pos)
+		if mark == null or one.pos.distance_to(post) > 13.0:
+			var home: Vector2 = Fronts.back(sim, one.pos, post) - one.pos
+			one.velocity = home.limit_length(1.0) * one.speed if home.length() > 1.2 else Vector2.ZERO
+			if home.length() > 1.2:
+				one.dir = sim._turn(one.dir, home.normalized(), 8.0 * sim.STEP)
+			return
 	var leader: Vector2 = sim.hero.pos
-	if mark == null or Ways.walk_to_her(sim, one.pos) > 16.0:
+	if not Fronts.away(sim, one.pos) and (mark == null or Ways.walk_to_her(sim, one.pos) > 16.0):
 		var side: Vector2 = Vector2(3.5, 2.5) if sim.fighters.find(one) % 2 else Vector2(-3.5, 2.5)
 		var spot: Vector2 = leader + side
 		if not Ways.straight(sim, leader, spot):

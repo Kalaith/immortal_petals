@@ -140,6 +140,8 @@ var climb: Dictionary = {}
 var way: Dictionary = {}
 ## A road being held, or empty (hold.gd); captains beaten in duels before now, and in this battle.
 var front: Dictionary = {}
+## The two sides of a field cut in two, or empty (fronts.gd).
+var sides: Array[Dictionary] = []
 var bowed: Array = []
 var beaten_fairly: Array = []
 ## battle.* from balance.json, read once.
@@ -211,6 +213,7 @@ func _init(setup: Dictionary) -> void:
 	Hold.set_out(self, setup)
 	# Nobody brings soldiers to a climb.
 	Crowd.muster_allies(self, int(setup.allies) if climb.is_empty() else 0, start)
+	Jobs.Fronts.set_out(self)
 
 
 # --- Setting up ---------------------------------------------------------------
@@ -763,7 +766,7 @@ func result() -> Dictionary:
 		"territory": land.id, "leader": leader, "won": outcome == "won", "kos": kos, "officers": officers_beaten,
 		"treasures": treasures.duplicate(), "recruit": recruit if outcome == "won" else "",
 		"seconds": clock, "best_streak": best_streak, "honour": honour,
-		"vows": vows.duplicate(), "cache": cache, "found": found.duplicate(), "bowed": beaten_fairly.duplicate(), "wounds": {"ward" if front.is_empty() else "line": 1.0} if outcome == "lost" and hero.standing() else wounds.duplicate(),
+		"vows": vows.duplicate(), "cache": cache, "found": found.duplicate(), "bowed": beaten_fairly.duplicate(), "wounds": Jobs.lost_by(self) if outcome == "lost" and hero.standing() else wounds.duplicate(),
 	}
 
 

@@ -45,11 +45,17 @@ static func fall(sim: RefCounted, camp: Dictionary) -> void:
 	sim.add_spirit(float(rule.spirit))
 	Crowd.muster_allies(sim, int(rule.gift_allies if camp.gives == "allies" else rule.allies), Layout.way_in(sim, camp))
 	for gate: Dictionary in sim.gates:
-		if gate.opens == camp.id and not gate.open:
-			gate.open = true
-			sim.ground.unbar(gate.bar)
-			sim.ways.changed(gate.pos, gate.width)
-			sim.emit("gate_open", {"pos": gate.pos})
+		if gate.opens == camp.id:
+			open_gate(sim, gate)
+
+
+static func open_gate(sim: RefCounted, gate: Dictionary) -> void:
+	if gate.open:
+		return
+	gate.open = true
+	sim.ground.unbar(gate.bar)
+	sim.ways.changed(gate.pos, gate.width)
+	sim.emit("gate_open", {"pos": gate.pos})
 
 
 ## The camp to make for next: the nearest still needed that can be walked to,
@@ -74,6 +80,15 @@ static func errand(sim: RefCounted) -> int:
 	return found
 
 
+## Whether a place is the last stronghold of the side whose winning opens a gate.
+static func _won_by(land: Dictionary, side: String, place: Dictionary) -> bool:
+	if not land.has("fronts") or not land.strongholds.has(place) or place.get("optional", false):
+		return false
+	var west: bool = float(place.pos[0]) < float(land.fronts.wall)
+	var its: Array = land.strongholds.filter(func(hold: Dictionary) -> bool: return not hold.get("optional", false) and (float(hold.pos[0]) < float(land.fronts.wall)) == west)
+	return land.fronts.sides[0 if west else 1].id == side and its.back() == place
+
+
 ## Every problem with the roads of a land: a place that cannot be walked to
 ## whatever falls first, or a gate that can be walked round.
 static func problems(land: Dictionary) -> Array[String]:
@@ -93,10 +108,12 @@ static func problems(land: Dictionary) -> Array[String]:
 	var reached: Dictionary = {}
 	while true:
 		reached = ground.flood(Balance.vec(land.start))
+		for side: Dictionary in land.get("fronts", {}).get("sides", []):
+			reached.merge(ground.flood(Balance.vec(side.start)))
 		var opened: bool = false
 		for gate: Dictionary in bars.keys():
 			for place: Dictionary in places:
-				if place.get("id", "") == gate.opens and reached.has(Vector2i(Balance.vec(place.pos).round())):
+				if (place.get("id", "") == gate.opens or _won_by(land, gate.opens, place)) and reached.has(Vector2i(Balance.vec(place.pos).round())):
 					ground.unbar(bars[gate])
 					bars.erase(gate)
 					opened = true

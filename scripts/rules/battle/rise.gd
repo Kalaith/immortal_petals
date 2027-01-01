@@ -4,16 +4,18 @@ extends RefCounted
 ## rises with some of her health and no spirit. The second fall loses.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
+const Fronts = preload("res://scripts/rules/battle/fronts.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 
 ## Whether there is a place to carry her to. She is down either way.
 static func may(sim: RefCounted) -> bool:
-	return sim.ground != null and not sim.risen and sim.refuge >= 0
+	return sim.ground != null and not sim.risen and Fronts.refuge(sim) >= 0
 
 
 static func fall(sim: RefCounted) -> void:
 	sim.risen = true
+	sim.refuge = Fronts.refuge(sim)
 	sim.hero.wanted = ""
 	if not sim.duel.is_empty():
 		Challenge._end(sim)
@@ -41,7 +43,7 @@ static func tick(sim: RefCounted) -> void:
 	sim.patches.clear()
 	var place: int = 0
 	for one: Fighter in sim.fighters:
-		if one == hero or not one.standing():
+		if one == hero or not one.standing() or (one.team == Fighter.OURS and Fronts.away(sim, one.pos)):
 			continue
 		if one.team == Fighter.OURS:
 			place += 1

@@ -58,6 +58,8 @@ static func problems(land: Dictionary) -> Array[String]:
 	var wrong: Array[String] = []
 	# What waits at the end of a road that is held is home.
 	var home: Array = land.get("hold", {}).get("roads", {}).values().map(func(road: Array) -> Vector2: return Balance.vec(road[-1]))
+	# Nor is where a sister sets out from.
+	home += land.get("fronts", {}).get("sides", []).map(func(side: Dictionary) -> Vector2: return Balance.vec(side.start))
 	for at: Vector2 in ends(land):
 		if home.any(func(gate: Vector2) -> bool: return gate.distance_to(at) < AT_END):
 			continue

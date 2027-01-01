@@ -395,6 +395,18 @@ func _react(event: Dictionary) -> void:
 			sound.cue("gong", 1.2)
 			hud.announce(Text.label("battle_riders"), Text.format("battle_riders_note", {"name": sim.ward.name}))
 			_speak("riders")
+		"side_calls":
+			var side: Dictionary = sim.sides[event.side]
+			sound.cue("gong", 1.4)
+			hud.announce(Text.format("side_calls", {"side": side.name}), Text.format("side_calls_note", {"name": event.who.name if event.who != null else ""}))
+			if event.who != null:
+				_speak("calls_" + event.who.id)
+		"side_won":
+			hud.announce(Text.format("side_won_title", {"side": event.side.name}), Text.label("side_won_note"))
+			_speak("side_won")
+		"joined":
+			hud.announce(Text.label("joined"), Text.label("joined_note"))
+			_speak("joined")
 		"horn":
 			var camp: Dictionary = sim.camps[event.camp]
 			sound.cue("gong", 0.8)
@@ -441,7 +453,7 @@ func _react(event: Dictionary) -> void:
 			if not sim.trial.is_empty():
 				hud.announce(Text.label("trial_" + event.kind), Text.format("trial_%s_note" % event.kind, {"name": sim.hero.name}))
 				return
-			hud.announce(Text.label("battle_" + event.kind), Text.label("hold_lost_note") if overrun else Text.format("climb_won_note" if event.kind == "won" and not sim.climb.is_empty() else "battle_%s_note" % event.kind, {"land": sim.land.name}))
+			hud.announce(Text.label("battle_" + event.kind), Text.label("hold_lost_note") if overrun else Text.label("side_lost_note") if event.kind == "lost" and not sim.sides.is_empty() and sim.hero.standing() else Text.format("climb_won_note" if event.kind == "won" and not sim.climb.is_empty() else "battle_%s_note" % event.kind, {"land": sim.land.name}))
 
 
 ## Explains something in the field the first time it is met.

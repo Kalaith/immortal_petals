@@ -19,6 +19,7 @@ const Drowned = preload("res://scripts/presentation/world/drowned.gd")
 const BellView = preload("res://scripts/presentation/battle/bell_view.gd")
 const HoldView = preload("res://scripts/presentation/battle/hold_view.gd")
 const Marsh = preload("res://scripts/presentation/world/marsh.gd")
+const Tombs = preload("res://scripts/presentation/world/tombs.gd")
 const VentView = preload("res://scripts/presentation/battle/vent_view.gd")
 const PatchView = preload("res://scripts/presentation/battle/patch_view.gd")
 const PropView = preload("res://scripts/presentation/battle/prop_view.gd")
@@ -183,6 +184,8 @@ func _build_land(theme: String) -> void:
 		taken.append_array(HoldView.taken(sim.land))
 	if theme == "marsh" and _lie != null:
 		Marsh.build(self, _lie, _look("roof"), clear)
+	if theme == "moon" and _lie != null:
+		Tombs.build(self, _lie, clear)
 	if theme == "gorge" and _lie != null:
 		taken.append_array(Crags.build(self, _lie, Scenery.colour(theme, "peaks"), clear))
 	for patch: Array in Scenery.grow(self, theme, sim.half, taken, river, 110, _lie):

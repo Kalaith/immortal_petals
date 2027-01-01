@@ -18,6 +18,8 @@ extends RefCounted
 ##
 ## "hold": they come to her, company by company (hold.gd).
 ##
+## "fronts": two sides at once, one of them kept by a sister (fronts.gd).
+##
 ## "ladder": duels one after another, and nobody else to fight (ladder.gd).
 ##
 ## battle_sim's `chase` is empty but in a pursuit: {stops, running, left, leave}.
@@ -27,12 +29,13 @@ const Escort = preload("res://scripts/rules/battle/escort.gd")
 const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Bells = preload("res://scripts/rules/battle/bells.gd")
 const Hold = preload("res://scripts/rules/battle/hold.gd")
+const Fronts = preload("res://scripts/rules/battle/fronts.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 
-const ALL: Array = ["strongholds", "pursuit", "escort", "ladder", "bells", "hold"]
+const ALL: Array = ["strongholds", "pursuit", "escort", "ladder", "bells", "hold", "fronts"]
 ## Where in a camp he stands, beside its captain.
 const BESIDE := Vector2(3.0, -2.0)
 
@@ -63,8 +66,14 @@ static func set_out(sim: RefCounted) -> void:
 	one.prev = one.home
 
 
+## Why a battle was lost with her still on her feet.
+static func lost_by(sim: RefCounted) -> Dictionary:
+	return {"line" if not sim.front.is_empty() else "side" if not sim.sides.is_empty() else "ward": 1.0}
+
+
 static func tick(sim: RefCounted) -> void:
 	Hold.tick(sim)
+	Fronts.tick(sim)
 	if sim.ward != null:
 		Escort.tick(sim)
 	if not sim.climb.is_empty():
@@ -191,8 +200,10 @@ static func goals(sim: RefCounted) -> Array[Dictionary]:
 		var coming: int = Hold.next(sim)
 		if coming >= 0 and sim.front.left >= 0.0:
 			found.append({"key": "goal_next", "name": sim.camps[coming].name, "place": str(ceili(sim.front.left)), "tone": "open", "camp": {}})
+	if not sim.sides.is_empty() and errand(sim).is_empty():
+		found.append({"key": "goal_go_over", "name": "", "place": "", "tone": "open", "camp": {}})
 	for camp: Dictionary in sim.camps:
-		if camp.kind in ["outpost", "band"] or (hunted and camp.kind == "seat"):
+		if camp.kind in ["outpost", "band"] or (hunted and camp.kind == "seat") or (camp.kind == "stronghold" and Fronts.away(sim, camp.pos)):
 			continue
 		var line: Dictionary = {"name": camp.name, "place": "", "camp": camp, "tone": "todo", "key": "goal_optional" if camp.optional else "goal_shelter" if hunted else "goal_on_road" if sim.ward != null else "goal_take"}
 		if camp.kind == "seat" and not camp.taken:
@@ -225,7 +236,7 @@ static func _climb_goals(sim: RefCounted) -> Array[Dictionary]:
 ## Every problem with a land's job. One who runs must be able to come to each of
 ## his places while every gate is still shut.
 static func problems(land: Dictionary) -> Array[String]:
-	var found: Array[String] = Bells.problems(land) + Hold.problems(land)
+	var found: Array[String] = Bells.problems(land) + Hold.problems(land) + Fronts.problems(land)
 	var ground: Ground = Ground.of(land)
 	if of(land) == "escort":
 		var road: Array = land.get("escort", {}).get("road", [])

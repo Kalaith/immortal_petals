@@ -101,6 +101,34 @@
 			["su", "The tenth is taken by a register, and the register is kept behind a door. I know which door, now."],
 			["yulan", "It isn't locked. It never was. It only opens for people who come together, and they only ever let us through one at a time."],
 			["lian", "Then we'll go together. Master, we'll be back for supper. Some supper."]]},
+		{"id": "after_moonlit_tombs", "lines": [
+			["su", "Two hundred and eleven sects. I copied every name. My hand hurts, and I don't want it to stop."],
+			["yulan", "Each of them sent one. Their best. And the door was opened for one, every time, and shut again behind her."],
+			["hong", "So nobody's up there? Not one of them? All those people paid for nothing?"],
+			["su", "Not nothing. They paid for the door to stay as it was."],
+			["lian", "Lady Hua is still out there, sweeping. I asked whether she'd like to come to supper. She said she'd think about who would do the lamps."],
+			["yulan", "From there it's the stair in the cloud. I know it. I went up it by myself."]]},
+		{"id": "ending_four", "lines": [
+			["su", "It's closed. I didn't burn it. Somebody will want to know how it was done, so that nobody does it again."],
+			["yulan", "I found my name in it. There was a price next to it. I've left the page in. I want to be able to look at it and not mind."],
+			["hong", "And the tenth stays home! Do you know how much a tenth of everything is? Mei Yun does. She worked it out on a napkin."],
+			["mei", "It's a lot of tea."],
+			["lian", "The door's open, Master. It'll stay open. Whoever goes, goes with somebody."]]},
+		{"id": "talk_lian_12", "lines": [
+			["lian", "There was a stone with no name on it. The mason said it was for us. He'd had it ready ten years."],
+			["lian", "I asked if we could have it. It'll make a good step for the kitchen."]]},
+		{"id": "talk_hong_12", "lines": [
+			["hong", "I hate being on the other side of a wall from people. I could hear you all fighting and I couldn't see who was winning."],
+			["hong", "It was us. But I couldn't see."]]},
+		{"id": "talk_su_12", "lines": [
+			["su", "Every sect sent one person, alone, and was told it was an honour. Nobody compared notes. It is the oldest trick there is."],
+			["su", "I am going to compare notes."]]},
+		{"id": "talk_yulan_12", "lines": [
+			["yulan", "I looked for my stone. There isn't one. I suppose I was never counted as paid."],
+			["yulan", "Lian laughed. Then she had to sit down for a bit."]]},
+		{"id": "talk_mei_12", "lines": [
+			["mei", "My aunt went up with the Reed Hall people. We had a letter to say she'd been admitted. Very nice paper."],
+			["mei", "Would you tell me, if you ever find out? I keep her cup."]]},
 		{"id": "after_mountain_foot", "lines": [
 			["mei", "Forty-one cups broken. I've made a list. I'm not sending it to anybody, I just like a list."],
 			["hong", "Did you see the gardener? With the rake? I'd follow that rake into anything."],

@@ -99,6 +99,13 @@ func tick(her: Vector2) -> void:
 			_renewed = null
 
 
+## A flood to one more spot, for those who go back to it. Gates do not renew it.
+func lay(spot: Vector2) -> Flood:
+	var laid := Flood.new(_square(spot), open.size(), Flood.NEVER)
+	laid.spread(open, across, Flood.NEVER)
+	return laid
+
+
 func _nearest_place(her: Vector2) -> void:
 	for index in places.size():
 		if far(places[index], her) < far(places[_by], her):

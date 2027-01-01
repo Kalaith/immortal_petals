@@ -2,13 +2,14 @@ extends RefCounted
 ## What the leader asks of her sisters: one runs in and casts her own technique
 ## where the leader is facing, or changes places with her and leads.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
+const Fronts = preload("res://scripts/rules/battle/fronts.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 
 static func sisters(sim: RefCounted) -> Array[Fighter]:
 	var found: Array[Fighter] = []
 	for one: Fighter in sim.fighters:
-		if one.team == Fighter.OURS and one != sim.hero and not one.friend and one.standing():
+		if one.team == Fighter.OURS and one != sim.hero and not one.friend and one.standing() and not Fronts.away(sim, one.pos):
 			found.append(one)
 	return found
 
@@ -74,6 +75,8 @@ static func strength(sim: RefCounted, one: Fighter, crowd: bool) -> float:
 static func change_block(sim: RefCounted) -> String:
 	if sim.hero.state != "free" or not sim.outcome.is_empty():
 		return "busy"
+	if not sim.sides.is_empty():
+		return "duel" if not sim.duel.is_empty() else "" if Fronts.keeper(sim) != null else "alone"
 	if sisters(sim).is_empty():
 		return "alone"
 	if not sim.duel.is_empty() or not sim.trial.is_empty():
@@ -99,7 +102,7 @@ static func change_places(sim: RefCounted) -> bool:
 		sim.emit("refused", {"what": "change"})
 		return false
 	var old: Fighter = sim.hero
-	var next: Fighter = _next(sim)
+	var next: Fighter = _next(sim) if sim.sides.is_empty() else Fronts.keeper(sim)
 	next.hp = next.max_hp * old.hp / old.max_hp
 	next.spirit = old.spirit
 	next.since_hurt = old.since_hurt
@@ -119,5 +122,6 @@ static func change_places(sim: RefCounted) -> bool:
 	for one: Trooper in sim.troops:
 		if one.target == old:
 			one.target = next
+	Fronts.changed(sim)
 	sim.emit("changed", {"who": next, "from": old})
 	return true

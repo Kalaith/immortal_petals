@@ -438,6 +438,53 @@
 				{"id": "baggage", "holds": "captives", "name": "Baggage Train", "pos": [-62, 24], "radius": 9, "troops": 50, "archers": 3, "optional": true, "treasure": "levy_drumskin"}
 			],
 			"commander": {"officer": "marshal_huo", "comes": "middle", "pos": [0, -72], "name": "Marshal's Banner", "radius": 13, "troops": 110, "archers": 5, "shields": 10}
+		},
+		{
+			"id": "moonlit_tombs", "chapter": "four", "name": "Moonlit Tombs", "rival": "the Keepers of the Paid", "map": [0.24, 0.72], "theme": "moon", "job": "fronts", "gift": "unpaid_seal",
+			"look": {"cloth": "8a6836", "trim": "f0e2bc", "roof": "46536b", "storeys": 1},
+			"level": 4.0, "shut": "thicket",
+			"blurb": "Every sect the Court let through is remembered here. The graves are well kept. There is nobody in any of them.",
+			"yields": "Names, and somebody to read them to",
+			"needs": {"captured": ["mountain_foot"], "realm": 2},
+			"rewards": {"stones": 260, "herbs": 18, "iron": 14, "qi": 450},
+			"half": [78, 104], "start": [-40, 88],
+			"roads": [
+				{"width": 14, "points": [[-40, 88], [-40, 62], [-54, 42], [-44, 20]]},
+				{"width": 12, "points": [[-40, 62], [-22, 44], [-24, 14], [-40, -34]]},
+				{"width": 12, "points": [[-44, 20], [-58, -4], [-40, -34]]},
+				{"width": 14, "points": [[-40, -34], [-28, -58], [0, -80]]},
+				{"width": 12, "points": [[-54, 42], [-68, 60]]},
+				{"width": 12, "points": [[-40, -34], [-66, -46]]},
+				{"width": 14, "points": [[40, 88], [42, 62], [24, 42], [40, 18]]},
+				{"width": 12, "points": [[42, 62], [60, 44], [58, 14], [40, 18]]},
+				{"width": 12, "points": [[40, 18], [56, -10], [40, -36]]},
+				{"width": 12, "points": [[40, 18], [23, -8], [40, -36]]},
+				{"width": 14, "points": [[40, -36], [28, -58], [0, -80]]},
+				{"width": 12, "points": [[56, -10], [70, -28]]}
+			],
+			"clearings": [{"pos": [40, 88], "radius": 11}, {"pos": [-68, 60], "radius": 7}, {"pos": [70, -28], "radius": 7}],
+			"fronts": {"wall": 0, "head": -66, "sides": [{"id": "west", "name": "West Rows", "start": [-40, 88]}, {"id": "east", "name": "East Rows", "start": [40, 88]}]},
+			"gates": [{"at": [-20, -64.3], "opens": "west"}, {"at": [20, -64.3], "opens": "east"}],
+			"outposts": [
+				{"id": "lamps", "name": "Lamp Tender's Hut", "pos": [-54, 42], "radius": 6, "troops": 26, "gives": "allies"},
+				{"id": "masons", "name": "Masons' Yard", "pos": [-23, 30], "radius": 6, "troops": 26, "archers": 2, "gives": "healing"},
+				{"id": "ash", "name": "Ash Pits", "pos": [-58, -4], "radius": 6, "troops": 28, "gives": "allies"},
+				{"id": "incense", "name": "Incense Store", "pos": [24, 42], "radius": 6, "troops": 26, "gives": "allies"},
+				{"id": "well", "name": "Mourners' Well", "pos": [60, 34], "radius": 6, "troops": 26, "archers": 2, "gives": "healing"},
+				{"id": "bier", "name": "Bier House", "pos": [23, -8], "radius": 6, "troops": 28, "gives": "allies"}
+			],
+			"bands": [{"pos": [-41, 70], "troops": 12}, {"pos": [-32, -10], "troops": 14, "archers": 2}, {"pos": [41, 70], "troops": 12}, {"pos": [56, -10], "troops": 14, "archers": 2}],
+			"finds": [{"kind": "stones", "pos": [-68, 60], "amount": 50}, {"kind": "traveller", "pos": [70, -28], "says": "find_moonlit_tombs", "friends": 8}],
+			"sights": [{"kind": "cart", "pos": [-72, 62], "turn": 0.9}, {"kind": "shrine", "pos": [74, -30], "turn": -1.2}],
+			"props": [{"kind": "jar", "pos": [-50, 25]}, {"kind": "brazier", "pos": [-38, 14]}, {"kind": "jar", "pos": [-46, -29]}, {"kind": "brazier", "pos": [-34, -40]}, {"kind": "jar", "pos": [46, 24]}, {"kind": "brazier", "pos": [34, 13]}, {"kind": "jar", "pos": [46, -41]}, {"kind": "brazier", "pos": [33, -31]}, {"kind": "jar", "pos": [7, -85]}],
+			"strongholds": [
+				{"id": "names", "holds": "march", "name": "Court of Names", "pos": [-44, 20], "radius": 11, "troops": 120, "archers": 4, "shields": 6},
+				{"id": "lanterns", "holds": "sight", "name": "Lantern Terrace", "pos": [-40, -34], "radius": 11, "troops": 130, "archers": 6, "captain": "tomb_lantern"},
+				{"id": "offerings", "holds": "drive", "name": "Hall of Offerings", "pos": [40, 18], "radius": 11, "troops": 120, "archers": 4, "drummers": 1},
+				{"id": "banners", "holds": "guard", "name": "Hall of Banners", "pos": [40, -36], "radius": 11, "troops": 130, "archers": 4, "shields": 8, "captain": "tomb_mason"},
+				{"id": "unpaid", "holds": "captives", "name": "The Unpaid Row", "pos": [-66, -46], "radius": 8, "troops": 60, "archers": 3, "optional": true, "treasure": "brass_earring"}
+			],
+			"commander": {"officer": "lady_hua", "pos": [0, -80], "name": "The Open Tomb", "radius": 13, "troops": 120, "archers": 6, "shields": 8}
 		}
 	],
 	"trials": [
@@ -473,6 +520,8 @@
 		{"id": "ninth_clapper", "name": "Clapper of the Ninth Bell", "text": "Every disciple's technique costs 6 less spirit.", "effects": {"art_cost": -6}},
 		{"id": "tenth_basket", "name": "Basket of the First Tenth", "text": "Every disciple heals a little with each blow that lands.", "effects": {"lifesteal": 0.002}},
 		{"id": "gate_lantern", "name": "Lantern from the Lower Gate", "text": "Every disciple has 8% more health.", "effects": {"hp": 1.08}},
-		{"id": "levy_drumskin", "name": "Split Skin of the Levy Drum", "text": "Every disciple strikes 6% harder.", "effects": {"power": 1.06}}
+		{"id": "levy_drumskin", "name": "Split Skin of the Levy Drum", "text": "Every disciple strikes 6% harder.", "effects": {"power": 1.06}},
+		{"id": "unpaid_seal", "name": "Seal of a Sect Nobody Collected", "text": "Every disciple has 6% more health and strikes 4% harder.", "effects": {"hp": 1.06, "power": 1.04}},
+		{"id": "brass_earring", "name": "One Brass Earring", "text": "Every disciple strikes 6% harder.", "effects": {"power": 1.06}}
 	]
 }

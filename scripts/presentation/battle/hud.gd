@@ -16,6 +16,7 @@ const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const Fronts = preload("res://scripts/rules/battle/fronts.gd")
 const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const CornerMap = preload("res://scripts/presentation/battle/corner_map.gd")
@@ -206,6 +207,7 @@ func _draw() -> void:
 	_draw_ward()
 	_draw_bells()
 	_draw_line_held()
+	_draw_sides()
 	if sim.outcome.is_empty():
 		Threats.draw(self, sim, camera)
 	numbers.draw(self)
@@ -372,6 +374,27 @@ func _draw_line_held() -> void:
 	_words(_plain, Vector2(0, size.y * 0.655), Text.label("hold_stand"), 22, Color("ffe9bd"), HORIZONTAL_ALIGNMENT_CENTER, size.x)
 	if Hold.can_set(sim):
 		_words(_plain, Vector2(0, size.y * 0.62), Text.format("hold_set_pad" if Text.on_pad else "hold_set", {"what": Text.label("hold_" + Hold.gift(sim)), "count": sim.front.stock}), 26, Color("fff0c0"), HORIZONTAL_ALIGNMENT_CENTER, size.x)
+
+
+## Under the map: both sides of a field cut in two, and how steady each is.
+func _draw_sides() -> void:
+	if sim.sides.is_empty() or not sim.outcome.is_empty():
+		return
+	var here: int = Fronts.side_of(sim, sim.hero.pos)
+	var wide: float = corner.size.x
+	var at := Vector2(corner.position.x, corner.position.y + corner.size.y + 34)
+	draw_rect(Rect2(at - Vector2(10, 28), Vector2(wide + 20, 138)), Color(0.05, 0.04, 0.08, 0.4))
+	for place in 2:
+		var side: Dictionary = sim.sides[place]
+		var who: Fighter = Fronts.keeper(sim)
+		var key: String = "side_won" if side.won else "side_led" if place == here else "side_kept"
+		var low: bool = side.steady < 0.5 and not side.won
+		var tone := Color("ff9a8a") if low and sin(_clock * 8.0) > -0.3 else Color(OURS, 0.9) if side.won else Color("fff3df")
+		_words(_plain, at, Text.format(key, {"side": side.name, "name": who.name.get_slice(" ", 0) if who != null else ""}), 21, tone)
+		_bar(Rect2(at + Vector2(0, 10), Vector2(wide, 11)), side.steady, 0.0, Color("ef4f3c") if low else Color("8fb8e8"))
+		at.y += 48
+	if sim.duel.is_empty():
+		_words(_plain, at, Text.label("side_change"), 20, Color("ffe08a") if sim.sides[1 - here].steady < 0.5 else Color("f3d9ae"))
 
 
 ## Over the one she is bringing across: how they are, and the helping up.

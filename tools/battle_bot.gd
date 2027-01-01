@@ -13,6 +13,7 @@ const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 const Hold = preload("res://scripts/rules/battle/hold.gd")
+const Fronts = preload("res://scripts/rules/battle/fronts.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
@@ -85,6 +86,12 @@ func act(sim: RefCounted) -> void:
 		return
 	if not sim.trial.is_empty() and _heed_the_sky(sim):
 		return
+	# Over to the other side when it is called for, or nothing is left here.
+	if not sim.sides.is_empty() and hero.state == "free":
+		var far: Dictionary = Fronts.other(sim)
+		if (not far.won and (far.steady < 0.45 or (Jobs.errand(sim).is_empty() and _left_over(sim) < 0))) and Calls.change_block(sim).is_empty():
+			Calls.change_places(sim)
+			return
 	if bows and Challenge.bow(sim):
 		return
 	# Tea when it is needed, and not before.
@@ -199,7 +206,8 @@ func _goal(sim: RefCounted) -> Vector2:
 		return _hold(sim)
 	var errand: Dictionary = Jobs.errand(sim)
 	if errand.is_empty():
-		return sim.commander.pos
+		var more: int = _left_over(sim)
+		return sim.commander.pos if more < 0 else Ways.round_to_camp(sim, more, sim.hero.pos, sim.camps[more].pos)
 	var place: int = errand.camp
 	# After one who runs straight away, or every place that could shelter him first.
 	if (sim.ward != null or not sim.chase.is_empty()) and not (clears and sim.camps.any(func(camp: Dictionary) -> bool: return camp.kind == "stronghold" and not camp.taken)):
@@ -220,6 +228,11 @@ func _goal(sim: RefCounted) -> Vector2:
 			elif camp.holds != "bell" and sim.hero.pos.distance_to(camp.pos) < float(camp.radius):
 				found = _straggler(sim, found)
 	return Ways.round_to_camp(sim, place, sim.hero.pos, found)
+
+
+## A camp nobody has to take that can still be walked to, for one who wants all; or -1.
+func _left_over(sim: RefCounted) -> int:
+	return sim.camps.find_custom(func(camp: Dictionary) -> bool: return thorough and camp.optional and not camp.taken and Ways.walk_to_camp(sim, sim.camps.find(camp), sim.hero.pos) < INF)
 
 
 ## To the next road before the horn, and then wherever they have come furthest,

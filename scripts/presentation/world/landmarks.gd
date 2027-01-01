@@ -38,6 +38,8 @@ static func spots(theme: String, half: Vector2) -> Array[Vector3]:
 			return [Vector3(half.x * 0.2, -half.y - 24.0, 0.5), Vector3(-half.x - 18.0, half.y * 0.2, 0.3), Vector3(half.x + 20.0, -half.y * 0.1, -0.4)]
 		"marsh":
 			return [Vector3(half.x * 0.18, -half.y - 20.0, 0.3), Vector3(-half.x - 24.0, -half.y * 0.1, 0.5), Vector3(half.x + 22.0, half.y * 0.2, -0.5)]
+		"moon":
+			return [Vector3(0, -half.y - 22.0, 0), Vector3(-half.x - 20.0, half.y * 0.15, 0.4), Vector3(half.x + 20.0, half.y * 0.15, -0.4)]
 		"sect":
 			return [Vector3(-half.x - 14.0, -half.y - 20.0, 0.4)]
 	return []
@@ -104,6 +106,10 @@ static func build(root: Node3D, theme: String, half: Vector2, river := Vector2.Z
 			node.rotation = Vector3(0.3, places[0].z, 0.42)
 			for index in [1, 2]:
 				_stand(root, _pagoda(4, 6.0, Color("6d6350")), places[index], half, river, lie)
+		"moon":
+			_stand(root, _pagoda(5, 9.0, Color("46536b")), places[0], half, river, lie)
+			for index in [1, 2]:
+				_stand(root, _pagoda(3, 6.0, Color("46536b")), places[index], half, river, lie)
 		"sect":
 			_stand(root, _pagoda(6, 6.5, Color("3f7a78")), places[0], half, river)
 

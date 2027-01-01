@@ -377,6 +377,7 @@ static func _check_trial(rules: RefCounted) -> void:
 static func _check_posts(at: RefCounted, entry: Dictionary, names: Array) -> void:
 	var posts: Array = entry.get("outposts", [])
 	var all: Array = names + at.at("outposts").unique_ids(posts)
+	all += entry.get("fronts", {}).get("sides", []).map(func(side: Dictionary) -> String: return side.id)
 	var opened: Array = entry.get("gates", []).map(func(gate: Dictionary) -> String: return gate.opens)
 	for gate: Dictionary in entry.get("gates", []):
 		at.at("gates").vec2(gate, "at")

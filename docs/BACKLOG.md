@@ -137,9 +137,8 @@ The master stays nameless and undescribed. Others may say what they remember of 
 | L3 | Crimson Gate Pass | One | L2 | 1.75 | Strongholds | As now | The gate had two sides |
 | L4 | Lantern Market | Two | L3 | 2.0 | Strongholds | Night; each camp taken lights the streets | Who paid Duan |
 | L5 | Nine Bend Gorge | Two | L4 | 2.15 | Pursuit | Cliffs and switchbacks | Where the ledger went |
-| L12 | Moonlit Tombs | Four | Foot of the Mountain | 3.15 | Two fronts | The field is split in two | Every sect that paid |
-| L13 | Cloud Stair | Four | L12 | 3.3 | Strongholds | Gusts, narrow bridges | The collectors were people too |
-| L14 | Mirror Lake | Four | L12 | 3.3 | Duels | She fights herself and her sisters | What each of them fears |
+| L13 | Cloud Stair | Four | Moonlit Tombs | 3.3 | Strongholds | Gusts, narrow bridges | The collectors were people too |
+| L14 | Mirror Lake | Four | Moonlit Tombs | 3.3 | Duels | She fights herself and her sisters | What each of them fears |
 | L15 | White Jade Registry | Four | L13 and L14 | 3.6 | All of it | Lands she freed send help | The register is closed |
 
 Two lands are open at once in the middle of each later chapter, so the player chooses the order. Levels are a place to start: set them by `battle_spread.gd`.
@@ -162,17 +161,6 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 ## Chapter Two: the ten-year road
 
 ## Chapter Four: the door with no lock
-
-### L12. Moonlit Tombs
-
-Two sessions: **L12a** the job, **L12b** the land.
-
-- **Player does:** the field is cut in two by a wall of tombs, with a fight on each side. She leads one and a sister the other, and she can change places with her at any time (`calls.gd`). Left alone, a side holds but does not win.
-- **L12a:** a sixth job: two halves, each with its own camps and its own state on the HUD, and sisters who stay on their side. A side pressed too long calls out.
-- **L12b:** moonlight, leaning stones, the banners of every sect that paid. Rival: the Keepers of the Paid. Their leader, Lady Hua, guards the dead honestly.
-- **Depends on:** F2.
-- **Verify:** `check_two_fronts` for holding, changing over and winning both. Teach the bot to change when called.
-- **Story:** the Court let many through. Here are their sects, all of them empty. Everyone who went up, went up alone.
 
 ### L13. Cloud Stair
 

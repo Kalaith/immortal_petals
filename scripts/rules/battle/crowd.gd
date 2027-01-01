@@ -10,6 +10,7 @@ const Props = preload("res://scripts/rules/battle/props.gd")
 const Bells = preload("res://scripts/rules/battle/bells.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 
+const Fronts = preload("res://scripts/rules/battle/fronts.gd")
 const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Escort = preload("res://scripts/rules/battle/escort.gd")
 const Ladder = preload("res://scripts/rules/battle/ladder.gd")
@@ -187,7 +188,7 @@ static func tick(sim: RefCounted) -> void:
 			Ladder.attend(sim, one)
 			_jostle(sim, one, grid, step)
 			continue
-		if not sim.duel.is_empty():
+		if not sim.duel.is_empty() and not Fronts.away(sim, one.pos):
 			Challenge.watch(sim, one)
 			_jostle(sim, one, grid, step)
 			continue
@@ -277,6 +278,11 @@ static func _look_round(sim: RefCounted, one: Trooper) -> void:
 	one.going_round = false
 	if not sim.front.is_empty() and (one.marching or (one.team == Fighter.OURS and sim.front.posted)):
 		return
+	if one.target == null and (one.marching or one.team == Fighter.OURS) and Fronts.away(sim, one.pos):
+		var post: Vector2 = Fronts.post(sim, one.pos)
+		one.corner = Fronts.back(sim, one.pos, post)
+		one.going_round = one.corner != post
+		return
 	var hero: Vector2 = sim.hero.pos
 	if one.target is Trooper or (sim.ward != null and (one.target == sim.ward or one.marching)):
 		return
@@ -334,10 +340,12 @@ static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 		spot = one.home
 		hold_at = 1.0
 	elif one.team == Fighter.OURS:
-		spot = sim.hero.pos + Vector2(sin(one.slot * 2.4), cos(one.slot * 1.7)) * (4.0 + one.slot * 0.25)
+		spot = (sim.hero.pos if not Fronts.away(sim, one.pos) else Fronts.post(sim, one.pos)) + Vector2(sin(one.slot * 2.4), cos(one.slot * 1.7)) * (4.0 + one.slot * 0.25)
 		hold_at = 1.5
 	elif one.marching and not sim.front.is_empty():
 		spot = Hold.step(sim, one)
+	elif one.marching and Fronts.away(sim, one.pos):
+		spot = Fronts.post(sim, one.pos)
 	elif one.marching:
 		spot = sim.hero.pos if sim.ward == null else sim.ward.pos
 	else:

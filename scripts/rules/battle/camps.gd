@@ -5,6 +5,7 @@ extends RefCounted
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Bells = preload("res://scripts/rules/battle/bells.gd")
+const Fronts = preload("res://scripts/rules/battle/fronts.gd")
 const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
@@ -83,6 +84,7 @@ static func take(sim: RefCounted, index: int) -> void:
 	if camp.kind == "outpost":
 		sim.emit("captured", {"camp": index})
 		Posts.fall(sim, camp)
+		Fronts.taken(sim, index)
 		return
 	sim.refuge = index
 	sim.heal(float(sim.rules.capture_heal))
@@ -103,6 +105,7 @@ static func take(sim: RefCounted, index: int) -> void:
 		# Beaten fairly here and now is as good as long ago.
 		Hold.befriend(sim, camp.captain.id, camp.captain.pos, camp.captain)
 		camp.captain = null
+	Fronts.taken(sim, index)
 	if sim.camps_left() == 0 and sim.commander.shielded:
 		sim.commander.shielded = false
 		# She gathers herself before the last duel.
