@@ -1,5 +1,6 @@
 extends Node3D
 const Motion = preload("res://assets/characters/lian_ruoxue/motion.gd")
+const DanceSilk = preload("res://assets/characters/lian_ruoxue/dance_silk.gd")
 const P = Motion.P
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const SILK = preload("res://assets/characters/lian_ruoxue/silk.gdshader")
@@ -48,6 +49,7 @@ var _sleeve := 0.0
 var _sleeve_speed := 0.0
 var _last_arm := Quaternion.IDENTITY
 var _chair := 0.0
+var _dance_silk: DanceSilk
 var celebration := ""
 var elapsed := 0.0
 var poses: Dictionary = (P as Script).get_script_constant_map()
@@ -118,13 +120,17 @@ func sample(label: String, at: float, dt: float) -> void:
 		if action!="":
 			for key: String in Motion.CHANNELS.values():
 				_last[key] = skeleton.get_bone_pose_rotation(_bones[key])
+			if label == "dance" or action == "dance":
+				for key: String in Motion.DANCE_JOINTS.values():
+					_last[key] = skeleton.get_bone_pose_rotation(_bones[key])
 		_blend = 0.0
 		action = label
 		channel.animation = label
 	phase = clampf(at,0,1)
 	tree.set("parameters/Time/seek_request",phase)
 	tree.advance(0)
-	_blend = minf(1,_blend+dt*(24 if hit!="" else 7))
+	var rate := 3.3 if action == "dance" else (24.0 if hit != "" else 7.0)
+	_blend = minf(1, _blend + dt * rate)
 	if _blend<1:
 		for key: String in _last:
 			var q: Quaternion = _last[key]
@@ -202,7 +208,15 @@ func animate(body: Node3D, dt: float) -> void:
 	elif label in ["HURT","STUNNED","KNEEL"]:
 		expression = "concerned"
 	face(mood if mood!="" else expression,dt)
-	secondary(local,rate,body._seat,dt)
+	if action == "dance":
+		if _dance_silk == null:
+			_dance_silk = DanceSilk.new()
+		_dance_silk.advance(self, body, dt)
+	else:
+		if _dance_silk != null:
+			_dance_silk.restore(body.shawl)
+			_dance_silk = null
+		secondary(local,rate,body._seat,dt)
 	_chair = lerpf(_chair,1.0 if body._in_chair or action=="KNEEL" else 0.0,1-exp(-14*dt))
 	silk.set_shader_parameter("chair",_chair)
 	silk.set_shader_parameter("seated",_fold)
@@ -243,7 +257,7 @@ func gesture(dt: float) -> void:
 		var duration := Motion.Dances.length(identity)
 		var time := phase * duration
 		flow = smoothstep(0, .32, time) * smoothstep(0, .48, duration - time)
-		wave = Motion.dance_wave(identity, time) - 1.85
+		wave = Motion.Dances.count(identity, time) * 1.84 - 1.85
 	var finger := 0
 	for digit: String in ["Index","Middle","Ring","Little"]:
 		var key := "Left"+digit
@@ -277,7 +291,10 @@ func turn_bone(key: String, turn: Vector3) -> void:
 
 func face(expression: String,dt: float) -> void:
 	_emotion = _emotion.lerp(MOODS.get(expression,Vector4.ZERO),1-exp(-12*dt))
-	var blink := maxf(0,1-absf(fmod(_time+0.23*sin(_time*1.3),3.76)-3.4)*10)
+	var clock := _time
+	if action == "dance":
+		clock += .89 if identity == "su" else (-1.13 if identity == "hong" else 0.0)
+	var blink := maxf(0,1-absf(fmod(clock+0.23*sin(clock*1.3),3.76)-3.4)*10)
 	if action in ["SIT","down"]:
 		blink = 1
 	var jaw := _emotion.z+(0.55*absf(sin(12*_time)) if action=="talk" else 0.0)
@@ -286,7 +303,7 @@ func face(expression: String,dt: float) -> void:
 		var p := "Right" if i==0 else "Left"
 		var side := -1.0 if i==0 else 1.0
 		var close := maxf(wink[i],blink)
-		var gaze := focus.limit_length()+Vector2(0.28*sin(_time*1.8),0.1*cos(_time*3.2))
+		var gaze := focus.limit_length()+Vector2(0.28*sin(clock*1.8),0.1*cos(clock*3.2))
 		var scale_y := maxf(.015,(1-close)*(1-_emotion.w))
 		for feature: String in ["Eye","Lid"]:
 			skeleton.set_bone_pose_scale(_bones[p+feature],Vector3(1,scale_y,1))

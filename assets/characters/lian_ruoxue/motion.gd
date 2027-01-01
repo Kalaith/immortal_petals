@@ -9,6 +9,7 @@ const CHANNELS := {
 	"leg_l":"LeftUpperLeg","leg_r":"RightUpperLeg","shin_l":"LeftLowerLeg","shin_r":"RightLowerLeg",
 	"foot_l":"LeftFoot","foot_r":"RightFoot"
 }
+const DANCE_JOINTS := {"hips":"Hips", "shoulder_l":"LeftShoulder", "shoulder_r":"RightShoulder"}
 const JIAN := {"arm_r":Vector3(26,0,-24),"fore_r":Vector3(-8,0,0),"hand_r":Vector3(28,0,-8),
 	"arm_l":Vector3(-23,-18,21),"fore_l":Vector3(-65,-24,0),"torso":Vector3(2,-9,0)}
 const REST := {"arm_r":Vector3(-4,0,-28),"arm_l":Vector3(-7,0,28),
@@ -86,72 +87,18 @@ func change(base: Dictionary, values: Dictionary) -> Dictionary:
 	result.merge(values,true)
 	return result
 
-## Her turns and hops are the figure's; the clip holds only the limbs.
+## Bake the whole chain on the same clock as the footwork. The figure
+## supplies the travel over the ground and the turn about the planted toe.
 func dance(style: String) -> void:
 	var times: Array[float] = []
 	var poses: Array[Dictionary] = []
 	var duration := Dances.length(style)
 	var samples := ceili(duration * 60.0)
-	var raw: Array[Dictionary] = []
 	for i in samples + 1:
 		var t := float(i) / samples
 		times.append(t)
-		raw.append(Dances.at(style,duration*t).pose)
-	for i in samples + 1:
-		var pose := raw[i].duplicate()
-		var time := i / 60.0
-		var flow := smoothstep(0, .32, time) * smoothstep(0, .48, duration - time)
-		var wave := dance_wave(style, time)
-		var chest := sweep(raw, "torso", i + 5)
-		chest.y += 8 * sin(wave + .9)
-		chest.z += 4 * cos(wave + .9)
-		pose.torso = (pose.torso as Vector3).lerp(chest, flow)
-		for side: String in ["l", "r"]:
-			var sign_side := 1.0 if side == "l" else -1.0
-			var arc := wave + (0.0 if side == "l" else 2.45)
-			var weight := 1.0 if side == "l" and style != "su" else .62
-			var arm := "arm_" + side
-			var fore := "fore_" + side
-			var hand := "hand_" + side
-			var lead := sweep(raw, arm, i + 7)
-			var upper := sweep(raw, arm, i + (3 if side == "r" else -2))
-			var lower := sweep(raw, fore, i - 4)
-			var palm := sweep(raw, hand, i - 6)
-			# Lift the collarbone ahead of a reach. Round it forward as the
-			# elbow folds, then open the chest as the arm comes back down.
-			var lift := smoothstep(12, 110, -lead.x)
-			var forward := 10 * cos(arc + .65) - 6 * lift
-			pose["shoulder_" + side] = Vector3(0, -sign_side * forward,
-				sign_side * (11 * lift + 5 * sin(arc + .65) - 3)) * flow
-			upper.y += sign_side * (forward * .55 + 12 * sin(arc))
-			upper.z += sign_side * 9 * cos(arc)
-			lower.x = clampf(lower.x - 10 * sin(arc - .6), -118, -39)
-			lower.y += sign_side * 12 * cos(arc - .6)
-			# Roll through the forearm before unfurling the palm.
-			lower.z += sign_side * 13 * sin(arc - .85) * weight
-			palm.y = sign_side * (22 * cos(arc - 1.35) * weight) + palm.y * .42
-			palm.z = clampf(palm.z * .55 + sign_side * 24 * sin(arc - 1.35) * weight, -30, 30)
-			if side == "l" and style != "su":
-				palm.x = 23 * cos(arc - 1.85)
-			pose[arm] = (pose[arm] as Vector3).lerp(upper, flow)
-			pose[fore] = (pose[fore] as Vector3).lerp(lower, flow)
-			pose[hand] = (pose[hand] as Vector3).lerp(palm, flow)
-		poses.append(pose)
+		poses.append(Dances.at(style, duration*t).pose)
 	clip("dance",times,poses)
-
-static func dance_wave(style: String, time: float) -> float:
-	var pace := 1.14 if style == "hong" else (.96 if style == "su" else .83)
-	return TAU * time * pace + .38 * sin(time * 3.2)
-
-## Round the corners of the authored gestures while baking the clip.
-func sweep(raw: Array[Dictionary], bone: String, frame: int) -> Vector3:
-	var value := Vector3.ZERO
-	var total := 0.0
-	for j in range(-16, 17, 2):
-		var weight := exp(-j * j / 88.0)
-		value += (raw[clampi(frame + j, 0, raw.size() - 1)][bone] as Vector3) * weight
-		total += weight
-	return value / total
 
 func gait(label: String) -> void:
 	var times: Array[float] = []
@@ -193,9 +140,8 @@ func clip(label: String, times: Array, poses: Array) -> void:
 	var anim := Animation.new()
 	anim.length = 1.0
 	var channels := CHANNELS.duplicate()
-	if label == "dance":
-		channels.shoulder_l = "LeftShoulder"
-		channels.shoulder_r = "RightShoulder"
+	if label == "dance" or label == "RESET":
+		channels.merge(DANCE_JOINTS)
 	for key: String in channels:
 		var joint: String = channels[key]
 		var id := skeleton.find_bone(joint)
@@ -208,8 +154,6 @@ func clip(label: String, times: Array, poses: Array) -> void:
 			var angle: Vector3 = poses[i].get(key,Vector3.ZERO)
 			if key.begins_with("hand"):
 				# The original weapon pivots have a much wider range than a wrist.
-				if label == "dance" and angle.x > 0 and (key == "hand_r" or guard == P.idle("fans")):
-					angle.x *= 0.32
 				angle.x = clampf(angle.x,-26,28)
 			var turn := Basis.from_euler(angle*PI/180.0)
 			if key.begins_with("arm"):

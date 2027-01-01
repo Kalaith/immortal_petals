@@ -80,6 +80,7 @@ var lean: float = 0.0
 var ending: float = 0.0
 ## Fighter -> where she dances, once the battle is won.
 var dancers: Dictionary = {}
+var _dance_facing := 0.0
 
 ## Fighter -> Figure.
 var _figures: Dictionary = {}
@@ -443,6 +444,7 @@ static func _second_tone(one: Fighter) -> Color:
 ## Every disciple on the winning side, one who has just yielded to it included,
 ## with the sisters either side of the leader as the camera sees them.
 func _gather_dancers() -> void:
+	_dance_facing = yaw
 	dancers[sim.hero] = sim.hero.pos
 	var side: float = 1.0
 	for one: Fighter in sim.fighters:
@@ -468,14 +470,16 @@ func _open_ground(at: Vector2) -> bool:
 func _draw_dancer(one: Fighter, body: Figure, delta: float) -> void:
 	var spot := Vector3(dancers[one].x, 0, dancers[one].y)
 	var way: Vector3 = spot - body.position
-	var facing: float = yaw
+	# Hold the line of the stage. Following the camera here would drag both feet.
+	var facing: float = _dance_facing
 	if way.length() > 0.05:
 		body.position = body.position.move_toward(spot, GATHER_PACE * delta)
 		facing = atan2(way.x, way.z)
 		body.hold_walk(7.0, delta)
-	elif ending < DANCE_AT:
+	elif ending < DANCE_AT - (.22 if body.actor != null else 0.0):
 		body.hold_walk(0.0, delta)
 	else:
+		# Begin blending out of guard on the pickup, before the weight shifts.
 		body.hold_dance(one.disciple, ending - DANCE_AT)
 	body.rotation.y = lerp_angle(body.rotation.y, facing, 1.0 - exp(-9.0 * delta))
 	body.tint(Color(0, 0, 0, 0))
@@ -509,10 +513,16 @@ func _aim_camera(blend: float, delta: float) -> void:
 	_focus = want if _focus.distance_to(want) > 20.0 else _focus.lerp(want, 1.0 - exp(-14.0 * delta))
 	if ending > 0.0:
 		ending += delta
-		# It circles a lost field, and sways before the dancers of a won one.
-		yaw += delta * 0.25 * (1.0 if dancers.is_empty() else cos(ending * 0.9))
-		distance = lerpf(distance, 5.2, 1.0 - exp(-1.5 * delta))
-		pitch = lerpf(pitch, -0.12, 1.0 - exp(-1.5 * delta))
+		if dancers.is_empty():
+			yaw += delta * .25
+			distance = lerpf(distance, 5.2, 1.0 - exp(-1.5 * delta))
+			pitch = lerpf(pitch, -.12, 1.0 - exp(-1.5 * delta))
+		else:
+			# Come down to the dancers and leave space for the high sweep.
+			yaw += delta * .115 * cos(ending * .9)
+			var stand_off := 5.9 if dancers.size() > 3 else 4.31
+			distance = lerpf(distance, stand_off, 1.0 - exp(-2.45 * delta))
+			pitch = lerpf(pitch, -.085, 1.0 - exp(-2.2 * delta))
 	elif sim.locked != null:
 		var apart: Vector2 = sim.locked.pos - at
 		if apart.length() > 1.0:
@@ -528,6 +538,8 @@ func _aim_camera(blend: float, delta: float) -> void:
 	var turn := Basis.from_euler(Vector3(maxf(pitch - press * 0.3 * (1.0 - lean), -1.25), yaw, 0))
 	camera.basis = turn
 	camera.position = _focus + turn.z * far + turn.x * 0.3 + Vector3(0, 0.35, 0)
+	if not dancers.is_empty():
+		camera.position -= (turn.x * .3 + Vector3.UP * .44) * smoothstep(0, 1.32, ending)
 	camera.position.y = maxf(camera.position.y, 0.5 if _lie == null else 0.6 + _lie.rise(Vector2(camera.position.x, camera.position.z)))
 	camera.h_offset = shake.offset.x * 0.02
 	camera.v_offset = shake.offset.y * 0.02

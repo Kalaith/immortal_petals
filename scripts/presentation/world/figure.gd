@@ -46,6 +46,7 @@ var realm: int = 0
 var bones: Dictionary = {}
 var surface: ShaderMaterial
 var halo: Node3D = null
+var shawl: MeshInstance3D
 ## The lights that go round her at Nascent Soul.
 var _lights: Node3D = null
 var seated_legs: Node3D = null
@@ -79,6 +80,8 @@ var _lap: MeshInstance3D = null
 var _in_chair: bool = false
 ## How far through her dance she is, 0..1, or -1.
 var _dance: float = -1.0
+var _travel := Vector3.ZERO
+var _contacts: Array[MeshInstance3D] = []
 var _stride: float = 0.0
 var _clock: float = 0.0
 var _drag := Vector3.ZERO
@@ -346,7 +349,8 @@ func _shawl(trim: Color) -> void:
 	for side: float in [-1.0, 1.0]:
 		parts.tube([Vector3(0, 0.66, -0.3), Vector3(side * 0.26, 0.56, -0.26), Vector3(side * 0.36, 0.28, -0.1), Vector3(side * 0.33, -0.1, -0.1), Vector3(side * 0.42, -0.55, -0.22)],
 			[Vector2(0.03, 0.005), Vector2(0.045, 0.006), Vector2(0.05, 0.006), Vector2(0.05, 0.006), Vector2(0.03, 0.005)], silk, 0.45, 0.55, Color(look.glow), Vector3(0, 0.3, 1))
-	_put("torso", parts, false).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shawl = _put("torso", parts, false)
+	shawl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _halo() -> void:
@@ -524,6 +528,7 @@ func hold_dance(who: String, time: float) -> void:
 	_spin = step.turn
 	_lift = step.lift
 	_dance = clampf(time / Dances.length(who), 0.0, 1.0)
+	_travel = step.get("travel", Vector3.ZERO)
 
 
 func flash() -> void:
@@ -558,9 +563,14 @@ func advance(delta: float) -> void:
 		if bone == "torso":
 			turn.x += sin(_clock * 1.7) * 1.2
 		bones[bone].rotation_degrees = turn
-	_body.position.y = lerpf(_body.position.y, _lift - _seat * 0.68 if _seat == 1.0 else _lift, 1.0 - exp(-16.0 * delta))
+	if _dance >= 0 and actor != null:
+		# A second easing pass here would drag the planted foot around the pivot.
+		_body.position = _travel
+	else:
+		_body.position.x = 0.0
+		_body.position.y = lerpf(_body.position.y, _lift - _seat * 0.68 if _seat == 1.0 else _lift, 1.0 - exp(-16.0 * delta))
 	_body.rotation_degrees = Vector3(lerpf(_body.rotation_degrees.x, _lean.x, 1.0 - exp(-7.0 * delta)), _spin, 0)
-	if actor != null:
+	if actor != null and _dance < 0:
 		# Rotate around the hips when falling, keeping the support point on the field.
 		var lean := _body.rotation.x
 		_body.position.z = -0.9*sin(lean)
@@ -606,3 +616,51 @@ func advance(delta: float) -> void:
 		hand_surface.set_shader_parameter("flash", _flash * 0.7)
 	if actor != null:
 		actor.animate(self,delta)
+		if _dance >= 0:
+			_show_contacts()
+		elif not _contacts.is_empty():
+			for shadow in _contacts:
+				shadow.queue_free()
+			_contacts.clear()
+
+
+## The field's broad shadow misses the bit of shade under a sole. Let it
+## follow the roll from heel to toe, fading away as soon as the foot lifts.
+func _show_contacts() -> void:
+	if _contacts.is_empty():
+		var fade := GradientTexture2D.new()
+		fade.fill = GradientTexture2D.FILL_RADIAL
+		fade.fill_from = Vector2(.5, .5)
+		fade.fill_to = Vector2(.5, 1)
+		fade.gradient = Gradient.new()
+		fade.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
+		for i in 2:
+			var shadow := MeshInstance3D.new()
+			var shape := PlaneMesh.new()
+			shape.size = Vector2(.26, .39)
+			shadow.mesh = shape
+			var mat := StandardMaterial3D.new()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.albedo_texture = fade
+			shadow.material_override = mat
+			shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(shadow)
+			_contacts.append(shadow)
+	var skel: Skeleton3D = actor.skeleton
+	var frame := global_transform.affine_inverse() * skel.global_transform
+	for i in 2:
+		var bone := skel.find_bone("RightFoot" if i == 0 else "LeftFoot")
+		var rest := skel.get_bone_global_rest(bone)
+		var skin := frame * skel.get_bone_global_pose(bone) * rest.affine_inverse()
+		var heel := skin * Vector3(rest.origin.x, 0, -.03)
+		var toe := skin * Vector3(rest.origin.x, 0, .15)
+		var roll := smoothstep(0, .105, heel.y - toe.y)
+		var point := heel.lerp(toe, .5 + .42 * roll)
+		var shadow := _contacts[i]
+		shadow.position = Vector3(point.x, .009, point.z)
+		shadow.rotation.y = atan2(skin.basis.z.x, skin.basis.z.z)
+		shadow.scale.z = 1.0 - .4 * roll
+		var mat := shadow.material_override as StandardMaterial3D
+		var weight := 1.0 - smoothstep(0, .155, minf(heel.y, toe.y))
+		mat.albedo_color = Color(.12, .064, .082, weight * .46)

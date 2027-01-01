@@ -1,111 +1,61 @@
 extends RefCounted
-## The dance each disciple breaks into when a battle is won, once through and
-## then her last pose held. A step is [beat, pose, turn, lift]: the pose she has
-## reached by that beat (poses.gd explains the angles), how far round she has
-## turned in degrees, and how high she is off the ground in metres. A weapon
-## points straight up when the X turns of arm, forearm and hand add up to -90.
-
-const BEAT: float = 0.5
+## The trio share a floor pattern but trace different paths with their hands.
+## Each mark is [beat, ribcage, right reach, left reach]. A reach describes
+## elevation from hanging, angle out from straight ahead, and elbow bend.
+## Yulan's shorter sabre dance uses joint angles, turn and lift directly.
+const Steps = preload("res://scripts/presentation/world/dance_steps.gd")
+const BEAT := .45
 const STEPS: Dictionary = {
-	# Falling snow: long arms, a slow turn on one foot, the sword held to the sky.
+	# Falling snow. Her empty palm rises first, the sword sweeps underneath,
+	# then she unfurls both sleeves as she comes round on the right foot.
 	"lian": [
-		[0.0, {
-			"arm_r": Vector3(22, -20, -22), "fore_r": Vector3(-54, 0, 0), "hand_r": Vector3(28, 0, 0),
-			"arm_l": Vector3(-8, 0, 36), "fore_l": Vector3(-88, -65, 0), "hand_l": Vector3(-14, 0, 10)}, 0.0, 0.0],
-		# Let the empty palm draw a circle out from the heart before it rises.
-		[0.48, {"torso": Vector3(4, 10, -5), "head": Vector3(2, 12, 5),
-			"arm_r": Vector3(-2, -48, -24), "fore_r": Vector3(-53, 5, 0), "hand_r": Vector3(12, 0, 0),
-			"arm_l": Vector3(-40, 5, 32), "fore_l": Vector3(-97, -50, 0), "hand_l": Vector3(-15, 0, 14)}, 0.0, 0.0],
-		[1.0, {"torso": Vector3(0, 14, -9), "head": Vector3(-6, 10, 8), "leg_l": Vector3(-14, 0, 8), "shin_l": Vector3(22, 0, 0),
-			"arm_r": Vector3(-32, -62, -20), "fore_r": Vector3(-52, 10, 0), "hand_r": Vector3(8, 0, 0),
-			"arm_l": Vector3(-106, 45, 18), "fore_l": Vector3(-76, -12, 0), "hand_l": Vector3(-12, 0, -14)}, 0.0, 0.0],
-		[1.52, {"torso": Vector3(-6, -2, 1), "head": Vector3(-12, -6, 0),
-			"arm_r": Vector3(-62, -52, -16), "fore_r": Vector3(-72, 4, 0), "hand_r": Vector3(22, 0, 0),
-			"arm_l": Vector3(-84, 62, 25), "fore_l": Vector3(-90, -32, 0), "hand_l": Vector3(16, 0, 12)}, 0.0, 0.0],
-		[2.0, {"torso": Vector3(0, -14, 9), "head": Vector3(-6, -10, -8), "leg_r": Vector3(-14, 0, -8), "shin_r": Vector3(22, 0, 0),
-			"arm_r": Vector3(-112, -47, -16), "fore_r": Vector3(-58, 6, 0), "hand_r": Vector3(24, 0, 0),
-			"arm_l": Vector3(-19, 40, 36), "fore_l": Vector3(-74, -55, 0), "hand_l": Vector3(-14, 0, 18)}, 0.0, 0.0],
-		[3.0, {"torso": Vector3(4, 0, 0),
-			"arm_r": Vector3(-42, -10, -32), "fore_r": Vector3(-88, 33, 0), "hand_r": Vector3(18, 0, 0),
-			"arm_l": Vector3(-12, -8, 28), "fore_l": Vector3(-103, -58, 0), "hand_l": Vector3(-16, 0, 6)}, 0.0, 0.0],
-		[4.5, {"torso": Vector3(-5, 0, 0), "head": Vector3(-8, 0, 0), "leg_l": Vector3(-38, 0, 0), "shin_l": Vector3(66, 0, 0),
-			"arm_r": Vector3(-10, -58, -24), "fore_r": Vector3(-59, 6, 0), "hand_r": Vector3(18, 0, 0),
-			"arm_l": Vector3(-109, 48, 14), "fore_l": Vector3(-81, -8, 0), "hand_l": Vector3(-19, 0, -16)}, 300.0, 0.06],
-		[6.0, {"torso": Vector3(-5, 0, 0), "head": Vector3(-8, 0, 0), "leg_l": Vector3(-30, 0, 0), "shin_l": Vector3(55, 0, 0),
-			"arm_r": Vector3(-103, -56, -20), "fore_r": Vector3(-62, 0, 0), "hand_r": Vector3(20, 0, 0),
-			"arm_l": Vector3(-8, 3, 30), "fore_l": Vector3(-101, -65, 0), "hand_l": Vector3(-10, 0, 14)}, 720.0, 0.0],
-		[7.0, {"torso": Vector3(16, -16, 0), "head": Vector3(6, 0, 0), "leg_r": Vector3(14, 0, 0),
-			"arm_r": Vector3(8, -35, -34), "fore_r": Vector3(-60, 0, 0), "hand_r": Vector3(10, 0, 0),
-			"arm_l": Vector3(-50, 10, 34), "fore_l": Vector3(-94, -50, 0), "hand_l": Vector3(8, 0, 18)}, 720.0, 0.0],
-		[8.5, {"torso": Vector3(-6, 10, 5), "head": Vector3(-8, -8, 4), "leg_l": Vector3(-16, 0, 6), "shin_l": Vector3(24, 0, 0),
-			"arm_r": Vector3(-114, -42, -12), "fore_r": Vector3(-58, 0, 0), "hand_r": Vector3(36, 0, 0),
-			"arm_l": Vector3(-34, 54, 31), "fore_l": Vector3(-94, -26, 0), "hand_l": Vector3(-20, 0, 15)}, 720.0, 0.0],
+		[0, Vector3(3,-8,0), Vector3(43,81,58), Vector3(55,3,85)],
+		[1, Vector3(11,-25,12), Vector3(61,102,39), Vector3(86,-44,108)],
+		[2, Vector3(-9,26,-12), Vector3(74,39,59), Vector3(161,53,35)],
+		[3, Vector3(-11,23,-11), Vector3(148,48,51), Vector3(102,120,14)],
+		[4, Vector3(15,-43,14), Vector3(125,86,23), Vector3(53,-14,102)],
+		[5, Vector3(3,-18,8), Vector3(60,98,22), Vector3(91,29,76)],
+		[6, Vector3(-10,11,-7), Vector3(70,31,76), Vector3(167,42,37)],
+		[7, Vector3(-4,29,-15), Vector3(132,72,23), Vector3(96,111,8)],
+		[8, Vector3(21,7,-12), Vector3(61,113,14), Vector3(38,67,36)],
+		[9, Vector3(16,-37,7), Vector3(32,11,72), Vector3(83,-48,110)],
+		[10, Vector3(-6,-25,12), Vector3(79,-10,65), Vector3(136,66,45)],
+		[11, Vector3(-12,23,-9), Vector3(116,91,12), Vector3(75,112,13)],
+		[12, Vector3(-4,9,-4), Vector3(148,52,34), Vector3(92,49,70)],
 	],
-	# Embers: stamps and a swagger, a whirl of the glaive, and a leap with it thrust high.
+	# Embers. A long low cut, a high arc of the glaive and a spring out
+	# of the turn. The free hand gathers inward as the blade sweeps out.
 	"hong": [
-		[0.0, {
-			"arm_r": Vector3(-22, -20, -14), "fore_r": Vector3(-62, 0, 0), "hand_r": Vector3(-6, 0, 0),
-			"arm_l": Vector3(8, 0, 30), "fore_l": Vector3(-78, -50, 0), "hand_l": Vector3(-8, 0, 0)}, 0.0, 0.0],
-		[0.5, {"hips": Vector3(0, 0, 6), "torso": Vector3(0, 8, -12), "leg_l": Vector3(-62, 0, 0), "shin_l": Vector3(80, 0, 0),
-			"arm_r": Vector3(-58, -24, -20), "fore_r": Vector3(-55, 0, 0), "hand_r": Vector3(20, 0, 0),
-			"arm_l": Vector3(-5, 5, 42), "fore_l": Vector3(-90, -68, 0), "hand_l": Vector3(-14, 0, 0)}, 0.0, 0.05],
-		[1.0, {"hips": Vector3(0, 0, -5), "torso": Vector3(6, -8, 8),
-			"arm_r": Vector3(-23, -20, -26), "fore_r": Vector3(-62, 10, 0), "hand_r": Vector3(2, 0, 0),
-			"arm_l": Vector3(-24, 8, 38), "fore_l": Vector3(-100, -65, 0), "hand_l": Vector3(10, 0, 0)}, 0.0, 0.0],
-		[1.5, {"hips": Vector3(0, 0, -6), "torso": Vector3(0, -8, 12), "leg_r": Vector3(-62, 0, 0), "shin_r": Vector3(80, 0, 0),
-			"arm_r": Vector3(-53, -30, -20), "fore_r": Vector3(-58, 5, 0), "hand_r": Vector3(20, 0, 0),
-			"arm_l": Vector3(-74, 55, 24), "fore_l": Vector3(-70, -14, 0), "hand_l": Vector3(-12, 0, 14)}, 0.0, 0.05],
-		[2.0, {"hips": Vector3(0, 0, 5), "torso": Vector3(6, 8, -8),
-			"arm_r": Vector3(-26, -16, -22), "fore_r": Vector3(-68, 0, 0), "hand_r": Vector3(2, 0, 0),
-			"arm_l": Vector3(-111, 40, 18), "fore_l": Vector3(-72, -14, 0), "hand_l": Vector3(-18, 0, -16)}, 0.0, 0.0],
-		[3.0, {"torso": Vector3(4, -30, 0),
-			"arm_r": Vector3(-75, -54, -12), "fore_r": Vector3(-48, 8, 0), "hand_r": Vector3(55, 0, 0),
-			"arm_l": Vector3(-18, -4, 34), "fore_l": Vector3(-108, -62, 0), "hand_l": Vector3(-15, 0, 0)}, -40.0, 0.0],
-		[5.0, {"torso": Vector3(-4, 20, 0), "leg_l": Vector3(-30, 0, 0), "shin_l": Vector3(55, 0, 0),
-			"arm_r": Vector3(-38, -44, -22), "fore_r": Vector3(-68, 4, 0), "hand_r": Vector3(68, 0, 0),
-			"arm_l": Vector3(-95, 56, 20), "fore_l": Vector3(-85, -10, 0), "hand_l": Vector3(12, 0, 16)}, 720.0, 0.0],
-		[5.7, {"torso": Vector3(20, 0, 0),
-			"arm_r": Vector3(-2, -14, -24), "fore_r": Vector3(-66, 0, 0), "hand_r": Vector3(-10, 0, 0),
-			"arm_l": Vector3(25, 28, 40), "fore_l": Vector3(-52, -2, 0), "hand_l": Vector3(12, 0, 0)}, 720.0, 0.0],
-		[6.4, {"torso": Vector3(-12, 0, 0), "head": Vector3(-10, 0, 0), "leg_l": Vector3(-50, 0, 0), "shin_l": Vector3(90, 0, 0), "leg_r": Vector3(12, 0, 0), "shin_r": Vector3(40, 0, 0),
-			"arm_r": Vector3(-118, -35, -10), "fore_r": Vector3(-54, 0, 0), "hand_r": Vector3(65, 0, 0),
-			"arm_l": Vector3(-48, 54, 34), "fore_l": Vector3(-94, -16, 0), "hand_l": Vector3(-20, 0, 14)}, 720.0, 0.55],
-		[7.1, {"torso": Vector3(14, 0, 0),
-			"arm_r": Vector3(-54, -46, -14), "fore_r": Vector3(-82, 0, 0), "hand_r": Vector3(50, 0, 0),
-			"arm_l": Vector3(-8, 24, 40), "fore_l": Vector3(-82, -54, 0), "hand_l": Vector3(-12, 0, 0)}, 720.0, 0.0],
-		[8.0, {"hips": Vector3(0, 0, 5), "torso": Vector3(-6, 10, -8), "head": Vector3(-6, -8, 0), "leg_l": Vector3(-10, 0, 10),
-			"arm_r": Vector3(-106, -48, -12), "fore_r": Vector3(-62, 0, 0), "hand_r": Vector3(68, 0, 0),
-			"arm_l": Vector3(8, 0, 46), "fore_l": Vector3(-90, -62, 0), "hand_l": Vector3(-14, 0, 0)}, 720.0, 0.0],
+		[0, Vector3(0,0,0), Vector3(55,39,60), Vector3(20,53,29)],
+		[1, Vector3(-5,-33,8), Vector3(132,57,32), Vector3(54,-35,111)],
+		[2, Vector3(12,36,-15), Vector3(74,90,27), Vector3(104,72,47)],
+		[3, Vector3(17,26,-8), Vector3(39,29,60), Vector3(140,97,15)],
+		[4, Vector3(6,-38,16), Vector3(88,6,67), Vector3(68,28,91)],
+		[5, Vector3(-13,-26,5), Vector3(143,86,25), Vector3(39,-17,94)],
+		[6, Vector3(-6,19,-9), Vector3(112,89,14), Vector3(104,87,37)],
+		[7, Vector3(7,24,-4), Vector3(56,80,34), Vector3(119,91,19)],
+		[8, Vector3(23,-23,15), Vector3(42,14,57), Vector3(38,44,68)],
+		[9, Vector3(-14,-34,1), Vector3(137,58,39), Vector3(103,-21,110)],
+		[10, Vector3(-10,16,-14), Vector3(151,40,12), Vector3(82,113,13)],
+		[11, Vector3(17,20,6), Vector3(64,95,24), Vector3(38,51,68)],
+		[12, Vector3(-9,-17,8), Vector3(121,44,55), Vector3(51,-12,98)],
 	],
-	# A heron: fans before her face, wings that beat, a turn and a low curtsey.
+	# Heron. A fan opens on either side of the face in succession, then
+	# the turn reverses the line and the two wings sink into a curtsey.
 	"su": [
-		[0.0, {
-			"arm_r": Vector3(-30, 0, -14), "fore_r": Vector3(-95, 35, 0), "hand_r": Vector3(30, 0, 0),
-			"arm_l": Vector3(-30, 0, 14), "fore_l": Vector3(-95, -35, 0), "hand_l": Vector3(30, 0, 0)}, 0.0, 0.0],
-		[1.0, {"hips": Vector3(0, 0, 5), "torso": Vector3(0, 12, -11), "head": Vector3(0, 6, 10),
-			"arm_r": Vector3(-34, 0, -25), "fore_r": Vector3(-96, 45, 0), "hand_r": Vector3(40, 0, 0),
-			"arm_l": Vector3(-80, 64, 22), "fore_l": Vector3(-57, -4, 0), "hand_l": Vector3(50, 0, 18)}, 0.0, 0.0],
-		[2.0, {"hips": Vector3(0, 0, -5), "torso": Vector3(0, -12, 11), "head": Vector3(0, -6, -10),
-			"arm_r": Vector3(-80, -64, -22), "fore_r": Vector3(-57, 4, 0), "hand_r": Vector3(50, 0, -18),
-			"arm_l": Vector3(-34, 0, 25), "fore_l": Vector3(-96, -45, 0), "hand_l": Vector3(40, 0, 0)}, 0.0, 0.0],
-		[3.0, {"torso": Vector3(-6, 0, 0), "head": Vector3(-10, 0, 0), "leg_r": Vector3(-46, 0, 0), "shin_r": Vector3(74, 0, 0),
-			"arm_r": Vector3(-48, -44, -20), "fore_r": Vector3(-92, 35, 0), "hand_r": Vector3(44, 0, 0),
-			"arm_l": Vector3(-114, 50, 18), "fore_l": Vector3(-62, -4, 0), "hand_l": Vector3(66, 0, -14)}, 0.0, 0.1],
-		[3.6, {"torso": Vector3(8, 0, 0),
-			"arm_r": Vector3(-22, -54, -30), "fore_r": Vector3(-56, 15, 0), "hand_r": Vector3(40, 0, 0),
-			"arm_l": Vector3(-4, 0, 34), "fore_l": Vector3(-100, -62, 0), "hand_l": Vector3(50, 0, 0)}, 0.0, 0.0],
-		[4.4, {"torso": Vector3(-6, 0, 0), "head": Vector3(-10, 0, 0), "leg_l": Vector3(-46, 0, 0), "shin_l": Vector3(74, 0, 0),
-			"arm_r": Vector3(-114, -50, -18), "fore_r": Vector3(-62, 4, 0), "hand_r": Vector3(66, 0, 14),
-			"arm_l": Vector3(-48, 44, 20), "fore_l": Vector3(-92, -35, 0), "hand_l": Vector3(44, 0, 0)}, 90.0, 0.1],
-		[6.2, {"torso": Vector3(0, 0, 0), "leg_l": Vector3(-24, 0, 0), "shin_l": Vector3(46, 0, 0),
-			"arm_r": Vector3(-10, -5, -30), "fore_r": Vector3(-100, 60, 0), "hand_r": Vector3(60, 0, 0),
-			"arm_l": Vector3(-90, 58, 20), "fore_l": Vector3(-74, -8, 0), "hand_l": Vector3(65, 0, 14)}, 720.0, 0.0],
-		[7.2, {"torso": Vector3(26, 0, 0), "head": Vector3(4, 0, 0), "leg_r": Vector3(16, 0, 0),
-			"arm_r": Vector3(15, -15, -35), "fore_r": Vector3(-60, 16, 0), "hand_r": Vector3(60, 0, 0),
-			"arm_l": Vector3(-10, 16, 26), "fore_l": Vector3(-84, -44, 0), "hand_l": Vector3(50, 0, 0)}, 720.0, 0.0],
-		[8.5, {"hips": Vector3(0, 0, 4), "torso": Vector3(-3, 12, -8), "head": Vector3(0, -6, 10), "leg_l": Vector3(-12, 0, 6), "shin_l": Vector3(18, 0, 0),
-			"arm_r": Vector3(-28, 10, -10), "fore_r": Vector3(-84, 30, 0), "hand_r": Vector3(25, 0, 0),
-			"arm_l": Vector3(-92, 45, 22), "fore_l": Vector3(-78, -12, 0), "hand_l": Vector3(65, 0, 14)}, 720.0, 0.0],
+		[0, Vector3(1,3,0), Vector3(76,-15,98), Vector3(21,64,43)],
+		[1, Vector3(-8,21,-9), Vector3(93,9,104), Vector3(125,90,19)],
+		[2, Vector3(4,-18,12), Vector3(44,101,27), Vector3(126,56,63)],
+		[3, Vector3(-9,-33,7), Vector3(131,75,16), Vector3(64,-23,107)],
+		[4, Vector3(2,31,-10), Vector3(154,21,43), Vector3(62,106,24)],
+		[5, Vector3(9,12,8), Vector3(70,108,19), Vector3(118,63,37)],
+		[6, Vector3(-12,-24,14), Vector3(73,22,87), Vector3(161,29,22)],
+		[7, Vector3(-6,-16,3), Vector3(139,83,13), Vector3(113,104,16)],
+		[8, Vector3(18,21,-10), Vector3(78,109,25), Vector3(39,54,49)],
+		[9, Vector3(27,6,3), Vector3(35,20,53), Vector3(69,-19,86)],
+		[10, Vector3(-4,-28,12), Vector3(124,39,51), Vector3(93,87,20)],
+		[11, Vector3(-8,18,-8), Vector3(102,110,10), Vector3(146,35,33)],
+		[12, Vector3(1,12,-7), Vector3(77,32,65), Vector3(111,62,29)],
 	],
 	# Thunder a long way off: she barely moves, then once, and it is over.
 	"yulan": [
@@ -136,7 +86,60 @@ const STEPS: Dictionary = {
 
 ## Seconds from the first step to the last pose.
 static func length(who: String) -> float:
-	return float(STEPS[who].back()[0]) * BEAT
+	return float(STEPS[who].back()[0]) * (.5 if who == "yulan" else BEAT)
+
+
+## A little give in the count. Keep the same endpoints so the trio come
+## home together, with the fans a fraction behind and the glaive ahead.
+static func count(who: String, seconds: float) -> float:
+	var t := clampf(seconds / BEAT, 0.0, 12.0)
+	var lead := .29 if who == "hong" else (-.32 if who == "su" else 0.0)
+	return t + sin(t * PI/12) * (lead + .102 * sin(t * 1.47 + lead * 6))
+
+
+static func _trio(who: String, t: float) -> Dictionary:
+	var marks: Array = STEPS[who]
+	var chest := Steps.path(marks, t, 1)
+	var lead := Steps.path(marks, t + .39, 1)
+	var spin := Steps.arc(t, 3.67, 7.92) * (-1.0 if who == "su" else 1.0)
+	var hips := Vector3(lead.x * .24, lead.y * .58 + 11 * spin, -lead.z * .48)
+	var spine := chest - hips * .68
+	spine.y -= spin * 17
+	var head := Vector3(-chest.x * .48, -chest.y * .55, -chest.z * .61)
+	head.y += (lead.y - chest.y) * .58 + spin * 29 * cos((t - 4) * 1.8)
+	var pose := {"hips": hips, "torso": spine, "head": head}
+	_reach(marks, t, pose, -1.0, false, who == "hong")
+	_reach(marks, t - (.19 if who == "su" else .11), pose, 1.0, who != "su", false)
+	return Steps.at(who, t, hips, pose)
+
+
+## Sweep the line from shoulder to palm on a sphere. Bend the elbow about
+## this line so that gathering a sleeve never cuts across the intended arc.
+static func _reach(marks: Array, t: float, pose: Dictionary, side: float, free: bool, heavy: bool) -> void:
+	var key := "_l" if side > 0 else "_r"
+	var column := 3 if side > 0 else 2
+	var collar := Steps.path(marks, t + .23, column)
+	var arm := Steps.path(marks, t, column)
+	var elbow := Steps.path(marks, t - .16, column)
+	var wrist := Steps.path(marks, t - (.43 if heavy else .34), column)
+	var spread := smoothstep(5, 102, collar.y)
+	var lift := smoothstep(24, 146, collar.x)
+	pose["shoulder" + key] = Vector3(0, side * (spread * 13 - 9), side * (lift * 14 - 3))
+	var bend := elbow.z
+	var flare := 11.0 + 22.0 * smoothstep(24, 110, bend)
+	var aim := Basis(Vector3.UP, deg_to_rad(side * arm.y)) * Basis(Vector3.RIGHT, deg_to_rad(-arm.x))
+	var curl := Basis(Vector3.UP, deg_to_rad(-side * flare))
+	var upper := aim * curl * Basis(Vector3.RIGHT, deg_to_rad(bend * .5))
+	pose["arm" + key] = upper.get_euler() * 180/PI
+	pose["fore" + key] = Vector3(-bend, 0, side * (elbow.y - arm.y) * .31)
+	# Momentum flexes the wrist and rolls the palm after a change in direction.
+	var trail := arm - wrist
+	var roll := 14 * sin(deg_to_rad(wrist.x * 1.6 - wrist.y))
+	var flex := clampf(trail.x * .69 + bend * .22 - 3, -20, 27)
+	if free:
+		flex = 22 * sin(deg_to_rad(wrist.y * 1.7 - wrist.x)) + trail.x * .22
+	pose["hand" + key] = Vector3(flex, side * (roll + trail.y * .44),
+		side * clampf(-trail.y * .52 + 7 * cos(deg_to_rad(wrist.x * 2)), -22, 22))
 
 
 ## Carry the direction of travel across each beat. The two neighbours give
@@ -165,16 +168,15 @@ static func _curve(steps: Array, beat: float, bones: Array) -> Dictionary:
 
 ## The shoulder leads. Let the elbow fold into the downsweep and the palm
 ## keep turning after the sleeve changes direction. Fade the delay at rest.
-static func _arms(who: String, steps: Array, beat: float, pose: Dictionary) -> void:
+static func _sabre_arms(steps: Array, beat: float, pose: Dictionary) -> void:
 	var remaining: float = steps.back()[0] - beat
 	var delay := smoothstep(0.0, 0.6, minf(beat, remaining))
-	var trailing := (0.10 if who == "hong" else 0.16) * delay
+	var trailing := .16 * delay
 	for side: String in ["r", "l"]:
 		var arm := "arm_" + side
 		var fore := "fore_" + side
 		var hand := "hand_" + side
 		var outward := 1.0 if side == "l" else -1.0
-		var free := side == "l" and who != "su"
 		var reach := beat - (0.07 * delay if side == "l" else 0.0)
 		var shoulder: Vector3 = _curve(steps, reach, [arm])[arm]
 		var elbow := _curve(steps, reach - trailing, [arm, fore])
@@ -183,7 +185,7 @@ static func _arms(who: String, steps: Array, beat: float, pose: Dictionary) -> v
 		var roll: Vector3 = wrist[arm] - elbow[arm]
 		var bend: Vector3 = elbow[fore]
 		var palm: Vector3 = wrist[hand]
-		var strength := 1.0 if free else (0.76 if who == "su" else 0.4)
+		var strength := 1.0 if side == "l" else .4
 		shoulder.z += outward * minf(sweep.length() * 0.15, 7.0) * strength
 		bend.x = clampf(bend.x + clampf(sweep.x * 0.32, -16, 10), -119, -38)
 		bend.z += clampf(sweep.z * 0.55, -16, 16)
@@ -211,7 +213,9 @@ static func _spin_rate(steps: Array, i: int) -> float:
 ## Where she is `time` seconds in: {pose, turn, lift}.
 static func at(who: String, time: float) -> Dictionary:
 	var steps: Array = STEPS[who]
-	var beat := clampf(time / BEAT, 0.0, float(steps.back()[0]))
+	if who != "yulan":
+		return _trio(who, count(who, time))
+	var beat := clampf(time / .5, 0.0, float(steps.back()[0]))
 	var next := 1
 	while next < steps.size() - 1 and beat > steps[next][0]:
 		next += 1
@@ -219,7 +223,7 @@ static func at(who: String, time: float) -> Dictionary:
 	var to: Array = steps[next]
 	var share := smoothstep(from[0], to[0], beat)
 	var pose := _curve(steps, beat, ["torso", "head"])
-	_arms(who, steps, beat, pose)
+	_sabre_arms(steps, beat, pose)
 	for bone: String in ["hips", "leg_r", "leg_l", "shin_r", "shin_l"]:
 		var start: Vector3 = from[1].get(bone, Vector3.ZERO)
 		pose[bone] = start.lerp(to[1].get(bone, Vector3.ZERO), share)

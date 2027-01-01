@@ -13,5 +13,5 @@
 	"dice": ["--stage=dice", "--long=4"],
 	"whole": ["--rail=3,9,22,0,2,0;-3,22,38,0,0,-4", "--long=5", "--warm=2.5"],
 	"then_sect": ["--rail=-4,24,40,0,0,-4;4,24,40,0,0,-4", "--long=4"],
-	"dance": ["--stage=dance", "--long=6.2"]
+	"dance": ["--stage=dance", "--long=6.36"]
 }
