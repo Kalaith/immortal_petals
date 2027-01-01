@@ -2,7 +2,7 @@
 	"schema_version": 1,
 	"labels": {
 		"game_title": "Immortal Petals",
-		"game_tagline": "One line that says what the player does.",
+		"game_tagline": "One disciple, one battlefield at a time.",
 		"title_continue": "Continue",
 		"title_new_game": "New game",
 		"title_new_confirm": "Replace the saved game?",
@@ -11,9 +11,6 @@
 		"title_quit": "Quit",
 		"title_version": "Version {version}",
 		"title_data_errors": "The game data has problems, so play is shut:",
-		"play_status": "Day {day}. Steps taken: {steps}. Last roll: {roll}.",
-		"play_step": "Take a step",
-		"play_hint": "{key:interact} takes a step. Esc or B pauses.",
 		"play_save_failed": "Could not save: {reason}",
 		"pause_title": "Paused",
 		"pause_resume": "Resume",
@@ -32,6 +29,17 @@
 		"action_move_down": "Move down",
 		"action_move_left": "Move left",
 		"action_move_right": "Move right",
-		"action_interact": "Interact"
+		"action_interact": "Interact",
+		"setting_music": "Music",
+		"setting_effects": "Effects",
+		"setting_shake": "Screen shake",
+		"setting_camera_speed": "Camera speed",
+		"settings_camera": "Camera",
+		"action_attack_light": "Light attack",
+		"action_attack_heavy": "Heavy attack",
+		"action_dodge": "Dodge",
+		"action_art": "Technique",
+		"action_secret_art": "Secret art",
+		"action_lock_on": "Face an officer"
 	}
 }

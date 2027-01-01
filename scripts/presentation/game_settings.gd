@@ -11,23 +11,30 @@ const SignalsClient = preload("res://addons/hatchery/telemetry/signals_client.gd
 const Text = preload("res://scripts/core/text.gd")
 
 const DEFAULTS: Dictionary = {
-	"master": 0.8, "muted": false, "fullscreen": false,
+	"master": 0.8, "music": 0.7, "effects": 0.8, "muted": false, "fullscreen": false,
+	"camera_speed": 0.4, "shake": true,
 	SignalsClient.SETTING_KEY: true,
 }
-const BUSES: Dictionary = {"Master": "master"}
+const BUSES: Dictionary = {"Master": "master", "Music": "music", "Effects": "effects"}
 const SECTIONS: Array = [
-	{"title": "settings_sound", "sliders": ["master"], "toggles": ["muted"]},
-	{"title": "settings_display", "toggles": ["fullscreen"]},
+	{"title": "settings_sound", "sliders": ["master", "music", "effects"], "toggles": ["muted"]},
+	{"title": "settings_display", "toggles": ["fullscreen", "shake"]},
+	{"title": "settings_camera", "sliders": ["camera_speed"]},
 	{"title": "settings_privacy", "toggles": [SignalsClient.SETTING_KEY]},
 ]
 ## Rebindable keyboard actions in page order; each has default keys in
 ## project.godot. Labels are fallbacks: the page reads action_<id> first.
 const KEY_ACTIONS: Dictionary = {
 	"move_up": "Move up", "move_down": "Move down", "move_left": "Move left", "move_right": "Move right",
-	"interact": "Interact",
+	"interact": "Interact", "attack_light": "Light attack", "attack_heavy": "Heavy attack", "dodge": "Dodge",
+	"art": "Technique", "secret_art": "Secret art", "lock_on": "Face an officer",
 }
-## Rebindable gamepad buttons. Start (settings) and B (back) stay fixed.
-const PAD_ACTIONS: Dictionary = {"interact": "Interact"}
+## Rebindable gamepad buttons. Start (settings) and B (back) stay fixed, and so
+## does A for Interact in the sanctuary, where nothing else uses it.
+const PAD_ACTIONS: Dictionary = {
+	"attack_light": "Light attack", "attack_heavy": "Heavy attack", "dodge": "Dodge",
+	"art": "Technique", "secret_art": "Secret art", "lock_on": "Face an officer",
+}
 
 
 func _init(scene_tree: SceneTree, path: String = "user://settings.json") -> void:

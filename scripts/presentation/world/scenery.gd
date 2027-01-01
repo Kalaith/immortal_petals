@@ -8,13 +8,13 @@ const SKY: Shader = preload("res://scripts/presentation/shaders/sky.gdshader")
 
 const THEMES: Dictionary = {
 	"willow": {"high": "5f9fd0", "low": "dcebe6", "mist": "cfe3e0", "sun": "fff0cf", "shade": "b6cbe2", "sun_turn": Vector3(-46, 38, 0),
-		"grass_a": "97b768", "grass_b": "7da55e", "earth": "cfb68a", "trees": ["willow", "willow", "plum"], "peaks": "8fa9b3", "petals": "dfeeb0", "grass": 2600},
+		"grass_a": "97b768", "grass_b": "7da55e", "earth": "cfb68a", "trees": ["willow", "willow", "plum"], "peaks": "6f8d9c", "petals": "dfeeb0", "grass": 2600},
 	"bamboo": {"high": "7aa9b0", "low": "d8e8d8", "mist": "cfe0d2", "sun": "f4f6d8", "shade": "b4cbc8", "sun_turn": Vector3(-52, -30, 0),
-		"grass_a": "7fa668", "grass_b": "648f61", "earth": "b8a982", "trees": ["bamboo", "bamboo", "bamboo", "pine"], "peaks": "7f9d98", "petals": "b9dc8c", "grass": 2600},
+		"grass_a": "7fa668", "grass_b": "648f61", "earth": "b8a982", "trees": ["bamboo", "bamboo", "bamboo", "pine"], "peaks": "5f807c", "petals": "b9dc8c", "grass": 2600},
 	"maple": {"high": "d77f58", "low": "f6d9ab", "mist": "efcba3", "sun": "ffdca8", "shade": "c3aec6", "sun_turn": Vector3(-30, 52, 0),
-		"grass_a": "b9a25c", "grass_b": "a28a50", "earth": "c99f74", "trees": ["maple", "maple", "pine"], "peaks": "a9808a", "petals": "ef7a3e", "grass": 1900},
+		"grass_a": "b9a25c", "grass_b": "a28a50", "earth": "c99f74", "trees": ["maple", "maple", "pine"], "peaks": "8a5f70", "petals": "ef7a3e", "grass": 1900},
 	"sect": {"high": "6aa5d8", "low": "fbe6e4", "mist": "f2dde0", "sun": "fff0d6", "shade": "bfc7e6", "sun_turn": Vector3(-44, 34, 0),
-		"grass_a": "93b878", "grass_b": "7ba86d", "earth": "d9c6a4", "trees": ["plum", "plum", "pine"], "peaks": "9aa8c4", "petals": "f9b6cd", "grass": 900},
+		"grass_a": "93b878", "grass_b": "7ba86d", "earth": "d9c6a4", "trees": ["plum", "plum", "pine"], "peaks": "7c8cb0", "petals": "f9b6cd", "grass": 900},
 }
 
 
@@ -27,7 +27,7 @@ static func light(root: Node3D, theme: String, shadow_reach: float = 48.0) -> Di
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = THEMES[theme].sun_turn
 	sun.light_color = colour(theme, "sun")
-	sun.light_energy = 0.66
+	sun.light_energy = 0.5
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = shadow_reach
@@ -49,10 +49,10 @@ static func light(root: Node3D, theme: String, shadow_reach: float = 48.0) -> Di
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = colour(theme, "shade")
-	env.ambient_light_energy = 0.52
+	env.ambient_light_energy = 0.44
 	env.fog_enabled = true
 	env.fog_light_color = colour(theme, "mist")
-	env.fog_density = 0.0075
+	env.fog_density = 0.0045
 	env.fog_sky_affect = 0.0
 	env.fog_sun_scatter = 0.05
 	air.environment = env

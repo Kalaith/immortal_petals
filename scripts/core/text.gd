@@ -6,7 +6,7 @@ extends RefCounted
 const TextCatalog = preload("res://addons/hatchery/core/text_catalog.gd")
 const KeyBindings = preload("res://addons/hatchery/input/key_bindings.gd")
 
-const FILES: Array[String] = ["res://data/text_ui.json"]
+const FILES: Array[String] = ["res://data/text_ui.json", "res://data/text_battle.json", "res://data/text_sect.json"]
 
 static var catalog: TextCatalog = TextCatalog.new(FILES)
 

@@ -17,11 +17,23 @@ static var _applied: bool = false
 
 static func _palette() -> Palette:
 	var result := Palette.new()
-	result.accent = Color("e8c170")
+	result.background = Color("14121f")
+	result.panel = Color("201c30")
+	result.panel_light = Color("2e2843")
+	result.line = Color("6b5a6e")
+	result.text = Color("fdf3e4")
+	result.muted = Color("c3b6c6")
+	result.accent = Color("f3c56b")
+	result.button_fill = Color("322b49")
+	result.button_primary = Color("7a2f4c")
+	result.button_pressed = Color("93405f")
+	result.button_disabled = Color("242034")
 	result.body_size = 24
 	result.heading_size = 64
 	result.control_height = 56
-	# result.display_font = preload("res://assets/fonts/Title.ttf")
+	result.display_font = preload("res://assets/fonts/ShipporiMinchoB1-Bold.ttf")
+	result.body_font = preload("res://assets/fonts/ZenKakuGothicNew-Medium.ttf")
+	result.utility_font = result.body_font
 	return result
 
 

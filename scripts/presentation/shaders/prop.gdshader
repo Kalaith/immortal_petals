@@ -10,6 +10,8 @@ void vertex() {
 }
 
 void fragment() {
+	// A leaf is lit the same from either side.
+	if (!FRONT_FACING) NORMAL = -NORMAL;
 	ALBEDO = COLOR.rgb;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

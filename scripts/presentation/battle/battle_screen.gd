@@ -1,0 +1,216 @@
+extends Control
+## Plays one expedition: reads the player's hands, ticks the simulation at a
+## steady sixty a second, and hands what happens to the view, the instruments
+## and the sound. When it is decided it lingers a moment, then tells main.
+const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
+const BattleView = preload("res://scripts/presentation/battle/battle_view.gd")
+const Hud = preload("res://scripts/presentation/battle/hud.gd")
+const Text = preload("res://scripts/core/text.gd")
+const Fighter = preload("res://scripts/rules/battle/fighter.gd")
+const Display = preload("res://addons/hatchery/settings/display.gd")
+
+const BUTTONS: Dictionary = {"attack_light": "light", "attack_heavy": "heavy", "dodge": "dodge", "art": "art", "secret_art": "secret"}
+const LINGER: float = 4.0
+
+var main: Node
+var sim: RefCounted
+var view: BattleView
+var hud: Hud
+## Something with `act(sim)` that plays instead of the player (captures).
+var autopilot: RefCounted = null
+
+var _stilled: float = 0.0
+var _after: float = -1.0
+var _told: bool = false
+## A press of the attack buttons held down keeps the light chain going.
+var _held: float = 0.0
+
+
+func _init(owner_main: Node, setup: Dictionary) -> void:
+	main = owner_main
+	name = "BattleScreen"
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sim = BattleSim.new(setup)
+
+
+func _ready() -> void:
+	view = BattleView.new(sim)
+	add_child(view)
+	view.shake.enabled = bool(main.settings.store.values.shake)
+	hud = Hud.new(sim, view.camera, main.run.battles < 2)
+	add_child(hud)
+	hud.announce(sim.land.name, Text.format("battle_goal", {"rival": sim.land.rival}))
+	_speak("start")
+	main.sound.set_mood("battle")
+	main.sound.cue("gong")
+	_take_mouse()
+
+
+func _take_mouse() -> void:
+	if not main.scripted:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _exit_tree() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	sim.release()
+
+
+## The territory's own words for a moment in the fight, if it has any.
+func _speak(moment: String) -> void:
+	var key: String = "say_%s_%s" % [sim.land.id, moment]
+	if not Text.has(key):
+		return
+	for line in Text.label(key).split("\n"):
+		var parts: PackedStringArray = line.split("|")
+		hud.say(sim.hero.name if parts[0] == "leader" else parts[0], parts[1])
+
+
+# --- Input --------------------------------------------------------------------
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var rate: float = 0.0012 + 0.0042 * float(main.settings.store.values.camera_speed)
+		view.yaw -= event.relative.x * rate
+		view.pitch = clampf(view.pitch - event.relative.y * rate, -1.1, 0.25)
+		return
+	# A browser lets go of the mouse by itself; the next click takes it back.
+	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not main.scripted:
+		_take_mouse()
+		get_viewport().set_input_as_handled()
+		return
+	for action: String in BUTTONS:
+		if event.is_action_pressed(action):
+			sim.press(BUTTONS[action])
+			get_viewport().set_input_as_handled()
+			return
+	if event.is_action_pressed("lock_on"):
+		sim.toggle_lock()
+		get_viewport().set_input_as_handled()
+
+
+func _steer(delta: float) -> void:
+	var push: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	sim.steer(view.to_field(push))
+	_held = _held + delta if Input.is_action_pressed("attack_light") else 0.0
+	if _held > 0.25 and sim.hero.wanted.is_empty():
+		sim.press("light")
+	var look: Vector2 = Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
+	var rate: float = (1.4 + 3.2 * float(main.settings.store.values.camera_speed)) * delta
+	view.yaw -= look.x * rate
+	view.pitch = clampf(view.pitch - look.y * rate * 0.6, -1.1, 0.25)
+
+
+# --- Running ------------------------------------------------------------------
+
+func _physics_process(delta: float) -> void:
+	if _after >= 0.0:
+		return
+	if _stilled > 0.0:
+		_stilled -= delta
+		return
+	if autopilot != null:
+		autopilot.act(sim)
+	elif not main.scripted:
+		_steer(delta)
+	sim.tick()
+	for event in sim.take_events():
+		_react(event)
+
+
+func _process(delta: float) -> void:
+	var blend: float = Engine.get_physics_interpolation_fraction()
+	if _after >= 0.0:
+		_after += delta
+		view.ending = maxf(view.ending, 0.01)
+		blend = 1.0
+		if _after > LINGER and not _told:
+			_told = true
+			main.battle_over(sim.result())
+			return
+	view.draw_state(blend, delta)
+	hud.advance(delta)
+
+
+## Runs the fight on without drawing it (captures).
+func skip(seconds: float) -> void:
+	hud.advance(seconds)
+	for step in int(seconds * 60.0):
+		if autopilot != null:
+			autopilot.act(sim)
+		sim.tick()
+		for event in sim.take_events():
+			if event.kind in ["captured", "won", "lost"]:
+				_react(event)
+
+
+func _react(event: Dictionary) -> void:
+	view.react(event)
+	var sound: Node = main.sound
+	match event.kind:
+		"swing":
+			if event.who.is_hero:
+				sound.cue("heavy" if event.what == "heavy" else "swing", randf_range(0.9, 1.15))
+		"release":
+			if event.who.team == Fighter.OURS and event.hit.get("element", false) and (event.who.is_hero or randf() < 0.3):
+				sound.cue(event.who.element, randf_range(0.9, 1.1), 0.0 if event.who.is_hero else -8.0)
+		"hit":
+			if event.who != null:
+				sound.cue("clash", randf_range(0.9, 1.1))
+				if event.by.is_hero:
+					hud.wound(event.pos, event.amount, event.big)
+					if event.big:
+						_stilled = 0.05
+			else:
+				sound.cue("hit", randf_range(0.85, 1.2))
+		"blocked":
+			sound.cue("clash", 0.7)
+		"hurt":
+			sound.cue("hurt")
+			hud.hurt(event.big)
+		"dodge":
+			sound.cue("dodge")
+		"perfect":
+			sound.cue("perfect")
+			_stilled = 0.07
+		"refused":
+			sound.cue("refuse")
+		"cast":
+			sound.cue("cast")
+			_stilled = 0.1
+		"arrow":
+			sound.cue("arrow")
+		"stunned":
+			sound.cue("bell", 1.6, -6.0)
+		"challenge":
+			if event.who.is_commander:
+				sound.set_mood("duel")
+			_speak(event.who.id)
+		"captured":
+			var camp: Dictionary = sim.camps[event.camp]
+			sound.cue("bell")
+			hud.announce(Text.format("battle_taken", {"name": camp.name}), _taken_note(camp))
+		"shield_down":
+			sound.cue("gong")
+			_speak("shield")
+		"rescued":
+			_speak("rescued")
+		"yielded":
+			sound.cue("bell", 0.8)
+			_speak("yielded")
+		"beaten":
+			sound.cue("gong", 1.3)
+			if not event.who.is_commander:
+				hud.announce(Text.format("battle_beaten", {"name": event.who.name}))
+		"won", "lost":
+			_after = 0.0
+			sound.set_mood("")
+			sound.cue("bell" if event.kind == "won" else "gong", 0.75)
+			hud.announce(Text.label("battle_" + event.kind), Text.format("battle_%s_note" % event.kind, {"land": sim.land.name}))
+
+
+func _taken_note(camp: Dictionary) -> String:
+	if not str(camp.treasure).is_empty():
+		return Text.format("battle_treasure", {"name": load("res://scripts/core/catalog.gd").treasure(camp.treasure).name})
+	return Text.label("battle_last_camp") if sim.camps_left() == 0 else Text.format("battle_camps_left", {"count": sim.camps_left()})

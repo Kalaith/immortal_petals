@@ -1,6 +1,6 @@
 extends Control
 ## The one scene: it owns the settings, the save, the run being played, the
-## screens (title and play, swapped by the toolkit's ScreenSwitcher) and the
+## screens (title, sanctuary and battle, swapped by the toolkit's ScreenSwitcher) and the
 ## Hatchery Signals client. Screens ask main to act; main does it.
 ##
 ## Start (or F1) opens and closes the settings over any screen; Esc or B in
@@ -18,7 +18,9 @@ const Run = preload("res://scripts/rules/run.gd")
 const GameSettings = preload("res://scripts/presentation/game_settings.gd")
 const Style = preload("res://scripts/presentation/ui/style.gd")
 const TitleScreen = preload("res://scripts/presentation/ui/title_screen.gd")
-const PlayScreen = preload("res://scripts/presentation/play_screen.gd")
+const SectScreen = preload("res://scripts/presentation/sect/sect_screen.gd")
+const BattleScreen = preload("res://scripts/presentation/battle/battle_screen.gd")
+const Sound = preload("res://scripts/presentation/audio/sound.gd")
 
 ## Register the game on the Hatchery Signals portal's Games page and save
 ## its config here (see the toolkit's telemetry/signals_config.gd); until
@@ -32,16 +34,22 @@ var pause: PauseMenu
 var analytics: SignalsClient
 ## The game being played, or null on the title.
 var run: RefCounted = null
+var sound: Sound
+## True under a check or a capture tour: the mouse is left alone.
+var scripted: bool = false
 ## Problems in the game's data; play stays shut while there are any.
 var data_errors: Array[String] = []
 
 
 func _ready() -> void:
 	Style.apply(self)
+	sound = Sound.new()
+	add_child(sound)
 	settings = GameSettings.new(get_tree())
 	settings.start()
+	scripted = GameSettings.is_scripted(get_tree())
 	# Checks and capture tours never read or write the player's save.
-	if GameSettings.is_scripted(get_tree()):
+	if scripted:
 		SaveGame.enabled = false
 	# Main keeps hearing Back and the settings key while play is paused.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -68,6 +76,7 @@ static func validate_data() -> Array[String]:
 
 func show_title() -> void:
 	run = null
+	sound.set_mood("calm")
 	screens.show(TitleScreen.new(self, data_errors))
 
 
@@ -90,13 +99,37 @@ func new_game() -> void:
 
 func _play(next: RefCounted) -> void:
 	run = next
-	var play: Control = PlayScreen.new(self)
-	play.process_mode = Node.PROCESS_MODE_PAUSABLE
-	screens.show(play, pause.open)
-	# The menu sits above the new screen.
-	move_child(pause, -1)
+	show_sect()
 	if analytics != null:
 		analytics.milestone_once("first_game_started")
+
+
+## The sanctuary. `gains` is what the last battle brought home, if it was one.
+func show_sect(gains: Dictionary = {}) -> void:
+	_show_play(SectScreen.new(self, gains))
+
+
+## An expedition. The sect is saved before it leaves, so a battle left half
+## way is a battle not yet fought.
+func start_battle(land: String, leader: String) -> void:
+	save()
+	_show_play(BattleScreen.new(self, run.battle_setup(land, leader)))
+
+
+func battle_over(result: Dictionary) -> void:
+	var gains: Dictionary = run.finish_battle(result)
+	gains.merge(result)
+	save()
+	if analytics != null and run.finished():
+		analytics.game_completed()
+	show_sect(gains)
+
+
+func _show_play(screen: Control) -> void:
+	screen.process_mode = Node.PROCESS_MODE_PAUSABLE
+	screens.show(screen, pause.open)
+	# The menu sits above the new screen.
+	move_child(pause, -1)
 
 
 ## Saves, then shows the title. A failed save stays on the play screen.
@@ -107,6 +140,9 @@ func leave_to_title() -> void:
 
 ## Leaves play from the pause menu: "" when it left, else why it could not.
 func _leave_from_pause() -> String:
+	if screens.current is BattleScreen:
+		show_title()
+		return ""
 	if not save():
 		return Text.format("play_save_failed", {"reason": save_error()})
 	show_title()
@@ -126,6 +162,9 @@ func open_settings() -> void:
 	if settings_host.is_open():
 		settings_host.close()
 	else:
+		# A fight waits while the page is open.
+		if run != null:
+			pause.open()
 		settings_host.open(settings.make_page.bind(Style.ui))
 
 
@@ -139,7 +178,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+	# A battle in progress was saved as it set out and is not counted.
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and screens != null and not screens.current is BattleScreen:
 		save()
 
 

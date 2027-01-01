@@ -1,0 +1,364 @@
+extends Node3D
+## The battlefield as it is seen: the land, the strongholds, everyone on it,
+## the camera and the effects. It reads the simulation and never changes it.
+const Scenery = preload("res://scripts/presentation/world/scenery.gd")
+const Buildings = preload("res://scripts/presentation/world/buildings.gd")
+const Plants = preload("res://scripts/presentation/world/plants.gd")
+const Figure = preload("res://scripts/presentation/world/figure.gd")
+const CrowdView = preload("res://scripts/presentation/battle/crowd_view.gd")
+const Fx = preload("res://scripts/presentation/battle/fx.gd")
+const Shake = preload("res://addons/hatchery/fx/shake.gd")
+const Catalog = preload("res://scripts/core/catalog.gd")
+const Fighter = preload("res://scripts/rules/battle/fighter.gd")
+
+const ENEMY: Dictionary = {
+	"willow_ford": [Color("7d5a3c"), Color("3f3128")], "mist_vale": [Color("5d5670"), Color("b7a6d6")], "crimson_gate": [Color("a8323a"), Color("e3b653")],
+}
+const OURS := Color("7fb6ff")
+const THEIRS := Color("e2493b")
+
+var sim: RefCounted
+var camera := Camera3D.new()
+var fx := Fx.new()
+var crowd: CrowdView
+var shake := Shake.new(4)
+var yaw: float = PI
+var pitch: float = -0.36
+var distance: float = 8.2
+## Slow circling after the battle is decided.
+var ending: float = 0.0
+
+## Fighter -> Figure.
+var _figures: Dictionary = {}
+var _warnings: Dictionary = {}
+var _camps: Array[Dictionary] = []
+var _barrier: MeshInstance3D
+var _focus := Vector3.ZERO
+var _sun: DirectionalLight3D
+
+
+func _init(battle: RefCounted) -> void:
+	sim = battle
+	name = "BattleView"
+
+
+func _ready() -> void:
+	var theme: String = sim.land.theme
+	_sun = Scenery.light(self, theme)
+	_build_land(theme)
+	for index in sim.camps.size():
+		_build_camp(index)
+	crowd = CrowdView.new(ENEMY[sim.land.id][0], ENEMY[sim.land.id][1])
+	add_child(crowd)
+	add_child(fx)
+	camera.fov = 62.0
+	camera.far = 260.0
+	camera.current = true
+	add_child(camera)
+	Scenery.petals(camera, theme)
+	_focus = Vector3(sim.hero.pos.x, 1.5, sim.hero.pos.y)
+	draw_state(1.0, 0.016)
+
+
+func _build_land(theme: String) -> void:
+	var rounds: Array[Vector3] = []
+	var paths: Array[Vector4] = []
+	var last: Vector2 = sim.hero.pos
+	for camp: Dictionary in sim.camps:
+		rounds.append(Vector3(camp.pos.x, camp.pos.y, float(camp.radius)))
+		if camp.optional:
+			paths.append(Vector4(camp.pos.x, camp.pos.y, paths[0].z if not paths.is_empty() else 0.0, paths[0].w if not paths.is_empty() else 0.0))
+			continue
+		paths.append(Vector4(last.x, last.y, camp.pos.x, camp.pos.y))
+		last = camp.pos
+	var river := Vector2(6.0, 3.4) if theme == "willow" else Vector2.ZERO
+	Scenery.ground(self, theme, rounds, paths, river)
+	Scenery.peaks(self, theme, maxf(sim.half.x, sim.half.y))
+	var taken: Array[Vector3] = rounds.duplicate()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(theme)
+	var rocks: Array = []
+	for rock: Vector3 in sim.obstacles:
+		rocks.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rock.z, rock.z * 1.15, rock.z)), Vector3(rock.x, 0, rock.y)))
+		taken.append(rock)
+	for path in paths:
+		for step in 9:
+			var at: Vector2 = Vector2(path.x, path.y).lerp(Vector2(path.z, path.w), step / 8.0)
+			taken.append(Vector3(at.x, at.y, 3.2))
+	if river != Vector2.ZERO:
+		for step in 26:
+			var x: float = -sim.half.x - 8.0 + step * 4.2
+			taken.append(Vector3(x, river.x + sin(x * 0.07) * 3.0, 4.6))
+	add_child(Plants.plant("rock", rocks))
+	Scenery.grow(self, theme, sim.half, taken)
+
+
+func _build_camp(index: int) -> void:
+	var camp: Dictionary = sim.camps[index]
+	var root := Node3D.new()
+	root.position = Vector3(camp.pos.x, 0, camp.pos.y)
+	add_child(root)
+	var cloths: Array[ShaderMaterial] = []
+	var wide: float = camp.radius
+	for step in 6:
+		var angle: float = TAU * (step + 0.5) / 6.0
+		var banner: Array[MeshInstance3D] = Buildings.banner(4.6)
+		banner[0].position = Vector3(sin(angle), 0, cos(angle)) * wide
+		root.add_child(banner[0])
+		var silk: ShaderMaterial = _silk(ENEMY[sim.land.id][0])
+		banner[1].material_override = silk
+		cloths.append(silk)
+	var back := Vector3(0, 0, -wide - 3.5)
+	var roof: Color = {"willow": Color("5b6f6a"), "bamboo": Color("4f5a72"), "maple": Color("c28a2e")}[sim.land.theme]
+	if camp.commander:
+		var keep: MeshInstance3D = Buildings.hall(12.0, 7.0, 4.2, roof, false, 2 if sim.land.theme != "willow" else 1)
+		keep.position = back + Vector3(0, 0, -3.0)
+		root.add_child(keep)
+		_barrier = _shield()
+		root.add_child(_barrier)
+	elif camp.optional:
+		var shrine: MeshInstance3D = Buildings.hall(5.0, 4.2, 3.0, roof, false)
+		shrine.position = back
+		root.add_child(shrine)
+	else:
+		var gate: MeshInstance3D = Buildings.gate(6.5, 4.6, roof)
+		gate.position = back + Vector3(0, 0, 2.5)
+		root.add_child(gate)
+	for side: float in [-1.0, 1.0]:
+		var tent: MeshInstance3D = Buildings.tent(ENEMY[sim.land.id][0])
+		tent.position = Vector3(side * (wide + 3.0), 0, -wide * 0.35)
+		tent.rotation.y = -side * 1.2
+		root.add_child(tent)
+		var lamp: MeshInstance3D = Buildings.lantern()
+		lamp.position = Vector3(side * 3.2, 0, wide + 0.6)
+		root.add_child(lamp)
+	var rack: MeshInstance3D = Buildings.rack()
+	rack.position = Vector3(wide * 0.7, 0, -wide * 0.95)
+	root.add_child(rack)
+	var edge := MeshInstance3D.new()
+	edge.mesh = Fx.sector(wide - 0.25, wide, 360.0)
+	var mark := StandardMaterial3D.new()
+	mark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mark.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mark.albedo_color = Color(THEIRS, 0.75)
+	edge.material_override = mark
+	edge.position.y = 0.05
+	edge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(edge)
+	_camps.append({"root": root, "cloths": cloths, "edge": mark, "taken": false})
+
+
+static func _silk(colour: Color) -> ShaderMaterial:
+	var made: ShaderMaterial = ShaderMaterial.new()
+	made.shader = preload("res://scripts/presentation/shaders/figure.gdshader")
+	made.set_shader_parameter("tint", Color(colour, 0.92))
+	made.set_shader_parameter("rim_power", 0.0)
+	made.set_shader_parameter("gust", 0.16)
+	return made
+
+
+static func _shield() -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	var dome := SphereMesh.new()
+	dome.radius = 2.6
+	dome.height = 5.2
+	node.mesh = dome
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	paint.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	paint.albedo_color = Color("ffb13d", 0.16)
+	paint.rim_enabled = true
+	node.material_override = paint
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+
+# --- Every frame --------------------------------------------------------------
+
+func figure_of(one: Fighter) -> Figure:
+	if not _figures.has(one):
+		var look: Dictionary = one.info.look if one.team == Fighter.OURS else Catalog.look_of(one.info)
+		var weapon: String = one.info.weapon
+		var made := Figure.new(look, weapon, int(one.stats.get("realm", 0)))
+		made.scale = Vector3.ONE * (1.06 if one.disciple != "" else float(one.info.scale))
+		add_child(made)
+		_figures[one] = made
+	return _figures[one]
+
+
+func draw_state(blend: float, delta: float) -> void:
+	for one: Fighter in sim.fighters:
+		_draw_fighter(one, blend, delta)
+	crowd.show_state(sim, blend, Fx.TONES)
+	if _barrier != null:
+		_barrier.visible = sim.commander.shielded
+		_barrier.global_position = figure_of(sim.commander).global_position + Vector3(0, 1.2, 0)
+		_barrier.rotation.y += delta
+	fx.advance(delta)
+	_aim_camera(blend, delta)
+
+
+func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
+	var body: Figure = figure_of(one)
+	var at: Vector2 = one.prev.lerp(one.pos, blend)
+	body.position = Vector3(at.x, 0, at.y)
+	body.rotation.y = lerp_angle(body.rotation.y, atan2(one.dir.x, one.dir.y), 1.0 - exp(-22.0 * delta))
+	match one.state:
+		"attack":
+			var hits: Array = one.move.hits
+			var floats: bool = one.move_kind == "secret"
+			body.strike(one.move.pose, one.time, maxf(float(hits[0].at), 0.05), float(one.move.t), floats)
+		"windup":
+			body.hold_windup(one.move.pose, one.time / float(one.move.windup))
+		"dodge":
+			body.hold(body.Poses.DODGE, 30.0)
+		"hurt":
+			body.hold(body.Poses.HURT, 30.0)
+		"stunned":
+			body.hold(body.Poses.STUNNED, 9.0)
+		"yielded":
+			body.hold_kneel()
+		"down":
+			body.hold_down()
+		_:
+			body.hold_walk(one.velocity.length(), delta)
+	if one.chill > 0.0:
+		body.tint(Color(0.55, 0.85, 1.0, 0.4))
+	elif one.burn > 0.0:
+		body.tint(Color(1.0, 0.45, 0.15, 0.3))
+	else:
+		body.tint(Color(0, 0, 0, 0))
+	body.advance(delta)
+	_draw_warning(one, body)
+
+
+func _draw_warning(one: Fighter, body: Figure) -> void:
+	if one.state != "windup":
+		if _warnings.has(one):
+			_warnings[one].queue_free()
+			_warnings.erase(one)
+		return
+	var hit: Dictionary = one.move.hits[0]
+	if not _warnings.has(one):
+		_warnings[one] = fx.warning(hit)
+	var node: MeshInstance3D = _warnings[one]
+	# A lunging blow lands where the step carries it.
+	var lunge: float = maxf(float(one.move.step), 0.0) * 0.8 + float(hit.get("ahead", 0.0))
+	node.position = body.position + Vector3(one.dir.x, 0, one.dir.y) * lunge + Vector3(0, 0.07, 0)
+	node.rotation.y = atan2(one.dir.x, one.dir.y)
+	(node.material_override as ShaderMaterial).set_shader_parameter("fill", one.time / float(one.move.windup))
+
+
+func _aim_camera(blend: float, delta: float) -> void:
+	var at: Vector2 = sim.hero.prev.lerp(sim.hero.pos, blend)
+	var want := Vector3(at.x, 1.5, at.y)
+	_focus = _focus.lerp(want, 1.0 - exp(-14.0 * delta))
+	if ending > 0.0:
+		ending += delta
+		yaw += delta * 0.25
+		distance = lerpf(distance, 5.2, 1.0 - exp(-1.5 * delta))
+		pitch = lerpf(pitch, -0.12, 1.0 - exp(-1.5 * delta))
+	elif sim.locked != null:
+		var apart: Vector2 = sim.locked.pos - at
+		if apart.length() > 1.0:
+			yaw = lerp_angle(yaw, atan2(-apart.x, -apart.y), 1.0 - exp(-5.0 * delta))
+	shake.step(delta)
+	var turn := Basis.from_euler(Vector3(pitch, yaw, 0))
+	camera.basis = turn
+	camera.position = _focus + turn.z * distance + turn.x * 0.3 + Vector3(0, 0.35, 0)
+	camera.position.y = maxf(camera.position.y, 0.5)
+	camera.h_offset = shake.offset.x * 0.02
+	camera.v_offset = shake.offset.y * 0.02
+	_sun.directional_shadow_max_distance = 42.0 + distance
+
+
+## A steering push (right, down) turned into a battlefield direction.
+func to_field(push: Vector2) -> Vector2:
+	var right: Vector3 = Basis(Vector3.UP, yaw).x
+	var back: Vector3 = Basis(Vector3.UP, yaw).z
+	return Vector2(right.x, right.z) * push.x + Vector2(back.x, back.z) * push.y
+
+
+# --- Events -------------------------------------------------------------------
+
+## Shows one simulation event.
+func react(event: Dictionary) -> void:
+	match event.kind:
+		"release":
+			_show_hit(event)
+		"hit":
+			if event.who != null:
+				figure_of(event.who).flash()
+				fx.spark(event.pos, event.element, true)
+			elif event.big or randf() < 0.5:
+				fx.spark(event.pos, event.element, event.big)
+			if event.big and event.by.is_hero:
+				shake.add(0.07)
+		"hurt":
+			figure_of(sim.hero).flash()
+			shake.add(0.4 if event.big else 0.14)
+		"perfect":
+			fx.ring(event.pos, 3.0, Color("fff3c9"), 0.4)
+		"burst":
+			fx.burst(event.pos, event.radius, event.element)
+		"blocked":
+			fx.spark(event.who.pos, "fire", true)
+		"stunned":
+			fx.ring(event.who.pos, 2.6, Color("ffe08a"), 0.5)
+			shake.add(0.25)
+		"cast":
+			fx.ring(sim.hero.pos, 4.0 if event.what == "art" else 8.0, Fx.TONES[sim.hero.element], 0.6)
+		"captured":
+			take_camp(event.camp)
+		"shield_down":
+			fx.pillar(event.who.pos, Color("ffb13d"), 3.0, 2.2)
+			shake.add(0.5)
+		"yielded", "beaten":
+			fx.pillar(event.who.pos, Color("fff3c9"), 1.4, 1.4)
+			shake.add(0.5)
+		"rescued":
+			fx.pillar(event.who.pos, Color(event.who.info.look.glow), 2.0, 2.4)
+
+
+func take_camp(index: int) -> void:
+	var camp: Dictionary = _camps[index]
+	camp.taken = true
+	for silk: ShaderMaterial in camp.cloths:
+		silk.set_shader_parameter("tint", Color(Color("4f86d9"), 0.92))
+	camp.edge.albedo_color = Color(OURS, 0.75)
+	fx.pillar(sim.camps[index].pos, OURS, 4.0, 2.6)
+	fx.ring(sim.camps[index].pos, sim.camps[index].radius, OURS, 1.0)
+
+
+func _show_hit(event: Dictionary) -> void:
+	var one: Fighter = event.who
+	var hit: Dictionary = event.hit
+	var element: String = one.element if hit.get("element", false) else "none"
+	var reach: float = event.reach
+	match hit.shape:
+		"arc":
+			fx.slash(one.pos, one.dir, float(hit.range) * reach, float(hit.angle), event.pose, element)
+			if element != "none":
+				var middle: Vector2 = one.pos + one.dir * float(hit.range) * reach * 0.55
+				fx.burst(middle, float(hit.range) * reach * 0.42, element)
+		"line":
+			fx.thrust(one.pos, one.dir, float(hit.range) * reach, float(hit.width), element)
+			if element != "none":
+				for step in 3:
+					fx.burst(one.pos + one.dir * float(hit.range) * (0.35 + step * 0.3), 1.1, element)
+		"circle":
+			var middle: Vector2 = one.pos + one.dir * float(hit.ahead)
+			var wide: float = float(hit.radius) * reach
+			if event.pose == "spin" or event.pose == "slash_r":
+				fx.slash(one.pos, one.dir, wide, 340.0, "spin", element, 0.34)
+			elif event.pose in ["rise", "overhead"]:
+				fx.slash(one.pos, one.dir, 3.4, 170.0, event.pose, element)
+			fx.ring(middle, wide, Fx.TONES[element], 0.42)
+			if element != "none":
+				fx.burst(middle, wide, element)
+			if event.what != "light" and one.is_hero:
+				shake.add(0.3 if event.what == "secret" else 0.16)
+		"bolt":
+			if event.pose in ["slash_r", "slash_l"]:
+				fx.slash(one.pos, one.dir, 1.9, 130.0, event.pose, one.element if one.team == Fighter.OURS else "none")

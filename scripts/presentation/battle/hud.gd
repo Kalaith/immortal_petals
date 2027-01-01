@@ -1,0 +1,309 @@
+extends Control
+## The battle's instruments, drawn over the field: her health and spirit, the
+## map, what is left to take, the officer she faces, the count of the fallen,
+## and the voices of both sides.
+const Text = preload("res://scripts/core/text.gd")
+const Style = preload("res://scripts/presentation/ui/style.gd")
+const FloatText = preload("res://addons/hatchery/fx/float_text.gd")
+const Fx = preload("res://scripts/presentation/battle/fx.gd")
+const Fighter = preload("res://scripts/rules/battle/fighter.gd")
+const Trooper = preload("res://scripts/rules/battle/trooper.gd")
+const Catalog = preload("res://scripts/core/catalog.gd")
+
+const GROUND := Color(0.05, 0.05, 0.09, 0.62)
+const OURS := Color("7fb6ff")
+const THEIRS := Color("ef6650")
+const MAP_SIZE: float = 290.0
+
+var sim: RefCounted
+var camera: Camera3D
+var numbers := FloatText.new()
+## Shown large in the middle for a moment.
+var _banner: String = ""
+var _banner_small: String = ""
+var _banner_left: float = 0.0
+## Waiting and current spoken lines: [name, words].
+var _lines: Array = []
+var _line_left: float = 0.0
+var _hp_trail: float = 1.0
+var _foe: Fighter = null
+var _foe_trail: float = 1.0
+var _clock: float = 0.0
+var _hurt: float = 0.0
+var _display: Font
+var _plain: Font
+var _hints: PackedStringArray
+
+
+func _init(battle: RefCounted, view_camera: Camera3D, with_hints: bool) -> void:
+	sim = battle
+	camera = view_camera
+	name = "Hud"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_display = Style.palette.display_font
+	_plain = Style.palette.body_font
+	numbers.font = _display
+	numbers.font_size = 30
+	numbers.outline_size = 8
+	numbers.life = 0.8
+	numbers.rise = 54.0
+	numbers.to_screen = _on_screen
+	if with_hints:
+		_hints = Text.label("battle_controls").split("\n")
+
+
+func say(who: String, words: String) -> void:
+	_lines.append([who, words])
+	if _lines.size() == 1:
+		_line_left = _line_time(words)
+
+
+static func _line_time(words: String) -> float:
+	return 2.2 + words.length() * 0.035
+
+
+func announce(words: String, small: String = "") -> void:
+	_banner = words
+	_banner_small = small
+	_banner_left = 3.0
+
+
+func wound(at: Vector2, amount: float, big: bool) -> void:
+	numbers.add(at, str(roundi(amount)), Color("ffe08a") if big else Color("fff6e6"))
+
+
+func hurt(big: bool) -> void:
+	_hurt = 1.0 if big else 0.5
+
+
+func advance(delta: float) -> void:
+	_clock += delta
+	_banner_left -= delta
+	_hurt = maxf(_hurt - delta * 2.2, 0.0)
+	numbers.step(delta)
+	_hp_trail = move_toward(_hp_trail, sim.hero.hp / sim.hero.max_hp, delta * 0.35)
+	if not _lines.is_empty():
+		_line_left -= delta
+		if _line_left <= 0.0:
+			_lines.pop_front()
+			if not _lines.is_empty():
+				_line_left = _line_time(_lines[0][1])
+	_pick_foe(delta)
+	queue_redraw()
+
+
+func _pick_foe(delta: float) -> void:
+	var found: Fighter = sim.locked
+	var best: float = 15.0
+	if found == null:
+		for one: Fighter in sim.fighters:
+			if one.team == Fighter.THEIRS and one.awake and one.standing() and one.pos.distance_to(sim.hero.pos) < best:
+				best = one.pos.distance_to(sim.hero.pos)
+				found = one
+	if found != _foe:
+		_foe = found
+		_foe_trail = 1.0 if found == null else found.hp / found.max_hp
+	if _foe != null:
+		_foe_trail = move_toward(_foe_trail, _foe.hp / _foe.max_hp, delta * 0.4)
+
+
+func _on_screen(at: Vector2) -> Vector2:
+	var spot := Vector3(at.x, 2.1, at.y)
+	return Vector2(-999, -999) if camera.is_position_behind(spot) else camera.unproject_position(spot)
+
+
+# --- Drawing ------------------------------------------------------------------
+
+func _words(font: Font, at: Vector2, words: String, size_px: int, colour: Color, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, wide: float = -1.0) -> void:
+	draw_string_outline(font, at, words, align, wide, size_px, 7, Color(0.05, 0.04, 0.08, 0.85))
+	draw_string(font, at, words, align, wide, size_px, colour)
+
+
+func _bar(at: Rect2, share: float, trail: float, colour: Color) -> void:
+	draw_rect(at.grow(4), GROUND)
+	draw_rect(Rect2(at.position, Vector2(at.size.x * clampf(trail, 0, 1), at.size.y)), Color(1, 1, 1, 0.45))
+	draw_rect(Rect2(at.position, Vector2(at.size.x * clampf(share, 0, 1), at.size.y)), colour)
+	draw_rect(Rect2(at.position, Vector2(at.size.x * clampf(share, 0, 1), at.size.y * 0.35)), Color(1, 1, 1, 0.18))
+
+
+func _draw() -> void:
+	if _hurt > 0.0:
+		for step in 5:
+			var edge: float = 26.0 * (step + 1)
+			draw_rect(Rect2(Vector2.ZERO, size).grow(-edge * 0.5), Color(0.8, 0.08, 0.08, 0.13 * _hurt), false, edge)
+	_draw_hero()
+	_draw_map()
+	_draw_goals()
+	_draw_count()
+	_draw_foe()
+	_draw_marker()
+	numbers.draw(self)
+	_draw_banner()
+	_draw_line_of_speech()
+	_draw_hints()
+
+
+func _draw_hero() -> void:
+	var hero: Fighter = sim.hero
+	var left: float = 56.0
+	var low: float = size.y - 128.0
+	_words(_display, Vector2(left, low - 18), hero.name, 34, Color("fff3df"))
+	var realm: String = Catalog.realms()[int(hero.stats.realm)].name
+	var across: float = _display.get_string_size(hero.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+	_words(_plain, Vector2(left + across + 18, low - 20), realm, 22, Color(hero.info.look.glow))
+	var share: float = hero.hp / hero.max_hp
+	_bar(Rect2(left, low, 460, 24), share, _hp_trail, Color("7fd38b") if share > 0.35 else Color("ef6f6c"))
+	_words(_plain, Vector2(left + 10, low + 20), "%d / %d" % [ceili(hero.hp), ceili(hero.max_hp)], 20, Color.WHITE)
+	var tone: Color = Fx.TONES[hero.element]
+	_bar(Rect2(left, low + 38, 380, 14), hero.spirit / 100.0, 0.0, tone)
+	var mark: float = left + 380.0 * sim.cast_cost("art") / 100.0
+	draw_line(Vector2(mark, low + 34), Vector2(mark, low + 56), Color.WHITE, 2.0)
+	var ready: float = 0.72 + 0.28 * sin(_clock * 7.0)
+	var open: bool = int(hero.stats.realm) >= 1
+	_words(_plain, Vector2(left, low + 86), Text.format("battle_art", {"name": hero.info.art.name}), 22, Color(tone, ready) if sim.can_cast("art") else Color(1, 1, 1, 0.5))
+	var secret: String = Text.format("battle_secret", {"name": hero.info.secret.name}) if open else Text.label("battle_secret_shut")
+	_words(_plain, Vector2(left + 400, low + 86), secret, 22, Color(Color("ffe08a"), ready) if sim.can_cast("secret") else Color(1, 1, 1, 0.5))
+
+
+func _draw_map() -> void:
+	var tall: float = MAP_SIZE
+	var scale_by: float = tall / (sim.half.y * 2.0)
+	var wide: float = sim.half.x * 2.0 * scale_by
+	var corner := Vector2(size.x - wide - 44, 40)
+	var middle: Vector2 = corner + Vector2(wide, tall) * 0.5
+	draw_rect(Rect2(corner, Vector2(wide, tall)).grow(6), GROUND)
+	draw_rect(Rect2(corner, Vector2(wide, tall)).grow(6), Color(1, 0.9, 0.7, 0.35), false, 2.0)
+	for camp: Dictionary in sim.camps:
+		var at: Vector2 = middle + camp.pos * scale_by
+		var tone: Color = OURS if camp.taken else (Color("ffcf5a") if camp.optional else THEIRS)
+		draw_circle(at, float(camp.radius) * scale_by, Color(tone, 0.28))
+		draw_arc(at, float(camp.radius) * scale_by, 0, TAU, 28, tone, 2.0)
+	for one: Trooper in sim.troops:
+		if one.state != Trooper.DEAD:
+			draw_rect(Rect2(middle + one.pos * scale_by - Vector2.ONE * 1.5, Vector2.ONE * 3.0), OURS if one.team == 0 else THEIRS)
+	for one: Fighter in sim.fighters:
+		if one.standing() and not one.is_hero:
+			var at: Vector2 = middle + one.pos * scale_by
+			draw_circle(at, 6.0, Color(0.05, 0.05, 0.1))
+			draw_circle(at, 4.5, OURS if one.team == 0 else (Color("ffe08a") if one.is_commander else THEIRS))
+	var here: Vector2 = middle + sim.hero.pos * scale_by
+	var ahead: Vector2 = -Vector2(camera.global_basis.z.x, camera.global_basis.z.z).normalized()
+	draw_colored_polygon(PackedVector2Array([here, here + ahead.rotated(-0.5) * 34, here + ahead.rotated(0.5) * 34]), Color(1, 1, 1, 0.16))
+	var nose: Vector2 = sim.hero.dir
+	draw_colored_polygon(PackedVector2Array([here + nose * 10, here + nose.rotated(2.5) * 8, here + nose.rotated(-2.5) * 8]), Color.WHITE)
+
+
+func _draw_goals() -> void:
+	var at := Vector2(56, 74)
+	_words(_display, at, sim.land.name, 30, Color("ffe9bd"))
+	at.y += 36
+	for camp: Dictionary in sim.camps:
+		var words: String
+		var tone := Color("fff3df")
+		if camp.commander:
+			words = Text.format("goal_commander" if sim.commander.shielded else "goal_commander_open", {"name": sim.commander.name})
+			tone = Color(1, 1, 1, 0.6) if sim.commander.shielded else Color("ffe08a")
+		elif camp.taken:
+			words = Text.format("goal_taken", {"name": camp.name})
+			tone = Color(OURS, 0.85)
+		else:
+			words = Text.format("goal_optional" if camp.optional else "goal_take", {"name": camp.name})
+			if camp.awake:
+				var held: bool = camp.captain != null and camp.captain.standing()
+				words += "  " + (Text.format("goal_left", {"count": camp.hold}) if int(camp.hold) > 0 else Text.format("goal_captain", {"name": camp.captain.name}) if held else "")
+		_words(_plain, at, words, 22, tone)
+		at.y += 30
+
+
+func _draw_count() -> void:
+	var right: float = size.x - 60
+	_words(_display, Vector2(right - 300, size.y - 64), str(sim.kos), 54, Color("fff3df"), HORIZONTAL_ALIGNMENT_RIGHT, 300)
+	_words(_plain, Vector2(right - 300, size.y - 34), Text.label("battle_kos"), 20, Color(1, 1, 1, 0.75), HORIZONTAL_ALIGNMENT_RIGHT, 300)
+	if sim.streak >= 5:
+		var swell: int = 40 + mini(sim.streak / 5, 24)
+		_words(_display, Vector2(right - 500, size.y - 142), Text.format("battle_streak", {"count": sim.streak}), swell, Color("ffcf5a"), HORIZONTAL_ALIGNMENT_RIGHT, 500)
+
+
+func _draw_foe() -> void:
+	if _foe == null:
+		return
+	var wide: float = 640.0 if _foe.is_commander else 480.0
+	var at := Rect2((size.x - wide) * 0.5, 84, wide, 18)
+	_words(_display, Vector2(at.position.x, 72), _foe.name, 28, Color("ffe9bd"), HORIZONTAL_ALIGNMENT_CENTER, wide)
+	_bar(at, _foe.hp / _foe.max_hp, _foe_trail, Color("b9a5d8") if _foe.shielded else Color("e2593b"))
+	if _foe.shielded:
+		_words(_plain, Vector2(at.position.x, 134), Text.format("foe_shielded", {"count": sim.camps_left()}), 21, Color("ffcf8a"), HORIZONTAL_ALIGNMENT_CENTER, wide)
+		return
+	var guard: float = 0.0 if _foe.state == "stunned" else _foe.poise / _foe.max_poise
+	draw_rect(Rect2(at.position + Vector2(0, 28), Vector2(wide, 6)), GROUND)
+	draw_rect(Rect2(at.position + Vector2(0, 28), Vector2(wide * guard, 6)), Color("ffe08a"))
+	if _foe.state == "stunned":
+		_words(_display, Vector2(at.position.x, 150), Text.label("foe_open"), 26, Color("ffe08a"), HORIZONTAL_ALIGNMENT_CENTER, wide)
+
+
+## Points the way to the nearest stronghold still to take, or the commander.
+func _draw_marker() -> void:
+	var goal: Variant = null
+	var title: String = ""
+	var best: float = 9999.0
+	for camp: Dictionary in sim.camps:
+		if camp.taken or camp.optional or (camp.commander and sim.camps_left() > 0):
+			continue
+		var far: float = sim.hero.pos.distance_to(camp.pos)
+		if far < best:
+			best = far
+			goal = camp
+			title = camp.name
+	if goal != null and best > float(goal.radius) + 4.0:
+		_mark(Vector3(goal.pos.x, 6.5, goal.pos.y), title, best)
+	if sim.locked != null:
+		var at: Vector2 = camera.unproject_position(Vector3(sim.locked.pos.x, 1.2, sim.locked.pos.y))
+		draw_arc(at, 46.0, _clock * 2.0, _clock * 2.0 + 4.6, 28, Color("ffe08a"), 3.0)
+
+
+func _mark(spot: Vector3, title: String, far: float) -> void:
+	var at: Vector2 = camera.unproject_position(spot)
+	var behind: bool = camera.is_position_behind(spot)
+	var area := Rect2(Vector2(120, 210), size - Vector2(560, 420))
+	if behind:
+		at = Vector2(size.x - at.x, area.end.y)
+	at = at.clamp(area.position, area.end)
+	var bob: float = sin(_clock * 4.0) * 5.0
+	draw_colored_polygon(PackedVector2Array([at + Vector2(0, 16 + bob), at + Vector2(-13, -4 + bob), at + Vector2(0, -12 + bob), at + Vector2(13, -4 + bob)]), Color("ffcf5a"))
+	_words(_plain, at + Vector2(-150, -24 + bob), "%s  %d m" % [title, roundi(far)], 21, Color("ffe9bd"), HORIZONTAL_ALIGNMENT_CENTER, 300)
+
+
+func _draw_banner() -> void:
+	if _banner_left <= 0.0:
+		return
+	var seen: float = minf(minf(_banner_left * 2.0, (3.0 - _banner_left) * 5.0), 1.0)
+	var at: float = size.y * 0.31
+	draw_rect(Rect2(0, at - 76, size.x, 124), Color(0.05, 0.04, 0.08, 0.5 * seen))
+	draw_rect(Rect2(0, at - 76, size.x, 2), Color(1, 0.85, 0.5, 0.7 * seen))
+	draw_rect(Rect2(0, at + 46, size.x, 2), Color(1, 0.85, 0.5, 0.7 * seen))
+	_words(_display, Vector2(0, at), _banner, 60, Color(Color("ffe9bd"), seen), HORIZONTAL_ALIGNMENT_CENTER, size.x)
+	if not _banner_small.is_empty():
+		_words(_plain, Vector2(0, at + 34), _banner_small, 24, Color(1, 1, 1, seen), HORIZONTAL_ALIGNMENT_CENTER, size.x)
+
+
+func _draw_line_of_speech() -> void:
+	if _lines.is_empty():
+		return
+	var wide: float = 900.0
+	var at := Rect2((size.x - wide) * 0.5, size.y - 300, wide, 96)
+	draw_rect(at, Color(0.06, 0.05, 0.1, 0.78))
+	draw_rect(Rect2(at.position, Vector2(4, at.size.y)), Color("ffcf5a"))
+	_words(_display, at.position + Vector2(24, 36), _lines[0][0], 25, Color("ffe08a"))
+	_words(_plain, at.position + Vector2(24, 74), _lines[0][1], 24, Color("fff3df"))
+
+
+func _draw_hints() -> void:
+	if _hints.is_empty() or _clock > 32.0:
+		return
+	var seen: float = minf(1.0, 32.0 - _clock)
+	var tall: float = 32.0 * _hints.size() + 28.0
+	var at := Vector2(56, size.y * 0.5 - tall * 0.5)
+	draw_rect(Rect2(at, Vector2(470, tall)), Color(0.05, 0.05, 0.09, 0.62 * seen))
+	for index in _hints.size():
+		_words(_plain, at + Vector2(20, 36 + index * 32), _hints[index], 21, Color(Color("fff3df"), seen))
