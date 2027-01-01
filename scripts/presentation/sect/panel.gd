@@ -90,6 +90,19 @@ func fill() -> void:
 	pass
 
 
+## "With it comes ..." for whoever a hall or a work brings, or "".
+func brings(what: String, level: int = 1) -> String:
+	var names: PackedStringArray = []
+	for who: Dictionary in Catalog.attendants():
+		if who["with"] == what and int(who.get("level", 1)) == level:
+			names.append("%s, %s" % [who.name, who.title])
+	if names.is_empty():
+		return ""
+	if names.size() > 2:
+		return Text.format("brings_many", {"first": names[0], "count": names.size() - 1})
+	return Text.format("brings", {"names": "; ".join(names)})
+
+
 func close_button(words: String = "") -> void:
 	body.add_child(Style.ui.spacer())
 	var button: Button = Style.ui.button(Text.label("close") if words.is_empty() else words, close)

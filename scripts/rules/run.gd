@@ -328,6 +328,15 @@ func finish_battle(result: Dictionary) -> Dictionary:
 	return gains
 
 
+## Who has come to work here: each with a hall at a level, or with a work.
+func attendants() -> Array[String]:
+	var found: Array[String] = []
+	for entry: Dictionary in Catalog.attendants():
+		if works.has(entry["with"]) or int(buildings.get(entry["with"], 0)) >= int(entry.get("level", 1)):
+			found.append(entry.id)
+	return found
+
+
 ## True the first time `key` is asked about.
 func first_time(key: String) -> bool:
 	if seen.has(key):

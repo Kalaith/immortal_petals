@@ -63,6 +63,7 @@ func _init(owner_main: Node, gains: Dictionary) -> void:
 func _ready() -> void:
 	view = SectView.new(run)
 	add_child(view)
+	view.folk.heard.connect(_hear)
 	_build_overlay()
 	_refresh()
 	main.sound.set_mood("calm")
@@ -273,12 +274,18 @@ func talk_to(id: String) -> void:
 	var held: int = run.captured.size()
 	while held > 0 and Catalog.scene("talk_%s_%d" % [id, held]).is_empty():
 		held -= 1
-	if Catalog.hosts().has(id) and run.first_time(id + "_meet"):
+	if not Catalog.scene(id + "_meet").is_empty() and run.first_time(id + "_meet"):
 		play_scene(id + "_meet")
 	elif run.guests.has(id):
 		play_scene("su_guest")
 	else:
 		play_scene("talk_%s_%d" % [id, held])
+
+
+## "Yue An, gardener": those who came to work here say what they do.
+static func _calling(id: String) -> String:
+	var who: Dictionary = Catalog.attendant(id)
+	return Catalog.name_of(id) if who.is_empty() else "%s, %s" % [who.name, who.title]
 
 
 func _next_line() -> void:
@@ -288,7 +295,7 @@ func _next_line() -> void:
 	var line: Array = _lines.pop_front()
 	_speaker = line[0]
 	_talk.visible = true
-	_talk_name.text = Text.label("speaker_master") if _speaker == "master" else Catalog.name_of(_speaker)
+	_talk_name.text = Text.label("speaker_master") if _speaker == "master" else _calling(_speaker)
 	_talk_words.text = line[1]
 	_talk_hint.text = Text.label("prompt_next")
 	main.sound.cue("click", 0.8, -4.0)
@@ -367,6 +374,13 @@ func _run_rite(delta: float) -> void:
 			play_scene(scene)
 		else:
 			_end_talk()
+
+
+## Blades and hammers about the grounds, fainter with distance.
+func _hear(key: String, at: Vector2, pitch: float) -> void:
+	var far: float = at.distance_to(view.master_at)
+	if _walking() and far < 20.0:
+		main.sound.cue(key, pitch, -9.0 - far * 0.9)
 
 
 # --- Every frame --------------------------------------------------------------

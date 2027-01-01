@@ -48,6 +48,12 @@ Six works are bought with spirit stones at the plans by the gate (`works` in `da
 | Second land | Lotus pond, disciples' quarters |
 | Third land | Scripture pagoda |
 
+## Those who live here
+
+Every hall raised and every work done on the grounds brings someone to look after it (`data/attendants.json`; the quarters bring five, and the second level of the meditation hall a reader). They change nothing in play: nobody is stronger for them.
+
+Each has a task with its own tool and motion, and one or more posts to do it at (`POSTS` in `scripts/presentation/sect/folk.gd`). Between stints of work they do what the disciples do: spar in pairs, train alone, sit, walk about, talk, and go down to the tea house for a cup. At the quarters' work the four outer disciples drill in time with Qin Ruo. All of them can be spoken to (`talk_<id>_<lands held>` in `data/scenes.json`). To add someone: an entry in the data, a line to say, and a post.
+
 ## The tea house
 
 It stands outside the wall, on the road below the gate, and is open from the start: the master walks out through the gate to it. Strangers may stop there without entering the sect, which is why it is the place for rumours. More will be added here later.

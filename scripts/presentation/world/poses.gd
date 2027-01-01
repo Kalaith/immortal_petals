@@ -52,3 +52,44 @@ static func idle(weapon: String) -> Dictionary:
 
 static func run(weapon: String) -> Dictionary:
 	return RUN.get(weapon, RUN.jian)
+
+
+## Work, as two poses gone between every `beat` seconds; the second is held
+## from `at` (a share of the beat) on. `rate` is how fast each is taken up.
+const TASK: Dictionary = {
+	"sweep": {"beat": 1.6, "at": 0.5, "rate": [5.0, 5.0],
+		"a": {"torso": Vector3(18, -24, 0), "arm_r": Vector3(-30, -10, -8), "fore_r": Vector3(-45, 10, 0), "hand_r": Vector3(125, 0, 0), "arm_l": Vector3(-45, -25, 0), "fore_l": Vector3(-45, -20, 0)},
+		"b": {"torso": Vector3(18, 26, 0), "arm_r": Vector3(-38, 5, -8), "fore_r": Vector3(-40, 10, 0), "hand_r": Vector3(128, 0, 0), "arm_l": Vector3(-38, -25, 0), "fore_l": Vector3(-50, -20, 0)}},
+	"rake": {"beat": 2.6, "at": 0.4, "rate": [5.0, 2.6],
+		"a": {"torso": Vector3(20, 8, 0), "arm_r": Vector3(-62, 0, -6), "fore_r": Vector3(-15, 0, 0), "hand_r": Vector3(98, 0, 0), "arm_l": Vector3(-50, -25, 0), "fore_l": Vector3(-35, -20, 0), "leg_l": Vector3(-16, 0, 0)},
+		"b": {"torso": Vector3(8, -12, 0), "arm_r": Vector3(-14, 0, -8), "fore_r": Vector3(-70, 0, 0), "hand_r": Vector3(118, 0, 0), "arm_l": Vector3(-20, -25, 0), "fore_l": Vector3(-70, -20, 0), "leg_l": Vector3(-16, 0, 0)}},
+	"hammer": {"beat": 1.15, "at": 0.62, "rate": [7.0, 30.0],
+		"a": {"torso": Vector3(-4, -14, 0), "arm_r": Vector3(-135, 0, -10), "fore_r": Vector3(-60, 0, 0), "hand_r": Vector3(40, 0, 0), "arm_l": Vector3(-35, -10, 0), "fore_l": Vector3(-40, -10, 0), "leg_l": Vector3(-14, 0, 0)},
+		"b": {"torso": Vector3(24, 10, 0), "arm_r": Vector3(-52, 0, -6), "fore_r": Vector3(-22, 0, 0), "hand_r": Vector3(66, 0, 0), "arm_l": Vector3(-50, -10, 0), "fore_l": Vector3(-35, -10, 0), "leg_l": Vector3(-14, 0, 0)}},
+	"stir": {"beat": 2.4, "at": 0.5, "rate": [2.6, 2.6],
+		"a": {"torso": Vector3(10, -14, 0), "arm_r": Vector3(-98, -14, 0), "fore_r": Vector3(-22, 0, 0), "hand_r": Vector3(135, 0, 0), "arm_l": Vector3(-88, -14, 0), "fore_l": Vector3(-40, -20, 0)},
+		"b": {"torso": Vector3(14, 14, 0), "arm_r": Vector3(-90, 20, 0), "fore_r": Vector3(-34, 0, 0), "hand_r": Vector3(135, 0, 0), "arm_l": Vector3(-94, 6, 0), "fore_l": Vector3(-25, -20, 0)}},
+	"offer": {"beat": 4.0, "at": 0.55, "rate": [3.5, 3.5],
+		"a": {"arm_r": Vector3(-48, 20, 0), "fore_r": Vector3(-72, 34, 0), "hand_r": Vector3(35, 0, 0), "arm_l": Vector3(-48, -20, 0), "fore_l": Vector3(-72, -34, 0)},
+		"b": {"torso": Vector3(30, 0, 0), "head": Vector3(12, 0, 0), "arm_r": Vector3(-54, 20, 0), "fore_r": Vector3(-72, 34, 0), "hand_r": Vector3(25, 0, 0), "arm_l": Vector3(-54, -20, 0), "fore_l": Vector3(-72, -34, 0)}},
+	"feed": {"beat": 2.8, "at": 0.62, "rate": [5.0, 12.0],
+		"a": {"head": Vector3(10, 0, 0), "arm_r": Vector3(-30, 10, 0), "fore_r": Vector3(-75, 40, 0), "arm_l": Vector3(-22, -12, 4), "fore_l": Vector3(-72, -25, 0)},
+		"b": {"torso": Vector3(8, 16, 0), "head": Vector3(12, 0, 0), "arm_r": Vector3(-72, -22, 0), "fore_r": Vector3(-8, 0, 0), "arm_l": Vector3(-22, -12, 4), "fore_l": Vector3(-72, -25, 0)}},
+	"light": {"beat": 3.2, "at": 0.5, "rate": [3.0, 3.0],
+		"a": {"torso": Vector3(-5, 0, 0), "head": Vector3(-22, 0, 0), "arm_r": Vector3(-72, 8, 0), "fore_r": Vector3(-30, 0, 0), "hand_r": Vector3(38, 0, 0), "arm_l": Vector3(-88, -18, 0), "fore_l": Vector3(-40, -15, 0)},
+		"b": {"torso": Vector3(-8, 0, 0), "head": Vector3(-25, 0, 0), "arm_r": Vector3(-88, 8, 0), "fore_r": Vector3(-20, 0, 0), "hand_r": Vector3(40, 0, 0), "arm_l": Vector3(-102, -18, 0), "fore_l": Vector3(-30, -15, 0)}},
+	"read": {"beat": 6.0, "at": 0.6, "rate": [2.5, 2.5],
+		"a": {"head": Vector3(20, 8, 0), "arm_r": Vector3(-28, -4, -4), "fore_r": Vector3(-72, 14, 0), "arm_l": Vector3(-28, 4, 4), "fore_l": Vector3(-72, -14, 0)},
+		"b": {"head": Vector3(20, -10, 0), "arm_r": Vector3(-28, -4, -4), "fore_r": Vector3(-72, 14, 0), "arm_l": Vector3(-28, 4, 4), "fore_l": Vector3(-72, -14, 0)}},
+	"serve": {"beat": 4.5, "at": 0.65, "rate": [3.5, 3.5],
+		"a": {"arm_r": Vector3(-20, -6, -6), "fore_r": Vector3(-68, 10, 0), "arm_l": Vector3(-20, 6, 6), "fore_l": Vector3(-68, -10, 0)},
+		"b": {"torso": Vector3(16, 0, 0), "head": Vector3(6, 0, 0), "arm_r": Vector3(-30, -6, -6), "fore_r": Vector3(-68, 10, 0), "arm_l": Vector3(-30, 6, 6), "fore_l": Vector3(-68, -10, 0)}},
+}
+## Bowing over a fist before and after a bout, and turning a blow aside.
+const BOW: Dictionary = {"torso": Vector3(28, 0, 0), "head": Vector3(10, 0, 0), "arm_r": Vector3(-50, 24, 0), "fore_r": Vector3(-70, 42, 0), "hand_r": Vector3(150, 0, 0), "arm_l": Vector3(-50, -24, 0), "fore_l": Vector3(-70, -42, 0)}
+const PARRY: Dictionary = {"torso": Vector3(-8, 24, 0), "arm_r": Vector3(-88, 30, 0), "fore_r": Vector3(-50, 30, 0), "hand_r": Vector3(40, 0, 0), "arm_l": Vector3(20, 0, 30), "fore_l": Vector3(-40, 0, 0), "leg_r": Vector3(18, 0, 0), "leg_l": Vector3(-18, 0, 0), "shin_r": Vector3(14, 0, 0)}
+
+
+## How a tool is carried on the way to work.
+static func carry(task: String) -> Dictionary:
+	return IDLE.glaive if task in ["sweep", "rake", "light"] else TASK[task].a if task in ["read", "serve", "feed", "offer"] else IDLE.none

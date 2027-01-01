@@ -24,7 +24,7 @@ static func dress(figure: Node3D) -> void:
 		_leg(figure,side,armour)
 	Hands.attach(figure,skin,1.0 if light else 0.82)
 	_skirt(figure,armour)
-	if light:
+	if light or look.model == "attendant":
 		_meditation(figure)
 
 static func _torso(figure: Node3D, skin: Color, armour: bool) -> void:

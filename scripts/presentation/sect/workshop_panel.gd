@@ -18,7 +18,7 @@ func _init(owner_main: Node, place_id: String) -> void:
 func fill() -> void:
 	if int(run.buildings[place]) == 0:
 		var cost: Dictionary = run.building_cost(place)
-		body.add_child(note(Text.label(place + "_shut")))
+		body.add_child(note(Text.label(place + "_shut") + " " + brings(place)))
 		_deal(Text.label("build"), cost, func() -> void:
 			if run.build(place):
 				main.sound.cue("build")

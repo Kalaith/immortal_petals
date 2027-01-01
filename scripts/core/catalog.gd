@@ -20,6 +20,7 @@ static var data := DataFiles.new({
 	"balance": "res://data/balance.json",
 	"scenes": "res://data/scenes.json",
 	"teahouse": "res://data/teahouse.json",
+	"attendants": "res://data/attendants.json",
 })
 
 
@@ -40,9 +41,26 @@ static func hosts() -> Array:
 	return data.ids("teahouse", "people")
 
 
-## The name of anyone who can speak in a scene but the master.
+## Everyone who comes to the sect with a hall or a work on its grounds:
+## {id, name, title, age, with, level, weapon, look}.
+static func attendants() -> Array:
+	return data.entries("attendants", "people")
+
+
+static func attendant(id: String) -> Dictionary:
+	return data.find("attendants", "people", id)
+
+
+## Anyone who can speak in a scene but the master, or {}.
+static func person(id: String) -> Dictionary:
+	for found: Dictionary in [disciple(id), attendant(id), host(id)]:
+		if not found.is_empty():
+			return found
+	return {}
+
+
 static func name_of(id: String) -> String:
-	return disciple(id).get("name", host(id).get("name", id))
+	return person(id).get("name", id)
 
 
 static func officer(id: String) -> Dictionary:
@@ -111,6 +129,7 @@ static func problems() -> Array[String]:
 	_check_scenes(errors)
 	_check_works(errors)
 	_check_teahouse(errors)
+	_check_attendants(errors)
 	return errors
 
 
@@ -122,8 +141,23 @@ static func _check_scenes(errors: Array[String]) -> void:
 		if not at.list(entry, "lines", false):
 			continue
 		for line: Variant in entry.lines:
-			if not line is Array or line.size() != 2 or (line[0] != "master" and disciple(line[0]).is_empty() and host(line[0]).is_empty()):
-				at.fail("each line is [a disciple, a host or master, words]")
+			if not line is Array or line.size() != 2 or (line[0] != "master" and person(line[0]).is_empty()):
+				at.fail("each line is [someone known or master, words]")
+
+
+static func _check_attendants(errors: Array[String]) -> void:
+	var rules := DataRules.new(errors, "attendants.json")
+	rules.unique_ids(attendants())
+	for entry: Dictionary in attendants():
+		var at: RefCounted = rules.at("people[%s]" % entry.get("id", "?"))
+		for key in ["name", "title"]:
+			at.text(entry, key)
+		at.integer_between(entry, "age", 21, 999)
+		at.one_of(entry, "weapon", WEAPONS)
+		at.one_of(entry, "with", BUILDINGS + works().map(func(work: Dictionary) -> String: return work.id))
+		at.object(entry, "look")
+		if scene("talk_%s_0" % entry.get("id", "")).is_empty():
+			at.fail("has nothing to say: scenes.json needs talk_%s_0" % entry.get("id", ""))
 
 
 static func _check_teahouse(errors: Array[String]) -> void:

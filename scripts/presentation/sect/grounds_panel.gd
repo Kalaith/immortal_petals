@@ -25,7 +25,7 @@ func _row(work: Dictionary) -> void:
 	var words: VBoxContainer = Style.ui.vbox(2)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.add_child(Style.ui.label(Text.label("work_" + id), 27, Style.palette.muted if block == "land" else Style.palette.accent))
-	words.add_child(note(Text.label("work_%s_text" % id), null if block != "land" else Style.palette.muted, 21))
+	words.add_child(note(Text.label("work_%s_text" % id) + " " + brings(id), null if block != "land" else Style.palette.muted, 21))
 	row.add_child(words)
 	var state: Label
 	match block:

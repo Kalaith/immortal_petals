@@ -11,6 +11,7 @@ const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 const LianModel = preload("res://scripts/presentation/world/lian_model.gd")
 const NamedModel = preload("res://scripts/presentation/world/named_model.gd")
 const Poses = preload("res://scripts/presentation/world/poses.gd")
+const Implements = preload("res://scripts/presentation/world/implements.gd")
 const Armoury = preload("res://scripts/presentation/world/armoury.gd")
 const FIGURE_SHADER: Shader = preload("res://scripts/presentation/shaders/figure.gdshader")
 const INK_SHADER: Shader = preload("res://scripts/presentation/shaders/figure_ink.gdshader")
@@ -42,6 +43,10 @@ var hand_pairs: Array = []
 ## The weapon's nodes, put away while she sits.
 var weapons: Array[Node3D] = []
 
+## What she works with, and the task it is for.
+var tool: MeshInstance3D = null
+var task: String = ""
+
 ## The ink lines of body and hands, taken off when far away.
 var _ink: ShaderMaterial
 var _hand_ink: Material = null
@@ -54,6 +59,8 @@ var _lean := Vector3.ZERO
 var _spin: float = 0.0
 var _seat: float = 0.0
 var _unarmed: bool = false
+## The tool is in hand, and the weapon put by.
+var _busy: bool = false
 ## The robe over the knees, in place of the skirt while in a chair.
 var _lap: MeshInstance3D = null
 var _in_chair: bool = false
@@ -326,10 +333,11 @@ func hold(pose: Dictionary, rate: float = 12.0) -> void:
 	_spin = 0.0
 	_seat = 0.0
 	_in_chair = false
+	_busy = false
 
 
 ## Standing or running at `pace` metres a second.
-func hold_walk(pace: float, delta: float, calm: bool = false) -> void:
+func hold_walk(pace: float, delta: float, calm: bool = false, carrying: bool = false) -> void:
 	_unarmed = calm
 	if pace < 0.3:
 		hold(Poses.idle("none" if calm else weapon), 9.0)
@@ -338,13 +346,34 @@ func hold_walk(pace: float, delta: float, calm: bool = false) -> void:
 	var swing: float = sin(_stride)
 	var reach: float = clampf(pace * 8.0, 14.0, 46.0)
 	var pose: Dictionary = (Poses.run(weapon) if pace > 4.0 else Poses.idle("none" if calm else weapon)).duplicate()
+	if carrying and tool != null:
+		pose = Poses.carry(task).duplicate()
 	pose["leg_r"] = Vector3(-swing * reach, 0, 0)
 	pose["leg_l"] = Vector3(swing * reach, 0, 0)
 	pose["shin_r"] = Vector3(maxf(-cos(_stride), 0.0) * reach * 1.3 + 6.0, 0, 0)
 	pose["shin_l"] = Vector3(maxf(cos(_stride), 0.0) * reach * 1.3 + 6.0, 0, 0)
 	pose["torso"] = Vector3(clampf(pace * 2.2, 0.0, 16.0), swing * 5.0, 0)
 	hold(pose, 20.0)
+	_busy = carrying and tool != null
 	_lift = absf(cos(_stride)) * 0.035
+
+
+## Gives her the tool for a task, kept from then on.
+func equip(for_task: String) -> void:
+	task = for_task
+	tool = Implements.give(self, task)
+	if tool != null:
+		tool.visible = false
+
+
+## At her task, `time` seconds in. True in the second half of the motion.
+func hold_task(time: float) -> bool:
+	var work: Dictionary = Poses.TASK[task]
+	var second: bool = fmod(time, float(work.beat)) >= float(work.beat) * float(work.at)
+	hold(work.b if second else work.a, work.rate[1 if second else 0])
+	_unarmed = true
+	_busy = tool != null
+	return second
 
 
 func hold_sit() -> void:
@@ -446,12 +475,14 @@ func advance(delta: float) -> void:
 		halo.rotation.z += delta * 0.4
 	for node in weapons:
 		node.visible = _seat < 1.0 and not _unarmed
+	if tool != null:
+		tool.visible = _busy
 	if gripping_hand != null and relaxed_hand != null:
 		var armed: bool = weapon == "jian" and _seat < 1.0 and not _unarmed
 		gripping_hand.visible = armed
 		relaxed_hand.visible = not armed
 	for pair: Array in hand_pairs:
-		var armed: bool = _seat < 1.0 and not _unarmed
+		var armed: bool = _seat < 1.0 and (not _unarmed or (_busy and tool.get_parent() == bones.hand_r))
 		pair[0].visible = not armed
 		pair[1].visible = armed
 	for side in ["leg_r", "leg_l"]:
