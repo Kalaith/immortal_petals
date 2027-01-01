@@ -3,6 +3,10 @@ config_version=5
 
 [application]
 
+boot_splash/image="res://assets/title/splash.png"
+boot_splash/bg_color=Color(0.99, 0.95, 0.9, 1)
+boot_splash/minimum_display_time=1200
+
 config/name="Immortal Petals"
 config/icon="res://addons/hatchery/branding/webhatchery.png"
 config/windows_native_icon="res://addons/hatchery/branding/webhatchery.ico"
