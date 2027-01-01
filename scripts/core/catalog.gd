@@ -249,6 +249,7 @@ static func _check_second(at: RefCounted, plan: Dictionary) -> void:
 	for key in ["pause", "breath"]:
 		at.number_between(plan, key, 0.0, 10.0)
 	at.text(plan, "tint")
+	at.optional(plan, "borrows", "boolean")
 	if plan.has("special"):
 		at.number_between(plan.special, "every", 1.0, 60.0)
 		_check_officer_moves(at, {"moves": [plan.special]})

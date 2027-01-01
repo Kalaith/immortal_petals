@@ -18,6 +18,10 @@
 		"drum_silenced": "The drum is silent",
 		"wave": "The Great Bell",
 		"wave_note": "Stand in the gaps or dodge through the rings. Break the ringer's guard to stop it",
+		"patch_fire": "Burning ground",
+		"patch_fire_note": "Keep off it. Frost or wind puts it out, and harms those around it",
+		"patch_frost": "Frozen ground",
+		"patch_frost_note": "It holds her feet. Fire or wind breaks it, and harms those around it",
 		"duel_offer": "{key:interact}   Bow to {name}",
 		"duel_offer_pad": "{key:bow}   Bow to {name}",
 		"duel": "A fair fight",
@@ -78,6 +82,7 @@
 		"say_crimson_gate_gate_twin": "Oracle Bai|I saw this hour in the smoke. I did not see you walking away from it.",
 		"say_crimson_gate_ring": "leader|So the drum was for me. Good. Nobody has to go looking for anybody.",
 		"say_crimson_gate_shield": "Sovereign Tianque|So. The little plum tree flowered after all.",
+		"say_crimson_gate_second_sovereign": "Sovereign Tianque|You have shown me what you lack. I will wear it.",
 		"say_crimson_gate_sovereign": "Sovereign Tianque|Heaven has one door and I am its lock.\nleader|Then hold still."
 	}
 }

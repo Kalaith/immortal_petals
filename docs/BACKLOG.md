@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Six improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Five improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -48,18 +48,6 @@ Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools
 
 ---
 
-## 8. Commanders change as they weaken
-
-At present an officer picks any move in reach at random, from full health to none. Each commander gets a second half, with its own look, line and one new thing to answer. Captains stay simple.
-
-### 8.3 The Sovereign borrows her strength
-
-- **Player sees:** in the second half the Sovereign takes on the element she uses least, leaving burning or frozen ground where blows land. It can be answered with the right sister's call.
-- **Change:** ground patches as plain data in the simulation (`pos`, `radius`, `element`, `left`), drawn as decals, at most six. They slow or burn her while she stands in them, and a reaction (`reactions.gd`) clears them. **Balance:** the gate is already the hardest.
-- **Depends on:** nothing.
-- **Done when:** there is always open ground to fight on. Patches are gone when the Sovereign is beaten. A leader without the matching sister can still win.
-- **Verify:** `check_patches` for cap, effect, clearing and end. Gate spread for all three leaders, run side by side.
-
 ## 9. Which stronghold first is a real question
 
 Camps differ only in size. Each now does something for the enemy until it falls, shown on the map table and by its goal in battle, so the order is a plan and the optional camp is worth the detour.
@@ -77,7 +65,7 @@ Camps differ only in size. Each now does something for the enemy until it falls,
 
 - **Player does:** knocks over oil jars and braziers in the camps. Jars burst into fire that hurts both sides, and soldiers thrown against a wall or into the river go down for good.
 - **Change:** a few props for each land in `territories.json`, each with a place, a radius and one use. `_strike` and officers' blows both set them off, so drawing Duan's slam on to a jar is a plan. Thrown soldiers who meet a solid in `_tumble` take the blow. **Balance.**
-- **Depends on:** nothing. Use 8.3's patches for the fire if they are in, and otherwise add them here.
+- **Depends on:** nothing. The fire can use `patches.gd`.
 - **Done when:** props read as usable at 10 m, stand where the fight passes, and never block a path. They cannot fell an officer alone.
 - **Verify:** `check_props` for the player's blow, an officer's blow, a thrown soldier, and used once. Capture a jar bursting in the Fang Camp.
 
@@ -455,7 +443,7 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 - **Player sees:** pale people in the mist who fall and get up again. They are villagers with the qi drawn out of them, not soldiers. While a bell rings they rise. When it breaks they sit down, and look about them.
 - **Rival:** Collector Meng, who is very polite about it.
 - **Change:** a fourth job: bells in place of captains, each a thing to be struck and guarded by real soldiers. Villagers who fall rise after some seconds while their bell rings, and count for nothing: no kills, no qi, no streak. When the bell breaks they become allies who only stand and watch.
-- **Depends on:** L5.0, M3. Better with 8.2.
+- **Depends on:** L5.0, M3.
 - **Done when:** it is quite plain that fighting villagers is pointless and the bells are the way. No villager dies: the word "defeated" is not counted for them.
 - **Story:** what a tenth means to those who pay it. Yulan carried the scales here for two years.
 

@@ -29,6 +29,14 @@ static func meet(sim: RefCounted, other: RefCounted, by: Fighter) -> bool:
 	return true
 
 
+## One element of ours meets `first` on the ground at `at`.
+static func set_off(sim: RefCounted, first: String, by: Fighter, at: Vector2) -> void:
+	var kind: String = "steam"
+	if by.element == "wind":
+		kind = "spread" if first == "fire" else "shatter"
+	sim.reacting.append({"kind": kind, "pos": at, "dir": by.pos.direction_to(at), "by": by, "heat": by.power * float(sim.rules.fire.share)})
+
+
 static func tick(sim: RefCounted) -> void:
 	if sim.reacting.is_empty():
 		return

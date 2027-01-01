@@ -20,6 +20,7 @@ const Reactions = preload("res://scripts/rules/battle/reactions.gd")
 const Ranks = preload("res://scripts/rules/battle/ranks.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Waves = preload("res://scripts/rules/battle/waves.gd")
+const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
 const STEP: float = 1.0 / 60.0
@@ -45,6 +46,10 @@ var troops: Array[Trooper] = []
 var shots: Array[Dictionary] = []
 ## Rings running out from a great bell (waves.gd).
 var waves: Array[Dictionary] = []
+## Burning and frozen ground (patches.gd), and how often ours has struck with
+## each element.
+var patches: Array[Dictionary] = []
+var used: Dictionary = {}
 ## Elements that met on one body this tick (reactions.gd).
 var reacting: Array[Dictionary] = []
 var camps: Array[Dictionary] = []
@@ -268,6 +273,7 @@ func tick() -> void:
 		_move_fighter(one)
 	Shots.tick(self)
 	Waves.tick(self)
+	Patches.tick(self)
 	Reactions.tick(self)
 	Challenge.tick(self)
 	_hold_camps()
@@ -291,7 +297,7 @@ func _drive_hero() -> void:
 		hero.hp = minf(hero.hp + hero.max_hp * float(rules.heal_rate) * STEP, hero.max_hp)
 	match hero.state:
 		"free":
-			hero.velocity = _steer * hero.speed
+			hero.velocity = _steer * hero.speed * Patches.pace(self)
 			if _steer.length() > 0.1:
 				hero.dir = _turn(hero.dir, _steer.normalized(), 14.0 * STEP)
 			_answer()
@@ -438,6 +444,8 @@ func run_move(one: Fighter, rate: float) -> void:
 			Waves.ring(self, one, hit)
 		else:
 			_strike(one, hit, reach)
+			Patches.sweep(self, one, hit, reach)
+		Patches.leave(self, one, hit)
 	if one.time >= float(one.move.t):
 		one.velocity = Vector2.ZERO
 		one.combo_left = float(rules.combo_window)
@@ -544,6 +552,7 @@ func _wound_officer(other: Fighter, amount: float) -> void:
 		other.enter("down")
 		emit("beaten", {"who": other})
 	if other.is_commander:
+		patches.clear()
 		_finish("won")
 
 
@@ -601,7 +610,10 @@ func hurt_trooper(other: Trooper, by: Fighter, hit: Dictionary, middle: Vector2,
 
 ## Leaves the attacker's element on `other` (a fighter or a trooper).
 func _afflict(other: RefCounted, by: Fighter) -> void:
-	if by.team != Fighter.OURS or Reactions.meet(self, other, by):
+	if by.team != Fighter.OURS:
+		return
+	used[by.element] = int(used.get(by.element, 0)) + 1
+	if Reactions.meet(self, other, by):
 		return
 	match by.element:
 		"frost":
@@ -746,6 +758,7 @@ func release() -> void:
 	shots.clear()
 	reacting.clear()
 	waves.clear()
+	patches.clear()
 	duel = {}
 	for camp in camps:
 		camp.captain = null

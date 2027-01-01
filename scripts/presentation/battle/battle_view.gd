@@ -11,6 +11,7 @@ const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
 const Warnings = preload("res://scripts/presentation/battle/warnings.gd")
 const Drums = preload("res://scripts/presentation/battle/drums.gd")
 const WaveView = preload("res://scripts/presentation/battle/wave_view.gd")
+const PatchView = preload("res://scripts/presentation/battle/patch_view.gd")
 const Fx = preload("res://scripts/presentation/battle/fx.gd")
 const RING_TONE := Color("fff0c0")
 const Shake = preload("res://addons/hatchery/fx/shake.gd")
@@ -36,6 +37,7 @@ var _ring: MeshInstance3D
 var _ring_seen: float = 0.0
 var drums := Drums.new()
 var waves := WaveView.new()
+var patches := PatchView.new()
 var shake := Shake.new(4)
 ## What sinks when it comes between her and the eye.
 var clear := ClearView.new()
@@ -78,6 +80,7 @@ func _ready() -> void:
 	add_child(fx)
 	add_child(drums)
 	add_child(waves)
+	add_child(patches)
 	camera.fov = 62.0
 	camera.far = 260.0
 	camera.current = true
@@ -241,6 +244,7 @@ func draw_state(blend: float, delta: float) -> void:
 	_draw_ring(delta)
 	drums.show_state(sim, blend, delta)
 	waves.show_state(sim)
+	patches.show_state(sim, fx, delta)
 	_aim_camera(blend, delta)
 	clear.update(sim.hero.prev.lerp(sim.hero.pos, blend), camera.position, delta)
 	# After the camera has moved: only those it sees are drawn.
@@ -290,7 +294,7 @@ func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
 	elif one.burn > 0.0:
 		body.tint(Color(1.0, 0.45, 0.15, 0.3))
 	elif one.turned and one.standing():
-		body.tint(Color(Color(one.info.second.tint), 0.2 + 0.1 * sin(sim.clock * 6.0)))
+		body.tint(Color(_second_tone(one), 0.2 + 0.1 * sin(sim.clock * 6.0)))
 	else:
 		body.tint(Color(0, 0, 0, 0))
 	body.advance(delta)
@@ -312,6 +316,11 @@ func _draw_ring(delta: float) -> void:
 	_ring_seen = move_toward(_ring_seen, 0.0 if sim.duel.is_empty() else 0.9, delta * 1.5)
 	_ring.visible = _ring_seen > 0.0
 	_ring.material_override.set_shader_parameter("alpha", _ring_seen)
+
+
+## The colour of a commander's second half: of the element, if one is borrowed.
+static func _second_tone(one: Fighter) -> Color:
+	return Fx.TONES[one.element] if one.info.second.get("borrows", false) else Color(one.info.second.tint)
 
 
 ## Every disciple on the winning side, one who has just yielded to it included,
@@ -443,7 +452,7 @@ func react(event: Dictionary) -> void:
 		"wave":
 			shake.add(0.25)
 		"second":
-			var tone := Color(event.who.info.second.tint)
+			var tone: Color = _second_tone(event.who)
 			fx.pillar(event.who.pos, tone, 2.2, 1.6)
 			for step in 3:
 				fx.ring(event.who.pos, float(sim.rules.second.radius) * (0.6 + step * 0.35), tone, 0.5 + step * 0.25)

@@ -7,6 +7,7 @@ const Openings = preload("res://scripts/rules/battle/openings.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Waves = preload("res://scripts/rules/battle/waves.gd")
+const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 var rng := RandomNumberGenerator.new()
@@ -49,6 +50,11 @@ func act(sim: RefCounted) -> void:
 				sim.steer(hero.pos.direction_to(wave.middle))
 				sim.press("dodge")
 				return
+	# Off bad ground, most of the time she notices it.
+	var ground: Dictionary = Patches.under(sim, hero.pos)
+	if not ground.is_empty() and hero.state == "free" and rng.randf() < care:
+		sim.steer(ground.pos.direction_to(hero.pos) if hero.pos != ground.pos else Vector2.DOWN)
+		return
 	if bows and Challenge.bow(sim):
 		return
 	# Hemmed in, or face to face with an officer, she calls for help.

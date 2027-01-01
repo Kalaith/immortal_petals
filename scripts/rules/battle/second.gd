@@ -2,10 +2,12 @@ extends RefCounted
 ## The second half of a commander: below a share of health he changes, once,
 ## and fights another way from then on. `second` in officers.json holds {at,
 ## speed, guard, chain, pause, breath} and may hold `moves` of its own, and a
-## `special`: a move made from his own place every so many seconds (`every`).
+## `special`: a move made from his own place every so many seconds (`every`). One who
+## `borrows` takes up an element and leaves it on the ground (patches.gd).
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
+const Patches = preload("res://scripts/rules/battle/patches.gd")
 
 
 ## Starts the change if it is due. A broken guard or a throw is seen out first.
@@ -19,6 +21,8 @@ static func due(sim: RefCounted, one: Fighter) -> bool:
 	one.velocity = Vector2.ZERO
 	one.max_poise *= float(one.info.second.guard)
 	one.poise = one.max_poise
+	if one.info.second.get("borrows", false):
+		one.element = Patches.borrowed(sim)
 	one.enter("turning")
 	_throw_back(sim, one)
 	sim.emit("second", {"who": one})

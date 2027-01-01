@@ -6,6 +6,7 @@ extends RefCounted
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
+const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 
 
@@ -83,6 +84,8 @@ static func _lands(sim: RefCounted, shot: Dictionary) -> bool:
 	for rock: Vector3 in sim._solid_squares.get(Vector2i((at / sim.SQUARE).floor()), []):
 		if at.distance_to(Vector2(rock.x, rock.y)) < rock.z:
 			return true
+	if not shot.arrow:
+		Patches.touch(sim, shot.owner, shot.hit, at)
 	var wide: float = float(shot.width) * 0.5
 	var gained: float = 0.0
 	for other in sim.fighters:

@@ -2,6 +2,7 @@ extends "res://addons/hatchery/testing/check_module.gd"
 ## The second half of each commander.
 const Sects = preload("res://tools/checks/checks_battle.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
+const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Waves = preload("res://scripts/rules/battle/waves.gd")
 const Text = preload("res://scripts/core/text.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
@@ -150,5 +151,57 @@ func check_wave():
 	for step in 150:
 		sim.tick()
 	_check("a broken guard stops the ringing", sim.take_events().all(func(event: Dictionary) -> bool: return event.kind != "wave"))
+	sim.release()
+	return verdict()
+
+
+func check_patches():
+	var sim: RefCounted = _before("crimson_gate")
+	var chief: RefCounted = sim.commander
+	var hero: RefCounted = sim.hero
+	sim.used = {"frost": 9, "fire": 2}
+	chief.hp = chief.max_hp * 0.4
+	sim.tick()
+	_check("the element used least is borrowed", chief.turned and chief.element == "fire", chief.element)
+	var most: int = 0
+	var open: bool = true
+	for step in 60 * 30:
+		chief.hp = chief.max_hp * 0.4
+		hero.hp = 99999.0
+		hero.pos = chief.pos + Vector2(0, 3)
+		sim.tick()
+		most = maxi(most, sim.patches.size())
+		if step % 60 == 0:
+			var free: int = 0
+			for turn in 12:
+				free += int(Patches.under(sim, hero.pos + Vector2.from_angle(TAU * turn / 12.0) * 5.5).is_empty())
+			open = open and free > 0
+	_check("blows leave it on the ground, never more than six", most > 2 and most <= int(sim.rules.patches.most), str(most))
+	_check("there is always open ground a few steps off", open)
+	for element: String in ["fire", "frost"]:
+		sim.patches.clear()
+		sim.patches.append({"pos": hero.pos, "radius": 2.5, "element": element, "left": 9.0, "age": 1.0})
+		chief.enter("free")
+		chief.rest = 999.0
+		chief.pos = hero.pos + Vector2(0, -12)
+		hero.enter("free")
+		hero.hp = 99999.0
+		_ticks(sim, 61)
+		_check("%s ground %s" % [element, "burns" if element == "fire" else "does not hurt"], (hero.hp < 99999.0) == (element == "fire"))
+		_check("%s ground %s" % [element, "holds her feet" if element == "frost" else "does not slow her"], (Patches.pace(sim) < 1.0) == (element == "frost"))
+		var blow: Dictionary = {"shape": "circle", "radius": 3.0, "ahead": 0.0, "dmg": 0.1, "push": 0.0, "element": true}
+		var own: String = hero.element
+		hero.element = element
+		Patches.sweep(sim, hero, blow, 1.0)
+		_check("the same element leaves %s ground" % element, sim.patches.size() == 1)
+		hero.element = "wind"
+		sim.take_events()
+		Patches.sweep(sim, hero, blow, 1.0)
+		sim.tick()
+		_check("another clears %s ground, with a reaction" % element, sim.patches.is_empty() and sim.take_events().any(func(event: Dictionary) -> bool: return event.kind == "reaction"))
+		hero.element = own
+	sim.patches.append({"pos": hero.pos, "radius": 2.5, "element": "fire", "left": 9.0, "age": 1.0})
+	sim._wound_officer(chief, chief.max_hp)
+	_check("none is left when the Sovereign is beaten", sim.patches.is_empty() and sim.outcome == "won")
 	sim.release()
 	return verdict()
