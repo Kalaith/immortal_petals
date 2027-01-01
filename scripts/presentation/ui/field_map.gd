@@ -4,8 +4,10 @@ extends RefCounted
 ## marks are drawn over it. Used in the corner of a battle, for the whole land
 ## while the map is held open, and on the map table.
 const Balance = preload("res://addons/hatchery/core/balance.gd")
+const Style = preload("res://scripts/presentation/ui/style.gd")
 const Ground = preload("res://scripts/rules/battle/ground.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
+const Finds = preload("res://scripts/rules/battle/finds.gd")
 
 const PAPER := Color("ead9b4")
 const INK := Color("4a3a3c")
@@ -93,7 +95,8 @@ static func _wet(image: Image, half: Vector2, ground: Ground, a: Vector2, b: Vec
 
 ## What the map tells of: {kind, name, pos, held, shut, dir, width}. Before a
 ## battle everything is theirs and every gate shut. Bands are never told of, and
-## a find only once it has been seen.
+## a find only once it has been seen; until then the end of a road that leads
+## nowhere else is a "rumour" that something may be there.
 static func marks(land: Dictionary, sim: RefCounted = null) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if sim != null:
@@ -105,6 +108,8 @@ static func marks(land: Dictionary, sim: RefCounted = null) -> Array[Dictionary]
 		for find: Dictionary in sim.finds:
 			if find.seen:
 				found.append({"kind": "find", "name": "", "pos": find.pos, "held": find.taken})
+			elif find.blind:
+				found.append({"kind": "rumour", "name": "", "pos": find.pos, "held": false})
 		return found
 	for gate: Dictionary in land.get("gates", []):
 		var made: Dictionary = Posts.place_gate(land, gate)
@@ -115,6 +120,10 @@ static func marks(land: Dictionary, sim: RefCounted = null) -> Array[Dictionary]
 		found.append({"kind": "outpost", "name": post.name, "pos": Balance.vec(post.pos), "held": false})
 	if land.has("commander"):
 		found.append({"kind": "seat", "name": land.commander.name, "pos": Balance.vec(land.commander.pos), "held": false})
+	var blind: Array[Vector2] = Finds.ends(land)
+	for find: Dictionary in land.get("finds", []):
+		if Finds.at_end(blind, Balance.vec(find.pos)):
+			found.append({"kind": "rumour", "name": "", "pos": Balance.vec(find.pos), "held": false})
 	return found
 
 
@@ -136,6 +145,13 @@ static func draw_mark(canvas: CanvasItem, mark: Dictionary, at: Vector2, size: f
 				var post: Vector2 = at + across * side * 0.72
 				canvas.draw_line(post - mark.dir * size * 0.7, post + mark.dir * size * 0.7, INK, size * 0.5)
 				canvas.draw_line(post - mark.dir * size * 0.55, post + mark.dir * size * 0.55, OURS.lightened(0.2), size * 0.24)
+		return
+	if mark.kind == "rumour":
+		var font: Font = Style.palette.display_font
+		var tall: int = roundi(size * 2.2)
+		var from: Vector2 = at + Vector2(-size, size * 0.75)
+		canvas.draw_string_outline(font, from, "?", HORIZONTAL_ALIGNMENT_CENTER, size * 2.0, tall, maxi(roundi(size * 0.5), 3), PAPER)
+		canvas.draw_string(font, from, "?", HORIZONTAL_ALIGNMENT_CENTER, size * 2.0, tall, EITHER.darkened(0.3))
 		return
 	var tone: Color = OURS if mark.held else EITHER if mark.kind in ["optional", "outpost", "find"] else THEIRS
 	var shape: PackedVector2Array

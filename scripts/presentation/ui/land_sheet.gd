@@ -41,7 +41,8 @@ func _draw() -> void:
 	var mark_size: float = 15.0 if named else 7.0
 	var font: Font = Style.palette.body_font
 	var written: Array[Rect2] = []
-	for mark: Dictionary in FieldMap.marks(land, sim):
+	var marks: Array[Dictionary] = FieldMap.marks(land, sim)
+	for mark: Dictionary in marks:
 		var at: Vector2 = size * 0.5 + mark.pos * scale_by
 		FieldMap.draw_mark(self, mark, at, mark_size, scale_by)
 		if named and not str(mark.name).is_empty():
@@ -53,6 +54,10 @@ func _draw() -> void:
 			written.append(Rect2(from - Vector2(4, 20), Vector2(wide + 8, 26)))
 			draw_string_outline(font, from, mark.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 8, FieldMap.PAPER)
 			draw_string(font, from, mark.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, FieldMap.INK)
+	if named and marks.any(func(mark: Dictionary) -> bool: return mark.kind == "rumour"):
+		var from := Vector2(14, size.y - 14)
+		draw_string_outline(font, from, Text.label("map_rumour"), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 8, FieldMap.PAPER)
+		draw_string(font, from, Text.label("map_rumour"), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, FieldMap.INK)
 	if sim == null:
 		draw_circle(size * 0.5 + Vector2(land.start[0], land.start[1]) * scale_by, mark_size * 0.45, FieldMap.OURS)
 		return

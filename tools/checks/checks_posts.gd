@@ -5,6 +5,10 @@ const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Bot = preload("res://tools/battle_bot.gd")
+const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
+const Jobs = preload("res://scripts/rules/battle/jobs.gd")
+const Sects = preload("res://tools/checks/checks_battle.gd")
+const FieldMap = preload("res://scripts/presentation/ui/field_map.gd")
 
 
 func check_outposts():
@@ -38,6 +42,50 @@ func check_outposts():
 		_fell(sim, _find(sim, id))
 	_check("with an outpost standing, the barrier falls", not sim.commander.shielded and not sim.camps[_find(sim, "shed")].taken)
 	_check("then the errand is the commander", Posts.errand(sim) == seat)
+	sim.release()
+	return verdict()
+
+
+## The first gate of the first land, as a newcomer meets it.
+func check_ford_onboarding():
+	var sim: RefCounted = BattleSim.new(Sects.sect_for("willow_ford", 5).battle_setup("willow_ford", "lian"))
+	var toll: int = _find(sim, "toll")
+	_check("the marker leads to the toll house", Jobs.errand(sim).get("camp") == toll, str(Jobs.errand(sim)))
+	_check("the gate says whose fall opens it", Posts.keeper(sim, sim.gates[0]) == "Toll House")
+	var rumours: Array = FieldMap.marks(sim.land, sim).filter(func(mark: Dictionary) -> bool: return mark.kind == "rumour")
+	_check("the map hints at both side roads", rumours.size() == 2, str(rumours.size()))
+	# Running at it does not get past it.
+	sim.hero.pos = Vector2(0, 54)
+	for step in 180:
+		sim.hero.hp = sim.hero.max_hp
+		sim.steer(Vector2(0, -1))
+		sim.tick()
+	_check("the shut gate holds her", sim.hero.pos.y > 48.0, str(sim.hero.pos))
+	sim.release()
+	# The whole road, as the bot walks it.
+	sim = BattleSim.new(Sects.sect_for("willow_ford", 5).battle_setup("willow_ford", "lian"))
+	sim.hero.max_hp = 4000.0
+	sim.hero.hp = 4000.0
+	var bot := Bot.new(5)
+	while not sim.gates[0].open and sim.outcome.is_empty() and sim.clock < 60.0:
+		bot.play(sim, sim.clock + 0.5)
+	var opened: float = sim.clock
+	_check("its fall opens the gate", sim.gates[0].open and sim.camps[toll].taken)
+	bot.play(sim, sim.clock + 4.0)
+	var next: Dictionary = Jobs.errand(sim)
+	_check("and the marker goes on to a stronghold", not next.is_empty() and sim.camps[next.camp].kind == "stronghold" and next.far < INF, str(next))
+	var start: Vector2 = Vector2(sim.land.start[0], sim.land.start[1])
+	_fell(sim, _find(sim, "watch"))
+	var reached: Dictionary = sim.ground.flood(start)
+	_check("both finds can be walked to", sim.finds.all(func(find: Dictionary) -> bool: return reached.has(Vector2i(find.pos.round()))))
+	for step in 24:
+		sim.hero.pos = sim.finds[0].pos + Vector2(1.9, 0)
+		sim.steer(Vector2.ZERO)
+		sim.tick()
+	_check("one that is taken is no rumour any more", sim.finds[0].taken and FieldMap.marks(sim.land, sim).filter(func(mark: Dictionary) -> bool: return mark.kind == "rumour").size() == 1)
+	bot.play(sim, 240.0)
+	print("  first gate open after %.0f s, %s after %.0f s" % [opened, sim.outcome, sim.clock])
+	_check("and the commander is beaten", sim.outcome == "won", sim.outcome)
 	sim.release()
 	return verdict()
 

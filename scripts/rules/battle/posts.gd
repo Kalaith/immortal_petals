@@ -58,6 +58,14 @@ static func open_gate(sim: RefCounted, gate: Dictionary) -> void:
 	sim.emit("gate_open", {"pos": gate.pos})
 
 
+## The name of whoever must fall before a gate opens.
+static func keeper(sim: RefCounted, gate: Dictionary) -> String:
+	for place: Dictionary in sim.camps + sim.sides:
+		if place.get("id", "") == gate.opens:
+			return place.name
+	return ""
+
+
 ## The camp to make for next: the nearest still needed that can be walked to,
 ## or an outpost whose gate stands in the way of the rest. -1 when none is left.
 static func errand(sim: RefCounted) -> int:

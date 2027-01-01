@@ -63,7 +63,7 @@ func _draw() -> void:
 			draw_circle(middle + camp.pos * scale_by, float(camp.radius) * scale_by, Color(tone, 0.2))
 			draw_arc(middle + camp.pos * scale_by, float(camp.radius) * scale_by, 0, TAU, 28, tone, 2.0)
 	for mark: Dictionary in FieldMap.marks(sim.land, sim):
-		if mark.kind in ["gate", "find"]:
+		if mark.kind in ["gate", "find", "rumour"]:
 			FieldMap.draw_mark(self, mark, middle + mark.pos * scale_by, 9.0, scale_by)
 	for one: Trooper in sim.troops:
 		if one.state == Trooper.DEAD or absf(one.pos.x - eye.x) > around or absf(one.pos.y - eye.y) > around or (one.team != 0 and not seen.call(one.pos)):

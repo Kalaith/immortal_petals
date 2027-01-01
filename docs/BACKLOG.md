@@ -35,16 +35,10 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 The goal is a readable country of clearings, roads, loops and gates, not an open rectangle containing extra camps. Preserve the ready-to-play version of each land throughout. Existing strongholds, story, treasures, officer IDs and recruitment remain intact.
 
-### F9 — Teach the Ford's first gate (20–30 min)
-- **Player improvement:** a newcomer understands which outpost opens the Toll House road, where the next goal is and why the two side paths are worth exploring.
-- **Change:** run a narrow seeded Ford route from entry through first gate, one optional find and commander. Improve initial objective/hint and map marker only where the route exposes confusion; label the gate holder and the reason it opens. No map redesign.
-- **Depends / systems:** none; posts.gd, jobs.gd, hud.gd, field_map.gd, text_battle.json; existing capture_posts/capture_land.
-- **Acceptance / verify:** starting marker leads to Toll House; closed gate blocks traversal, capture opens it and updates the marker; both finds remain accessible. Add check_ford_onboarding; run existing check_bot_opens_the_gate, check_finds and check_willow_ford_won individually; inspect entry and opened-gate screenshots. Record time and if hints are sufficient for a scripted route.
-
 ### F10a — Give Mist Bamboo Vale a road network (20–30 min)
 - **Player improvement:** choose two approaches through bamboo terraces to the Lower Belfry and find Su in the archive, rather than seeing every camp at once.
 - **Change:** replace the open field with a coherent approximately 180 x 240 m closed-ground layout using roads/clearings, thicket barriers, two connected loops; relocate the existing camps/commander and optional archive together with their props. Start with existing troop budget, rewards and core objectives. Keep all original IDs.
-- **Depends / systems:** F9; territories.json, ground.gd, ways.gd, layout.gd, scenery.gd; use existing thicket rendering.
+- **Depends / systems:** none; territories.json, ground.gd, ways.gd, layout.gd, scenery.gd; use existing thicket rendering.
 - **Acceptance / verify:** both routes reach the required strongholds; archive reachable without mandatory dead-end detour; no inaccessible camp or overlap in a road mouth. check_data_validates, check_mist_vale_won, capture_land for mist_vale; verify roads in map and from player view.
 
 ### F10b — Make the Vale's side roads worthwhile (20–30 min)

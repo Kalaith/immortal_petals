@@ -2,7 +2,9 @@ extends "res://addons/hatchery/testing/capture_runner.gd"
 ## A whole land from above, its paper map, and the road at each of its places
 ## as she would see it coming in.
 ## Run: .\tools\Capture.ps1 -Tour res://tools/capture_land.gd -GameArgs '--land=willow_ford'
+## [--fell=toll] that place has fallen first. [--at=name/x/y/degrees,...] the spots to look from
 const Sects = preload("res://tools/checks/checks_battle.gd")
+const Posts = preload("res://tools/checks/checks_posts.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 
@@ -24,6 +26,10 @@ func tour() -> void:
 		for camp: Dictionary in sim.camps:
 			camp.hold = 0
 		await seconds(6.0)
+	var fallen: String = LaunchArgs.value("fell", "")
+	if not fallen.is_empty():
+		Posts._fell(sim, Posts._find(sim, fallen))
+		await seconds(1.9)
 	for name: String in LaunchArgs.value("at", "").split(",", false):
 		var spot: PackedStringArray = name.split("/")
 		sim.hero.pos = Vector2(float(spot[1]), float(spot[2]))

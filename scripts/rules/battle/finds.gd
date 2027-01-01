@@ -20,8 +20,9 @@ const AT_END: float = 12.0
 
 
 static func stand(sim: RefCounted) -> void:
+	var blind: Array[Vector2] = ends(sim.land)
 	for find: Dictionary in sim.land.get("finds", []):
-		sim.finds.append({"kind": find.kind, "pos": Balance.vec(find.pos), "amount": int(find.get("amount", 0)), "says": find.get("says", ""), "friends": int(find.get("friends", 0)), "seen": false, "taken": false})
+		sim.finds.append({"kind": find.kind, "pos": Balance.vec(find.pos), "amount": int(find.get("amount", 0)), "says": find.get("says", ""), "friends": int(find.get("friends", 0)), "seen": false, "taken": false, "blind": at_end(blind, Balance.vec(find.pos))})
 		if find.kind != "traveller":
 			sim.solids.append(Vector3(find.pos[0], find.pos[1], 1.2))
 
@@ -50,6 +51,11 @@ static func _take(sim: RefCounted, find: Dictionary) -> void:
 		"traveller":
 			Crowd.muster_allies(sim, int(find.friends), find.pos)
 	sim.emit("found", {"find": find})
+
+
+## Whether a find is what one of these blind roads leads to.
+static func at_end(blind: Array[Vector2], at: Vector2) -> bool:
+	return blind.any(func(end: Vector2) -> bool: return end.distance_to(at) < AT_END)
 
 
 ## Every problem with a land's blind roads: an end with nothing at it, or finds

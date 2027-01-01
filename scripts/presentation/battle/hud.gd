@@ -20,6 +20,7 @@ const Fronts = preload("res://scripts/rules/battle/fronts.gd")
 const Gust = preload("res://scripts/rules/battle/gust.gd")
 const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
+const Posts = preload("res://scripts/rules/battle/posts.gd")
 const CornerMap = preload("res://scripts/presentation/battle/corner_map.gd")
 const LandSheet = preload("res://scripts/presentation/ui/land_sheet.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
@@ -204,6 +205,7 @@ func _draw() -> void:
 	_draw_goals()
 	_draw_count()
 	_draw_foe()
+	_draw_gates()
 	_draw_marker()
 	_draw_ward()
 	_draw_bells()
@@ -254,6 +256,12 @@ func _draw_goals() -> void:
 		return
 	# Shade behind the list, so that it reads over snow and salt too.
 	draw_rect(Rect2(36, 84, 590, _list_ends - 78), Color(0.05, 0.04, 0.08, 0.3))
+	# What bars the way to all the rest comes before it.
+	var errand: Dictionary = Jobs.errand(sim)
+	var first: int = errand.camp if not errand.is_empty() and sim.camps[errand.camp].kind == "outpost" else -1
+	if first >= 0:
+		_post_lines(at, "goal_first", sim.camps[first])
+		at.y += 52
 	for goal: Dictionary in Jobs.goals(sim):
 		var camp: Dictionary = goal.camp
 		var words: String = Text.format(goal.key, {"name": goal.name, "place": goal.place})
@@ -268,7 +276,7 @@ func _draw_goals() -> void:
 			draw_string_outline(_plain, at + Vector2(16, -5), held, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 4, Color(0.05, 0.04, 0.08, 0.9))
 			draw_string(_plain, at + Vector2(16, -5), held, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("f3d9ae"))
 			at.y += 22
-	_list_ends = at.y + (30.0 if _draw_post(at) else -22.0)
+	_list_ends = at.y + (30.0 if first < 0 and _draw_post(at) else -22.0)
 
 
 ## One line for the outpost she would come to first.
@@ -282,9 +290,24 @@ func _draw_post(at: Vector2) -> bool:
 			near = sim.camps[index]
 	if near.is_empty():
 		return false
-	_words(_plain, at, Text.format("goal_outpost", {"name": near.name}) + ("  " + Text.format("goal_left", {"count": near.hold}) if near.awake else ""), 22, Color("ffe08a"))
-	_words(_plain, at + Vector2(16, 25), Text.label("post_" + near.gives), 19, Color("f3d9ae"))
+	_post_lines(at, "goal_outpost", near)
 	return true
+
+
+func _post_lines(at: Vector2, key: String, post: Dictionary) -> void:
+	_words(_plain, at, Text.format(key, {"name": post.name}) + ("  " + Text.format("goal_left", {"count": post.hold}) if post.awake else ""), 22, Color("ffe08a"))
+	_words(_plain, at + Vector2(16, 25), Text.label("post_" + post.gives), 19, Color("f3d9ae"))
+
+
+## Over a shut gate she has come near: whose fall opens it.
+func _draw_gates() -> void:
+	for gate: Dictionary in sim.gates:
+		var spot := Vector3(gate.pos.x, 3.4, gate.pos.y)
+		if gate.open or gate.pos.distance_to(sim.hero.pos) > 24.0 or camera.is_position_behind(spot):
+			continue
+		var at: Vector2 = camera.unproject_position(spot)
+		if at.x > 690.0 and at.x < size.x - 440.0:
+			_words(_plain, Vector2(at.x - 250.0, maxf(at.y, 250.0)), Text.format("gate_shut", {"name": Posts.keeper(sim, gate)}), 23, Color("ffcf8a"), HORIZONTAL_ALIGNMENT_CENTER, 500)
 
 
 func _draw_count() -> void:
