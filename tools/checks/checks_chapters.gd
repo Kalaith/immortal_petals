@@ -122,3 +122,44 @@ func check_map_pages():
 	_check("with three lands it is on the first", Chapters.on_page(run, "one").size() == 4 or not Chapters.lands("two").is_empty())
 	main.queue_free()
 	return verdict()
+
+
+## Fifteen lands by their sums alone: who stands where, and after which. Lands
+## still to come are taken to have 750 soldiers and the pass's spoils.
+func check_realm_pace():
+	_check("no realm is spoken of that no land leads to", Catalog.highest_realm() == Catalog.realms().size() - 1 or Catalog.territories().size() < int(Catalog.realms()[-1].captured))
+	var made: Array = stand_in()
+	_check("with fifteen lands the highest is open", Catalog.highest_realm() == 3)
+	var run: RefCounted = Run.new_game(3)
+	run.stones = 400
+	var reached: Dictionary = {}
+	var short: Array = []
+	for land: Dictionary in Catalog.territories().duplicate():
+		var soldiers: int = 0
+		for place: Dictionary in land.strongholds + land.get("outposts", []) + land.get("bands", []) + [land.commander]:
+			soldiers += int(place.troops)
+		if land.strongholds.is_empty():
+			soldiers = 750
+		run.finish_battle({"territory": land.id, "leader": "lian", "won": true, "kos": int(soldiers * 0.85), "officers": maxi(land.strongholds.size(), 4), "treasures": [], "recruit": str(land.get("recruit", {}).get("id", "")), "seconds": 200.0, "best_streak": 40})
+		for hall: String in ["alchemy", "lodge", "meditation"]:
+			if not run.build(hall):
+				pass
+		for guest: String in run.guests.duplicate():
+			run.heal(guest)
+		for who: String in run.roster:
+			while true:
+				var block: String = run.breakthrough_block(who)
+				if block == "pills" and run.brew_pill():
+					continue
+				if block == "pills":
+					short.append("%s after %s" % [who, land.id])
+				if not block.is_empty() or not run.breakthrough(who, Catalog.disciple(who).daos[0].id):
+					break
+				reached["%s %d" % [who, run.realm_of(who)]] = run.captured.size()
+	print("  realms reached after so many lands: %s; herbs left %d" % [reached, run.herbs])
+	_check("the one who leads reaches the last about the ninth land", int(reached.get("lian 3", 99)) in [8, 9, 10], str(reached))
+	for who: String in ["hong", "su"]:
+		_check("%s by the twelfth, after her" % who, int(reached.get(who + " 3", 99)) <= 12 and int(reached.get(who + " 3", 99)) > int(reached.get("lian 3", 99)), str(reached))
+	_check("herbs are enough for it", short.size() <= 2, str(short))
+	take_away(made)
+	return verdict()

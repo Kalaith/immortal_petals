@@ -108,6 +108,16 @@ static func realms() -> Array:
 	return Balance.list("realms")
 
 
+## The highest realm that the lands there are can lead to. One that asks for
+## more lands than the campaign has is not spoken of.
+static func highest_realm() -> int:
+	var found: int = 0
+	for index in realms().size():
+		if int(realms()[index].captured) <= territories().size():
+			found = index
+	return found
+
+
 ## What can be added to the grounds for its looks alone, in the order shown.
 static func works() -> Array:
 	return Balance.list("works")

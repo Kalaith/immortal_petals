@@ -33,6 +33,16 @@
 		{"id": "core", "lines": [
 			["lian", "Look up, Master. The clouds are going round the mountain."],
 			["master", "They used to do that when I was young. I had forgotten."]]},
+		{"id": "nascent_lian", "lines": [
+			["lian", "There's someone else in here with me, Master. She's very small. She has my frown."],
+			["master", "And what does she say?"],
+			["lian", "Nothing yet. She's holding the sword the right way round, though."]]},
+		{"id": "nascent_hong", "lines": [
+			["hong", "I've got a second one of me now. Have a moment, take that in."],
+			["hong", "She's already hungry."]]},
+		{"id": "nascent_su", "lines": [
+			["su", "The books call it a child. It's more like a reader, sitting very quietly at the back."],
+			["su", "I asked what it was reading. It turned the page and didn't look up. I think we'll get on."]]},
 		{"id": "ending", "lines": [
 			["hong", "They're lining the road, Master. Three sects. They brought gifts."],
 			["su", "One of them asked how large our sect is. I said we were between counts."],

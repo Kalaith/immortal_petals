@@ -100,7 +100,7 @@ func heal(id: String) -> bool:
 ## The next realm's entry, or {} at the peak.
 func next_realm(id: String) -> Dictionary:
 	var next: int = realm_of(id) + 1
-	return Catalog.realms()[next] if next < Catalog.realms().size() else {}
+	return Catalog.realms()[next] if next <= Catalog.highest_realm() else {}
 
 
 ## Why a disciple cannot break through: "", "peak", "land", "qi" or "pills".
@@ -264,7 +264,7 @@ func territory_block(id: String, leader: String = "") -> String:
 		if not finished():
 			return "land"
 		var reached: int = best_realm() if leader.is_empty() else realm_of(leader)
-		return "" if reached >= Catalog.realms().size() - 1 else "realm"
+		return "" if reached >= Catalog.highest_realm() else "realm"
 	var needs: Dictionary = Catalog.territory(id).needs
 	for land: String in needs.captured:
 		if not captured.has(land):

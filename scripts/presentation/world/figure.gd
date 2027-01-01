@@ -6,7 +6,8 @@ extends Node3D
 ## every frame.
 ##
 ## Breaking through shows: at Foundation a gold crown, a drifting shawl and lit
-## trim; at Core Formation a halo and brighter air around her.
+## trim; at Core Formation a halo and brighter air around her; at Nascent Soul
+## lotus petals behind it and three lights that go round her.
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 const LianModel = preload("res://scripts/presentation/world/lian_model.gd")
 const NamedModel = preload("res://scripts/presentation/world/named_model.gd")
@@ -39,6 +40,8 @@ var realm: int = 0
 var bones: Dictionary = {}
 var surface: ShaderMaterial
 var halo: Node3D = null
+## The lights that go round her at Nascent Soul.
+var _lights: Node3D = null
 var seated_legs: Node3D = null
 var hand_surface: ShaderMaterial = null
 var relaxed_hand: MeshInstance3D = null
@@ -164,6 +167,8 @@ func _dress() -> void:
 		_shawl(trim)
 	if realm >= 2:
 		_halo()
+	if realm >= 3:
+		_lotus()
 
 
 func _torso(robe: Color, trim: Color, under: Color, sash: Color, armoured: bool, male: bool, lit: float) -> void:
@@ -340,12 +345,41 @@ func _halo() -> void:
 	for step in 12:
 		var out := Vector3(sin(TAU * step / 12.0), cos(TAU * step / 12.0), 0)
 		parts.rod(out * 0.39, out * (0.5 if step % 3 == 0 else 0.44), 0.012, glow, 2.2, 0.001)
+	halo.add_child(_shining(parts))
+
+
+## Nascent Soul: lotus petals open behind the halo, and three small lights go
+## round her, for the soul that has woken.
+func _lotus() -> void:
+	var glow := Color(look.glow)
+	var petals := PartMesh.new()
+	for ring in 2:
+		for step in 8:
+			var turn: float = TAU * (step + 0.5 * ring) / 8.0
+			var out := Vector3(sin(turn), cos(turn), 0)
+			var side := Vector3(out.y, -out.x, 0)
+			var long: float = 0.27 - 0.07 * ring
+			petals.tube([out * 0.5, out * (0.5 + long * 0.5) + Vector3(0, 0, -0.02), out * (0.5 + long)],
+				[Vector2(0.012, 0.004), Vector2(0.06, 0.006), Vector2(0.002, 0.002)], glow.lerp(Color.WHITE, 0.25 * ring), 1.1, 0.0, null, side)
+	halo.add_child(_shining(petals))
+	_lights = Node3D.new()
+	_lights.position = Vector3(0, 0.95, 0)
+	add_child(_lights)
+	var lights := PartMesh.new()
+	for step in 3:
+		for behind in 5:
+			var turn: float = TAU * step / 3.0 - behind * 0.16
+			lights.ball(Vector3(sin(turn) * 0.72, 0.12 * sin(turn * 2.0 + step), cos(turn) * 0.72), Vector3.ONE * (0.042 - behind * 0.008), glow.lerp(Color.WHITE, 0.5 - behind * 0.1), 2.2)
+	_lights.add_child(_shining(lights))
+
+
+func _shining(parts: PartMesh) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = parts.commit()
 	node.material_override = surface.duplicate()
 	(node.material_override as ShaderMaterial).next_pass = null
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	halo.add_child(node)
+	return node
 
 
 # --- Holding and moving -------------------------------------------------------
@@ -524,6 +558,8 @@ func advance(delta: float) -> void:
 		_lap.visible = _in_chair
 	if halo != null:
 		halo.rotation.z += delta * 0.4
+	if _lights != null:
+		_lights.rotation.y += delta * 0.9
 	for node in weapons:
 		node.visible = _seat < 1.0 and not _unarmed
 	if tool != null:

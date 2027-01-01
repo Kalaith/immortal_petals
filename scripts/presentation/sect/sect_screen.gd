@@ -209,7 +209,7 @@ static func next_aim(campaign: RefCounted) -> String:
 		return "ford"
 	if campaign.finished():
 		for id: String in campaign.roster:
-			if campaign.realm_of(id) >= Catalog.realms().size() - 1 and not campaign.heaven.has(id):
+			if campaign.realm_of(id) >= Catalog.highest_realm() and not campaign.heaven.has(id):
 				return "heaven"
 		return "done" if campaign.works.size() == Catalog.works().size() else "grounds"
 	for id: String in campaign.roster:
@@ -414,7 +414,7 @@ func _run_rite(delta: float) -> void:
 		_rite = -1.0
 		_flash.color.a = 0.0
 		_refresh()
-		var scene: String = "foundation_" + _rite_who if run.realm_of(_rite_who) == 1 else "core"
+		var scene: String = ["", "foundation_" + _rite_who, "core", "nascent_" + _rite_who][run.realm_of(_rite_who)]
 		view.master_at = ALTAR + Vector2(0.6, 2.4)
 		if run.first_time(scene):
 			view.face(_rite_who)

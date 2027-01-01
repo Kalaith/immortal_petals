@@ -109,7 +109,7 @@ func _tell() -> void:
 		_side.add_child(note(Text.label("map_companions"), Style.palette.muted, 21))
 	var block: String = run.territory_block(land, leader)
 	if not block.is_empty():
-		_side.add_child(note(Text.format("map_need_" + ("peak" if climb else block), {"name": Catalog.disciple(leader).name}), Style.palette.bad, 22))
+		_side.add_child(note(Text.format("map_need_" + ("peak" if climb else block), {"name": Catalog.disciple(leader).name, "realm": Catalog.realms()[Catalog.highest_realm()].name}), Style.palette.bad, 22))
 	var row: HBoxContainer = Style.ui.hbox(14)
 	var go: Button = Style.ui.button(Text.format("map_again" if held else "map_climb" if climb else "map_depart", {"share": roundi(Returns.share(held, vows) * 100.0)}), _depart, true)
 	go.disabled = not block.is_empty()

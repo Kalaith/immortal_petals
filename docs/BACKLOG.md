@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Five improvements to the sect (S1 to S5), larger maps with many outposts (F9 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M5 and M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Five improvements to the sect (S1 to S5), larger maps with many outposts (F9 to F11), and twelve new lands that carry the story to its end, and a story page (M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -116,7 +116,7 @@ At 1.2 to 1.3 ms a tick a battle of five minutes takes the bot over 20 seconds, 
 
 Playtests went well and the three lands read clearly, so the campaign grows from three to fifteen in four chapters, with the tribulation (Heaven's Step, already in the game) as its last page. The three that exist are Chapter One: F9 to F11 redraw their ground, and their story does not change.
 
-**When:** the larger lands first, F9 to F11. Then M5 and the lands in order. Each land names what it needs.
+**When:** the larger lands first, F9 to F11. Then the lands in order. Each land names what it needs.
 
 ## What happened ten years ago
 
@@ -153,14 +153,6 @@ Two lands are open at once in the middle of each later chapter, so the player ch
 ## Groundwork
 
 There is no M4: walls, water and the way round them are `ground.gd` and `ways.gd`.
-
-### M5. The realm beyond the Core
-
-- **Player sees:** Nascent Soul, a fourth realm, in Chapter Three. Core now comes at the start of Chapter Two and has four lands to be used in.
-- **Change:** an entry in `realms`, to start from: 700 qi, 3 pills, 8 lands held, health 2.4 and power 2.6. `figure.gd` dresses each realm: give it a look beyond the halo. Words for each disciple. **Balance:** run Chapters Two and Three at the realm expected there.
-- **Depends on:** nothing. Do it before L8.
-- **Done when:** whoever mostly leads reaches it around L9 without repeating a land, and her sisters by L12. Herbs are enough for the pills, or the rewards are raised.
-- **Verify:** `check_realm_pace` plays the sums of qi, herbs and stones through fifteen lands, without battles. Capture each disciple in it.
 
 ## Every land
 
@@ -241,7 +233,7 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 - **Player sees:** a library sunk to its second floor in a still lake. Causeways join the islands, and a soldier knocked off one is gone.
 - **Rival:** the Silent Index, librarians of the Court. Archivist Yao blots out the ground with ink where her brush lands.
 - **Change:** F1's `water`, with one rule added: soldiers thrown in are out. She cannot fall in. Narrow causeways make wide arcs worth less and lines worth more, so Su and Lian do well.
-- **Depends on:** M5. Use `patches.gd` for the ink.
+- **Depends on:** nothing. Use `patches.gd` for the ink.
 - **Story:** the Court's own account of itself. Su finds that her archive was one of its branches, and that she was guarding its books for eleven years.
 
 ### L9. Ember Quarry
