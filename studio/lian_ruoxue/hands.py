@@ -145,62 +145,70 @@ def build_hands(surface, interp, paint, skin):
     )
     finish("Left hand")
 
+    # A diagonal palm from the cuff to the index knuckle. The heel of the
+    # hand bears on the handle, with space under the wrist for the pommel.
     volume(
         [
-            (-646, 0, 1258, 19, 14),
-            (-672, 0, 1260, 20, 14),
-            (-691, 1, 1259, 22, 13),
-            (-708, 3, 1257, 24, 11),
-            (-731, 4, 1255, 23, 10),
-            (-747, 5, 1252, 19, 9),
-            (-755, 6, 1250, 9, 4),
+            (-645, 0, 1258, 18, 14),
+            (-667, 0, 1257, 22, 17),
+            (-682, 0, 1256, 21, 15),
+            (-699, 1, 1254, 22.5, 15),
+            (-716, 2, 1249, 27, 17),
+            (-734, 1, 1243, 28, 17),
+            (-752, 1, 1238, 26, 14),
+            (-766, 4, 1234, 20, 11),
+            (-777, 6, 1229, 12, 7),
+            (-781, 7, 1226, 4, 3),
         ],
         (0, -1, 0),
     )
-    for j, (name, x, r) in enumerate(
-        [("Index", -749, 7.7), ("Middle", -732, 7.9), ("Ring", -715.3, 7.35), ("Little", -699.5, 6.55)]
-    ):
-        z = 1233 + 0.166 * (x + 728)
+
+    # The knuckles follow an arc. Locate the main bend independently of
+    # where the fingertip ends its wrap, particularly for the little finger.
+    for name, base, r, high, bend, slant, end in [
+        ("Index", -775, 7.7, 23, -7, -5, 2),
+        ("Middle", -757, 8.15, 26, -9, -5, 5),
+        ("Ring", -740, 7.35, 23, -6, -4, -3),
+        ("Little", -725, 6.05, 18, 0, -3.5, -12),
+    ]:
         rows = []
-        for dx, y, h, w in [
-            (5, 4, 22, 1.23),
-            (2, 13, 20, 1.29),
-            (0, 18, 16, 1.14),
-            (-0.4, 20.5, 7, 0.98),
-            (-1, 21.5, -3, 0.91),
-            (-1.3, 21, -8, 1),
-            (-1.5, 18, -12, 0.9),
-            (-1, 9, -18, 0.82),
-            (0, 1, -20, 0.84),
-            (1, -6, -18.5, 0.76),
-            (1.7, -13, -15, 0.71),
-            (2, -17, -11, 0.64),
-            (2, -18, -8, 0.47),
-            (2, -18, -6, 0.05),
-        ]:
-            rows.append(
-                (
-                    x + dx + (1.5 - j) * 0.12 * min(1, max(0, (18 - h) / 22)),
-                    y,
-                    z + h - j * 0.35 + (0.5 - j) * 1.1 * max(0, h / 22),
-                    w * r,
-                    w * r * 1.02,
-                )
-            )
-        volume(rows, (-1, 0, 0), "Right " + name, 0.716)
+
+        def joint(dx, y, h, width, depth):
+            x = base + dx
+            rows.append((x, y, 1214 + 0.166 * (x + 735) + h, width * r, depth * r))
+
+        joint(14, 0, high + 5, 1.18, 1.2)
+        joint(7, 9, high + 2, 1.19, 1.22)
+        joint(1, 17, high, 1.13, 1.2)
+        joint(0, 19.8, high - 5, 1.07, 1.09)
+        joint(0.5 * slant, 21.3 if name != "Little" else 19.6, (high + bend) * 0.5, 0.91, 0.94)
+        joint(0.88 * slant, 20.8, bend + 3, 0.91, 0.96)
+        joint(slant, 20.4 if name != "Little" else 19.6, bend, 1, 1.05)
+        joint(slant - 0.5, 18, bend - 4, 0.91, 0.93)
+        joint(slant - 1, 11, -17 if name != "Little" else -14, 0.8, 0.86)
+        joint(slant, 3, -20 if name != "Little" else -18, 0.85, 0.91)
+        joint(slant + 1, -3, -20 if name != "Little" else -18, 0.81, 0.83)
+        # The pads rest on the back of the shaft at different heights.
+        for t, w in [(0.24, 0.78), (0.48, 0.74), (0.72, 0.69), (0.88, 0.6), (0.97, 0.39), (1, 0.045)]:
+            angle = 0.15 + t * (pi / 2 + end / 19 - 0.15)
+            radius = 14 + 0.72 * r
+            joint(slant + 1 + 2 * t, -radius * sin(angle), -radius * cos(angle), w, w)
+        volume(rows, (-1, 0, 0), "Right " + name, 0.746)
+
+    # The thumb reaches diagonally across the first two folded fingers.
     volume(
         [
-            (-681, -6, 1259, 12, 10),
-            (-700, -13, 1254, 13, 11),
-            (-711, -20, 1249, 11, 10),
-            (-720, -23, 1242, 9, 8),
-            (-726, -24, 1236, 8, 7),
-            (-732, -25, 1231, 8.5, 7.6),
-            (-737, -25, 1228, 7.7, 6.6),
-            (-743, -24, 1225, 7.2, 6),
-            (-749, -23, 1224, 6, 5),
-            (-752, -22, 1224, 4, 3.7),
-            (-754, -21, 1224, 0.2, 0.2),
+            (-693, -5, 1253, 9, 9),
+            (-711, -13, 1248, 13, 12),
+            (-729, -21, 1239, 15, 14),
+            (-743, -24, 1229, 10, 9),
+            (-750, -25, 1220, 9, 8),
+            (-756, -30, 1213, 9, 8.3),
+            (-763, -31, 1209, 8.2, 7.3),
+            (-770, -30, 1206, 7.7, 6.4),
+            (-775, -30, 1204, 6.1, 5.3),
+            (-778, -29, 1203, 4.3, 3.7),
+            (-780, -28, 1203, 0.2, 0.2),
         ],
         (0, 0, -1),
         "Right thumb",

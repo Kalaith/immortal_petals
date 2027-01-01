@@ -420,7 +420,12 @@ for s in (-1, 1):
     strand(
         "Inner sleeve",
         mist,
-        [(s * 148, 0, 1314, 44), (s * 397, 0, 1274, 37), (s * 620, 0, 1261, 29), (s * 672, 0, 1254, 24)],
+        [
+            (s * 148, 0, 1314, 44),
+            (s * 397, 0, 1274, 37),
+            (s * 620, 0, 1261, 26 if s < 0 else 29),
+            (s * 672, 0, 1257 if s < 0 else 1254, 24),
+        ],
         sides=32,
     )
     for i in range(5):
@@ -439,31 +444,34 @@ group("07 | Frost jian")
 
 
 def sword(x, y=0, z=0):
-    return V((-728 - x, y, 1233 - 0.166 * x + z))
+    return V((-735 - x, y, 1214 - 0.166 * x + z))
 
 
-line(navy, [sword(-82), sword(113)], 14, "Ray skin")
-for i in (-5, -4, 3, 4, 5, 6, 7):
-    line(gold, [sword(i * 14 + 5 * sin(a * 0.1), 15 * cos(a * 0.1), 15 * sin(a * 0.1)) for a in range(64)], 1.6)
-for t in (-82, 104):
-    bead(sword(t), (16, 21, 21), gold)
-    bead(sword(t, 17), (9, 7, 9), ice)
+line(navy, [sword(-35), sword(83)], 14, "Ray skin")
+for i in (-2, 4, 5):
+    line(gold, [sword(i * 14 + 3 * sin(a * 0.1), 15 * cos(a * 0.1), 15 * sin(a * 0.1)) for a in range(64)], 1.6)
+for t in (-39, 78):
+    bead(sword(t), (11, 18, 16) if t < 0 else (16, 21, 21), gold)
+    bead(sword(t, 14 if t < 0 else 17), (9, 7, 9), ice)
 for s in (-1, 1):
     strand(
         "Quillon",
         gold,
-        [(*sword(x, 0, s * z), r) for x, z, r in [(113, 0, 17), (126, 36, 12), (116, 56, 8), (94, 65, 0.1)]],
+        [
+            (*sword(x - 26, 0, s * z), r)
+            for x, z, r in [(113, 0, 17), (126, 36, 12), (116, 56, 8), (94, 65, 0.1)]
+        ],
     )
-    plum(*sword(117, s * 18), 19, s)
+    plum(*sword(91, s * 18), 19, s)
 for s in (-1, 1):
     for h in (-1, 1):
 
         def blade(u, t):
             taper = (1 - 0.24 * t) * min(1, (1 - t) * 10)
-            return sword(127 + 955 * t, s * 6 * (1 - u) * taper, h * 23 * u * taper)
+            return sword(101 + 955 * t, s * 6 * (1 - u) * taper, h * 23 * u * taper)
 
         surface("Honed edge", silver if s * h > 0 else ice, blade, 4, 100, False)
-    line(white, [sword(140, s * 6), sword(930, s * 5), sword(1078)], 1.6, "Fuller")
+    line(white, [sword(114, s * 6), sword(904, s * 5), sword(1052)], 1.6, "Fuller")
 
 
 # Turn the face toward the blade. Let the ends of the long locks trail behind.
@@ -491,6 +499,10 @@ for obj in list(bpy.data.objects):
                 if reach > 0.92:
                     t = (reach - 0.92) / 0.08
                     reach = 0.92 + 0.08 * t * (1 + t - t * t)
+                # Finish the forearm sweep before the cuff, keeping the wrist on its axis.
+                if x < -380:
+                    u = min(1, (-x - 380) / 243)
+                    reach = (205 + 243 * u + 345 * u * u - 285 * u * u * u) / 508
             if part == "07":
                 reach = 1
             vert.co = (x - 74 * lean, y - 83 * lean - 204 * reach**2, z - reach * (98 if x > 0 else 40))
@@ -518,11 +530,12 @@ def camera(name, loc, target, width):
 
 
 cams = {
+    "knuckles": camera("Knuckle line", (-1.16, 0.63, 2.5), (-0.816, -0.284, 1.195), 0.345),
     "hand": camera("Open hand", (0.82, -0.71, 2.32), (0.673, -0.29, 1.156), 0.265),
-    "thumb": camera("Opposition", (-1.18, -1.41, 1.55), (-0.8, -0.29, 1.2), 0.29),
+    "thumb": camera("Opposition", (-1.18, -1.41, 1.55), (-0.81, -0.29, 1.197), 0.34),
     "boots": camera("Footwork", (-1.68, -3.0, 0.82), (0, -0.11, 0.18), 1.24),
     "heel": camera("Heel", (-2.5, 1.5, 0.48), (-0.34, -0.02, 0.13), 0.56),
-    "grip": camera("Sword hand", (-1.33, 1, 1.01), (-0.816, -0.284, 1.2), 0.43),
+    "grip": camera("Sword hand", (-1.33, 1, 1.01), (-0.816, -0.284, 1.197), 0.43),
     "portrait": camera("Porcelain", (-1.8, -2.6, 1.57), (-0.074, -0.083, 1.505), 0.91),
     "front": camera("Front", (0, -5, 1.46), (-0.31, 0, 0.87), 3.44),
     "rear": camera("Willow Ford", (0.52, 5, 2.55), (-0.33, 0, 0.88), 3.5),
@@ -562,7 +575,7 @@ for screen in bpy.data.screens:
             space.shading.color_type = "MATERIAL"
             space.region_3d.view_perspective = "CAMERA"
 bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=str(here / "Lian_Ruoxue_v04.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=str(here / "Lian_Ruoxue_v05.blend"))
 views = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 for view in views:
     scene.camera = cams[view]
