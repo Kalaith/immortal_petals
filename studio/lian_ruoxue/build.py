@@ -186,7 +186,7 @@ def loft(name, mat, rows):
     return surface(name, mat, f, 96, 56)
 
 
-loft("Neck", skin, [(1310, 65, 62, 0), (1384, 46, 46, 0), (1431, 39, 43, 2), (1495, 48, 51, 7)])
+loft("Neck", skin, [(1310, 65, 62, 0), (1384, 39, 41, 0), (1431, 33, 37, 2), (1495, 41, 46, 7)])
 body = [
     (909, 118, 88, 0),
     (1014, 114, 81, 0),
@@ -203,7 +203,7 @@ loft("White wrap", silk, body)
 
 def neckline(u, t):
     a = tau * u
-    return (sin(a) * (57 - 6 * t), -cos(a) * (64 - 8 * t), 1363 + t * (57 - 21 * max(0, cos(a)) ** 4))
+    return (sin(a) * (55 - 10 * t), -cos(a) * (62 - 11 * t), 1363 + t * (50 - 20 * max(0, cos(a)) ** 4))
 
 
 surface("Standing collar", mist, neckline, 96, 18, True, 2)
@@ -211,8 +211,8 @@ line(silver, [neckline(i / 96, 1) for i in range(97)], 2)
 plum(0, -69, 1380, 12, -1)
 for s in (-1, 1):
     collar = [
-        (s * 39, 22, 1391, 11),
-        (s * 46, -38, 1383, 15),
+        (s * 28, 14, 1387, 5),
+        (s * 42, -38, 1383, 15),
         (s * 45, -73, 1358, 18),
         (s * 31, -104, 1308, 21),
         (-s * 3, -140, 1245, 22),
@@ -347,21 +347,32 @@ for layer, mat, span in [(0, mist, pi), (1, silk, 2.75), (2, silk, 2.32), (3, bl
                     flower(s * (0.99 + j * 0.18), 0.87 + 0.03 * sin(j * 2), 14 + 4 * sin(j))
 
 
-for j in range(4):
-    strand(
-        "Streaming waist tie",
-        [blue, navy, mist, silk][j],
-        [
-            (25, 108, 1044, 18),
-            (174, 187, 994 + j * 19, 25),
-            (381, 256, 824 + j * 65, 36),
-            (562, 302, 825 + j * 62, 31),
-            (727 + j * 38, 347, 707 + j * 78, 38),
-            (830 + j * 30, 360, 633 + j * 90, 19),
-        ],
-        ratio=0.06,
-        steps=64,
-    )
+# Each tail rolls independently around its direction of travel.
+for j, (mat, tail) in enumerate(
+    [
+        (blue, [(330, 364, 821), (549, 401, 777), (721, 389, 693), (794, 371, 588)]),
+        (navy, [(352, 300, 872), (501, 324, 888), (727, 319, 793), (915, 262, 811)]),
+        (mist, [(305, 224, 948), (464, 226, 873), (612, 257, 914), (684, 242, 953)]),
+        (silk, [(365, 155, 988), (582, 159, 985), (804, 194, 1033), (974, 322, 932)]),
+    ]
+):
+    path = [(25, 115 - 3 * j, 1035 + j * 5), (174, 250 - j * 39, 974 + j * 25), *tail]
+
+    def streamer(u, t):
+        center = V(interp(path, t))
+        direction = (V(interp(path, t + 0.001)) - V(interp(path, t - 0.001))).normalized()
+        up = direction.cross(V((0, 1, 0))).normalized()
+        sideways = direction.cross(up)
+        twist = t * (0.96 * sin(6 * t + j * 2) + 0.53 * j)
+        across = up * cos(twist) + sideways * sin(twist)
+        width = 8 + 9 * min(1, 4 * t) + 13 * sin(pi * t) + 5 * sin(8 * t + j) + j * 2
+        return center + across * (2 * u - 1) * width + sideways * 4 * sin(pi * u)
+
+    surface("Streaming waist tie", mat, streamer, 16, 96, False, 2)
+    for edge in (0, 1):
+        line(silver, [streamer(edge, i / 96) for i in range(97)], 1.25, "Ribbon edge")
+
+
 for s in (-1, 1):
     strand(
         "Front tie",
@@ -378,46 +389,9 @@ for s in (-1, 1):
 
 
 group("05 | Dancing boots")
-for s in (-1, 1):
-    x = s * 340
-    y = 60 if s < 0 else -155
+from footwear import dress_legs
 
-    def ankle(t):
-        return V(interp(legs, t)[:3])
-
-    legs = [
-        (s * 86, 0, 935, 76),
-        (s * 157, y * 0.64 - 45, 538, 60),
-        (s * 221, y * 0.77, 380, 62),
-        (x, y, 41, 35),
-    ]
-    strand("Stocking", silk, legs, steps=54, sides=36)
-    strand(
-        "Shoe",
-        blue,
-        [
-            (x, y + 56, 45, 1),
-            (x, y + 28, 48, 40),
-            (x, y - 41, 39, 42),
-            (x + s * 28, y - 126, 29, 34),
-            (x + s * 38, y - 160, 35, 0.1),
-        ],
-        (0, 0, 1),
-        0.82,
-        sides=28,
-    )
-    for i in range(3):
-        line(
-            blue if i != 1 else gold,
-            [
-                ankle(0.857 + i * 0.041)
-                + V(((49 - 4 * i) * cos(a * 0.1), (49 - 4 * i) * sin(a * 0.1), 9 * sin(a * 0.1 + s * i)))
-                for a in range(64)
-            ],
-            6 if i != 1 else 3,
-            "Ankle tie",
-        )
-    plum(*tuple(ankle(0.9) + V((0, -46, 0))), 16, -1)
+dress_legs(surface, line, plum, interp, silk, mist, blue, navy, gold, silver)
 
 
 group("06 | Water sleeves")
@@ -460,10 +434,10 @@ for s in (-1, 1):
         skin,
         [
             (s * 630, 0, 1258, 24),
-            (s * 670, 0, 1255, 23),
-            (s * 707, 0, 1250, 34),
+            (s * 670, 0, 1255 + (9 if s < 0 else 0), 23),
+            (s * 707, 0, 1250 + (5 if s < 0 else 0), 34),
             (s * 742, 0, 1249, 30),
-            (s * 750, 0, 1249, 0.2),
+            (s * (758 if s < 0 else 750), 0, 1249, 0.2),
         ],
         axis=(0, 0, 1),
         ratio=0.54,
@@ -479,27 +453,34 @@ for s in (-1, 1):
                 (817 - 5 * j, y * 1.6, 1258 - j * 4, 0.1),
             ]
         else:
-            x = -724 + y
-            z = 1233 + 0.166 * y
+            # Index to little finger. Seat the proximal joints into the palm,
+            # then curl the middle and distal phalanges around the bare grip.
+            x = -750 + 17.5 * j
+            z = 1233 + 0.166 * (x + 728)
+            r = [9.1, 9.35, 8.65, 7.65][j]
             pts = [
-                (x, 8, z + 19, 10),
-                (x, 20, z + 8, 9),
-                (x, 19, z - 12, 8),
-                (x, 0, z - 21, 8),
-                (x, -18, z - 12, 6),
-                (x, -20, z, 0.2),
+                (x + 5, 3, z + 22, r * 0.9),
+                (x + 1, 15, z + 18 - j, r * 1.08),
+                (x, 21, z + 9 - j, r * 0.94),
+                (x - 1, 22, z - 6, r),
+                (x - 1, 15, z - 16, r * 0.86),
+                (x, 4, z - 21, r * 0.83),
+                (x + 1, -10, z - 18, r * 0.74),
+                (x + 2, -18, z - 10 - j, r * 0.73),
+                (x + 2, -19, z - 4 - j, 0.4),
             ]
-        strand("Digit", skin, pts, steps=26)
-    strand(
-        "Thumb",
-        skin,
-        [
-            (s * 693, -16, 1252, 13),
-            (s * 707, -35, 1243, 11),
-            (s * 731, -47, 1237, 8),
-            (s * 740, -48, 1235, 0.2),
-        ],
-    )
+        strand("Digit", skin, pts, axis=(1, 0, 0) if s < 0 else (0, 1, 0), steps=48, sides=24)
+    thumb = [(693, -16, 1252, 13), (707, -35, 1243, 11), (731, -47, 1237, 8), (740, -48, 1235, 0.2)]
+    if s < 0:
+        thumb = [
+            (-693, -9, 1256, 13),
+            (-705, -23, 1250, 12),
+            (-721, -25, 1237, 10),
+            (-735, -24, 1228, 9),
+            (-743, -22, 1225, 7),
+            (-748, -21, 1225, 0.3),
+        ]
+    strand("Thumb", skin, thumb, steps=40, sides=24)
 
 
 group("07 | Frost jian")
@@ -510,7 +491,7 @@ def sword(x, y=0, z=0):
 
 
 line(navy, [sword(-82), sword(113)], 14, "Ray skin")
-for i in range(-5, 8):
+for i in (-5, -4, 3, 4, 5, 6, 7):
     line(gold, [sword(i * 14 + 5 * sin(a * 0.1), 15 * cos(a * 0.1), 15 * sin(a * 0.1)) for a in range(64)], 1.6)
 for t in (-82, 104):
     bead(sword(t), (16, 21, 21), gold)
@@ -540,10 +521,15 @@ for obj in list(bpy.data.objects):
         for vert in obj.data.vertices:
             x, y, z = vert.co
             if part in ("01", "02"):
+                # Scale the portrait about the jaw, easing back to full length at the loose ends.
+                scale = 0.90
+                if obj.name.startswith(("Wind lock", "Silk reflection")):
+                    scale += 0.1 * min(1, max(0, (1520 - z) / 310))
                 angle = -0.61
                 if obj.name.startswith(("Wind lock", "Silk reflection")):
                     fade = max(0, min(1, (z - 1050) / 525))
                     angle *= fade * fade * (3 - 2 * fade)
+                x, y, z = x * scale, y * scale, 1434 + (z - 1434) * scale
                 x, y = x * cos(angle) - y * sin(angle), y * cos(angle) + x * sin(angle)
             lean = min(1, max(0, (z - 1040) / 310)) if part == "03" else 1
             reach = 0
@@ -576,6 +562,9 @@ def camera(name, loc, target, width):
 
 
 cams = {
+    "boots": camera("Footwork", (-1.68, -3.0, 0.82), (0, -0.11, 0.18), 1.24),
+    "heel": camera("Heel", (-2.5, 1.5, 0.48), (-0.34, -0.02, 0.13), 0.56),
+    "grip": camera("Sword hand", (-1.33, 1, 1.01), (-0.816, -0.284, 1.2), 0.43),
     "portrait": camera("Porcelain", (-1.8, -2.6, 1.57), (-0.074, -0.083, 1.505), 0.91),
     "front": camera("Front", (0, -5, 1.46), (-0.31, 0, 0.87), 3.44),
     "rear": camera("Willow Ford", (0.52, 5, 2.55), (-0.33, 0, 0.88), 3.5),
@@ -615,7 +604,7 @@ for screen in bpy.data.screens:
             space.shading.color_type = "MATERIAL"
             space.region_3d.view_perspective = "CAMERA"
 bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=str(here / "Lian_Ruoxue_v02.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=str(here / "Lian_Ruoxue_v03.blend"))
 views = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 for view in views:
     scene.camera = cams[view]
