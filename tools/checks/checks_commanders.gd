@@ -102,6 +102,8 @@ func _ringed(far: float, way: String) -> Array:
 	sim.solids.clear()
 	sim._solid_squares.clear()
 	sim.half = Vector2(200, 200)
+	# Only the ring is asked about, not the thicket round the bell.
+	sim.ground = null
 	sim.hero.pos = mo.pos + Vector2.from_angle(angle) * far
 	for step in int(float(hit.range) / float(hit.speed) * 60.0) + 30:
 		mo.rest = 999.0

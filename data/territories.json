@@ -58,16 +58,36 @@
 			"yields": "Herb terraces: spirit herbs",
 			"needs": {"captured": ["willow_ford"], "realm": 0},
 			"rewards": {"stones": 120, "herbs": 10, "iron": 6, "qi": 75},
-			"props": [{"kind": "jar", "pos": [-18, 27.4]}, {"kind": "brazier", "pos": [-30.6, 25.6]}, {"kind": "jar", "pos": [28, 13.4]},
-				{"kind": "brazier", "pos": [15.4, 11.6]}, {"kind": "jar", "pos": [-25, -15.5]}, {"kind": "jar", "pos": [21, -40.4]},
-				{"kind": "jar", "pos": [7, -40.4]}, {"kind": "brazier", "pos": [15.4, -53.7]}],
-			"half": [50, 64], "start": [-30, 54],
-			"strongholds": [
-				{"id": "terrace", "holds": "drive", "name": "Herb Terrace", "pos": [-24, 22], "radius": 12, "troops": 115, "archers": 4, "shields": 12, "captain": "bell_acolyte"},
-				{"id": "belfry", "holds": "alarm", "name": "Lower Belfry", "pos": [22, 8], "radius": 12, "troops": 125, "archers": 4, "shields": 16, "captain": "bell_warden"},
-				{"id": "archive", "holds": "captives", "name": "Sealed Archive", "pos": [-30, -20], "radius": 10, "troops": 90, "archers": 4, "shields": 10, "optional": true, "treasure": "heron_scroll"}
+			"shut": "thicket",
+			"half": [90, 120], "start": [-20, 108],
+			"roads": [
+				{"width": 14, "points": [[-20, 108], [-20, 80]]},
+				{"width": 13, "points": [[-20, 80], [-44, 72], [-58, 56], [-56, 34]]},
+				{"width": 13, "points": [[-20, 80], [18, 76], [50, 64], [62, 40], [54, 16], [44, -2]]},
+				{"width": 13, "points": [[-56, 34], [-26, 24], [6, 30], [34, 22], [44, -2]]},
+				{"width": 13, "points": [[-56, 34], [-66, 8], [-64, -22], [-56, -50]]},
+				{"width": 13, "points": [[44, -2], [18, -20], [0, -42]]},
+				{"width": 13, "points": [[-56, -50], [-28, -38], [0, -42]]},
+				{"width": 14, "points": [[0, -42], [4, -64], [14, -90]]},
+				{"width": 13, "points": [[44, -2], [60, -30], [50, -58], [36, -78], [14, -90]]}
 			],
-			"commander": {"officer": "bell_elder", "pos": [14, -46], "name": "The Great Bell", "radius": 14, "troops": 125, "archers": 5, "shields": 18},
+			"clearings": [{"pos": [-20, 80], "radius": 10}, {"pos": [0, -42], "radius": 11}],
+			"sights": [
+				{"kind": "shrine", "pos": [-25, 92], "turn": 1.5}, {"kind": "cart", "pos": [-15, 74], "turn": 0.4}, {"kind": "cart", "pos": [-55, 66], "turn": 1.1}, {"kind": "shrine", "pos": [60, 54], "turn": -2.0},
+				{"kind": "cart", "pos": [-6, 23.5], "turn": 1.5}, {"kind": "shrine", "pos": [-69.5, -6], "turn": 1.5}, {"kind": "cart", "pos": [-28, -33.5], "turn": 1.6}, {"kind": "shrine", "pos": [64, -32], "turn": -1.5},
+				{"kind": "cart", "pos": [7.5, -58], "turn": 0.2}, {"kind": "cart", "pos": [52, -62], "turn": -0.5}, {"kind": "cart", "pos": [28, 68.5], "turn": 1.2}, {"kind": "cart", "pos": [30, -7.5], "turn": 0.9},
+				{"kind": "shrine", "pos": [24, 20.4], "turn": 0.0}
+			],
+			"props": [
+				{"kind": "jar", "pos": [-50, 39.4]}, {"kind": "brazier", "pos": [-62.6, 37.6]}, {"kind": "jar", "pos": [50, 3.4]}, {"kind": "brazier", "pos": [37.4, 1.6]},
+				{"kind": "jar", "pos": [-51, -45.5]}, {"kind": "jar", "pos": [21, -84.4]}, {"kind": "jar", "pos": [7, -84.4]}, {"kind": "brazier", "pos": [15.4, -97.7]}
+			],
+			"strongholds": [
+				{"id": "terrace", "holds": "drive", "name": "Herb Terrace", "pos": [-56, 34], "radius": 12, "troops": 115, "archers": 4, "shields": 12, "captain": "bell_acolyte"},
+				{"id": "belfry", "holds": "alarm", "name": "Lower Belfry", "pos": [44, -2], "radius": 12, "troops": 125, "archers": 4, "shields": 16, "captain": "bell_warden"},
+				{"id": "archive", "holds": "captives", "name": "Sealed Archive", "pos": [-56, -50], "radius": 10, "troops": 90, "archers": 4, "shields": 10, "optional": true, "treasure": "heron_scroll"}
+			],
+			"commander": {"officer": "bell_elder", "pos": [14, -90], "name": "The Great Bell", "radius": 14, "troops": 125, "archers": 5, "shields": 18},
 			"recruit": {"id": "su", "how": "rescue", "stronghold": "archive"}
 		},
 		{

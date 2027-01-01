@@ -35,16 +35,10 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 The goal is a readable country of clearings, roads, loops and gates, not an open rectangle containing extra camps. Preserve the ready-to-play version of each land throughout. Existing strongholds, story, treasures, officer IDs and recruitment remain intact.
 
-### F10a — Give Mist Bamboo Vale a road network (20–30 min)
-- **Player improvement:** choose two approaches through bamboo terraces to the Lower Belfry and find Su in the archive, rather than seeing every camp at once.
-- **Change:** replace the open field with a coherent approximately 180 x 240 m closed-ground layout using roads/clearings, thicket barriers, two connected loops; relocate the existing camps/commander and optional archive together with their props. Start with existing troop budget, rewards and core objectives. Keep all original IDs.
-- **Depends / systems:** none; territories.json, ground.gd, ways.gd, layout.gd, scenery.gd; use existing thicket rendering.
-- **Acceptance / verify:** both routes reach the required strongholds; archive reachable without mandatory dead-end detour; no inaccessible camp or overlap in a road mouth. check_data_validates, check_mist_vale_won, capture_land for mist_vale; verify roads in map and from player view.
-
 ### F10b — Make the Vale's side roads worthwhile (20–30 min)
 - **Player improvement:** six small outposts and three rewarding side paths make the Vale feel like territory being reclaimed.
 - **Change:** add outposts/gate shortcuts/bands/finds using existing data contracts. Reach roughly ten meaningful places total, with no optional outpost preventing victory. Gate placement must teach and never trap the player. Keep garrisons in distant sections asleep; avoid adding archers where the route has no cover or approach.
-- **Depends / systems:** F10a; territories.json, posts.gd, finds.gd, camps.gd, field_map.gd.
+- **Depends / systems:** none; territories.json, posts.gd, finds.gd, camps.gd, field_map.gd.
 - **Acceptance / verify:** main objective still winnable with no optional captures; every dead end pays once, shortcuts open correctly, Su's rescue still works. Run check_gates_can_be_opened, check_roads_are_lived_in, check_mist_vale_won (separately); capture map and archive route.
 
 ### F10c — Balance and dress the Vale (20–30 min)
@@ -56,7 +50,7 @@ The goal is a readable country of clearings, roads, loops and gates, not an open
 ### F11a — Make Crimson Gate a layered fortress (20–30 min)
 - **Player improvement:** approach through either Watch, then War Drum Court and Golden Throne; feel the fortress unfold in layers.
 - **Change:** replace open rectangle with connected outer road, two branches to central court and final throne; reuse current captain, commander, vault, ring and troop data. Use existing closed ground/road systems; no optional gate required for victory.
-- **Depends / systems:** F10a (F10c before balance); territories.json, layout.gd, ways.gd, ground.gd.
+- **Depends / systems:** none (F10c before balance); territories.json, layout.gd, ways.gd, ground.gd.
 - **Acceptance / verify:** both Watch routes are valid; throne barrier depends only on required holds, tribute vault accessible, War Drum Court retains its surrounding crowd. check_data_validates, check_crimson_gate_won, capture_land and capture_ring on relevant fixture.
 
 ### F11b — Add garrison outposts and fortress shortcuts (20–30 min)
