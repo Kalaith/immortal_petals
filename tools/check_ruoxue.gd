@@ -1,0 +1,96 @@
+extends SceneTree
+## Headless rig regressions and per-instance timings. Use -- --classic-lian for the baseline.
+const Figure = preload("res://scripts/presentation/world/figure.gd")
+const Catalog = preload("res://scripts/core/catalog.gd")
+var failures := 0
+
+func _initialize() -> void:
+	call_deferred("exercise")
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		push_error(message)
+		failures += 1
+
+func exercise() -> void:
+	var info := Catalog.disciple("lian")
+	var classic := "--classic-lian" in OS.get_cmdline_user_args()
+	var before := OS.get_static_memory_usage()
+	var began := Time.get_ticks_usec()
+	var body := Figure.new(info.look,"jian",2)
+	root.add_child(body)
+	body.hold_walk(0,1.0/60)
+	body.advance(1.0/60)
+	print("Classic ",classic," first figure ",(Time.get_ticks_usec()-began)/1000.0,
+		" ms, static delta ",(OS.get_static_memory_usage()-before)/1048576.0," MiB")
+	began = Time.get_ticks_usec()
+	for i in 1200:
+		body.hold_walk(7.4,1.0/60)
+		body.advance(1.0/60)
+	print("Run with Figure.advance ",(Time.get_ticks_usec()-began)/1200000.0," ms per step")
+	check((body.actor==null)==classic,"model selection")
+	if body.actor!=null:
+		test_rig(body,info)
+	body.free()
+	var other := Figure.new(Catalog.disciple("hong").look,"glaive")
+	check(other.actor==null,"Hong changed")
+	other.free()
+	print("Lian failures ",failures)
+	quit(1 if failures else 0)
+
+func test_rig(body: Node3D,info: Dictionary) -> void:
+	var actor: Node3D = body.actor
+	var sk: Skeleton3D = actor.skeleton
+	check(sk.get_bone_count()==119 and sk.find_bone("RightWrist")==-1,"control leakage")
+	check(body.halo!=null and body.weapons.size()==1,"realm equipment")
+	var mapping: BoneMap = load("res://assets/characters/lian_ruoxue/humanoid.tres")
+	var mapped := {}
+	for index in mapping.profile.bone_size:
+		var key := mapping.profile.get_bone_name(index)
+		var joint := sk.find_bone(mapping.get_skeleton_bone_name(key))
+		check(joint>=0 and not mapped.has(joint),"humanoid mapping "+String(key))
+		mapped[joint] = key
+		var parent := mapping.profile.get_bone_parent(index)
+		if parent!=&"":
+			var cursor := sk.get_bone_parent(joint)
+			while cursor>=0 and not mapped.has(cursor):
+				cursor = sk.get_bone_parent(cursor)
+			check(mapped.get(cursor)==parent,"humanoid hierarchy "+String(key))
+	print("Humanoid bones ",mapped.size())
+	var sword := sk.find_bone("Sword")
+	var hand := sk.find_bone("RightHand")
+	var bind := sk.get_bone_rest(sword)
+	check(sk.get_bone_parent(sword)==hand,"sword parent")
+	body.hold_walk(0,.016,true)
+	body.advance(.016)
+	check(not sk.get_node("Jian").visible and sk.get_node("Open").visible,"open hand")
+	for move: Dictionary in info.lights+info.heavies+[info.art,info.secret]:
+		for i in 61:
+			body.strike(move.pose,move.t*i/60,move.hits[0].at,move.t,move==info.secret)
+			body.advance(move.t/60)
+			var actual := sk.get_bone_global_pose(hand).affine_inverse()*sk.get_bone_global_pose(sword)
+			check(actual.is_equal_approx(bind),"sword drift "+move.pose)
+			check(sk.get_node("Grip").visible and sk.get_node("Jian").visible,"unarmed attack")
+		body.strike(move.pose,move.hits[0].at,move.hits[0].at,move.t,move==info.secret)
+		body.advance(1.0/60)
+		if move!=info.secret and move!=info.art:
+			check(is_equal_approx(actor.phase,.36),"contact timing")
+	body.flash()
+	body.tint(Color.RED)
+	body.hold_sit()
+	body.advance(.016)
+	check(actor.action=="SIT" and not sk.get_node("Legs").visible,"meditation")
+	check(actor.silk.get_shader_parameter("flash")>0 and actor.silk.get_shader_parameter("tint")==Color.RED,"damage")
+	actor.wink = Vector2(1,0)
+	body.hold_walk(0,.016)
+	body.advance(.016)
+	check(sk.get_bone_pose_scale(sk.find_bone("RightEye")).y<.05,"blink")
+	for i in 90:
+		body.hold_walk(0,.016)
+		body.advance(.016)
+	check(actor._sway.length()<.001,"secondary motion must settle")
+	for name_tag: String in ["victory","breakthrough"]:
+		actor.celebrate(name_tag)
+		body.advance(.016)
+		check(actor.action==name_tag,"celebration")
+	print("Clips ",actor.library.get_animation_list().size())
