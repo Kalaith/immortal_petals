@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Five improvements to the sect (S1 to S5), larger maps with many outposts (F8 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Five improvements to the sect (S1 to S5), larger maps with many outposts (F9 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -74,20 +74,12 @@ The fight itself keeps its density. No more soldiers are awake round her than no
 
 **Order:** F8 makes it pleasant, F9 to F11 redraw the lands. The old fields keep working until each is redrawn, so the game can be played after every one.
 
-### F8. Dead ends pay
-
-- **Player sees:** a side valley with a shrine, a broken cart, a spring or someone hiding, marked on the map only once seen.
-- **Change:** `finds` in a land: a place and one of four kinds: stones, herbs, a spring that fills health or spirit once, or a traveller who joins as an ally or says one line. Picked up by walking there. Add what was found to `result()` and to the page of gains. Nothing is saved: on a return they pay half like the rest.
-- **Depends on:** nothing. What the optional camp holds on a return is in `returns.gd`.
-- **Done when:** every dead end in every land has one. Together they are worth no more than a quarter of the land's own spoils.
-- **Verify:** `check_finds` for each kind, once only, and a lost battle bringing none home. `Catalog.problems()` refuses a dead end with nothing in it.
-
 ### F9. Willow Ford, redrawn
 
 - **Player sees:** the river cuts the land in two, with two fords and a bridge. Old Jetty and Broken Mill lie on either bank, the Smugglers' Barge up a creek, and Fang Camp beyond the far reeds.
 - **The plan:** the first outpost is on the road ahead and teaches the gate. After it the road parts: the jetty by the west ford, or the mill by the bridge, whose gate is held by an outpost. The river becomes real `water` here, as a barrier with crossings; now it is only painted. Mill stays a ring, and Hong still yields there.
 - **Balance:** it is the first battle anybody plays: keep it the shortest and the most open. Qi comes with every soldier felled (`qi.per_ko`) and officer, so lower `per_ko` until a land pays about what it does now, or a breakthrough comes a land early.
-- **Depends on:** F1 to F7, and F8 for its two finds.
+- **Depends on:** F1 to F7, with two finds (`finds.gd`).
 - **Done when:** the bot wins most of the time in about three minutes. A new player is never more than one turn from knowing where to go.
 - **Verify:** `check_willow_ford_won`, the spread, `capture_ring.gd`, `capture_battle.gd`, and a whole-land picture. Ask for a playtest before going on: this is the one to learn from.
 
@@ -124,7 +116,7 @@ At 1.2 to 1.3 ms a tick a battle of five minutes takes the bot over 20 seconds, 
 
 Playtests went well and the three lands read clearly, so the campaign grows from three to fifteen in four chapters, with the tribulation (Heaven's Step, already in the game) as its last page. The three that exist are Chapter One: F9 to F11 redraw their ground, and their story does not change.
 
-**When:** the larger lands first, F8 to F11. Then M1 to M3, then the lands in order. Each land names what it needs.
+**When:** the larger lands first, F9 to F11. Then M1 to M3, then the lands in order. Each land names what it needs.
 
 ## What happened ten years ago
 

@@ -106,7 +106,7 @@ static func problems(land: Dictionary) -> Array[String]:
 	for place: Dictionary in places:
 		if not reached.has(Vector2i(Balance.vec(place.pos).round())):
 			found.append("no road reaches " + str(place.name))
-	for thing: Dictionary in land.get("bands", []) + land.get("sights", []):
+	for thing: Dictionary in land.get("bands", []) + land.get("sights", []) + land.get("finds", []):
 		if not reached.has(Vector2i(Balance.vec(thing.pos).round())):
-			found.append("a band or a sight at %s is off the road" % str(thing.pos))
+			found.append("a band, a sight or a find at %s is off the road" % str(thing.pos))
 	return found

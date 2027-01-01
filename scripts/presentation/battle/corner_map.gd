@@ -38,7 +38,7 @@ func _draw() -> void:
 	var scale_by: float = WIDE * 0.5 / around
 	var eye: Vector2 = sim.hero.pos if around == ROUND else Vector2.ZERO
 	var middle: Vector2 = size * 0.5 - eye * scale_by
-	draw_rect(Rect2(Vector2.ZERO, size), FieldMap.PAPER.darkened(0.3))
+	draw_rect(Rect2(Vector2.ZERO, size), FieldMap.beyond(sim.ground))
 	if _picture != null:
 		draw_texture_rect(_picture, Rect2(middle - sim.half * scale_by, sim.half * 2.0 * scale_by), false)
 	else:
@@ -53,7 +53,7 @@ func _draw() -> void:
 			draw_circle(middle + camp.pos * scale_by, float(camp.radius) * scale_by, Color(tone, 0.2))
 			draw_arc(middle + camp.pos * scale_by, float(camp.radius) * scale_by, 0, TAU, 28, tone, 2.0)
 	for mark: Dictionary in FieldMap.marks(sim.land, sim):
-		if mark.kind == "gate":
+		if mark.kind in ["gate", "find"]:
 			FieldMap.draw_mark(self, mark, middle + mark.pos * scale_by, 9.0, scale_by)
 	for one: Trooper in sim.troops:
 		if one.state == Trooper.DEAD or absf(one.pos.x - eye.x) > around or absf(one.pos.y - eye.y) > around:

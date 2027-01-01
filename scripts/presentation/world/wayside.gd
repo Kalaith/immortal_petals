@@ -1,5 +1,5 @@
 extends RefCounted
-## Small things by the road: a villager's cart, a wayside shrine.
+## Small things by the road: a villager's cart, a wayside shrine, a spring.
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 
@@ -11,6 +11,10 @@ static func parts(kind: String) -> PartMesh:
 			_cart(made)
 		"shrine":
 			_shrine(made)
+		"wreck":
+			_wreck(made)
+		"spring":
+			_spring(made)
 	return made
 
 
@@ -42,3 +46,34 @@ static func _shrine(parts: PartMesh) -> void:
 	parts.block(Vector3(0, 0.62, 0.3), Vector3(0.62, 0.14, 0.1), Color("b13a3a"))
 	parts.ball(Vector3(0, 0.46, 0.5), Vector3(0.16, 0.09, 0.16), Color("8a6f4e"))
 	Buildings.roof(parts, Vector3(0, 1.5, -0.1), 1.7, 1.5, 0.6, Color("5b6f6a"), 0.3)
+
+
+## A cart on its side, its baskets of herbs spilt before it.
+static func _wreck(parts: PartMesh) -> void:
+	# The bed on its edge, plank by plank, one of them gone.
+	for plank: int in [0, 1, 3, 4]:
+		parts.block(Vector3(0, 0.2 + plank * 0.25, -0.1 - plank * 0.09), Vector3(2.3 - 0.2 * (plank % 2), 0.22, 0.09), Color("94704a").darkened(0.07 * (plank % 3)), 0.0, Vector3(-0.35, 0, 0.06))
+	for side: float in [-0.8, 0.8]:
+		parts.rod(Vector3(side, 0.05, -0.12), Vector3(side, 1.3, -0.6), 0.06, Buildings.DARK_WOOD)
+	for side: float in [-1.0, 1.0]:
+		parts.rod(Vector3(side * 0.5, 0.35, 0.1), Vector3(side * 0.7, 0.12, 1.9), 0.05, Buildings.DARK_WOOD)
+	for step in 10:
+		var a: float = TAU * step / 10.0
+		var b: float = TAU * (step + 1) / 10.0
+		var hub := Vector3(1.35, 0.5, -0.5)
+		parts.rod(hub + Vector3(0.1 * sin(a), sin(a), cos(a)) * 0.5, hub + Vector3(0.1 * sin(b), sin(b), cos(b)) * 0.5, 0.06, Buildings.DARK_WOOD)
+	for basket: Vector3 in [Vector3(-0.6, 0.22, 0.6), Vector3(0.25, 0.2, 0.85), Vector3(0.75, 0.22, 0.35)]:
+		parts.rod(basket - Vector3(0, 0.2, 0), basket + Vector3(0, 0.12, 0), 0.24, Color("b08d5a"), 0.0, 0.3)
+		for leaf in 5:
+			var out := Vector3(sin(leaf * 1.3), 0, cos(leaf * 1.3))
+			parts.ball(basket + Vector3(0, 0.2, 0) + out * 0.13, Vector3(0.13, 0.16, 0.13), Color("6fae5c").lightened(0.06 * (leaf % 3)))
+
+
+## A ring of stones about water that catches the light.
+static func _spring(parts: PartMesh) -> void:
+	for step in 9:
+		var out := Vector3(sin(TAU * step / 9.0), 0, cos(TAU * step / 9.0))
+		parts.ball(out * 0.95 + Vector3(0, 0.12, 0), Vector3(0.34, 0.26 + 0.07 * (step % 3), 0.3), Buildings.STONE.darkened(0.05 * (step % 3)))
+	parts.ball(Vector3(0, 0.12, 0), Vector3(0.85, 0.06, 0.85), Color("8fd6ea"), 0.45)
+	parts.ball(Vector3(0, 0.5, -0.95), Vector3(0.5, 0.75, 0.35), Buildings.STONE.darkened(0.1))
+	parts.rod(Vector3(0, 0.72, -0.72), Vector3(0, 0.16, -0.38), 0.05, Color("c9f0fa"), 0.5, 0.09)

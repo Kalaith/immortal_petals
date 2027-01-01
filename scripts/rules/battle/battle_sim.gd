@@ -32,6 +32,7 @@ const Camps = preload("res://scripts/rules/battle/camps.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
 const LightFoot = preload("res://scripts/rules/battle/light_foot.gd")
 const Rise = preload("res://scripts/rules/battle/rise.gd")
+const Finds = preload("res://scripts/rules/battle/finds.gd")
 const Bloom = preload("res://scripts/rules/battle/bloom.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
@@ -83,6 +84,9 @@ var reacting: Array[Dictionary] = []
 var camps: Array[Dictionary] = []
 ## Which ground is open (ground.gd), or null when all of it is.
 var ground: Ground = null
+## What waits at the ends of blind roads, and what she has picked up (finds.gd).
+var finds: Array[Dictionary] = []
+var found: Dictionary = {}
 ## The last stronghold taken, and whether she has been carried back to one (rise.gd).
 var refuge: int = -1
 var risen: bool = false
@@ -168,6 +172,7 @@ func _init(setup: Dictionary) -> void:
 	for camp in camps:
 		Layout.add_buildings(self, camp)
 	Layout.add_sights(self)
+	Finds.stand(self)
 	_square_solids()
 	if ground != null:
 		Posts.shut_gates(self)
@@ -264,6 +269,7 @@ func tick() -> void:
 	Challenge.tick(self)
 	Tribulation.tick(self)
 	Camps.tick(self)
+	Finds.tick(self)
 	Crowd.tick(self)
 	if locked != null and (not locked.standing() or locked.pos.distance_to(hero.pos) > 32.0):
 		locked = null
@@ -709,7 +715,7 @@ func result() -> Dictionary:
 		"territory": land.id, "leader": leader, "won": outcome == "won", "kos": kos, "officers": officers_beaten,
 		"treasures": treasures.duplicate(), "recruit": recruit if outcome == "won" else "",
 		"seconds": clock, "best_streak": best_streak, "honour": honour,
-		"vows": vows.duplicate(), "cache": cache, "wounds": wounds.duplicate(),
+		"vows": vows.duplicate(), "cache": cache, "found": found.duplicate(), "wounds": wounds.duplicate(),
 	}
 
 

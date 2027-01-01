@@ -45,6 +45,8 @@ func fill() -> void:
 		facts.add_child(note(Text.format("gains_store", {"cost": cost_words(gains)}), Style.palette.good))
 	if gains.has("cache") and gains.cache is Dictionary:
 		facts.add_child(note(Text.format("gains_cache", {"cost": cost_words(gains.cache)}), Style.palette.good))
+	if gains.won and not gains.get("found", {}).is_empty():
+		facts.add_child(note(Text.format("gains_found", {"cost": cost_words(gains.found)}), Style.palette.good))
 	if gains.won and not gains.get("vows", []).is_empty():
 		facts.add_child(note(Text.format("gains_vows", {"vows": ", ".join(gains.vows.map(func(vow: String) -> String: return Text.label("vow_" + vow)))}), Style.palette.accent))
 	if gains.won and int(gains.honour) > 0:

@@ -7,6 +7,7 @@ const DataFiles = preload("res://addons/hatchery/core/data_files.gd")
 const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Text = preload("res://scripts/core/text.gd")
+const Finds = preload("res://scripts/rules/battle/finds.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
@@ -371,6 +372,15 @@ static func _check_roadside(at: RefCounted, entry: Dictionary) -> void:
 	for sight: Dictionary in entry.get("sights", []):
 		at.at("sights").vec2(sight, "pos")
 		at.at("sights").one_of(sight, "kind", ["cart", "shrine"])
+	for find: Dictionary in entry.get("finds", []):
+		at.at("finds").vec2(find, "pos")
+		at.at("finds").one_of(find, "kind", Finds.KINDS)
+		if find.get("kind") in ["stones", "herbs"]:
+			at.at("finds").integer_between(find, "amount", 1, 200)
+		if find.has("says") and not Text.has(find.says):
+			at.fail("no words for " + str(find.says))
+	for problem: String in Finds.problems(entry):
+		at.fail(problem)
 
 
 static func _check_territories(errors: Array[String]) -> void:

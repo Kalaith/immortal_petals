@@ -117,3 +117,44 @@ func check_field_map():
 
 static func _near(a: Color, b: Color) -> bool:
 	return absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) < 0.12
+
+
+func check_finds():
+	var Finds: GDScript = load("res://scripts/rules/battle/finds.gd")
+	var land: Dictionary = Grounds.land_with_posts()
+	_check("every blind road leads to something", Finds.problems(land).is_empty(), str(Finds.problems(land)))
+	_check("three of its roads are blind", Finds.ends(land).size() == 3, str(Finds.ends(land)))
+	var bare: Dictionary = Grounds.land_with_posts()
+	bare.finds.remove_at(1)
+	_check("a blind road with nothing at it is refused", Finds.problems(bare).size() == 1, str(Finds.problems(bare)))
+	bare = Grounds.land_with_posts()
+	bare.finds[0].amount = 60
+	_check("so are finds worth too much", Finds.problems(bare).size() == 1, str(Finds.problems(bare)))
+	var sim: RefCounted = Grounds.battle(land)
+	sim.troops.clear()
+	_check("nothing is seen from the start", not sim.finds.any(func(find: Dictionary) -> bool: return find.seen))
+	sim.hero.pos = Vector2(-14, 66)
+	_run(sim, 8, Vector2.ZERO)
+	_check("seen before it is taken", sim.finds[0].seen and not sim.finds[0].taken and sim.found.is_empty())
+	sim.hero.hp = 20.0
+	sim.hero.spirit = 5.0
+	for find: Dictionary in sim.finds:
+		for turn in 2:
+			sim.hero.pos = find.pos + Vector2(1.9, 0)
+			_run(sim, 14, Vector2.ZERO)
+	_check("each is taken", sim.finds.all(func(find: Dictionary) -> bool: return find.taken))
+	_check("and only once", sim.found == {"stones": 20, "herbs": 1}, str(sim.found))
+	_check("the spring fills her", sim.hero.hp > sim.hero.max_hp * 0.98 and sim.hero.spirit > 95.0, str([sim.hero.hp, sim.hero.spirit]))
+	_check("the traveller brings friends", sim.troops.size() == 4, str(sim.troops.size()))
+	var run: RefCounted = Sects.sect_for("willow_ford", 5)
+	var stones: int = run.stones
+	sim.outcome = "lost"
+	var gains: Dictionary = run.finish_battle(sim.result())
+	_check("a lost battle brings none of it home", run.stones == stones and not gains.has("found"))
+	sim.outcome = "won"
+	gains = run.finish_battle(sim.result())
+	_check("a won one all of it", gains.found.stones == 20 and run.stones == stones + int(gains.stones) + 20)
+	gains = run.finish_battle(sim.result())
+	_check("a land already held half of it", gains.found.stones == 10, str(gains.found))
+	sim.release()
+	return verdict()

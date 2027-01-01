@@ -99,6 +99,11 @@ func act(sim: RefCounted) -> void:
 		mark = sim.duel.captain.pos
 		best = mark.distance_to(hero.pos)
 	if mark == null:
+		for find: Dictionary in sim.finds:
+			# What it sees beside the road it goes and looks at.
+			if find.seen and not find.taken and find.pos.distance_to(hero.pos) < 30.0 and Ways.straight(sim, hero.pos, find.pos):
+				sim.steer(hero.pos.direction_to(find.pos))
+				return
 		sim.steer(_around(sim, hero.pos.direction_to(goal)))
 		return
 	sim.steer(_around(sim, hero.pos.direction_to(mark)) * (1.0 if best > 2.2 else 0.3))

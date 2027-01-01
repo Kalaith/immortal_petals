@@ -47,6 +47,13 @@ static func land_with_posts() -> Dictionary:
 	made.bands = [
 		{"pos": [-22, 41], "troops": 10}, {"pos": [41, 14], "troops": 14, "archers": 2}, {"pos": [-34, -40], "troops": 12}, {"pos": [34, -16], "troops": 10},
 	]
+	made.roads.append({"width": 12, "points": [[0, 62], [-30, 70]]})
+	made.roads.append({"width": 12, "points": [[26, 40], [56, 52]]})
+	made.roads.append({"width": 12, "points": [[10, -34], [-10, -56]]})
+	made.finds = [
+		{"kind": "stones", "pos": [-31, 70.5], "amount": 20}, {"kind": "spring", "pos": [56, 52]},
+		{"kind": "traveller", "pos": [-11, -57], "friends": 4}, {"kind": "herbs", "pos": [-49, 2], "amount": 1},
+	]
 	made.sights = [{"kind": "cart", "pos": [4, 58], "turn": 0.4}, {"kind": "shrine", "pos": [-53, 8], "turn": 1.5}]
 	made.gates = [{"at": [19, -47], "opens": "toll"}]
 	return made

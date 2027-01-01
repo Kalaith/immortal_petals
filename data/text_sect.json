@@ -151,6 +151,7 @@
 		"gains_treasure": "{name}: {text}",
 		"gains_recruit": "{name} has joined the sect",
 		"gains_guest": "{name} was rescued and rests here",
+		"gains_found": "Found on the way: {cost}",
 		"gains_cache": "From their stores: {cost}",
 		"gains_vows": "Vows kept: {vows}",
 		"gains_honour": "Won with honour. Camps that laid down their arms: {count}",

@@ -30,6 +30,13 @@ static func picture(land: Dictionary) -> Texture2D:
 	return _pictures[key]
 
 
+## What lies outside the picture: more of what bars the way, or bare dark paper.
+static func beyond(ground: Ground) -> Color:
+	if ground == null:
+		return PAPER.darkened(0.3)
+	return CLIFF if ground.shut == "cliff" else THICKET
+
+
 static func _paint(land: Dictionary) -> Texture2D:
 	var half: Vector2 = Balance.vec(land.half)
 	var wide: int = int(half.x * 2.0)
@@ -38,7 +45,7 @@ static func _paint(land: Dictionary) -> Texture2D:
 	var image := Image.create_empty(wide, tall, false, Image.FORMAT_RGB8)
 	image.fill(PAPER)
 	if ground != null:
-		var bar: Color = CLIFF if ground.shut == "cliff" else THICKET
+		var bar: Color = beyond(ground)
 		for y in tall:
 			for x in wide:
 				var deep: float = ground.depth[(y - int(half.y) - ground.corner.y) * ground.across + x - int(half.x) - ground.corner.x]
@@ -82,7 +89,8 @@ static func _wet(image: Image, half: Vector2, ground: Ground, a: Vector2, b: Vec
 
 
 ## What the map tells of: {kind, name, pos, held, shut, dir, width}. Before a
-## battle everything is theirs and every gate shut. Bands are never told of.
+## battle everything is theirs and every gate shut. Bands are never told of, and
+## a find only once it has been seen.
 static func marks(land: Dictionary, sim: RefCounted = null) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if sim != null:
@@ -91,6 +99,9 @@ static func marks(land: Dictionary, sim: RefCounted = null) -> Array[Dictionary]
 		for camp: Dictionary in sim.camps:
 			if camp.kind != "band":
 				found.append({"kind": "optional" if camp.optional else camp.kind, "name": camp.name, "pos": camp.pos, "held": camp.taken})
+		for find: Dictionary in sim.finds:
+			if find.seen:
+				found.append({"kind": "find", "name": "", "pos": find.pos, "held": find.taken})
 		return found
 	for gate: Dictionary in land.get("gates", []):
 		var made: Dictionary = Posts.place_gate(land, gate)
@@ -123,11 +134,14 @@ static func draw_mark(canvas: CanvasItem, mark: Dictionary, at: Vector2, size: f
 				canvas.draw_line(post - mark.dir * size * 0.7, post + mark.dir * size * 0.7, INK, size * 0.5)
 				canvas.draw_line(post - mark.dir * size * 0.55, post + mark.dir * size * 0.55, OURS.lightened(0.2), size * 0.24)
 		return
-	var tone: Color = OURS if mark.held else EITHER if mark.kind in ["optional", "outpost"] else THEIRS
+	var tone: Color = OURS if mark.held else EITHER if mark.kind in ["optional", "outpost", "find"] else THEIRS
 	var shape: PackedVector2Array
 	match mark.kind:
 		"outpost":
 			shape = [Vector2(-0.55, 0.6), Vector2(0, -0.75), Vector2(0.55, 0.6)]
+		"find":
+			for point in 10:
+				shape.append(Vector2.from_angle(PI * point / 5.0 - PI * 0.5) * (0.8 if point % 2 == 0 else 0.36))
 		"optional":
 			shape = [Vector2(0, -0.9), Vector2(0.8, 0), Vector2(0, 0.9), Vector2(-0.8, 0)]
 		"seat":

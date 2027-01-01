@@ -330,6 +330,11 @@ func finish_battle(result: Dictionary) -> Dictionary:
 			gains["cache"] = Returns.cache_of(land.id)
 			herbs += int(gains.cache.herbs)
 			iron += int(gains.cache.iron)
+		for key: String in result.get("found", {}):
+			# The same share as the rest: half on a land already held.
+			var amount: int = roundi(float(result.found[key]) * Returns.share(not first, []))
+			gains.get_or_add("found", {})[key] = amount
+			set(key, int(get(key)) + amount)
 		for key in ["stones", "herbs", "iron"]:
 			gains[key] = roundi(float(land.rewards[key]) * share)
 			set(key, int(get(key)) + int(gains[key]))

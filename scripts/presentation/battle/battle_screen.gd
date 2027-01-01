@@ -329,6 +329,14 @@ func _react(event: Dictionary) -> void:
 		"risen":
 			sound.cue("bell", 0.9)
 			hud.announce(Text.label("battle_risen"), Text.label("battle_risen_note"))
+		"found":
+			sound.cue("bell", 1.4)
+			var find: Dictionary = event.find
+			hud.announce(Text.label("found_" + find.kind), Text.format("found_%s_%s" % [find.kind, "friends" if int(find.friends) > 0 else "note"], {"count": int(find.friends) + int(find.amount)}))
+			if not str(find.says).is_empty():
+				for line in Text.label(find.says).split("\n"):
+					var parts: PackedStringArray = line.split("|")
+					hud.say(sim.hero.name if parts[0] == "leader" else parts[0], parts[1])
 		"gate_open":
 			sound.cue("gong", 1.3)
 		"ringed":
