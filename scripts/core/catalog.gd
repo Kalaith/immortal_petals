@@ -400,6 +400,11 @@ static func _check_territories(errors: Array[String]) -> void:
 			at.vec2(entry, key)
 		at.number_between(entry, "level", 0.1, 20.0)
 		at.one_of(entry, "chapter", chapters)
+		var look: Dictionary = entry.get("look", {})
+		for key in ["cloth", "trim", "roof"]:
+			if not Color.html_is_valid(str(look.get(key, ""))):
+				at.fail("its look has no colour for its " + key)
+		at.at("look").integer_between(look, "storeys", 1, 3)
 		for chapter: Dictionary in data.entries("territories", "chapters"):
 			if chapter.id == entry.get("chapter") and scene(chapter.ending).is_empty():
 				at.fail("no scene for the end of " + str(chapter.name))

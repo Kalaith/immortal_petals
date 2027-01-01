@@ -14,7 +14,8 @@ const GRASS: float = 0.2
 
 
 ## Returns the trees and bushes near a road by patches, as Scenery.grow does.
-static func grow(root: Node3D, theme: String, trees: Array, grass: float, lie: Lie, taken: Array[Vector3]) -> Array[Array]:
+## `others` are the kinds this land has in place of rock, bush, grass or flower.
+static func grow(root: Node3D, theme: String, trees: Array, grass: float, lie: Lie, taken: Array[Vector3], others: Dictionary = {}) -> Array[Array]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(theme) + 1
 	var beds: Dictionary = {}
@@ -35,7 +36,7 @@ static func grow(root: Node3D, theme: String, trees: Array, grass: float, lie: L
 		planted.append([Plants.plant(bed[0], near[bed]), near[bed]])
 		root.add_child(planted[-1][0])
 	for bed: Array in beds:
-		root.add_child(Plants.plant(bed[0], beds[bed], bed[0] in ["rock", "bush"]))
+		root.add_child(Plants.plant(others.get(bed[0], bed[0]), beds[bed], bed[0] in ["rock", "bush"]))
 	return planted
 
 

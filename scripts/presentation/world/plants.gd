@@ -33,6 +33,10 @@ static func mesh(kind: String) -> ArrayMesh:
 			"bush":
 				for clump in 3:
 					_leaves(parts, rng, Vector3(sin(clump * 2.1) * 0.5, 0.45 + 0.18 * (clump % 2), cos(clump * 2.1) * 0.5), 0.95, [Color("6f8f52"), Color("7f9c58"), Color("5d7f4e")][clump], 1.5)
+			"crust":
+				_crust(parts, rng)
+			"scrub":
+				_scrub(parts, rng)
 			"grass":
 				_grass(parts, rng)
 			"flower":
@@ -214,6 +218,27 @@ static func _rock(parts: PartMesh, rng: RandomNumberGenerator) -> void:
 		var stone: Color = Color("85837f").lerp(Color("a09888"), rng.randf())
 		parts.add(_chipped(rng), Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(size, size * 1.15, size)), Vector3(sin(angle) * out, 0.1, cos(angle) * out)),
 			Color("7d9159"), 0.0, 0.0, stone, 1.05, 0.55)
+
+
+## Salt heaved up in broken plates, white above and grey below.
+static func _crust(parts: PartMesh, rng: RandomNumberGenerator) -> void:
+	for plate in 6:
+		var angle: float = plate * 2.4
+		var out: float = 0.15 + 0.13 * plate
+		var size := Vector3(rng.randf_range(0.8, 1.3), rng.randf_range(0.25, 0.45), rng.randf_range(0.7, 1.1)) * (1.1 - plate * 0.08)
+		parts.block(Vector3(sin(angle) * out, 0.55 - plate * 0.05, cos(angle) * out), size, Color("b9b4bd").lerp(Color("e4e0da"), rng.randf()), 0.0,
+			Vector3(rng.randf_range(-0.7, 0.7), angle, rng.randf_range(-0.5, 0.5)))
+
+
+## Dry stalks that grow where the salt lets them.
+static func _scrub(parts: PartMesh, rng: RandomNumberGenerator) -> void:
+	for stalk in 11:
+		var angle: float = stalk * 2.4
+		var foot := Vector3(sin(angle), 0, cos(angle)) * 0.12
+		var tip: Vector3 = foot * rng.randf_range(2.5, 5.0) + Vector3.UP * rng.randf_range(0.4, 0.85)
+		parts.rod(foot, tip, 0.03, Color("8d7a5b").lerp(Color("b5a07a"), rng.randf()), 0.0, 0.01)
+		if stalk % 2 == 0:
+			parts.ball(tip, Vector3(0.09, 0.07, 0.09), Color("b98a78"))
 
 
 static func _chipped(rng: RandomNumberGenerator) -> ArrayMesh:

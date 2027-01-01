@@ -24,9 +24,6 @@ const Shake = preload("res://addons/hatchery/fx/shake.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 
-const ENEMY: Dictionary = {
-	"willow_ford": [Color("7d5a3c"), Color("3f3128")], "mist_vale": [Color("5d5670"), Color("b7a6d6")], "crimson_gate": [Color("a8323a"), Color("e3b653")],
-}
 const OURS := Color("7fb6ff")
 const THEIRS := Color("e2493b")
 ## Seconds after the win before the dance begins: weapons lowered, sisters running in.
@@ -94,12 +91,11 @@ func _ready() -> void:
 	add_child(posts)
 	for index in sim.camps.size():
 		_build_camp(index)
-	posts.build_gates(sim, clear, _roof())
+	posts.build_gates(sim, clear, _look("roof"))
 	posts.build_sights(sim, clear)
 	add_child(finds)
 	finds.build(sim, clear)
-	var coats: Array = ENEMY.get(sim.land.id, ENEMY.willow_ford)
-	crowd = CrowdView.new(coats[0], coats[1])
+	crowd = CrowdView.new(_look("cloth"), _look("trim"))
 	add_child(crowd)
 	add_child(fx)
 	add_child(drums)
@@ -183,15 +179,15 @@ func _build_camp(index: int) -> void:
 		banner[0].position = Vector3(sin(angle), 0, cos(angle)) * wide
 		root.add_child(banner[0])
 		clear.add(banner[0], Vector2(1.2, 0.3), 4.8, false)
-		var silk: ShaderMaterial = _silk(ENEMY[sim.land.id][0])
+		var silk: ShaderMaterial = _silk(_look("cloth"))
 		banner[1].material_override = silk
 		cloths.append(silk)
 	var back := Vector3(0, 0, -wide - 3.5)
-	var roof: Color = _roof()
+	var roof: Color = _look("roof")
 	if post:
 		posts.build_tower(root, clear, wide, roof)
 	elif camp.kind == "seat":
-		var keep: MeshInstance3D = Buildings.hall(12.0, 7.0, 4.2, roof, false, 2 if sim.land.theme != "willow" else 1)
+		var keep: MeshInstance3D = Buildings.hall(12.0, 7.0, 4.2, roof, false, int(sim.land.look.storeys))
 		keep.position = back + Vector3(0, 0, -3.0)
 		root.add_child(keep)
 		clear.add(keep, Vector2(6.0, 3.5), keep.get_aabb().end.y, true)
@@ -208,7 +204,7 @@ func _build_camp(index: int) -> void:
 		root.add_child(gate)
 		clear.add(gate, Vector2(4.2, 1.1), gate.get_aabb().end.y, false)
 	for side: float in [] if post else [-1.0, 1.0]:
-		var tent: MeshInstance3D = Buildings.tent(ENEMY[sim.land.id][0])
+		var tent: MeshInstance3D = Buildings.tent(_look("cloth"))
 		tent.position = Vector3(side * (wide + 3.0), 0, -wide * 0.35)
 		tent.rotation.y = -side * 1.2
 		root.add_child(tent)
@@ -234,8 +230,10 @@ func _build_camp(index: int) -> void:
 	_camps.append({"root": root, "cloths": cloths, "edge": mark, "taken": false})
 
 
-func _roof() -> Color:
-	return {"willow": Color("5b6f6a"), "bamboo": Color("4f5a72"), "maple": Color("c28a2e")}[sim.land.theme]
+## A colour of the land's own: of its people's cloth, their trim or their roofs.
+## The summit has neither people nor roofs.
+func _look(key: String) -> Color:
+	return Color(sim.land.get("look", {}).get(key, "808080"))
 
 
 static func _silk(colour: Color) -> ShaderMaterial:

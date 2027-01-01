@@ -17,6 +17,10 @@ const THEMES: Dictionary = {
 		"grass_a": "769a66", "grass_b": "5f8760", "earth": "b8a982", "trees": ["bamboo", "bamboo", "bamboo", "pine"], "peaks": "5f807c", "petals": "b9dc8c", "grass": 2600},
 	"maple": {"high": "d77f58", "low": "f6d9ab", "mist": "efcba3", "sun": "ffdca8", "shade": "c3aec6", "sun_turn": Vector3(-30, 52, 0),
 		"grass_a": "a3915c", "grass_b": "8a7b50", "earth": "c99f74", "trees": ["maple", "maple", "pine"], "peaks": "8a5f70", "petals": "ef7a3e", "grass": 1900},
+	"night": {"light": 0.78, "high": "131a3a", "low": "3d4a78", "mist": "35406b", "sun": "bccdff", "shade": "7f8fd0", "sun_turn": Vector3(-48, 32, 0),
+		"grass_a": "62795e", "grass_b": "526a5b", "earth": "a8957c", "trees": ["pine", "plum", "pine"], "peaks": "39456e", "petals": "ffd890", "grass": 1500},
+	"salt": {"light": 0.8, "high": "79aede", "low": "f3efe6", "mist": "ece7dd", "sun": "fff6e2", "shade": "c3cbe0", "sun_turn": Vector3(-58, 24, 0), "stone": "b9ae9c", "water": "8fc7cf",
+		"grass_a": "d8d2c8", "grass_b": "c6c0ba", "earth": "b9a07c", "trees": ["scrub"], "peaks": "a7a3b0", "petals": "ffffff", "grass": 260, "edges": {"rock": "crust", "bush": "scrub", "grass": "scrub", "flower": "scrub"}},
 	"summit": {"light": 0.8, "high": "2b2f52", "low": "8d86b4", "mist": "a9a4c9", "sun": "e6dcff", "shade": "8f96c8", "sun_turn": Vector3(-50, 30, 0),
 		"grass_a": "8d8a9c", "grass_b": "7d7a90", "earth": "9c98a8", "trees": ["plum"], "peaks": "565a82", "petals": "f9b6cd", "grass": 0},
 	"sect": {"light": 0.84, "high": "6aa5d8", "low": "fbe6e4", "mist": "f2dde0", "sun": "fff0d6", "shade": "bfc7e6", "sun_turn": Vector3(-44, 34, 0),
@@ -92,6 +96,9 @@ static func ground_paint(theme: String, camps: Array[Vector3], paths: Array[Vect
 	paint.shader = GROUND
 	for key in ["grass_a", "grass_b", "earth"]:
 		paint.set_shader_parameter(key, colour(theme, key))
+	for key in ["stone", "water"]:
+		if THEMES[theme].has(key):
+			paint.set_shader_parameter(key, colour(theme, key))
 	var rows := PackedVector4Array(paths)
 	rows.resize(MOST)
 	var rounds := PackedVector3Array(camps)
@@ -125,7 +132,7 @@ static func grow(root: Node3D, theme: String, half: Vector2, taken: Array[Vector
 	rng.seed = hash(theme) + 1
 	if lie != null:
 		_wood(root, theme, half, river, rng, lie)
-		return Wilds.grow(root, theme, THEMES[theme].trees, float(THEMES[theme].grass) / 2600.0, lie, taken)
+		return Wilds.grow(root, theme, THEMES[theme].trees, float(THEMES[theme].grass) / 2600.0, lie, taken, THEMES[theme].get("edges", {}))
 	var groves: Dictionary = {}
 	var planted: Array[Array] = []
 	for step in belt:

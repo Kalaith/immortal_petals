@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Five improvements to the sect (S1 to S5), larger maps with many outposts (F9 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M3 to M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Five improvements to the sect (S1 to S5), larger maps with many outposts (F9 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M5 and M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -116,7 +116,7 @@ At 1.2 to 1.3 ms a tick a battle of five minutes takes the bot over 20 seconds, 
 
 Playtests went well and the three lands read clearly, so the campaign grows from three to fifteen in four chapters, with the tribulation (Heaven's Step, already in the game) as its last page. The three that exist are Chapter One: F9 to F11 redraw their ground, and their story does not change.
 
-**When:** the larger lands first, F9 to F11. Then M3, then the lands in order. Each land names what it needs.
+**When:** the larger lands first, F9 to F11. Then M5 and the lands in order. Each land names what it needs.
 
 ## What happened ten years ago
 
@@ -152,14 +152,6 @@ Two lands are open at once in the middle of each later chapter, so the player ch
 
 ## Groundwork
 
-### M3. A land's look is data
-
-- **Player sees:** nothing yet. This is what lets each land below be one session.
-- **Change:** a land's colours are keyed by its id in `battle_view.gd` (`ENEMY`), and its roof and river by theme in `_build_land` and `_build_camp`. Any new land crashes there today. Move them to a `look` on the territory: enemy cloth and trim, roof, storeys of the keep, river, light. Add to `Scenery.THEMES` what the new lands need: night, snow, salt, ash, marsh and cloud, with their trees in `plants.gd` and a landmark or two each in `landmarks.gd`. Build two themes here, night and salt, and the rest with their lands.
-- **Depends on:** nothing. Keep the scenery quiet, as `AGENTS.md` says.
-- **Done when:** the first three lands look exactly as before. `Catalog.problems()` refuses a land with no look.
-- **Verify:** `check_looks` builds every land. Compare `capture_battle.gd` for the first three. Capture the two new themes with a crowd on them: soldiers must stand out at 20 m.
-
 There is no M4: walls, water and the way round them are `ground.gd` and `ways.gd`.
 
 ### M5. The realm beyond the Core
@@ -175,7 +167,7 @@ There is no M4: walls, water and the way round them are `ground.gd` and `ways.gd
 One session each, unless it says otherwise. What is always needed, so the entries below need not repeat it:
 
 - A large land, as F1 to F8 made them: roads, clearings, gates, six to eight outposts, bands, and a find in every dead end. `capture_land.gd` shows one whole. The `Change` below says what is different about its ground. Duels (L7, L14) are the exception and stay small.
-- An entry in `territories.json` with `map`, `needs`, `look`, rewards and one treasure in an optional camp. Two new officers and a commander in `officers.json`, each with one move that no other has. The strongholds' `holds`, `props` in the camps, and a `bow` for each captain.
+- An entry in `territories.json` with `chapter`, `map`, `needs`, `look`, `theme`, rewards and one treasure in an optional camp. Two new officers and a commander in `officers.json`, each with one move that no other has. The strongholds' `holds`, `props` in the camps, and a `bow` for each captain.
 - Lines in `text_battle.json`: start, each officer, shield down. After it, a `talk_<id>_<lands held>` for each disciple and for Mei Yun, and a scene at the sect where the story moves. Short and dry, as they are now.
 - **Settled, and still holds:** the whole garrison stands on the field from the start, and the ground is flat. "Stairs" and "cliffs" are walls and scenery.
 - **Done when:** the bot wins it at the realm expected there, most of the time but not always, in four to six minutes, or two to three for duels. Somebody seeing one still picture can say which land it is.
@@ -188,7 +180,7 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 - **Player sees:** a town at night, stalls and narrow streets, with the sect's own stolen things for sale. It is dark beyond the nearest lamps. Each camp taken lights its quarter, and its archers can no longer hide.
 - **Rival:** the Jade Abacus Guild. Madam Jin fights with an abacus of throwing beads and would rather settle.
 - **Change:** streets are roads of F1 with houses for walls. Darkness is a view matter: fog drawn in close, lamps as light, and the HUD's map showing only soldiers in lit quarters. 2.2's marks still show every danger, so the dark is never unfair.
-- **Depends on:** F1 to F8, M3. Better with 2.2.
+- **Depends on:** nothing. Better with 2.2.
 - **Story:** the guild's books show who was paid to burn Plum Mountain. The page with the payer's name has been sent away.
 
 ### L5.0 Pursuit: a job
@@ -219,8 +211,8 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 
 - **Player sees:** blinding white ground to the horizon, no rocks, no trees. Every band of riders is seen long before it arrives.
 - **Rival:** the White Scar Clan, paid in salt. Their chief Batu respects whoever stands in the open.
-- **Change:** the salt theme from M3. The one land that is all clearing: no roads, and only its edge is shut. Camps lie either side of the road, and how near she lets each come is the choice. Ally soldiers matter here: there is nothing to hide behind.
-- **Depends on:** L6.0, M3.
+- **Change:** the `salt` theme (`scenery.gd`). The one land that is all clearing: no roads, and only its edge is shut. Camps lie either side of the road, and how near she lets each come is the choice. Ally soldiers matter here: there is nothing to hide behind.
+- **Depends on:** L6.0.
 - **Story:** the man escorted is old Ferryman Qiu, who carried one passenger away from the mountain that night: the first sword, going willingly, in chains.
 
 ### L7.0 Jiang Yulan, a fourth disciple
@@ -249,7 +241,7 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 - **Player sees:** a library sunk to its second floor in a still lake. Causeways join the islands, and a soldier knocked off one is gone.
 - **Rival:** the Silent Index, librarians of the Court. Archivist Yao blots out the ground with ink where her brush lands.
 - **Change:** F1's `water`, with one rule added: soldiers thrown in are out. She cannot fall in. Narrow causeways make wide arcs worth less and lines worth more, so Su and Lian do well.
-- **Depends on:** F1, M3, M5. Use `patches.gd` for the ink.
+- **Depends on:** M5. Use `patches.gd` for the ink.
 - **Story:** the Court's own account of itself. Su finds that her archive was one of its branches, and that she was guarding its books for eleven years.
 
 ### L9. Ember Quarry

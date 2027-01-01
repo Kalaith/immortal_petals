@@ -18,6 +18,17 @@ static func spots(theme: String, half: Vector2) -> Array[Vector3]:
 		"willow":
 			return [Vector3(-half.x - 17.0, -24, 0.9), Vector3(-half.x - 23.0, -36, 0.5), Vector3(half.x + 18.0, -30, -0.8),
 				Vector3(half.x + 24.0, -42, -1.2), Vector3(-14, -half.y - 20.0, 0.1), Vector3(13, -half.y - 24.0, -0.2)]
+		"night":
+			# A town beyond its wall of trees: houses all round, and one great tower.
+			var found: Array[Vector3] = [Vector3(half.x * 0.15, -half.y - 30.0, 0.0)]
+			for step in 7:
+				var along: float = lerpf(-0.9, 0.9, step / 6.0) * half.y
+				found.append(Vector3(-half.x - 17.0 - 5.0 * (step % 2), along, PI * 0.5))
+				found.append(Vector3(half.x + 17.0 + 5.0 * ((step + 1) % 2), along, -PI * 0.5))
+			return found
+		"salt":
+			return [Vector3(-half.x - 22.0, -half.y * 0.4, 0.4), Vector3(half.x + 20.0, half.y * 0.15, -0.5), Vector3(half.x * 0.4, -half.y - 24.0, 0.1),
+				Vector3(-half.x - 30.0, half.y * 0.5, 1.0), Vector3(-half.x * 0.5, -half.y - 32.0, -0.2)]
 		"sect":
 			return [Vector3(-half.x - 14.0, -half.y - 20.0, 0.4)]
 	return []
@@ -52,6 +63,16 @@ static func build(root: Node3D, theme: String, half: Vector2, river := Vector2.Z
 			for side: float in [-1.0, 1.0]:
 				var x: float = side * (half.x + 9.0)
 				_stand(root, bridge, Vector3(x, river.x + sin(x * 0.07) * 3.0, 0), half, river)
+		"night":
+			_stand(root, _pagoda(5, 8.0, Color("3c5a5c")), places[0], half, river, lie)
+			var houses: Array[ArrayMesh] = [_town_house(0), _town_house(1), _town_house(2)]
+			for index in range(1, places.size()):
+				_stand(root, houses[index % 3], places[index], half, river, lie)
+		"salt":
+			var heaps: ArrayMesh = _salt_heaps()
+			var pump: ArrayMesh = _salt_mill()
+			for index in places.size():
+				_stand(root, pump if index in [1, 4] else heaps, places[index], half, river, lie)
 		"sect":
 			_stand(root, _pagoda(6, 6.5, Color("3f7a78")), places[0], half, river)
 
@@ -147,4 +168,45 @@ static func _bridge(long: float) -> ArrayMesh:
 		parts.block(Vector3(0, high - thick * 0.5 + 0.3, z), Vector3(4.0, thick, long / 12.0 + 0.05), Buildings.STONE)
 		for side: float in [-1.0, 1.0]:
 			parts.block(Vector3(side * 1.9, high + 0.7, z), Vector3(0.22, 0.8 if step % 3 else 1.2, long / 12.0), Buildings.STONE.lightened(0.1))
+	return parts.commit()
+
+
+## Two storeys over a shop, its windows lit and lamps along the eaves.
+static func _town_house(kind: int) -> ArrayMesh:
+	var parts := PartMesh.new()
+	var wide: float = [9.0, 7.5, 11.0][kind]
+	var tiles: Color = [Color("45566a"), Color("4d6460"), Color("5a5266")][kind]
+	parts.grain = PartMesh.MASONRY
+	parts.block(Vector3(0, -1.0, 0), Vector3(wide + 1.4, 4.0, 8.0), Buildings.STONE)
+	_storey(parts, Vector3(0, 1.0, 0), wide, 6.5, 3.2, tiles)
+	_storey(parts, Vector3(0, 5.4, 0), wide * 0.78, 5.0, 2.7, tiles)
+	for step in 4:
+		var x: float = lerpf(-0.5, 0.5, step / 3.0) * (wide + 1.0)
+		parts.rod(Vector3(x, 4.0, 4.3), Vector3(x, 3.6, 4.3), 0.03, Buildings.DARK_WOOD)
+		parts.ball(Vector3(x, 3.25, 4.3), Vector3(0.34, 0.42, 0.34), Color("ff9a4a") if (step + kind) % 2 else Color("ffcf7a"), 0.85)
+	return parts.commit()
+
+
+## Raked salt waiting for carts, with a shed beside it.
+static func _salt_heaps() -> ArrayMesh:
+	var parts := PartMesh.new()
+	for heap: Array in [[Vector3(-3.5, 0, 0), 2.6], [Vector3(1.2, 0, 1.6), 2.0], [Vector3(-0.6, 0, -3.2), 2.3], [Vector3(4.2, 0, -1.6), 1.6]]:
+		parts.rod(heap[0] - Vector3(0, 1.0, 0), heap[0] + Vector3(0, heap[1] * 1.15, 0), heap[1] * 1.35, Color("f6f3ec"), 0.0, 0.12)
+	parts.block(Vector3(6.6, 1.4, 2.0), Vector3(3.4, 3.2, 2.8), Buildings.PLASTER.darkened(0.14))
+	parts.add(Buildings.roof_mesh(4.8, 4.2, 1.5, 1.6, 0.1), Transform3D(Basis.IDENTITY, Vector3(6.6, 3.0, 2.0)), Color("9c8458"))
+	return parts.commit()
+
+
+## A wind pump with four cloth sails, over its shed.
+static func _salt_mill() -> ArrayMesh:
+	var parts := PartMesh.new()
+	parts.rod(Vector3(0, -1.0, 0), Vector3(0, 7.0, 0), 1.9, Buildings.PLASTER.darkened(0.1), 0.0, 1.2)
+	parts.rod(Vector3(0, 7.0, 0), Vector3(0, 8.6, 0), 1.6, Color("8a6a48"), 0.0, 0.1)
+	parts.rod(Vector3(0, 6.6, 0.6), Vector3(0, 6.6, 2.0), 0.2, Buildings.DARK_WOOD)
+	for sail in 4:
+		var turn: float = sail * PI * 0.5 + 0.35
+		var out := Vector3(sin(turn), cos(turn), 0)
+		var side := Vector3(out.y, -out.x, 0)
+		parts.rod(Vector3(0, 6.6, 1.9), Vector3(0, 6.6, 1.9) + out * 5.2, 0.09, Buildings.DARK_WOOD)
+		parts.block(Vector3(0, 6.6, 1.95) + out * 3.3 + side * 0.65, Vector3(1.2, 3.4, 0.05), Color("e9dcc0"), 0.0, Vector3(0, 0, -turn))
 	return parts.commit()

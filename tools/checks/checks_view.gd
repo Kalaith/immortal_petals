@@ -110,3 +110,30 @@ func check_threats():
 	_check("turned west, north is right", Threats.edge_point(Vector2(0, -5), Vector2.ZERO, Basis(Vector3.UP, PI * 0.5), size).x > 1850.0)
 	sim.release()
 	return verdict()
+
+
+## Every land is built as it is fought in, and every theme on the test land, so
+## that a land with a new look cannot fail only once somebody sets out.
+func check_looks():
+	var Sects: GDScript = load("res://tools/checks/checks_battle.gd")
+	var Grounds: GDScript = load("res://tools/checks/checks_ground.gd")
+	var View: GDScript = load("res://scripts/presentation/battle/battle_view.gd")
+	var Scenery: GDScript = load("res://scripts/presentation/world/scenery.gd")
+	var lands: Array = Catalog.territories().duplicate()
+	for theme: String in Scenery.THEMES:
+		if theme not in ["sect", "summit"] and not lands.any(func(land: Dictionary) -> bool: return land.theme == theme):
+			var made: Dictionary = Grounds.land_with_posts()
+			made.theme = theme
+			lands.append(made)
+	for land: Dictionary in lands:
+		_check("%s has a theme there is" % land.name, Scenery.THEMES.has(land.theme))
+		var setup: Dictionary = Sects.sect_for("willow_ford", 5).battle_setup("willow_ford", "lian")
+		setup["land"] = land
+		var sim := BattleSim.new(setup)
+		var view: Node3D = View.new(sim)
+		(Engine.get_main_loop() as SceneTree).root.add_child(view)
+		_check("%s (%s) is built" % [land.name, land.theme], view._camps.size() == sim.camps.size() and view.crowd != null)
+		_check("its people wear its colours", view._look("cloth") == Color(land.look.cloth))
+		view.free()
+		sim.release()
+	return verdict()
