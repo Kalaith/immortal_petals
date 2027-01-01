@@ -1,0 +1,20 @@
+{
+	"army": ["--camp=4", "--do=stand", "--alone", "--from=0,60", "--watch=camp", "--lens=25,25,5,1,48,-6,2", "--long=5"],
+	"march": ["--camp=4", "--do=walk", "--alone", "--from=0,24", "--lens=14,5,1.3,1.6,50,3,0", "--long=5"],
+	"ring": ["--camp=2", "--do=walk", "--alone", "--from=0,10", "--lens=0,19,12,0,52,9,0.6", "--long=7"],
+	"slash": ["--camp=2", "--alone", "--from=0,4", "--warm=2", "--lens=50,6.5,3.6,0.9,55,14,0", "--long=9"],
+	"ford": ["--land=willow_ford", "--camp=1", "--from=0,4", "--warm=4", "--lens=-40,7,3.6,1,55,-14,0", "--long=8", "--alone"],
+	"hong": ["--land=willow_ford", "--camp=1", "--do=duel", "--alone", "--from=0,6", "--lens=70,6.5,4.6,0.8,52,10,0", "--long=9"],
+	"ember": ["--leader=hong", "--camp=2", "--alone", "--from=0,4", "--warm=1.5", "--lens=-50,7,4.2,0.9,55,-12,0", "--long=8"],
+	"heron": ["--land=mist_vale", "--leader=su", "--camp=1", "--alone", "--from=0,4", "--warm=0.5", "--lens=40,8,4.4,0.9,55,12,0", "--long=7"],
+	"sovereign": ["--camp=4", "--do=duel", "--alone", "--from=0,7", "--lens=60,7,5,0.9,52,10,0", "--long=10"],
+	"count": ["--camp=2", "--alone", "--from=0,4", "--warm=1.5", "--lens=play", "--long=9"],
+	"lotus": ["--camp=2", "--alone", "--from=0,3", "--warm=1.5", "--cast=1:secret", "--lens=0,15,9,0.5,55,8,0", "--long=5"],
+	"phoenix": ["--leader=hong", "--camp=2", "--alone", "--from=0,3", "--warm=2", "--cast=0.8:secret", "--lens=30,14,8,0.5,55,-8,0", "--long=5"],
+	"breath": ["--land=mist_vale", "--leader=su", "--camp=1", "--alone", "--from=0,2", "--warm=1", "--cast=0.5:secret", "--lens=-30,14,8,0.5,55,8,0", "--long=5"],
+	"petals": ["--do=home", "--who=all", "--lens=-8,5.2,1.7,1.35,42,3,0.15", "--long=5", "--realm=2"],
+	"petal_lian": ["--do=home", "--who=lian", "--lens=-24,2.9,1.55,1.35,40,5,0.1", "--long=4", "--realm=2"],
+	"petal_hong": ["--do=home", "--who=hong", "--lens=24,2.9,1.55,1.35,40,-5,0.1", "--long=4", "--realm=2"],
+	"petal_su": ["--do=home", "--who=su", "--lens=-20,2.9,1.55,1.35,40,5,0.1", "--long=4", "--realm=2"],
+	"blade": ["--camp=2", "--alone", "--from=0,3", "--warm=2", "--lens=-60,4.6,2.9,1.1,58,-18,0", "--long=8"]
+}
