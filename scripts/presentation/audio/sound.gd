@@ -149,8 +149,8 @@ func set_mood(next: String) -> void:
 		wind.seed = 5
 		# Birds and leaves in the open; a battle drowns most of them out.
 		ambience.play_bed("calm" if next == "calm" else "battle", [
-			{"stream": FOREST, "db": -5.0 if next == "calm" else -11.0},
-			{"stream": Synth.wind_loop(wind, 6.0), "db": -19.0 if next == "calm" else -15.0},
+			{"stream": FOREST, "db": -6.5 if next == "calm" else -12.5},
+			{"stream": Synth.wind_loop(wind, 6.0), "db": -20.5 if next == "calm" else -16.5},
 		])
 
 
