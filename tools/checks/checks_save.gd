@@ -17,6 +17,8 @@ func check_save_round_trip():
 	run.brew_pill()
 	run.breakthrough("lian", "still_lake")
 	run.guests.append("su")
+	run.stones = 500
+	_check("a work on the grounds is done", run.add_work("garden"))
 	run.first_time("hello")
 	_check("the run saves", SaveGame.save_run(run), SaveGame.last_error())
 	var loaded: RefCounted = SaveGame.load_run()
@@ -24,6 +26,23 @@ func check_save_round_trip():
 	if loaded != null:
 		_check("it loads as it was saved", loaded.snapshot() == run.snapshot())
 		_check("it carries on with the same draws", loaded.battle_setup("willow_ford", "lian") == run.battle_setup("willow_ford", "lian"))
+	SaveGame.use_path()
+	AtomicFile.remove_all(path)
+	return verdict()
+
+
+func check_save_from_before_the_works_loads():
+	var path: String = Expect.scratch_path("save_first_version.json")
+	AtomicFile.remove_all(path)
+	var old: Dictionary = Run.new_game(5).snapshot()
+	old.erase("works")
+	old[SaveGame.KEY] = 1
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(old))
+	file.close()
+	SaveGame.use_path(path)
+	var loaded: RefCounted = SaveGame.load_run()
+	_check("an older save loads with none done", loaded != null and loaded.works.is_empty() and loaded.stones == old.stones, SaveGame.last_error())
 	SaveGame.use_path()
 	AtomicFile.remove_all(path)
 	return verdict()
@@ -37,6 +56,7 @@ func check_damaged_save_refused():
 		func(d: Dictionary) -> void: d["roster"]["nobody"] = {"realm": 0, "qi": 0, "dao": "", "temper": 0, "kos": 0},
 		func(d: Dictionary) -> void: d["roster"]["lian"]["realm"] = 9,
 		func(d: Dictionary) -> void: d["captured"] = ["the_moon"],
+		func(d: Dictionary) -> void: d["works"] = ["a_casino"],
 	]:
 		var data: Dictionary = Run.new_game(3).snapshot()
 		data[SaveGame.KEY] = SaveGame.VERSION

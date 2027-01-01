@@ -24,6 +24,9 @@ var roster: Dictionary = {}
 var guests: Array = []
 var captured: Array = []
 var treasures: Array = []
+## Works done on the grounds (balance.json `works`): they change how the sect
+## looks and nothing else.
+var works: Array = []
 ## Conversations and lessons already shown.
 var seen: Array = []
 var rng := RandomNumberGenerator.new()
@@ -169,6 +172,24 @@ func build(id: String) -> bool:
 	return true
 
 
+## Why a work on the grounds cannot be done: "", "done", "land" or "cost".
+func work_block(id: String) -> String:
+	var info: Dictionary = Catalog.work(id)
+	if info.is_empty() or works.has(id):
+		return "done"
+	if captured.size() < int(info.captured):
+		return "land"
+	return "" if can_pay(info.cost) else "cost"
+
+
+func add_work(id: String) -> bool:
+	if not work_block(id).is_empty():
+		return false
+	_pay(Catalog.work(id).cost)
+	works.append(id)
+	return true
+
+
 func brew_pill() -> bool:
 	var cost: Dictionary = {"herbs": Balance.integer("pill_herbs")}
 	if int(buildings.alchemy) < 1 or not can_pay(cost):
@@ -296,7 +317,7 @@ func snapshot() -> Dictionary:
 	return {
 		"stones": stones, "herbs": herbs, "iron": iron, "pills": pills, "battles": battles,
 		"buildings": buildings.duplicate(), "roster": roster.duplicate(true), "guests": guests.duplicate(),
-		"captured": captured.duplicate(), "treasures": treasures.duplicate(), "seen": seen.duplicate(),
+		"captured": captured.duplicate(), "treasures": treasures.duplicate(), "works": works.duplicate(), "seen": seen.duplicate(),
 		"rng": Det.save_state(rng),
 	}
 
@@ -306,7 +327,7 @@ static func from_snapshot(data: Dictionary) -> RefCounted:
 	var run: RefCounted = load("res://scripts/rules/run.gd").new()
 	for key in STORES + ["battles"]:
 		run.set(key, int(data[key]))
-	for key in ["buildings", "roster", "guests", "captured", "treasures", "seen"]:
+	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen"]:
 		run.set(key, data[key].duplicate(true))
 	Det.load_state(run.rng, data.rng)
 	return run
@@ -339,6 +360,7 @@ static func problems(data: Dictionary) -> Array[String]:
 	_known(rules, data, "guests", Catalog.disciple_ids())
 	_known(rules, data, "captured", Catalog.territories().map(func(t: Dictionary) -> String: return t.id))
 	_known(rules, data, "treasures", Catalog.treasure_ids())
+	_known(rules, data, "works", Catalog.works().map(func(w: Dictionary) -> String: return w.id))
 	rules.list(data, "seen")
 	if not data.get("rng") is Dictionary or not Det.load_state(RandomNumberGenerator.new(), data.rng):
 		rules.fail("rng must be a saved generator state")

@@ -4,6 +4,7 @@ extends "res://addons/hatchery/testing/check_module.gd"
 ## one asks for.
 const Run = preload("res://scripts/rules/run.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
 
 
 func check_campaign_can_be_finished():
@@ -40,6 +41,24 @@ func check_breakthrough_changes_her():
 	return verdict()
 
 
+func check_works_only_change_the_looks():
+	var run: RefCounted = Run.new_game(1)
+	run.stones = 1000
+	_check("none before the first land", run.work_block("garden") == "land" and not run.add_work("garden"))
+	run.captured.append_array(["willow_ford", "mist_vale", "crimson_gate"])
+	var before: Dictionary = run.stats("lian")
+	var total: int = 0
+	for work: Dictionary in Catalog.works():
+		total += int(work.cost.stones)
+		_check("%s is done once" % work.id, run.add_work(work.id) and not run.add_work(work.id))
+	_check("paid for", run.stones == 1000 - total)
+	_check("nobody is stronger for it", run.stats("lian") == before)
+	run.works.clear()
+	run.stones = 1
+	_check("never on credit", run.work_block("garden") == "cost")
+	return verdict()
+
+
 func check_defeat_costs_little():
 	var run: RefCounted = Run.new_game(1)
 	var result: Dictionary = _won("willow_ford", "lian", "hong", 40, 1)
@@ -61,3 +80,22 @@ func check_replay_pays_half():
 
 func _won(land: String, leader: String, recruit: String, kos: int, officers: int) -> Dictionary:
 	return {"territory": land, "leader": leader, "won": true, "kos": kos, "officers": officers, "treasures": [], "recruit": recruit}
+
+
+func check_nothing_built_stands_in_the_way():
+	var run: RefCounted = Run.new_game(1)
+	run.captured.append_array(["willow_ford", "mist_vale", "crimson_gate"])
+	for id: String in run.buildings:
+		run.buildings[id] = 2 if id == "meditation" else 1
+	for work: Dictionary in Catalog.works():
+		run.works.append(work.id)
+	var view := SectView.new(run)
+	(Engine.get_main_loop() as SceneTree).root.add_child(view)
+	for id: String in SectView.PLACES:
+		var at: Vector2 = SectView.PLACES[id][2]
+		_check("room to use " + id, view._clear(at).distance_to(at) < 0.01, str(view._clear(at)))
+	for kind: String in SectView.SPOTS:
+		for at: Vector2 in SectView.SPOTS[kind]:
+			_check("room to %s at %s" % [kind, at], view._clear(at).distance_to(at) < 0.01, str(view._clear(at)))
+	view.queue_free()
+	return verdict()

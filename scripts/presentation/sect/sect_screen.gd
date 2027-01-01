@@ -7,6 +7,7 @@ const Panel_ = preload("res://scripts/presentation/sect/panel.gd")
 const MapPanel = preload("res://scripts/presentation/sect/map_panel.gd")
 const CultivationPanel = preload("res://scripts/presentation/sect/cultivation_panel.gd")
 const WorkshopPanel = preload("res://scripts/presentation/sect/workshop_panel.gd")
+const GroundsPanel = preload("res://scripts/presentation/sect/grounds_panel.gd")
 const GainsPanel = preload("res://scripts/presentation/sect/gains_panel.gd")
 const Text = preload("res://scripts/core/text.gd")
 const Style = preload("res://scripts/presentation/ui/style.gd")
@@ -14,6 +15,8 @@ const Catalog = preload("res://scripts/core/catalog.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 
 const ALTAR := Vector2(0, -8.2)
+## Seconds a finished work is looked at.
+const SHOWN: float = 3.6
 const STORES: Array[String] = ["stones", "herbs", "iron", "pills"]
 
 var main: Node
@@ -28,6 +31,9 @@ var _speaker: String = ""
 var _rite: float = -1.0
 var _rite_who: String = ""
 var _rite_turned: bool = false
+
+## Seconds left of the look at a work just finished.
+var _shown: float = 0.0
 
 var _gains: Dictionary
 var _header: PanelContainer
@@ -163,7 +169,7 @@ static func next_aim(campaign: RefCounted) -> String:
 	if campaign.captured.is_empty():
 		return "ford"
 	if campaign.finished():
-		return "done"
+		return "done" if campaign.works.size() == Catalog.works().size() else "grounds"
 	for id: String in campaign.roster:
 		if campaign.realm_of(id) == 0 and campaign.breakthrough_block(id).is_empty():
 			return "breakthrough"
@@ -211,6 +217,10 @@ func use_place(id: String) -> void:
 	match id:
 		"map":
 			open(MapPanel.new(main))
+		"grounds":
+			var page := GroundsPanel.new(main)
+			page.finished.connect(_show_work)
+			open(page)
 		"meditation":
 			var page := CultivationPanel.new(main)
 			page.breaking.connect(_begin_rite)
@@ -224,6 +234,14 @@ func use_place(id: String) -> void:
 				shut()
 				play_scene(who + "_joined"))
 			open(page)
+
+
+## Steps back to look at a work on the grounds as it is finished.
+func _show_work(id: String) -> void:
+	shut()
+	view.finish_work(id)
+	main.sound.cue("bell", 1.2, -6.0)
+	_shown = SHOWN
 
 
 # --- Conversation -------------------------------------------------------------
@@ -354,7 +372,11 @@ func _walking() -> bool:
 
 func _process(delta: float) -> void:
 	var push := Vector2.ZERO
-	if _walking():
+	if _shown > 0.0:
+		_shown -= delta
+		if _shown <= 0.0:
+			view.gaze = {}
+	elif _walking():
 		push = view.to_field(Input.get_vector("move_left", "move_right", "move_up", "move_down"))
 		var look: Vector2 = Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 		var rate: float = (1.4 + 3.2 * float(main.settings.store.values.camera_speed)) * delta
@@ -373,7 +395,7 @@ func _process(delta: float) -> void:
 func _show_prompt() -> void:
 	# The wide pages cover the header, and a breakthrough has the screen to itself.
 	_header.visible = _rite < 0.0 and (panel == null or panel is WorkshopPanel)
-	var near: Dictionary = view.within_reach() if _walking() else {}
+	var near: Dictionary = view.within_reach() if _walking() and _shown <= 0.0 else {}
 	_prompt.visible = not near.is_empty()
 	if near.is_empty():
 		return
@@ -387,7 +409,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_next_line()
 		return
-	if not _walking():
+	if not _walking() or _shown > 0.0:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var rate: float = 0.0012 + 0.0042 * float(main.settings.store.values.camera_speed)

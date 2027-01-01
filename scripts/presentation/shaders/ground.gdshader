@@ -14,6 +14,8 @@ uniform vec3 camps[MOST];
 uniform int camp_count = 0;
 // Middle and half-width along z; no river when the width is 0.
 uniform vec2 river = vec2(0.0);
+// 1 when the paths are cut stone and the first round has a blossom laid in it.
+uniform float paved = 0.0;
 
 varying vec3 world;
 
@@ -47,10 +49,10 @@ void fragment() {
 	float path = 99.0;
 	for (int i = 0; i < path_count; i++) path = min(path, to_line(at, paths[i].xy, paths[i].zw));
 	float worn = path + wander * 0.5;
-	base = mix(base, mix(base, earth, 0.55) * 0.9, smoothstep(3.9, 2.7, worn));
-	base = mix(base, earth * (0.9 + 0.14 * fine), smoothstep(2.8, 2.1, worn));
+	base = mix(base, mix(base, earth, 0.55) * 0.9, smoothstep(3.9, 2.7, worn) * (1.0 - paved));
+	base = mix(base, earth * (0.9 + 0.14 * fine), smoothstep(2.8, 2.1, worn) * (1.0 - paved));
 	// Two ruts where the carts go.
-	base *= 1.0 - 0.045 * smoothstep(0.3, 0.1, abs(path - 0.85 + (fine - 0.5) * 0.2)) * step(path, 2.0);
+	base *= 1.0 - 0.045 * smoothstep(0.3, 0.1, abs(path - 0.85 + (fine - 0.5) * 0.2)) * step(path, 2.0) * (1.0 - paved);
 	float camp = 99.0;
 	for (int i = 0; i < camp_count; i++) camp = min(camp, distance(at, camps[i].xy) - camps[i].z);
 	vec2 slab = vec2(at.x + step(0.5, fract(at.y * 0.25)) * 1.0, at.y) * vec2(0.5, 0.5);
@@ -58,8 +60,30 @@ void fragment() {
 	vec3 paving = stone * (0.84 + 0.14 * hash(floor(slab))) * mix(0.76, 1.0, joint);
 	// Moss and dust creep in from the edge.
 	paving = mix(paving, base * 0.95, 0.28 * smoothstep(-4.5, -0.5, camp + wander * 0.8));
-	base = mix(base, earth * (0.84 + 0.12 * fine), 0.75 * smoothstep(2.6, 0.2, camp + wander * 0.7));
-	base = mix(base, paving, smoothstep(0.35, 0.0, camp + wander * 0.35 + 1.0));
+	base = mix(base, earth * (0.84 + 0.12 * fine), 0.75 * smoothstep(2.6, 0.2, camp + wander * 0.7) * (1.0 - paved));
+	if (paved > 0.5) {
+		// Clean slabs between two pale kerbs.
+		vec3 cut = stone * (0.98 + 0.12 * hash(floor(slab) + 7.0)) * mix(0.8, 1.0, joint);
+		vec3 kerb = stone * 1.22;
+		base = mix(base, kerb, smoothstep(2.3, 2.25, path));
+		base = mix(base, cut, smoothstep(2.0, 1.95, path));
+		base = mix(base, kerb, smoothstep(0.05, 0.0, camp));
+		base = mix(base, cut * 0.97, smoothstep(-0.35, -0.4, camp));
+		// Round the old tree: five petals, a ring, and lotus points to the edge.
+		vec2 from = at - camps[0].xy;
+		float far = length(from);
+		float turn = atan(from.x, from.y);
+		float petal = 4.2 + 2.1 * abs(cos(turn * 2.5));
+		float soft = fwidth(far) + 0.02;
+		vec3 rose = vec3(0.86, 0.6, 0.64) * (0.94 + 0.1 * hash(floor(slab))) * mix(0.9, 1.0, joint);
+		base = mix(base, kerb, smoothstep(petal + 0.18 + soft, petal + 0.18, far));
+		base = mix(base, rose, smoothstep(petal + soft, petal, far));
+		base = mix(base, kerb, smoothstep(0.14 + soft, 0.14, abs(far - 7.1)));
+		float point = 8.0 * (1.0 - abs(fract(turn * 12.0 / TAU) - 0.5) * 2.0);
+		base = mix(base, stone * 0.74, smoothstep(soft, 0.0, far - 7.25 - point * 0.16) * step(7.25, far));
+	} else {
+		base = mix(base, paving, smoothstep(0.35, 0.0, camp + wander * 0.35 + 1.0));
+	}
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	if (river.y > 0.0) {

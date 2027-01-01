@@ -67,8 +67,8 @@ static func light(root: Node3D, theme: String, shadow_reach: float = 48.0) -> Di
 
 
 ## The painted ground. `camps` are (x, z, radius); `paths` join points; the land
-## rises beyond `half`.
-static func ground(root: Node3D, theme: String, camps: Array[Vector3], paths: Array[Vector4], half: Vector2, river := Vector2.ZERO) -> void:
+## rises beyond `half`. Returns its material.
+static func ground(root: Node3D, theme: String, camps: Array[Vector3], paths: Array[Vector4], half: Vector2, river := Vector2.ZERO) -> ShaderMaterial:
 	var paint := ShaderMaterial.new()
 	paint.shader = GROUND
 	for key in ["grass_a", "grass_b", "earth"]:
@@ -87,6 +87,7 @@ static func ground(root: Node3D, theme: String, camps: Array[Vector3], paths: Ar
 	node.material_override = paint
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(node)
+	return paint
 
 
 ## Karst peaks standing in the mist beyond the field.

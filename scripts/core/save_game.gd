@@ -13,10 +13,10 @@ const Migrations = preload("res://addons/hatchery/storage/migrations.gd")
 const Run = preload("res://scripts/rules/run.gd")
 
 const PATH: String = "user://save.json"
-const VERSION: int = 1
+const VERSION: int = 2
 const KEY: String = "schema_version"
 ## schema -> Callable(data: Dictionary) -> Variant, upgrading it to schema + 1.
-const STEPS: Dictionary = {}
+static var STEPS: Dictionary = {1: _add_works}
 
 ## Checks and captures set this false: nothing is read or written.
 static var enabled: bool = true
@@ -72,6 +72,12 @@ static func start_over() -> bool:
 
 static func valid(data: Dictionary) -> bool:
 	return Run.problems(JsonIO.whole_numbers(data)).is_empty()
+
+
+## 1 -> 2: works on the grounds.
+static func _add_works(data: Dictionary) -> Variant:
+	data["works"] = []
+	return data
 
 
 static func _migrate(data: Dictionary) -> Dictionary:

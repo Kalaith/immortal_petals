@@ -2,10 +2,12 @@ extends Node3D
 ## The sanctuary on its mountain shelf: the courtyard and its plum tree, the
 ## halls as they are raised, and everyone who lives here going about her day.
 ## It grows with the campaign: each captured land adds trees, lanterns and
-## banners. Also the title's backdrop.
+## banners, and the works done on the grounds (run.works) fill its corners.
 const Landmarks = preload("res://scripts/presentation/world/landmarks.gd")
 const Scenery = preload("res://scripts/presentation/world/scenery.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
+const Halls = preload("res://scripts/presentation/world/sect_halls.gd")
+const Works = preload("res://scripts/presentation/world/sect_works.gd")
 const Plants = preload("res://scripts/presentation/world/plants.gd")
 const Figure = preload("res://scripts/presentation/world/figure.gd")
 const Fx = preload("res://scripts/presentation/battle/fx.gd")
@@ -23,7 +25,25 @@ const PLACES: Dictionary = {
 	"forge": [Vector2(-20, -7), PI * 0.5, Vector2(-14.6, -7)],
 	"lodge": [Vector2(18, 11), -PI * 0.5, Vector2(12.4, 11)],
 	"map": [Vector2(-8, 13), 0.0, Vector2(-8, 15)],
+	"grounds": [Vector2(8, 14.5), 0.0, Vector2(8, 16.3)],
 }
+const PATHS: Array[Vector4] = [Vector4(0, 27, 0, -12), Vector4(0, -5, 15, -7), Vector4(0, -5, -15, -7), Vector4(0, 9, 13, 11), Vector4(0, 13, -8, 14)]
+## Each work's middle, the room it keeps clear of trees (0 for none), and where
+## it is seen from when it is finished.
+const WORKS: Dictionary = {
+	"avenue": {"plot": Vector2.ZERO, "clear": 0.0, "from": Vector3(0, 10.5, 20), "at": Vector3(0, 0, 1)},
+	"garden": {"plot": Vector2(-20, 17.8), "clear": 7.4, "from": Vector3(-10.5, 5.5, 24.5), "at": Vector3(-20, 0.4, 17)},
+	"lanterns": {"plot": Vector2.ZERO, "clear": 0.0, "from": Vector3(0, 3.6, 22.5), "at": Vector3(0, 5.2, 4)},
+	"pond": {"plot": Vector2(20, -18), "clear": 7.0, "from": Vector3(11, 5.5, -11.5), "at": Vector3(20, 0.6, -18.2)},
+	"quarters": {"plot": Vector2(17, 20), "clear": 0.0, "from": Vector3(-15, 19, 35), "at": Vector3(9, 0, 0)},
+	"pagoda": {"plot": Vector2(-20, -18), "clear": 5.5, "from": Vector3(-6.5, 5, 9), "at": Vector3(-18.5, 10.5, -18)},
+}
+## The disciples' quarters: (x, z, turn), two by the gate and the rest outside.
+const HOUSES: Array[Vector3] = [
+	Vector3(13.2, 20.3, PI), Vector3(22.4, 20.3, PI), Vector3(-10, -32.5, 0.1), Vector3(9.5, -33.5, -0.1), Vector3(20, -31.5, -0.3),
+	Vector3(-29, -32.5, 0.5), Vector3(30, -33.5, -0.6), Vector3(36.5, -12, -1.5), Vector3(38, -1.5, -1.6), Vector3(36.5, 10, -1.7),
+	Vector3(-37, -10, 1.5), Vector3(-38, 2, 1.6), Vector3(-36.5, 13, 1.7),
+]
 const SPOTS: Dictionary = {
 	"sit": [Vector2(-3.2, -9.4), Vector2(3.2, -9.4), Vector2(5.6, 2.5)],
 	"train": [Vector2(-15, 5), Vector2(-11.5, 8), Vector2(-16.5, 10)],
@@ -45,7 +65,11 @@ var pitch: float = -0.3
 var gaze: Dictionary = {}
 
 var _halls: Dictionary = {}
-var _solid: Array[Vector3] = []
+var _land: Node3D = null
+var _pond: Node3D = null
+## Circles nobody walks through (x, z, radius): the grounds', and each hall's.
+var _blocks: Array[Vector3] = []
+var _hall_blocks: Dictionary = {}
 var _focus := Vector3(0, 1.5, 15)
 var _eye := Vector3.INF
 var _clock: float = 0.0
@@ -60,14 +84,10 @@ func _init(campaign: RefCounted) -> void:
 func _ready() -> void:
 	_rng.randomize()
 	Scenery.light(self, "sect", 60.0)
-	var rounds: Array[Vector3] = [Vector3(0, 1, 9.5), Vector3(-14, 7.5, 5.0)]
-	var paths: Array[Vector4] = [Vector4(0, 27, 0, -12), Vector4(0, -5, 15, -7), Vector4(0, -5, -15, -7), Vector4(0, 9, 13, 11), Vector4(0, 13, -8, 14)]
-	Scenery.ground(self, "sect", rounds, paths, EDGE)
 	Scenery.peaks(self, "sect", 42.0, 26)
-	_build_grounds()
+	_lay_out()
 	for id: String in ["meditation", "alchemy", "forge", "lodge"]:
 		raise(id, false)
-	_build_map_table()
 	add_child(fx)
 	master = Figure.new(MASTER_LOOK, "none")
 	master.scale = Vector3.ONE * 1.05
@@ -90,35 +110,53 @@ func _place(node: Node3D, at: Vector2, turn: float = 0.0) -> Node3D:
 	return node
 
 
-func _build_grounds() -> void:
+## The ground and all that grows or stands on it but the halls, as the campaign
+## and the works done have made it. Laid out afresh when a work is finished.
+func _lay_out() -> void:
+	if _land != null:
+		_land.queue_free()
+	_land = Node3D.new()
+	add_child(_land)
+	_blocks.clear()
+	var rounds: Array[Vector3] = [Vector3(0, 1, 9.5), Vector3(-14, 7.5, 5.0)]
+	var paint: ShaderMaterial = Scenery.ground(_land, "sect", rounds, PATHS, EDGE)
+	paint.set_shader_parameter("paved", 1.0 if run.works.has("avenue") else 0.0)
+	_build_court()
+	_build_works()
+	_build_groves()
+	_build_map_table()
+	_stand(Works.plan_stand(), PLACES.grounds[0])
+	_blocks.append(Vector3(PLACES.grounds[0].x, PLACES.grounds[0].y, 1.1))
+
+
+## Stands something on the land.
+func _stand(node: Node3D, at: Vector2, turn: float = 0.0) -> Node3D:
+	node.position = Vector3(at.x, 0, at.y)
+	node.rotation.y = turn
+	_land.add_child(node)
+	return node
+
+
+func _build_court() -> void:
 	var held: int = run.captured.size()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 41
 	# The old plum tree, in fuller flower with every land won back.
-	var tree: MultiMeshInstance3D = Plants.plant("plum", [Transform3D(Basis.from_scale(Vector3.ONE * (1.45 + held * 0.2)), Vector3.ZERO)])
-	_place(tree, Vector2(0, 1))
-	_solid.append(Vector3(0, 1, 1.1))
-	var ring: MeshInstance3D = MeshInstance3D.new()
-	var kerb := TorusMesh.new()
-	kerb.inner_radius = 2.2
-	kerb.outer_radius = 2.6
-	ring.mesh = kerb
-	ring.material_override = preload("res://addons/hatchery/draw/model_kit.gd").material(Buildings.STONE)
-	_place(ring, Vector2(0, 1))
-	_place(Buildings.gate(7.5, 5.2, ROOF), Vector2(0, 24))
+	_stand(Plants.plant("plum", [Transform3D(Basis.from_scale(Vector3.ONE * (1.45 + held * 0.2)), Vector3(0, 0.2, 0))]), Vector2(0, 1))
+	_stand(Works.planter(2.3), Vector2(0, 1))
+	_blocks.append(Vector3(0, 1, 2.3))
+	_stand(Halls.gate(7.5, 5.2, ROOF), Vector2(0, 24))
 	for side: float in [-1.0, 1.0]:
-		_solid.append(Vector3(side * 3.75, 24, 0.8))
-		add_child(Buildings.wall(Vector3(side * 5.0, 0, 24), Vector3(side * 29.0, 0, 24), 1.7))
-		add_child(Buildings.wall(Vector3(side * 29.0, 0, 24), Vector3(side * 29.0, 0, -24), 1.7))
-	add_child(Buildings.wall(Vector3(-29, 0, -24), Vector3(29, 0, -24), 1.7))
+		_blocks.append(Vector3(side * 3.75, 24, 0.8))
+		_land.add_child(Halls.wall(Vector3(side * 7.2, 0, 24), Vector3(side * 29.0, 0, 24), 1.9))
+		_land.add_child(Halls.wall(Vector3(side * 29.0, 0, 24), Vector3(side * 29.0, 0, -24), 1.9))
+	_land.add_child(Halls.wall(Vector3(-29, 0, -24), Vector3(29, 0, -24), 1.9))
 	for step in 4 + held * 2:
 		var side: float = -1.0 if step % 2 == 0 else 1.0
-		_place(Buildings.lantern(), Vector2(side * 2.6, 20.0 - (step / 2) * 6.6 if step < 6 else -9.0 + (step - 6) * 2.0))
+		_stand(Buildings.lantern(), Vector2(side * 2.6, 20.0 - (step / 2) * 6.6 if step < 6 else -9.0 + (step - 6) * 2.0))
 	for step in held * 2:
 		var banner: Array[MeshInstance3D] = Buildings.banner(4.8)
 		banner[1].material_override = preload("res://scripts/presentation/battle/battle_view.gd")._silk(Color("d95f86"))
-		_place(banner[0], Vector2((-1.0 if step % 2 == 0 else 1.0) * 10.5, 10.5 - (step / 2) * 9.0), 0.0 if step % 2 else PI)
-	_place(Buildings.rack(), Vector2(-19, 8), PI * 0.5)
+		_stand(banner[0], Vector2((-1.0 if step % 2 == 0 else 1.0) * 10.5, 10.5 - (step / 2) * 9.0), 0.0 if step % 2 else PI)
+	_stand(Buildings.rack(), Vector2(-19, 8), PI * 0.5)
 	# Mats for sitting in quiet company.
 	for spot: Vector2 in SPOTS.sit:
 		var mat := MeshInstance3D.new()
@@ -128,32 +166,78 @@ func _build_grounds() -> void:
 		disc.height = 0.12
 		mat.mesh = disc
 		mat.material_override = preload("res://addons/hatchery/draw/model_kit.gd").material(Color("c9a25c"))
-		_place(mat, spot).position.y = 0.06
+		_stand(mat, spot).position.y = 0.06
+
+
+func _build_works() -> void:
+	_pond = null
+	for id: String in run.works:
+		var at: Vector2 = WORKS[id].plot
+		match id:
+			"avenue":
+				_stand(Works.avenue(), at)
+			"garden":
+				_stand(Works.garden(), at)
+			"lanterns":
+				_stand(Works.lanterns(), at)
+			"pond":
+				_pond = _stand(Works.pond(), at)
+			"pagoda":
+				_stand(Halls.pagoda(Color("3f7a78")), at)
+			"quarters":
+				var kinds: Array[MeshInstance3D] = [Halls.house(0), Halls.house(1), Halls.house(2)]
+				for index in HOUSES.size():
+					_stand(kinds[index] if index < 3 else kinds[index % 3].duplicate(), Vector2(HOUSES[index].x, HOUSES[index].y), HOUSES[index].z)
+					_blocks.append(Vector3(HOUSES[index].x, HOUSES[index].y, 3.5))
+		for spot in Works.blocks(id):
+			_blocks.append(Vector3(at.x + spot.x, at.y + spot.y, spot.z))
+
+
+## Trees inside the walls and the belt beyond, clear of everything built.
+func _build_groves() -> void:
+	var held: int = run.captured.size()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 41
+	var taken: Array[Vector3] = [Vector3(0, 1, 9.8), Vector3(-14, 7.5, 5.4)]
+	for id: String in PLACES:
+		taken.append(Vector3(PLACES[id][0].x, PLACES[id][0].y, 7.5 if id not in ["map", "grounds"] else 1.8))
+	for id: String in run.works:
+		if float(WORKS[id].clear) > 0.0:
+			taken.append(Vector3(WORKS[id].plot.x, WORKS[id].plot.y, WORKS[id].clear))
+	if run.works.has("quarters"):
+		for home in HOUSES:
+			taken.append(Vector3(home.x, home.y, 4.6))
 	var groves: Dictionary = {"plum": [], "pine": []}
 	for step in 14 + held * 7:
 		var angle: float = rng.randf() * TAU
 		var at := Vector3(sin(angle) * rng.randf_range(23, 27.5), 0, cos(angle) * rng.randf_range(18, 22))
-		if at.z > 16.0 and absf(at.x) < 8.0:
+		var kind: String = "plum" if rng.randf() < 0.4 + held * 0.15 else "pine"
+		var tree: Transform3D = Plants.place(at, rng.randf_range(0.8, 1.15), rng)
+		if (at.z > 16.0 and absf(at.x) < 10.0) or not Scenery._clear(at, taken, 0.8):
 			continue
-		if _near_place(Vector2(at.x, at.z)):
-			continue
-		groves["plum" if rng.randf() < 0.4 + held * 0.15 else "pine"].append(Plants.place(at, rng.randf_range(0.8, 1.15), rng))
-		_solid.append(Vector3(at.x, at.z, 0.5))
+		groves[kind].append(tree)
+		_blocks.append(Vector3(at.x, at.z, 0.5))
 	for kind: String in groves:
 		if not groves[kind].is_empty():
-			add_child(Plants.plant(kind, groves[kind]))
-	var taken: Array[Vector3] = [Vector3(0, 1, 9.8), Vector3(-14, 7.5, 5.4)]
-	for id: String in PLACES:
-		taken.append(Vector3(PLACES[id][0].x, PLACES[id][0].y, 7.5))
-	Scenery.grow(self, "sect", EDGE, taken, Vector2.ZERO, 90)
-	Landmarks.build(self, "sect", EDGE)
+			_land.add_child(Plants.plant(kind, groves[kind]))
+	# No grass on the paths.
+	for path in PATHS:
+		var from := Vector2(path.x, path.y)
+		var to := Vector2(path.z, path.w)
+		for step in int(from.distance_to(to) / 2.0) + 1:
+			var at: Vector2 = from.move_toward(to, step * 2.0)
+			taken.append(Vector3(at.x, at.y, 2.9))
+	Scenery.grow(_land, "sect", EDGE, taken, Vector2.ZERO, 90)
+	Landmarks.build(_land, "sect", EDGE)
 
 
-func _near_place(at: Vector2) -> bool:
-	for id: String in PLACES:
-		if at.distance_to(PLACES[id][0]) < 8.0:
-			return true
-	return false
+## A work just finished: the grounds as they are now, with a light on the place.
+func finish_work(id: String) -> void:
+	_lay_out()
+	var at: Vector2 = WORKS[id].plot
+	fx.pillar(at, Color("ffe2a8"), 4.0, 2.2)
+	fx.ring(at, 9.0, Color("ffe2a8"), 1.2)
+	gaze = {"from": WORKS[id].from, "at": WORKS[id].at}
 
 
 ## Stands a building up as it is now: a hall, or the stones of one.
@@ -164,28 +248,39 @@ func raise(id: String, fresh: bool) -> void:
 	var root := Node3D.new()
 	_halls[id] = root
 	_place(root, PLACES[id][0], PLACES[id][1])
+	# Circles in the building's own space.
+	var solid: Array[Vector3] = [Vector3(0, 0, 4.3)]
 	if level == 0:
 		_ruin(root)
 	else:
 		match id:
 			"meditation":
-				root.add_child(Buildings.hall(12.0, 6.5, 3.8, ROOF, false, level))
+				root.add_child(Halls.meditation(level, ROOF))
+				solid = [Vector3(-5, 0, 5.2), Vector3(0, 0, 5.2), Vector3(5, 0, 5.2), Vector3(-3.6, 6.3, 0.6), Vector3(3.6, 6.3, 0.6)]
+				if level > 1:
+					solid.append_array([Vector3(-10.4, -0.6, 3.3), Vector3(10.4, -0.6, 3.3)])
+				for side: float in [-1.0, 1.0]:
+					root.add_child(Works.plume(Vector3(side * 3.6, 1.1, 6.3), Color("f4eef6"), 0.1, 0.7))
 			"alchemy":
-				root.add_child(Buildings.hall(6.4, 5.4, 3.2, Color("4f8a6a"), true))
+				root.add_child(Halls.alchemy(Color("4f8a6a")))
 				var pot: MeshInstance3D = Buildings.cauldron()
-				pot.position.y = 0.4
+				pot.position.y = 0.5
 				root.add_child(pot)
+				root.add_child(Works.plume(Vector3(0, 1.9, 0), Color("a8f0cc"), 0.14, 0.5))
+				solid.append_array([Vector3(-4.9, 2.2, 0.8), Vector3(4.9, 2.2, 0.8)])
 			"forge":
-				root.add_child(Buildings.hall(6.4, 5.4, 3.0, Color("8a4a3c"), true))
+				root.add_child(Halls.forge(Color("8a4a3c")))
 				var anvil: MeshInstance3D = Buildings.anvil()
-				anvil.position.y = 0.4
+				anvil.position = Vector3(0, 0.44, 0.9)
 				root.add_child(anvil)
+				root.add_child(Works.plume(Vector3(0, 7.8, -2.3), Color("d8d3d6"), 0.4, 1.0))
 			"lodge":
-				root.add_child(Buildings.hall(8.0, 5.4, 2.9, Color("7a5a86"), false))
-	var size: float = 5.6 if id == "meditation" else 4.3
-	_solid = _solid.filter(func(spot: Vector3) -> bool: return Vector2(spot.x, spot.y).distance_to(PLACES[id][0]) > 6.5)
-	for step: float in ([-4.0, 0.0, 4.0] if id == "meditation" else [0.0]):
-		_solid.append(Vector3(PLACES[id][0].x + step, PLACES[id][0].y, size - (1.2 if id == "meditation" else 0.0)))
+				root.add_child(Halls.lodge(Color("7a5a86")))
+				solid.append(Vector3(3.2, 5.0, 1.2))
+	_hall_blocks[id] = []
+	for spot in solid:
+		var at: Vector3 = root.transform * Vector3(spot.x, 0, spot.y)
+		_hall_blocks[id].append(Vector3(at.x, at.z, spot.z))
 	if fresh:
 		fx.pillar(PLACES[id][0], Color("ffe2a8"), 5.0, 2.2)
 		fx.ring(PLACES[id][0], 8.0, Color("ffe2a8"), 1.0)
@@ -211,8 +306,8 @@ func _build_map_table() -> void:
 	parts.block(Vector3(0, 0.95, 0), Vector3(2.1, 0.03, 1.25), Color("efe0bd"), 0.15)
 	for spot: Vector3 in [Vector3(-0.5, 1.03, 0.3), Vector3(0.1, 1.03, -0.05), Vector3(0.7, 1.03, -0.35)]:
 		parts.rod(spot - Vector3(0, 0.08, 0), spot + Vector3(0, 0.16, 0), 0.05, Color("c9323a"), 0.3, 0.01)
-	_place(Buildings.node(parts), PLACES.map[0])
-	_solid.append(Vector3(PLACES.map[0].x, PLACES.map[0].y, 1.2))
+	_stand(Buildings.node(parts), PLACES.map[0])
+	_blocks.append(Vector3(PLACES.map[0].x, PLACES.map[0].y, 1.2))
 
 
 # --- People -------------------------------------------------------------------
@@ -259,17 +354,26 @@ func advance(delta: float, push: Vector2) -> void:
 	master.advance(delta)
 	for id: String in people:
 		_live(id, people[id], delta)
+	if _pond != null:
+		Works.swim(_pond, _clock)
 	fx.advance(delta)
 	_look(delta)
 
 
 func _clear(at: Vector2) -> Vector2:
-	for spot in _solid:
+	at = _pushed(at, _blocks)
+	for id: String in _hall_blocks:
+		at = _pushed(at, _hall_blocks[id])
+	return at.clamp(-HALF + Vector2(2, 4.5), HALF - Vector2(2, 4.5))
+
+
+static func _pushed(at: Vector2, circles: Array) -> Vector2:
+	for spot: Vector3 in circles:
 		var middle := Vector2(spot.x, spot.y)
 		var gap: float = spot.z + 0.45
 		if at.distance_to(middle) < gap:
 			at = middle + middle.direction_to(at) * gap
-	return at.clamp(-HALF + Vector2(2, 4.5), HALF - Vector2(2, 4.5))
+	return at
 
 
 func _live(id: String, who: Dictionary, delta: float) -> void:

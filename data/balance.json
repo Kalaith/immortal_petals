@@ -12,6 +12,14 @@
 		"forge": {"max": 1, "start": 0, "costs": [{"stones": 60}]},
 		"lodge": {"max": 1, "start": 0, "costs": [{"stones": 60}]}
 	},
+	"works": [
+		{"id": "avenue", "captured": 1, "cost": {"stones": 40}},
+		{"id": "garden", "captured": 1, "cost": {"stones": 60}},
+		{"id": "lanterns", "captured": 1, "cost": {"stones": 50}},
+		{"id": "pond", "captured": 2, "cost": {"stones": 80}},
+		{"id": "quarters", "captured": 2, "cost": {"stones": 100}},
+		{"id": "pagoda", "captured": 3, "cost": {"stones": 150}}
+	],
 	"meditation_qi": 1.3,
 	"pill_herbs": 4,
 	"heal_herbs": 3,

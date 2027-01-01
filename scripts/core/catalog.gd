@@ -61,6 +61,18 @@ static func realms() -> Array:
 	return Balance.list("realms")
 
 
+## What can be added to the grounds for its looks alone, in the order shown.
+static func works() -> Array:
+	return Balance.list("works")
+
+
+static func work(id: String) -> Dictionary:
+	for entry: Dictionary in works():
+		if entry.id == id:
+			return entry
+	return {}
+
+
 ## The lines of a conversation, each [speaker id, words]; [] when there is none.
 static func scene(id: String) -> Array:
 	return data.find("scenes", "scenes", id).get("lines", [])
@@ -82,6 +94,7 @@ static func problems() -> Array[String]:
 	_check_officers(errors)
 	_check_territories(errors)
 	_check_scenes(errors)
+	_check_works(errors)
 	return errors
 
 
@@ -95,6 +108,16 @@ static func _check_scenes(errors: Array[String]) -> void:
 		for line: Variant in entry.lines:
 			if not line is Array or line.size() != 2 or (line[0] != "master" and disciple(line[0]).is_empty()):
 				at.fail("each line is [a disciple or master, words]")
+
+
+static func _check_works(errors: Array[String]) -> void:
+	var rules := DataRules.new(errors, "balance.json works")
+	rules.unique_ids(works())
+	for entry: Dictionary in works():
+		var at: RefCounted = rules.at("works[%s]" % entry.get("id", "?"))
+		at.integer_between(entry, "captured", 0, territories().size())
+		if at.object(entry, "cost"):
+			at.integer_between(entry.cost, "stones", 1, 100000)
 
 
 static func _check_disciples(errors: Array[String]) -> void:

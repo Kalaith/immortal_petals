@@ -38,8 +38,19 @@ Losing costs nothing but the spoils. A land already held can be fought again for
 | Hong Yanmei | Glaive, fire | Wide and heavy; leaves them burning |
 | Su Qinglan | Fans, wind | From a distance; draws them together, heals as she strikes |
 
+## The grounds
+
+Six works are bought with spirit stones at the plans by the gate (`works` in `data/balance.json`). They change nothing but the look of the sect, and each is shown the moment it is done.
+
+| After | Works |
+| --- | --- |
+| First land | Paved avenue, zen garden, lantern strings |
+| Second land | Lotus pond, disciples' quarters |
+| Third land | Scripture pagoda |
+
 ## Decided
 
+- Nobody fights in the sect, so its buildings (`sect_halls.gd`, `sect_works.gd`) carry detail the battlefields go without.
 - The master is never named or described beyond the hat, so the player can be anyone.
 - A camp's whole garrison stands in it from the start and nobody is ever added, so no enemy appears out of nowhere. The camp breaks when three quarters of it has fallen.
 - Broken Mill (the first land) and War Drum Court (the last) are rings: the garrison waits round an open court, then over a hundred close on her from every side. The crowd keeps an open circle about her and the camera draws back, so she is never lost in it. `tools/capture_ring.gd` fails if fewer than a hundred are in the picture or the ring has more than one gap.

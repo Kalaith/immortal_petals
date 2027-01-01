@@ -68,7 +68,8 @@ static func roof(parts: PartMesh, at: Vector3, wide: float, deep: float, tall: f
 	parts.grain = PartMesh.TILES
 	parts.add(roof_mesh(wide, deep, tall, along, lift), Transform3D(Basis.IDENTITY, at), colour)
 	parts.grain = PartMesh.PLAIN
-	parts.block(at + Vector3(0, 0.04, 0), Vector3(wide * 0.86, 0.14, deep * 0.86), DARK_WOOD)
+	# Just under the tiles, which sag close to it near the eaves.
+	parts.block(at - Vector3(0, 0.01, 0), Vector3(wide * 0.86, 0.06, deep * 0.86), DARK_WOOD)
 	parts.rod(at + Vector3(-along * 0.5 - 0.1, tall, 0), at + Vector3(along * 0.5 + 0.1, tall, 0), 0.11, colour.darkened(0.3))
 	for side: float in [-1.0, 1.0]:
 		parts.ball(at + Vector3(side * (along * 0.5 + 0.12), tall + 0.12, 0), Vector3(0.14, 0.2, 0.12), GOLD)
