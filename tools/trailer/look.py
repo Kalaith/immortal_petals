@@ -1,6 +1,6 @@
 """A sheet of stills from takes, twelve each, labelled with frames after `ready`, and their kills.
 
-    python tools/trailer/look.py slash ring     -> builds/trailer/work/look.png
+    python tools/trailer/look.py slash second/slash     -> builds/trailer/work/look.png
 """
 import re
 import subprocess

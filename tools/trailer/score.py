@@ -213,11 +213,15 @@ def make(at, seconds):
         m.add(at["last"] + i * BEAT / 4, taiko(80 + 3 * i, 0.3, 0.8), 0.45 + 0.02 * i, 0.3 * (-1) ** i, 0.3)
     sing(m, at["last"], at["black"], [74, 77, 79, 81], BEAT, 0.34, 0)
 
-    # The painting again.
-    m.add(at["title"], taiko(40, 2.4), 1.7, room=0.7)
-    m.add(at["title"], gong(65, 5), 0.9, room=0.8)
-    left = seconds - at["title"]
-    m.add(at["title"], pad([38, 50, 57, 62, 65], left, 900, 0.2) * np.linspace(1, 0, int(left * RATE)), 0.5, room=0.8)
-    for when, note in [(0.5, 62), (1.0, 69), (1.5, 72), (2.0, 74), (2.75, 69), (3.25, 62)]:
-        m.add(at["title"] + when, guqin(note, 3.0), 0.55, 0.1, 0.8)
+    close(m, at["title"], seconds)
     return m.mixed()
+
+
+def close(m, title, seconds):
+    """The painting again."""
+    m.add(title, taiko(40, 2.4), 1.7, room=0.7)
+    m.add(title, gong(65, 5), 0.9, room=0.8)
+    left = seconds - title
+    m.add(title, pad([38, 50, 57, 62, 65], left, 900, 0.2) * np.linspace(1, 0, int(left * RATE)), 0.5, room=0.8)
+    for when, note in [(0.5, 62), (1.0, 69), (1.5, 72), (2.0, 74), (2.75, 69), (3.25, 62)]:
+        m.add(title + when, guqin(note, 3.0), 0.55, 0.1, 0.8)
