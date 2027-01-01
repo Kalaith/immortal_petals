@@ -61,6 +61,19 @@ func tour() -> void:
 			3: one.hold_chair()
 	)
 	await shot("cast_action")
+	# Compare both sleeves under frontal light without weapons obscuring the cuffs.
+	figures.pop_back().free()
+	var lian := Figure.new(Catalog.disciple("lian").look,"jian")
+	stage.add_child(lian)
+	figures.push_front(lian)
+	sun.rotation_degrees = Vector3(-18,0,0)
+	camera.size = 2.36
+	camera.position.y = .9
+	for one: Node3D in figures:
+		one.rotation.y = 0
+		one.position.x = (figures.find(one)-1.5)*1.03
+	await settle(figures,func(one: Node3D) -> void: one.hold_walk(0,.016,true))
+	await shot("cast_sleeves")
 	stage.free()
 
 ## Record with --write-movie and --fixed-fps 30. Keep the camera on each

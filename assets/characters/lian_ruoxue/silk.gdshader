@@ -26,9 +26,8 @@ void vertex() {
 void fragment() {
 	vec4 tex = texture(cloth,UV);
 	vec3 base = mix(tex.rgb * pow(COLOR.rgb,vec3(0.4545)),tint.rgb,tint.a);
-	if (!FRONT_FACING) {
-		NORMAL = -NORMAL;
-	}
+	// With culling disabled Godot already faces the normal towards the viewer.
+	// Flipping it again puts mirrored sleeves and trim in permanent shade.
 	ALBEDO = base*0.71;
 	ROUGHNESS = max(0.34,tex.a);
 	SPECULAR = 0.16;
