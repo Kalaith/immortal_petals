@@ -8,19 +8,28 @@ const GRIP := Color("3a2b28")
 
 
 static func arm(figure: Node3D, weapon: String, glow: Color, trim: Color, realm: int) -> void:
-	var lit: float = 0.25 + 0.55 * realm
+	var made: PartMesh = piece(weapon, glow, trim, 0.25 + 0.55 * realm)
+	if made == null:
+		return
+	figure.weapons.append(figure._put("hand_r", made))
+	if weapon == "fans":
+		figure.weapons.append(figure._put("hand_l", piece(weapon, glow, trim, 0.25 + 0.55 * realm)))
+
+
+## One weapon by itself, `lit` with its owner's glow; null for bare hands.
+static func piece(weapon: String, glow: Color, trim: Color, lit: float) -> PartMesh:
 	match weapon:
 		"jian":
-			figure.weapons.append(figure._put("hand_r", _jian(glow, trim, lit)))
+			return _jian(glow, trim, lit)
 		"glaive":
-			figure.weapons.append(figure._put("hand_r", _glaive(glow, trim, lit)))
+			return _glaive(glow, trim, lit)
 		"fans":
-			figure.weapons.append(figure._put("hand_r", _fan(glow, trim, lit)))
-			figure.weapons.append(figure._put("hand_l", _fan(glow, trim, lit)))
+			return _fan(glow, trim, lit)
 		"sabre":
-			figure.weapons.append(figure._put("hand_r", _sabre(trim)))
+			return _sabre(trim)
 		"bell":
-			figure.weapons.append(figure._put("hand_r", _bell(glow, trim)))
+			return _bell(glow, trim)
+	return null
 
 
 static func _jian(glow: Color, trim: Color, lit: float) -> PartMesh:

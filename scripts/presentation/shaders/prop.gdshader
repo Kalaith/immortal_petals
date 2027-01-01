@@ -2,8 +2,8 @@ shader_type spatial;
 render_mode cull_disabled;
 // Trees, roofs, rocks and banners: vertex colours in two soft steps, the loose
 // parts (UV.x) moving in the wind. COLOR.a is how much a part glows. UV.y is
-// what is painted on: 1 roof tiles, 2 masonry, 3 layered rock, 4 foliage, 5 bark. The painting
-// fades where it would be finer than the pixels.
+// what is painted on: 1 roof tiles, 2 masonry, 3 layered rock, 4 foliage, 5 bark,
+// 6 brick, 7 planks, 8 worked metal. The painting fades where it would be finer than the pixels.
 #include "res://scripts/presentation/shaders/flutter.gdshaderinc"
 uniform float soft = 0.1;
 
@@ -20,6 +20,25 @@ float seam(float at, float width) {
 float painted(float grain) {
 	vec3 face = abs(side);
 	float along = face.x > face.z ? spot.z : spot.x;
+	if (grain > 7.5) {
+		// Hammer marks; the sheen is added where the eye is known.
+		float marks = sin(spot.x * 31.0 + 2.0 * sin(spot.y * 19.0)) * sin(spot.z * 29.0 + 2.0 * sin(spot.y * 23.0));
+		return 1.0 + 0.07 * marks * (1.0 - smoothstep(0.02, 0.1, length(fwidth(spot))));
+	}
+	if (grain > 6.5) {
+		float over = face.y > max(face.x, face.z) ? spot.z : spot.y;
+		float board = floor(over * 4.5);
+		float vein = over * 34.0 + 1.6 * sin(along * 2.7 + board * 2.1);
+		return 0.95 + 0.12 * fract(sin(board * 17.3) * 91.7) - 0.3 * seam(over * 4.5, 0.05) - 0.1 * seam(vein, 0.16);
+	}
+	if (grain > 5.5) {
+		vec2 at = face.y > max(face.x, face.z) ? spot.xz : vec2(along, spot.y);
+		float course = at.y * 5.6;
+		vec2 brick = vec2(at.x * 2.7 + 0.5 * floor(course), course);
+		float joint = max(seam(brick.y, 0.07), seam(brick.x, 0.035));
+		float tone = fract(sin(dot(floor(brick), vec2(17.3, 41.7))) * 1324.7);
+		return 0.88 + 0.24 * tone - 0.26 * joint;
+	}
 	if (grain > 4.5) {
 		float ridge = (spot.x + spot.z) * 6.0 + sin(spot.y * 3.0 + spot.x * 5.0) * 0.34;
 		return 1.05 - 0.19 * seam(ridge, 0.1) - 0.1 * seam(ridge * 0.53, 0.18);
@@ -59,6 +78,11 @@ void fragment() {
 	// A leaf is lit the same from either side.
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 	ALBEDO = COLOR.rgb * (UV.y > 0.5 ? painted(UV.y) : 1.0);
+	if (UV.y > 7.5) {
+		// Metal keeps a hard streak of sky that moves as one walks by.
+		vec3 back = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;
+		ALBEDO *= 0.9 + 0.45 * smoothstep(0.1, 0.25, back.y) * (1.0 - smoothstep(0.55, 0.7, back.y));
+	}
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	EMISSION = COLOR.rgb * COLOR.a;

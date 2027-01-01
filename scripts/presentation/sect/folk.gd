@@ -273,7 +273,7 @@ func _settle(id: String, who: Dictionary, body: Figure, delta: float) -> void:
 			else:
 				var second: bool = body.hold_task(who.beat)
 				if second and not who.get("struck", false) and POSTS[id].task == "hammer":
-					_view.fx.spark(who.pos + (who.face as Vector2) * 0.9, "fire", false)
+					_view.smithy.strike()
 					heard.emit("clash", who.pos, _rng.randf_range(0.62, 0.7))
 				who.struck = second
 		"train":

@@ -100,55 +100,6 @@ static func alchemy(tiles: Color) -> MeshInstance3D:
 	return Buildings.node(parts)
 
 
-## A working forge: brick furnace and chimney at the back, tools, a trough and
-## finished blades, under a heavy roof on stone piers.
-static func forge(tiles: Color) -> MeshInstance3D:
-	var parts := PartMesh.new()
-	parts.grain = PartMesh.MASONRY
-	parts.block(Vector3(0, 0.22, 0), Vector3(8.6, 0.44, 7.2), STONE.darkened(0.1))
-	for x: float in [-3.3, 3.3]:
-		for z: float in [-2.6, 2.6]:
-			parts.block(Vector3(x, 1.1, z), Vector3(0.75, 1.4, 0.75), STONE.darkened(0.18))
-	var brick := Color("8a5a4a")
-	parts.block(Vector3(0, 1.9, -2.5), Vector3(5.9, 2.9, 0.5), STONE.darkened(0.12))
-	parts.block(Vector3(0, 1.45, -1.8), Vector3(2.7, 2.0, 1.6), brick)
-	parts.block(Vector3(0, 2.8, -2.1), Vector3(1.9, 0.9, 1.2), brick)
-	parts.block(Vector3(0, 5.2, -2.3), Vector3(1.15, 4.6, 1.0), brick)
-	parts.block(Vector3(0, 7.5, -2.3), Vector3(1.45, 0.3, 1.3), STONE.darkened(0.2))
-	parts.grain = PartMesh.PLAIN
-	parts.block(Vector3(0, 1.3, -0.99), Vector3(1.3, 1.0, 0.06), Color("3a2320"))
-	parts.ball(Vector3(0, 1.1, -0.96), Vector3(0.6, 0.45, 0.1), Color("ff8a34"), 1.6)
-	parts.ball(Vector3(0.05, 1.0, -0.9), Vector3(0.36, 0.26, 0.1), Color("ffe08a"), 1.8)
-	for x: float in [-3.3, 3.3]:
-		for z: float in [-2.6, 2.6]:
-			parts.rod(Vector3(x, 1.8, z), Vector3(x, 3.6, z), 0.2, WOOD)
-			parts.rod(Vector3(x, 2.7, z), Vector3(x * 0.72, 3.5, z), 0.1, DARK)
-	for z: float in [-2.6, 2.6]:
-		_beam(parts, Vector3(-3.7, 3.55, z), Vector3(3.7, 3.55, z), 0.32, DARK)
-	for x: float in [-3.3, 3.3]:
-		_beam(parts, Vector3(x, 3.55, -3.0), Vector3(x, 3.55, 3.0), 0.28, DARK)
-	_studs(parts, Vector3(0, 3.55, 2.8), 6.4, 7)
-	for side: float in [-1.0, 1.0]:
-		hanging_lamp(parts, Vector3(side * 2.2, 3.3, 2.9), Color("ff9a4c"))
-	Buildings.roof(parts, Vector3(0, 3.7, 0), 9.4, 7.8, 2.1, tiles)
-	_ridge_beasts(parts, Vector3(0, 5.8, 0), 3.2, tiles)
-	# Blades on the back wall, either side of the fire.
-	for side: float in [-1.0, 1.0]:
-		for step in 3:
-			var at := Vector3(side * (1.75 + step * 0.42), 1.0, -2.2)
-			parts.rod(at + Vector3(0, 0.45, 0), at + Vector3(0, 1.75, 0), 0.05, Color("dfe8f2"), 0.05, 0.01)
-			parts.block(at + Vector3(0, 0.42, 0), Vector3(0.24, 0.06, 0.08), GOLD)
-			parts.rod(at + Vector3(0, 0.08, 0), at + Vector3(0, 0.4, 0), 0.035, DARK)
-	# Quenching trough, a stack of ingots, charcoal.
-	parts.block(Vector3(2.5, 0.72, 0.6), Vector3(0.9, 0.56, 1.9), DARK)
-	parts.block(Vector3(2.5, 0.99, 0.6), Vector3(0.7, 0.04, 1.7), Color("6fb3c4"), 0.15)
-	for step in 6:
-		parts.block(Vector3(-2.7 + (step % 3) * 0.34, 0.53 + int(step / 3.0) * 0.18, 1.3), Vector3(0.28, 0.16, 0.7), Color("68717f"))
-	for step in 7:
-		parts.ball(Vector3(-2.5 + sin(step * 2.3) * 0.5, 0.55, -0.4 + cos(step * 1.7) * 0.45), Vector3(0.2, 0.15, 0.2), Color("3b3634"))
-	return Buildings.node(parts)
-
-
 ## The guest lodge: a long low house with a porch, a moon door, a side room
 ## and a fenced garden with a tea table.
 static func lodge(tiles: Color) -> MeshInstance3D:

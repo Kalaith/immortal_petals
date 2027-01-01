@@ -2,6 +2,11 @@ extends "res://scripts/presentation/sect/panel.gd"
 ## The alchemy pavilion, the forge and the guest lodge: a ruin to rebuild
 ## first, then the one thing each is for.
 
+const Armoury = preload("res://scripts/presentation/world/armoury.gd")
+const Buildings = preload("res://scripts/presentation/world/buildings.gd")
+## How far along each weapon the page looks, and from how far away.
+const ON_THE_REST: Dictionary = {"jian": Vector2(0.45, 0.82), "glaive": Vector2(0.95, 1.05), "fans": Vector2(0.44, 1.5)}
+
 signal raised(id: String)
 signal healed(id: String)
 
@@ -12,7 +17,7 @@ func _init(owner_main: Node, place_id: String) -> void:
 	super(owner_main)
 	place = place_id
 	title = Text.label("place_" + place)
-	wide = Vector2(980, 620)
+	wide = Vector2(1180, 740) if place == "forge" else Vector2(980, 620)
 
 
 func fill() -> void:
@@ -57,17 +62,64 @@ func _deal(words: String, cost: Dictionary, action: Callable) -> void:
 	body.add_child(row)
 
 
+## A disciple's weapon as it is now, brighter with every tempering, and the
+## next tempering beside it.
 func _weapon(id: String) -> void:
 	var cost: Dictionary = run.temper_cost(id)
-	var level: Dictionary = {"level": int(run.roster[id].temper), "most": Balance.integer("temper.max")}
-	body.add_child(Style.ui.label("%s:  %s" % [Catalog.disciple(id).name, Text.format("forge_level", level)], 25))
+	var level: int = int(run.roster[id].temper)
+	var most: int = Balance.integer("temper.max")
+	var row: HBoxContainer = Style.ui.hbox(28)
+	var rest := PanelContainer.new()
+	rest.add_theme_stylebox_override("panel", Style.ui.box(Color("3a2024"), Color("8a5a3a"), 10, 6))
+	rest.add_child(_on_the_rest(id, level))
+	row.add_child(rest)
+	var words: VBoxContainer = Style.ui.vbox(8)
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_child(Style.ui.label(Catalog.disciple(id).name, 28, Style.palette.accent))
+	var tally: HBoxContainer = Style.ui.hbox(8)
+	for step in most:
+		var mark := Panel.new()
+		mark.custom_minimum_size = Vector2(20, 20)
+		mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mark.add_theme_stylebox_override("panel", Style.ui.box(Color("ff9a4c") if step < level else Color("15121f"), Color("c98a52"), 9, 0))
+		tally.add_child(mark)
+	tally.add_child(Style.ui.label(Text.format("forge_level", {"level": level, "most": most}), 22))
+	words.add_child(tally)
+	row.add_child(words)
+	var offer: VBoxContainer = Style.ui.vbox(6)
+	offer.alignment = BoxContainer.ALIGNMENT_CENTER
+	offer.custom_minimum_size.x = 330
 	if cost.is_empty():
-		body.add_child(note(Text.label("forge_done"), Style.palette.good, 22))
-		return
-	_deal(Text.label("forge_temper"), cost, func() -> void:
-		if run.temper(id):
-			main.sound.cue("clash")
-			_done())
+		offer.add_child(Style.ui.label(Text.label("forge_done"), 26, Style.palette.good))
+	else:
+		var button: Button = Style.ui.button(Text.label("forge_temper"), func() -> void:
+			if run.temper(id):
+				main.sound.cue("clash")
+				_done(), true)
+		button.disabled = not run.can_pay(cost)
+		offer.add_child(button)
+		offer.add_child(Style.ui.label(Text.format("cost_line", {"cost": cost_words(cost)}), 21, Style.palette.text if run.can_pay(cost) else Style.palette.bad))
+	row.add_child(offer)
+	body.add_child(row)
+
+
+## The weapon laid on its side in firelight.
+func _on_the_rest(id: String, level: int) -> Control:
+	var info: Dictionary = Catalog.disciple(id)
+	var stage := ModelStage.new(Vector2(430, 124), 26.0)
+	stage.ambient(Color("c9b4b8"), 0.55)
+	stage.lamp(Vector3(-0.7, 0.5, 0), Color("ffd9a8"), 0.6)
+	var made: Node3D = Buildings.node(Armoury.piece(info.weapon, Color(info.look.glow), Color(info.look.trim), 0.02 + 0.09 * level), false)
+	made.rotation.y = PI * 0.5
+	stage.show_model(made)
+	if info.weapon == "fans":
+		var other: Node3D = made.duplicate()
+		other.position.x = 0.5
+		stage.pivot.add_child(other)
+	var view: Vector2 = ON_THE_REST[info.weapon]
+	stage.aim(Vector3(view.x - 0.1 * view.y, 0.12 * view.y, view.y), Vector3(view.x, 0.0, 0))
+	return stage
 
 
 func _beds() -> void:

@@ -233,12 +233,3 @@ static func cauldron() -> MeshInstance3D:
 		parts.rod(out * 0.62, out * 0.5 + Vector3(0, 0.7, 0), 0.08, bronze)
 	parts.ball(Vector3(0, 0.15, 0), Vector3(0.4, 0.2, 0.4), Color("ff9a3c"), 1.5)
 	return node(parts)
-
-
-static func anvil() -> MeshInstance3D:
-	var parts := PartMesh.new()
-	parts.rod(Vector3.ZERO, Vector3(0, 0.55, 0), 0.34, DARK_WOOD)
-	parts.block(Vector3(0, 0.68, 0), Vector3(0.9, 0.24, 0.34), Color("4d5563"))
-	parts.rod(Vector3(0.45, 0.7, 0), Vector3(0.8, 0.74, 0), 0.11, Color("4d5563"), 0.0, 0.01)
-	parts.block(Vector3(-0.05, 0.83, 0), Vector3(0.75, 0.04, 0.07), Color("ffb066"), 1.5)
-	return node(parts)

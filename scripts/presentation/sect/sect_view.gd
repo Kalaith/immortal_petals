@@ -8,6 +8,7 @@ const Landmarks = preload("res://scripts/presentation/world/landmarks.gd")
 const Scenery = preload("res://scripts/presentation/world/scenery.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
 const Halls = preload("res://scripts/presentation/world/sect_halls.gd")
+const Smithy = preload("res://scripts/presentation/world/smithy.gd")
 const Works = preload("res://scripts/presentation/world/sect_works.gd")
 const TeaHouse = preload("res://scripts/presentation/world/tea_house.gd")
 const Plants = preload("res://scripts/presentation/world/plants.gd")
@@ -74,6 +75,8 @@ var people: Dictionary:
 		return folk.people
 var yaw: float = 0.0
 var pitch: float = -0.3
+## The forge once it is raised, or null.
+var smithy: Smithy = null
 ## A fixed look at something: {from, at}, or empty to follow the master.
 var gaze: Dictionary = {}
 ## The chair the master sits on, by its place in `_seats`, or -1.
@@ -326,11 +329,8 @@ func raise(id: String, fresh: bool) -> void:
 				root.add_child(Works.plume(Vector3(0, 1.9, 0), Color("a8f0cc"), 0.14, 0.5))
 				solid.append_array([Vector3(-4.9, 2.2, 0.8), Vector3(4.9, 2.2, 0.8)])
 			"forge":
-				root.add_child(Halls.forge(Color("8a4a3c")))
-				var anvil: MeshInstance3D = Buildings.anvil()
-				anvil.position = Vector3(0, 0.44, 0.9)
-				root.add_child(anvil)
-				root.add_child(Works.plume(Vector3(0, 7.8, -2.3), Color("d8d3d6"), 0.4, 1.0))
+				smithy = Smithy.new(Color("8a4a3c"))
+				root.add_child(smithy)
 			"lodge":
 				root.add_child(Halls.lodge(Color("7a5a86")))
 				solid.append(Vector3(3.2, 5.0, 1.2))

@@ -8,7 +8,7 @@ const Limb = preload("res://addons/hatchery/draw/limb_mesh.gd")
 ## shader reads which limb a vertex belongs to from it).
 var mark: Variant = null
 ## What prop.gdshader paints on the parts added next (UV.y).
-enum {PLAIN, TILES, MASONRY, STRATA, FOLIAGE, BARK}
+enum {PLAIN, TILES, MASONRY, STRATA, FOLIAGE, BARK, BRICK, PLANKS, METAL}
 var grain: int = PLAIN
 ## Share of the usual roundness: the crowd is drawn by the hundred and uses less.
 var fine: float = 1.0
