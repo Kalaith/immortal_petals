@@ -74,6 +74,33 @@
 		{"id": "talk_pei_0", "lines": [["pei", "If Luo Xiao tells you it was raining, it was only raining a little."]]},
 		{"id": "talk_xu_0", "lines": [["xu", "I walked eleven days to get here. Nobody told me about the stairs."]]},
 		{"id": "talk_kong_0", "lines": [["kong", "Seven floors, and the book you want is always on the other six."]]},
+		{"id": "ascend_lian", "lines": [
+			["lian", "I swept under the plum tree this morning. It was already swept. I think I was putting it off."],
+			["master", "You stayed when it was hard. You don't have to stay now that it's easy."],
+			["lian", "There's tea in the blue jar. Hong will say she doesn't want any."],
+			["lian", "I'll leave the light on, Master. So you can find the place."]]},
+		{"id": "ascend_hong", "lines": [
+			["hong", "Six years I sold this glaive by the day. Nobody ever bought the whole sky."],
+			["master", "Will you be bored?"],
+			["hong", "If I am, they'll hear about it down here. You'll know. It'll thunder."],
+			["hong", "Somebody take my bed. It's the warm one. ...Thank you for the tea."]]},
+		{"id": "ascend_su", "lines": [
+			["su", "I have indexed the library, Master. The last page is in the top drawer. I wrote something on it."],
+			["master", "What does it say?"],
+			["su", "'Go and look.' I thought I ought to take my own advice."],
+			["su", "When the wind turns the pages by itself, that is me, reading over your shoulder."]]},
+		{"id": "stay_lian", "lines": [
+			["lian", "It was beautiful up there. Very clean. There was nothing at all to sweep."],
+			["lian", "I'd like to be here when the plums come in."]]},
+		{"id": "stay_hong", "lines": [
+			["hong", "I looked at heaven and heaven looked at me. Neither of us had packed."],
+			["hong", "Is there any of that tea left?"]]},
+		{"id": "stay_su", "lines": [
+			["su", "The door does not close, it seems. The books all said it closed."],
+			["su", "Then there is no hurry. I am in the middle of a chapter."]]},
+		{"id": "talk_lian_stayed", "lines": [["lian", "Some evenings I go up and look at the door. Then I come down and put the kettle on."], ["lian", "I don't think that's a smaller life, Master. I've seen both."]]},
+		{"id": "talk_hong_stayed", "lines": [["hong", "People bow to me on the road now. I keep looking behind me to see who it's for."], ["hong", "Immortal, they say. I've still got a bruise from Tuesday."]]},
+		{"id": "talk_su_stayed", "lines": [["su", "I am writing down what I saw up there. It is mostly weather."], ["su", "A young one asked why I came back. I said the archive closes at dusk and I had the key."]]},
 		{"id": "talk_su_3", "lines": [["su", "I found the last page. It was blank, except for one line: 'bring friends'."]]}
 	]
 }

@@ -145,6 +145,12 @@ static func problems() -> Array[String]:
 
 
 static func _check_scenes(errors: Array[String]) -> void:
+	for id: String in disciple_ids():
+		for key in ["ascend_%s", "stay_%s", "talk_%s_stayed"]:
+			if scene(key % id).is_empty():
+				errors.append("scenes.json: no " + key % id)
+		if not disciple(id).get("gift") is Dictionary or not disciple(id).gift.get("effects") is Dictionary:
+			errors.append("disciples.json: %s leaves no gift" % id)
 	var rules := DataRules.new(errors, "scenes.json")
 	rules.unique_ids(data.entries("scenes", "scenes"))
 	for entry: Dictionary in data.entries("scenes", "scenes"):

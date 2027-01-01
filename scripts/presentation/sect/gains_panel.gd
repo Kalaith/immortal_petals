@@ -64,4 +64,6 @@ func _tell_ending() -> void:
 		row.add_child(portrait(id, Vector2(280, 330)))
 	for id: String in run.roster:
 		body.add_child(note(Text.format("ending_line", {"name": Catalog.disciple(id).name, "realm": Catalog.realms()[run.realm_of(id)].name, "kos": int(run.roster[id].kos)}), null, 23))
+	for id: String in run.Ascension.gone(run):
+		body.add_child(note(Text.format("ending_gone", {"name": Catalog.disciple(id).name}), Style.palette.accent, 23))
 	body.add_child(note(Text.format("ending_battles", {"count": run.battles}), Style.palette.muted, 23))

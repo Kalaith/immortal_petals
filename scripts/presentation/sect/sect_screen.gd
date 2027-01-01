@@ -4,6 +4,8 @@ extends Control
 ## the same view; only one of them is open at a time.
 const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
 const Panel_ = preload("res://scripts/presentation/sect/panel.gd")
+const AscensionPanel = preload("res://scripts/presentation/sect/ascension_panel.gd")
+const Ascension = preload("res://scripts/rules/ascension.gd")
 const MapPanel = preload("res://scripts/presentation/sect/map_panel.gd")
 const CultivationPanel = preload("res://scripts/presentation/sect/cultivation_panel.gd")
 const WorkshopPanel = preload("res://scripts/presentation/sect/workshop_panel.gd")
@@ -82,18 +84,49 @@ func _open_day() -> void:
 	if not _gains.is_empty():
 		open(GainsPanel.new(main, _gains))
 		panel.closed.connect(_tell_news)
+	elif not Ascension.waiting(run).is_empty():
+		_ask_heaven()
 	elif run.first_time("intro"):
 		view.summon("lian", Vector2(1.2, 12.2), "talk", Vector2(-0.4, 1))
 		play_scene("intro")
 
 
 func _tell_news() -> void:
-	if str(_gains.recruit) == "hong" and run.first_time("hong_joined"):
+	if not Ascension.waiting(run).is_empty():
+		_ask_heaven()
+	elif str(_gains.recruit) == "hong" and run.first_time("hong_joined"):
 		play_scene("hong_joined")
 	elif not str(_gains.guest).is_empty() and run.first_time("su_guest"):
 		play_scene("su_guest")
 	elif run.finished() and run.first_time("ending"):
 		play_scene("ending", func() -> void: open(GainsPanel.new(main, {}, true)))
+
+
+## She has been answered and asks what the master thinks.
+func _ask_heaven() -> void:
+	var page := AscensionPanel.new(main, Ascension.waiting(run))
+	page.chosen.connect(func(who: String, goes: bool) -> void:
+		shut()
+		view.summon(who, view.master_at + Vector2(0.9, -2.2), "talk", Vector2(-0.4, 1))
+		view.master_dir = Vector2(0, -1)
+		if not goes:
+			Ascension.stay(run, who)
+			play_scene("stay_" + who)
+			return
+		play_scene("ascend_" + who, func() -> void: _let_go(who)))
+	open(page)
+
+
+## She is gone: a light where she stood, how the sect stands, and the sect
+## as it is without her.
+func _let_go(who: String) -> void:
+	if view.people.has(who):
+		view.fx.pillar(view.people[who].pos, Color(Catalog.disciple(who).look.glow), 1.6, 3.0)
+	Ascension.go(run, who)
+	main.save()
+	main.sound.cue("bell", 0.7)
+	open(GainsPanel.new(main, {}, true))
+	panel.closed.connect(main.show_sect)
 
 
 # --- Overlay ------------------------------------------------------------------
@@ -171,8 +204,9 @@ static func next_aim(campaign: RefCounted) -> String:
 	if campaign.captured.is_empty():
 		return "ford"
 	if campaign.finished():
-		if campaign.best_realm() >= Catalog.realms().size() - 1:
-			return "heaven"
+		for id: String in campaign.roster:
+			if campaign.realm_of(id) >= Catalog.realms().size() - 1 and not campaign.heaven.has(id):
+				return "heaven"
 		return "done" if campaign.works.size() == Catalog.works().size() else "grounds"
 	for id: String in campaign.roster:
 		if campaign.realm_of(id) == 0 and campaign.breakthrough_block(id).is_empty():
@@ -280,6 +314,8 @@ func talk_to(id: String) -> void:
 		play_scene(id + "_meet")
 	elif run.guests.has(id):
 		play_scene("su_guest")
+	elif run.heaven.get(id, "") == Ascension.STAYED:
+		play_scene("talk_%s_stayed" % id)
 	else:
 		play_scene("talk_%s_%d" % [id, held])
 

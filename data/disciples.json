@@ -2,7 +2,7 @@
 	"schema_version": 1,
 	"disciples": [
 		{
-			"id": "lian", "name": "Lian Ruoxue", "title": "The Last Snow", "age": 26, "element": "frost", "weapon": "jian", "join": "founder",
+			"id": "lian", "gift": {"name": "First Snow", "text": "Every disciple has 15% more health.", "effects": {"hp": 1.15}}, "name": "Lian Ruoxue", "title": "The Last Snow", "age": 26, "element": "frost", "weapon": "jian", "join": "founder",
 			"style": "Quick sword, steady feet. Chills crowds, then breaks them.",
 			"story": "She stayed when the others left. She says it was for the plum tree.",
 			"hp": 300, "power": 20, "speed": 7.4,
@@ -34,7 +34,7 @@
 			]
 		},
 		{
-			"id": "hong", "name": "Hong Yanmei", "title": "Ember Blade for Hire", "age": 29, "element": "fire", "weapon": "glaive", "join": "yield",
+			"id": "hong", "gift": {"name": "Banked Ember", "text": "Every disciple strikes 12% harder.", "effects": {"power": 1.12}}, "name": "Hong Yanmei", "title": "Ember Blade for Hire", "age": 29, "element": "fire", "weapon": "glaive", "join": "yield",
 			"style": "Long glaive, wide arcs. Slow to start and hard to stop.",
 			"story": "She sold her glaive to anyone who paid. You beat her, then offered her tea.",
 			"hp": 380, "power": 25, "speed": 6.6,
@@ -67,7 +67,7 @@
 			]
 		},
 		{
-			"id": "su", "name": "Su Qinglan", "title": "Heron of the Vale", "age": 31, "element": "wind", "weapon": "fans", "join": "heal",
+			"id": "su", "gift": {"name": "Wind in the Pages", "text": "Every disciple gathers spirit 25% faster.", "effects": {"spirit_gain": 1.25}}, "name": "Su Qinglan", "title": "Heron of the Vale", "age": 31, "element": "wind", "weapon": "fans", "join": "heal",
 			"style": "Twin war fans thrown on the wind. Gathers crowds from a distance.",
 			"story": "She kept the vale's archive until the Ashen Bell sealed her inside it.",
 			"hp": 300, "power": 19, "speed": 7.9,

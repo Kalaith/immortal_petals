@@ -123,11 +123,47 @@ func _ready() -> void:
 	add_child(master)
 	folk = Folk.new(self)
 	add_child(folk)
+	_light_the_sky()
 	camera.fov = 52.0
 	camera.far = 260.0
 	camera.current = true
 	add_child(camera)
 	Scenery.petals(self, "sect", Vector3(26, 9, 26), 160).position.y = 6.0
+
+
+## One who has ascended is a star over the court, seen past the plum from the
+## gate, its light falling before the hall.
+func _light_the_sky() -> void:
+	var gone: Array = run.Ascension.gone(run)
+	for index in gone.size():
+		var tone := Color(Catalog.disciple(gone[index]).look.glow)
+		var at := Vector3([10.2, -8.6, 13.0][index % 3], 5.6, -6.0)
+		for step in 4:
+			var node := MeshInstance3D.new()
+			if step < 3:
+				var ball := SphereMesh.new()
+				ball.radius = [0.28, 0.62, 1.15][step]
+				ball.height = ball.radius * 2.0
+				node.mesh = ball
+				node.position = at
+			else:
+				var beam := CylinderMesh.new()
+				beam.top_radius = 0.16
+				beam.bottom_radius = 1.1
+				beam.height = at.y
+				beam.cap_top = false
+				beam.cap_bottom = false
+				node.mesh = beam
+				node.position = at * Vector3(1, 0.5, 1)
+			var paint := StandardMaterial3D.new()
+			paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			paint.disable_fog = true
+			paint.albedo_color = Color(tone.lerp(Color.WHITE, 0.85 if step == 0 else 0.0), [1.0, 0.5, 0.25, 0.3][step])
+			if step > 0:
+				paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			node.material_override = paint
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(node)
 
 
 func _place(node: Node3D, at: Vector2, turn: float = 0.0) -> Node3D:

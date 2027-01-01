@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Two improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+One improvement to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -16,7 +16,7 @@ What the code and the history show today:
 - **Size limits.** `battle_sim.gd` is at about 720 of 800 lines; `layout.gd` lays a battle out. New rules go in new files under `scripts/rules/battle/`, as static functions that take `sim`, as `crowd.gd` and `duelists.gd` do. The simulation gets a field and a call.
 - **Numbers and words** go in `data/`. New keys are validated in `Catalog.problems()`.
 - **A new button** needs: an action in `project.godot`; `KEY_ACTIONS` and `PAD_ACTIONS` in `game_settings.gd`; a label; `BUTTONS` in `battle_screen.gd` or its own branch. A control hint needs a line in both `battle_controls` texts and the same place in `names` in `hud.gd` `_draw_hints`, which pairs them by position.
-- **Saves** are at version 3. A new saved field means `VERSION`, a step in `STEPS`, `snapshot`, `from_snapshot`, `problems`, and a check that a version 3 save loads.
+- **Saves** are at version 4. A new saved field means `VERSION`, a step in `STEPS`, `snapshot`, `from_snapshot`, `problems`, and a check that a version 4 save loads.
 - **Same seed, same battle.** Use `sim.rng` for anything random in the rules, never `randf()`.
 - **The bot** (`tools/battle_bot.gd`) must learn any choice that changes results, or the balance figures mean nothing.
 
@@ -45,18 +45,6 @@ timeout 55 "$GODOT" --path . --headless --audio-driver Dummy --script res://tool
 Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools/<tour>.gd` and looked at. Run `--only=limits` after adding files.
 
 ---
-
-## 12. Heaven answers: the tribulation
-
-The last page of the story, after the fifteenth land: a disciple strong enough is tested by heaven on the sect's own peak. It is the game's one promise not yet kept, the road to immortality. It can be built before the lands are finished, opening after whichever land is then the last.
-
-### 12.3 She ascends, or stays
-
-- **Player does:** after the storm, chooses for her: ascend, or turn back and stay. One who ascends leaves a light over the sect and a lasting gift to all who remain. One who stays keeps fighting and has new words at the sect.
-- **Change:** `ascended` in the run. She leaves the roster for battles, and her gift is an effect like a treasure's. Words for each disciple in `scenes.json`, and the closing page names them. The last disciple able to lead cannot ascend. **Save.**
-- **Depends on:** nothing.
-- **Done when:** both choices can be made for all three, the page says what each means before it is made, and no save can be left with nobody to lead.
-- **Verify:** `check_ascension` for both choices, the gift in `stats`, the last disciple, and the version 3 save. Capture the sect after one has gone.
 
 ## 13. She learns from each way of losing
 
@@ -473,7 +461,7 @@ The sisters live together and hardly speak. This gives the sect a reason to be v
 - **Change:** `bonds` in the run, by pair, and whether tea has been taken since the last battle. A short page to choose the pair, opened by Interact at an empty table beside "Sit down". Nine talks in `scenes.json`, played by `play_scene` with both of them seated. **Save.**
 - **Depends on:** nothing. It starts when Hong joins.
 - **Done when:** the pair really sit, and get up again afterwards. Choosing one pair means another waits for the next battle. Guests who are not yet well are not asked.
-- **Verify:** `check_bonds` for one tea a battle, the order of talks, and the version 3 save. Capture Lian and Hong at the table.
+- **Verify:** `check_bonds` for one tea a battle, the order of talks, and the version 4 save. Capture Lian and Hong at the table.
 
 ### S2.2 What they said comes out in battle
 
@@ -501,7 +489,7 @@ One milestone.
 - **Change:** `flasks` in `balance.json`, with herbs as the price. Brewing in `workshop_panel.gd`, the choice in `map_panel.gd`, and the effect through `battle_setup`. They act by themselves: no new button. Used up whether the battle is won or lost. **Save. Balance:** the bot carries none, so the figures above still stand.
 - **Depends on:** nothing. The vow "Unhealed" also rules out the mending flask.
 - **Done when:** one flask at most is carried, its effect is seen when it acts, and the sect can never be left unable to reach Foundation: a held land still yields herbs.
-- **Verify:** `check_flasks` for each effect, one only, used up, and the version 3 save. Capture both pages.
+- **Verify:** `check_flasks` for each effect, one only, used up, and the version 4 save. Capture both pages.
 
 ## S5. The last tempering is a choice
 

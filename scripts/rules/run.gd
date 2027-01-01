@@ -8,6 +8,7 @@ const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Returns = preload("res://scripts/rules/returns.gd")
+const Ascension = preload("res://scripts/rules/ascension.gd")
 
 const MAX_COUNT: int = 100000000
 const STORES: Array[String] = ["stones", "herbs", "iron", "pills"]
@@ -36,6 +37,8 @@ var seen: Array = []
 ## on the next return (returns.gd).
 var vows_kept: Dictionary = {}
 var returns: Dictionary = {}
+## Disciple -> what came of the tribulation she stood through (ascension.gd).
+var heaven: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 
 
@@ -59,6 +62,11 @@ func join(id: String) -> void:
 	guests.erase(id)
 	if not roster.has(id):
 		roster[id] = {"realm": 0, "qi": 0, "dao": "", "temper": 0, "kos": 0}
+
+
+## Whether she is here, resting here, or has gone on from here.
+func knows(id: String) -> bool:
+	return roster.has(id) or guests.has(id) or heaven.get(id, "") == Ascension.GONE
 
 
 func realm_of(id: String) -> int:
@@ -140,6 +148,7 @@ func stats(id: String) -> Dictionary:
 	var sources: Array = treasures.map(func(t: String) -> Dictionary: return Catalog.treasure(t))
 	if roster.has(id) and not str(roster[id].dao).is_empty():
 		sources.append(Catalog.dao(id, roster[id].dao))
+	sources.append_array(Ascension.gifts(self))
 	for source: Dictionary in sources:
 		for key: String in source.get("effects", {}):
 			var amount: float = float(source.effects[key])
@@ -267,7 +276,7 @@ func territory_block(id: String, leader: String = "") -> String:
 ## Whether this territory still has someone to meet or something to find.
 func has_unfinished_business(id: String) -> bool:
 	var land: Dictionary = Catalog.territory(id)
-	if land.has("recruit") and not roster.has(land.recruit.id) and not guests.has(land.recruit.id):
+	if land.has("recruit") and not knows(land.recruit.id):
 		return true
 	for hold: Dictionary in land.strongholds:
 		if hold.has("treasure") and not treasures.has(hold.treasure):
@@ -287,7 +296,7 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 		if id != leader and not vows.has("alone"):
 			sisters.append({"id": id, "stats": stats(id)})
 	var met: String = Catalog.territory(land).get("recruit", {}).get("id", "")
-	var to_meet: bool = not met.is_empty() and not roster.has(met) and not guests.has(met)
+	var to_meet: bool = not met.is_empty() and not knows(met)
 	return {
 		"territory": land, "leader": leader, "stats": stats(leader), "sisters": sisters,
 		"allies": Balance.integer("battle.allies") + int(buildings.lodge) * Balance.integer("battle.lodge_allies"),
@@ -303,6 +312,8 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 func finish_battle(result: Dictionary) -> Dictionary:
 	if result.territory == Catalog.trial().id:
 		# Nothing is won there that a store could hold, and nothing lost.
+		if result.won:
+			Ascension.answered(self, result.leader)
 		return {"won": result.won, "trial": true, "first": false, "honour": 0, "stones": 0, "herbs": 0, "iron": 0, "qi": 0, "treasures": [], "recruit": "", "guest": ""}
 	battles += 1
 	var land: Dictionary = Catalog.territory(result.territory)
@@ -338,7 +349,7 @@ func finish_battle(result: Dictionary) -> Dictionary:
 				treasures.append(id)
 				gains.treasures.append(id)
 		var met: String = result.recruit
-		if not met.is_empty() and not roster.has(met) and not guests.has(met):
+		if not met.is_empty() and not knows(met):
 			if Catalog.disciple(met).join == "heal":
 				guests.append(met)
 				gains.guest = met
@@ -376,7 +387,7 @@ func snapshot() -> Dictionary:
 		"stones": stones, "herbs": herbs, "iron": iron, "pills": pills, "battles": battles,
 		"buildings": buildings.duplicate(), "roster": roster.duplicate(true), "guests": guests.duplicate(),
 		"captured": captured.duplicate(), "treasures": treasures.duplicate(), "works": works.duplicate(), "seen": seen.duplicate(),
-		"vows_kept": vows_kept.duplicate(true), "returns": returns.duplicate(),
+		"vows_kept": vows_kept.duplicate(true), "returns": returns.duplicate(), "heaven": heaven.duplicate(),
 		"rng": Det.save_state(rng),
 	}
 
@@ -386,7 +397,7 @@ static func from_snapshot(data: Dictionary) -> RefCounted:
 	var run: RefCounted = load("res://scripts/rules/run.gd").new()
 	for key in STORES + ["battles"]:
 		run.set(key, int(data[key]))
-	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns"]:
+	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns", "heaven"]:
 		run.set(key, data[key].duplicate(true))
 	Det.load_state(run.rng, data.rng)
 	return run
@@ -422,6 +433,7 @@ static func problems(data: Dictionary) -> Array[String]:
 	_known(rules, data, "works", Catalog.works().map(func(w: Dictionary) -> String: return w.id))
 	rules.list(data, "seen")
 	Returns.problems(rules, data)
+	Ascension.problems(rules, data)
 	if not data.get("rng") is Dictionary or not Det.load_state(RandomNumberGenerator.new(), data.rng):
 		rules.fail("rng must be a saved generator state")
 	return errors

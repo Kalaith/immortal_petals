@@ -6,6 +6,9 @@ const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const Ascension = preload("res://scripts/rules/ascension.gd")
+const SaveGame = preload("res://scripts/core/save_game.gd")
+const Run = preload("res://scripts/rules/run.gd")
 const Bot = preload("res://tools/battle_bot.gd")
 
 const PEAK: String = "heaven_step"
@@ -114,4 +117,38 @@ func check_shades():
 	bot.play(sim, 180.0)
 	_check("decided inside three minutes", not sim.outcome.is_empty(), str(sim.clock))
 	sim.release()
+	return verdict()
+
+
+func check_ascension():
+	for id: String in Catalog.disciple_ids():
+		for goes: bool in [true, false]:
+			var run: RefCounted = ready_sect()
+			var other: String = "hong" if id != "hong" else "lian"
+			var before: Dictionary = run.stats(other)
+			_check("%s: nothing to choose before the storm" % id, Ascension.waiting(run).is_empty() and not Ascension.go(run, id))
+			run.finish_battle({"territory": PEAK, "leader": id, "won": true})
+			_check("%s: then she asks" % id, Ascension.waiting(run) == id)
+			if not goes:
+				_check("%s stays and can climb again" % id, Ascension.stay(run, id) and run.roster.has(id) and run.stats(other) == before and run.territory_block(PEAK, id).is_empty())
+				continue
+			_check("%s goes" % id, Ascension.go(run, id) and not run.roster.has(id) and Ascension.waiting(run).is_empty())
+			_check("%s: her gift is felt" % id, run.stats(other) != before)
+			_check("%s: she is not met again" % id, not run.has_unfinished_business("willow_ford") and not run.has_unfinished_business("mist_vale"))
+			for land: Dictionary in Catalog.territories():
+				_check("%s: %s can be led to" % [id, land.name], run.battle_setup(land.id, other).meet == "" and run.territory_block(land.id, other).is_empty())
+			var data: Dictionary = run.snapshot()
+			data[SaveGame.KEY] = SaveGame.VERSION
+			_check("%s: it saves and loads" % id, SaveGame.valid(data) and Run.from_snapshot(data).snapshot() == run.snapshot())
+	var run: RefCounted = ready_sect()
+	run.roster.hong.realm = 0
+	run.roster.su.realm = 0
+	run.finish_battle({"territory": PEAK, "leader": "lian", "won": true})
+	_check("the last who can lead may not go", not Ascension.may_go(run, "lian") and not Ascension.go(run, "lian") and run.roster.has("lian"))
+	# A version 3 save knows nothing of it.
+	var old: Dictionary = ready_sect().snapshot()
+	old.erase("heaven")
+	old[SaveGame.KEY] = 3
+	var raised: Dictionary = SaveGame._migrate(old)
+	_check("a version 3 save loads", SaveGame.valid(raised) and raised.heaven.is_empty())
 	return verdict()
