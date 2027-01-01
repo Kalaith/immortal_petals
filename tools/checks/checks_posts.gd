@@ -109,6 +109,28 @@ func check_gates_can_be_opened():
 	return verdict()
 
 
+## At the Gate every shortcut is a gift too, whichever Watch is taken first, and
+## no gate can be walked round.
+func check_gate_needs_no_outpost():
+	for first: String in ["west_tower", "east_tower"]:
+		var sim: RefCounted = BattleSim.new(Sects.sect_for("crimson_gate", 5).battle_setup("crimson_gate", "lian"))
+		var reached: Dictionary = sim.ground.flood(Vector2(sim.land.start[0], sim.land.start[1]))
+		_check("with the gates shut every place can be reached", sim.camps.all(func(camp: Dictionary) -> bool: return camp.kind == "band" or reached.has(Vector2i(camp.pos.round()))))
+		_check("and all four side roads", sim.finds.size() == 4 and sim.finds.all(func(find: Dictionary) -> bool: return find.blind and reached.has(Vector2i(find.pos.round()))))
+		_check("all three gates are shut", sim.gates.size() == 3 and sim.gates.all(func(gate: Dictionary) -> bool: return not reached.has(Vector2i(gate.pos.round()))))
+		for id: String in [first, "east_tower" if first == "west_tower" else "west_tower", "drum"]:
+			_check("the barrier stands until the last", sim.commander.shielded)
+			if sim.camps[_find(sim, id)].captain != null:
+				sim.camps[_find(sim, id)].captain.enter("down")
+			_fell(sim, _find(sim, id))
+		_check("and falls with every outpost standing", not sim.commander.shielded and Posts.errand(sim) == sim.camps.size() - 1)
+		for id: String in ["winch", "barracks", "assay"]:
+			_fell(sim, _find(sim, id))
+		_check("each gate opens", sim.gates.all(func(gate: Dictionary) -> bool: return gate.open))
+		sim.release()
+	return verdict()
+
+
 ## In the Vale an outpost is only ever worth taking, never needed: with every
 ## gate shut all that must be taken can be walked to, and so can Su.
 func check_vale_needs_no_outpost():

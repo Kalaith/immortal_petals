@@ -127,9 +127,32 @@
 				{"width": 13, "points": [[50, 4], [62, -22], [56, -50]]},
 				{"width": 13, "points": [[-50, 12], [-62, -22], [-54, -52]]},
 				{"width": 13, "points": [[56, -50], [36, -76], [0, -88]]},
-				{"width": 13, "points": [[-54, -52], [-34, -76], [0, -88]]}
+				{"width": 13, "points": [[-54, -52], [-34, -76], [0, -88]]},
+				{"width": 13, "points": [[0, 84], [0, 40], [-4, -8]]},
+				{"width": 12, "points": [[-56, 62], [-76, 76]]},
+				{"width": 12, "points": [[56, 58], [76, 72]]},
+				{"width": 12, "points": [[-62, -22], [-78, -44]]},
+				{"width": 12, "points": [[56, -50], [77, -68]]}
 			],
 			"clearings": [{"pos": [0, 84], "radius": 10}],
+			"outposts": [
+				{"id": "winch", "name": "Winch House", "pos": [-30, 81], "radius": 6, "troops": 24, "gives": "gate"},
+				{"id": "banners", "name": "Banner Yard", "pos": [32, 80], "radius": 6, "troops": 24, "gives": "healing"},
+				{"id": "armoury", "name": "Armoury", "pos": [-49.5, 9], "radius": 6, "troops": 26, "gives": "allies"},
+				{"id": "kitchens", "name": "Garrison Kitchens", "pos": [50, 2], "radius": 6, "troops": 26, "gives": "healing"},
+				{"id": "stair", "name": "Signal Stair", "pos": [2, -40], "radius": 6, "troops": 26, "archers": 2, "gives": "allies"},
+				{"id": "barracks", "name": "Old Barracks", "pos": [-62, -24], "radius": 6, "troops": 26, "gives": "gate"},
+				{"id": "assay", "name": "Assay Office", "pos": [62, -22], "radius": 6, "troops": 26, "gives": "gate"}
+			],
+			"gates": [{"at": [0, 62], "opens": "winch"}, {"at": [-44, -64], "opens": "barracks"}, {"at": [46, -63], "opens": "assay"}],
+			"bands": [
+				{"pos": [-54, 63], "troops": 12}, {"pos": [55, 60], "troops": 12}, {"pos": [-1, 26], "troops": 14},
+				{"pos": [28, -6], "troops": 12}, {"pos": [0, -62], "troops": 14, "archers": 2}, {"pos": [-20, -81], "troops": 12}
+			],
+			"finds": [
+				{"kind": "stones", "pos": [-76, 76], "amount": 60}, {"kind": "herbs", "pos": [76, 72], "amount": 3},
+				{"kind": "spring", "pos": [-78, -44]}, {"kind": "traveller", "pos": [77, -68], "says": "find_crimson_gate", "friends": 8}
+			],
 			"sights": [
 				{"kind": "shrine", "pos": [5, 97], "turn": -1.5}, {"kind": "cart", "pos": [-19, 77.5], "turn": 1.4}, {"kind": "cart", "pos": [20, 86], "turn": 1.6}, {"kind": "shrine", "pos": [-59.3, 54.2], "turn": 1.5},
 				{"kind": "cart", "pos": [59.2, 49.3], "turn": 0.2}, {"kind": "shrine", "pos": [-55, 20], "turn": 1.5}, {"kind": "cart", "pos": [-38, -0.5], "turn": 1.0}, {"kind": "shrine", "pos": [36, 2.5], "turn": 3.1},

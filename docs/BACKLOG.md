@@ -35,16 +35,10 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 The goal is a readable country of clearings, roads, loops and gates, not an open rectangle containing extra camps. Preserve the ready-to-play version of each land throughout. Existing strongholds, story, treasures, officer IDs and recruitment remain intact.
 
-### F11b — Add garrison outposts and fortress shortcuts (20–30 min)
-- **Player improvement:** reclaim walls and side courts, see gates open and gain routes back to the central court.
-- **Change:** add approximately seven outposts / four optional finds to reach about twelve meaningful locations, with roads and loops; install gates opened by appropriate required or optional posts. Existing masonry buildings/walls frame routes; use safe existing barrier obstacles (no new renderer required).
-- **Depends / systems:** none; territories.json, posts.gd, camps.gd, field_map.gd, battle_view.gd.
-- **Acceptance / verify:** no gate bypass on foot, no unreachable required goal in either order, all finds reachable and awarded once; throne still winnable. check_gates_can_be_opened, check_finds, check_crimson_gate_won; capture map and a shortcut.
-
 ### F11c — Balance and finish fortress presentation (20–30 min)
 - **Player improvement:** the harder first-chapter finale reads clearly as a military fortress; dangerous officers, not endless travel, provide challenge.
 - **Change:** tune its garrison toward 900 distributed enemies and about five minutes; use existing masonry/roof assets and collision-aligned cover. Reduce fixed qi 165 toward 120 only if KO reward compensates. Keep the current active crowd cap.
-- **Depends / systems:** F11b; territories.json, officers.json only where Crimson Gate requires it, scenery.gd, capture_frames.gd.
+- **Depends / systems:** none; territories.json, officers.json only where Crimson Gate requires it, scenery.gd, capture_frames.gd.
 - **Acceptance / verify:** three matching seeds per Lian/Hong/Su across individual processes; all can win, gate harder than Vale, target 240–330 sec without frame/awake regression. Run check_crimson_gate_won and check_crimson_gate_won_with_fans separately; capture troop ring, commander and one fortress vista. If tuning needs another session, record the remaining offending case rather than retuning the campaign.
 
 ## 2. Complete the campaign
