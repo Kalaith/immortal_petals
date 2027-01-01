@@ -10,6 +10,8 @@ const Catalog = preload("res://scripts/core/catalog.gd")
 
 const MAX_COUNT: int = 100000000
 const STORES: Array[String] = ["stones", "herbs", "iron", "pills"]
+## What can be called at the tea house's dice.
+const DICE_CALLS: Array[String] = ["small", "big", "triple"]
 
 var stones: int = 0
 var herbs: int = 0
@@ -214,6 +216,30 @@ func temper(id: String) -> bool:
 	_pay(cost)
 	roster[id].temper = int(roster[id].temper) + 1
 	return true
+
+
+# --- The tea house ------------------------------------------------------------
+
+## What three dice count as: three of a kind is neither small nor big.
+static func dice_fall(dice: Array) -> String:
+	if dice[0] == dice[1] and dice[1] == dice[2]:
+		return "triple"
+	return "small" if int(dice[0]) + int(dice[1]) + int(dice[2]) <= 10 else "big"
+
+
+## Stakes stones on a call and rolls: {dice, total, fell, won, paid}, `paid`
+## being what comes back with the stake. {} when the stake cannot be met. The
+## sect's own saved dice are used, so loading again rolls the same.
+func roll_dice(call: String, stake: int) -> Dictionary:
+	if call not in DICE_CALLS or stake < 1 or stones < stake:
+		return {}
+	stones -= stake
+	var dice: Array = [rng.randi_range(1, 6), rng.randi_range(1, 6), rng.randi_range(1, 6)]
+	var fell: String = dice_fall(dice)
+	var won: bool = fell == call
+	var paid: int = stake * (1 + Balance.integer("dice.pays." + call)) if won else 0
+	stones += paid
+	return {"dice": dice, "total": int(dice[0]) + int(dice[1]) + int(dice[2]), "fell": fell, "won": won, "paid": paid}
 
 
 # --- Territory ----------------------------------------------------------------

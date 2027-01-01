@@ -19,6 +19,7 @@ static var data := DataFiles.new({
 	"territories": "res://data/territories.json",
 	"balance": "res://data/balance.json",
 	"scenes": "res://data/scenes.json",
+	"teahouse": "res://data/teahouse.json",
 })
 
 
@@ -28,6 +29,20 @@ static func disciple(id: String) -> Dictionary:
 
 static func disciple_ids() -> Array:
 	return data.ids("disciples", "disciples")
+
+
+## Someone who works at the tea house: {id, name, age, look}.
+static func host(id: String) -> Dictionary:
+	return data.find("teahouse", "people", id)
+
+
+static func hosts() -> Array:
+	return data.ids("teahouse", "people")
+
+
+## The name of anyone who can speak in a scene but the master.
+static func name_of(id: String) -> String:
+	return disciple(id).get("name", host(id).get("name", id))
 
 
 static func officer(id: String) -> Dictionary:
@@ -95,6 +110,7 @@ static func problems() -> Array[String]:
 	_check_territories(errors)
 	_check_scenes(errors)
 	_check_works(errors)
+	_check_teahouse(errors)
 	return errors
 
 
@@ -106,8 +122,24 @@ static func _check_scenes(errors: Array[String]) -> void:
 		if not at.list(entry, "lines", false):
 			continue
 		for line: Variant in entry.lines:
-			if not line is Array or line.size() != 2 or (line[0] != "master" and disciple(line[0]).is_empty()):
-				at.fail("each line is [a disciple or master, words]")
+			if not line is Array or line.size() != 2 or (line[0] != "master" and disciple(line[0]).is_empty() and host(line[0]).is_empty()):
+				at.fail("each line is [a disciple, a host or master, words]")
+
+
+static func _check_teahouse(errors: Array[String]) -> void:
+	var rules := DataRules.new(errors, "teahouse.json")
+	rules.unique_ids(data.entries("teahouse", "people"))
+	for entry: Dictionary in data.entries("teahouse", "people"):
+		var at: RefCounted = rules.at("people[%s]" % entry.get("id", "?"))
+		at.text(entry, "name")
+		at.integer_between(entry, "age", 21, 999)
+		at.object(entry, "look")
+	var dice := DataRules.new(errors, "balance.json dice")
+	for stake: Variant in Balance.list("dice.stakes"):
+		if int(stake) < 1:
+			dice.fail("stakes must be at least one stone")
+	for call: String in ["small", "big", "triple"]:
+		dice.integer_between(Balance.data().dice.pays, call, 1, 35)
 
 
 static func _check_works(errors: Array[String]) -> void:

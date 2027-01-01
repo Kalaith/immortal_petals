@@ -20,6 +20,7 @@
 		{"id": "quarters", "captured": 2, "cost": {"stones": 100}},
 		{"id": "pagoda", "captured": 3, "cost": {"stones": 150}}
 	],
+	"dice": {"stakes": [5, 10, 25], "pays": {"small": 1, "big": 1, "triple": 30}},
 	"meditation_qi": 1.3,
 	"pill_herbs": 4,
 	"heal_herbs": 3,

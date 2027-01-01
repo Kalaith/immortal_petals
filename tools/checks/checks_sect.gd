@@ -134,3 +134,58 @@ func check_the_pond_can_be_crossed():
 	_check("the railings hold", wet == 0, str(wet))
 	view.queue_free()
 	return verdict()
+
+
+func check_the_dice_are_fair_to_the_house():
+	var run: RefCounted = Run.new_game(3)
+	run.stones = 4
+	_check("no stake on credit", run.roll_dice("big", 5).is_empty() and run.stones == 4)
+	_check("no unknown call", run.roll_dice("seven", 1).is_empty() and run.stones == 4)
+	_check("ten is small", Run.dice_fall([1, 3, 6]) == "small")
+	_check("eleven is big", Run.dice_fall([1, 4, 6]) == "big")
+	_check("three of a kind is neither", Run.dice_fall([2, 2, 2]) == "triple" and Run.dice_fall([6, 6, 6]) == "triple")
+	run.stones = 1000000
+	var books: bool = true
+	var back: Dictionary = {}
+	for call: String in Run.DICE_CALLS:
+		var paid: int = 0
+		for step in 20000:
+			var before: int = run.stones
+			var rolled: Dictionary = run.roll_dice(call, 1)
+			books = books and run.stones == before - 1 + int(rolled.paid) and rolled.won == (rolled.fell == call)
+			paid += int(rolled.paid)
+		back[call] = paid / 20000.0
+	_check("every stone is accounted for", books)
+	_check("small and big return about 97 in 100", absf(back.small - 0.972) < 0.03 and absf(back.big - 0.972) < 0.03, str(back))
+	_check("a triple pays less than it risks", back.triple < 1.0, str(back))
+	var saved: Dictionary = run.snapshot()
+	_check("loading again rolls the same", Run.from_snapshot(saved).roll_dice("big", 5) == run.roll_dice("big", 5))
+	return verdict()
+
+
+func check_the_tea_house_can_be_visited():
+	var run: RefCounted = Run.new_game(1)
+	var view := SectView.new(run)
+	(Engine.get_main_loop() as SceneTree).root.add_child(view)
+	view.master_at = Vector2(0, 18)
+	for stop: Vector2 in [Vector2(0, 32.5), view.tea_spot(Vector2(0, 1.5)), view.tea_spot(Vector2(0, -0.8))]:
+		for step in 200:
+			if view.master_at.distance_to(stop) > 0.15:
+				view.advance(1.0 / 60.0, view.master_at.direction_to(stop))
+		_check("the way is open to %s" % stop, view.master_at.distance_to(stop) < 0.4, str(view.master_at))
+	_check("up onto its floor", view._floor > 0.2)
+	_check("the attendant can be spoken to", view.within_reach() == {"kind": "person", "id": "mei"}, str(view.within_reach()))
+	view.master_at = SectView.PLACES.dice[2]
+	_check("the dice are at hand", view.within_reach().get("id") == "dice", str(view.within_reach()))
+	for index in view._seats.size():
+		view.sit_down(index)
+		view.stand_up()
+		_check("room to rise from chair %d" % index, view._clear(view.master_at).distance_to(view.master_at) < 0.01, str(view.master_at))
+	# Nobody passes the sect's wall but by the gate.
+	for x: float in [-20.0, -6.0, 6.0, 20.0]:
+		view.master_at = Vector2(x, 21.0)
+		for step in 120:
+			view.advance(1.0 / 60.0, Vector2(0, 1))
+		_check("the wall holds at %d" % x, view.master_at.y < 23.0, str(view.master_at))
+	view.queue_free()
+	return verdict()

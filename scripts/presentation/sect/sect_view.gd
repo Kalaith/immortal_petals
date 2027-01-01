@@ -8,13 +8,20 @@ const Scenery = preload("res://scripts/presentation/world/scenery.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
 const Halls = preload("res://scripts/presentation/world/sect_halls.gd")
 const Works = preload("res://scripts/presentation/world/sect_works.gd")
+const TeaHouse = preload("res://scripts/presentation/world/tea_house.gd")
 const Plants = preload("res://scripts/presentation/world/plants.gd")
 const Figure = preload("res://scripts/presentation/world/figure.gd")
 const Fx = preload("res://scripts/presentation/battle/fx.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 
 const ROOF := Color("3f6f86")
-const HALF := Vector2(30, 27)
+## Where people may walk: the courtyard, the gateway and the road outside.
+const YARD := Rect2(-28, -22.5, 56, 45)
+const GATEWAY := Rect2(-2.6, 22.0, 5.2, 4.0)
+const ROAD := Rect2(-5, 25.5, 21.4, 13.5)
+## The tea house below the gate, its front to the road: its middle and turn.
+const TEA_AT := Vector2(13, 32.5)
+const TEA_TURN: float = -PI * 0.5
 ## Where the land beyond the walls begins.
 const EDGE := Vector2(31, 26)
 const MASTER_LOOK: Dictionary = {"model": "master", "robe": "77808c", "trim": "c9a86a", "under": "3c424c", "sash": "3a3f48", "hair": "b9b6b2", "hair_style": "hat", "glow": "fff0c9", "eyes": "54606c", "build": "robe"}
@@ -26,8 +33,9 @@ const PLACES: Dictionary = {
 	"lodge": [Vector2(18, 11), -PI * 0.5, Vector2(12.4, 11)],
 	"map": [Vector2(-8, 13), 0.0, Vector2(-8, 15)],
 	"grounds": [Vector2(8, 14.5), 0.0, Vector2(8, 16.3)],
+	"dice": [Vector2(12.6, 35.7), -PI * 0.5, Vector2(11.15, 35.7)],
 }
-const PATHS: Array[Vector4] = [Vector4(0, 27, 0, -12), Vector4(0, -5, 15, -7), Vector4(0, -5, -15, -7), Vector4(0, 9, 13, 11), Vector4(0, 13, -8, 14)]
+const PATHS: Array[Vector4] = [Vector4(0, 45, 0, -12), Vector4(0, 32.5, 7.5, 32.5), Vector4(0, -5, 15, -7), Vector4(0, -5, -15, -7), Vector4(0, 9, 13, 11), Vector4(0, 13, -8, 14)]
 ## Each work's middle, the room it keeps clear of trees (0 for none), and where
 ## it is seen from when it is finished.
 const WORKS: Dictionary = {
@@ -63,7 +71,7 @@ var yaw: float = 0.0
 var pitch: float = -0.3
 ## A fixed look at something: {from, at}, or empty to follow the master.
 var gaze: Dictionary = {}
-## The pavilion chair the master sits on, or -1.
+## The chair the master sits on, by its place in `_seats`, or -1.
 var seat: int = -1
 
 ## Set once the keys are let go after sitting down, so that the walk which
@@ -75,6 +83,9 @@ var _floor: float = 0.0
 var _halls: Dictionary = {}
 var _land: Node3D = null
 var _pond: Node3D = null
+var _tea: Node3D = null
+## Every chair there is: {at, table, rise}.
+var _seats: Array[Dictionary] = []
 ## Circles nobody walks through (x, z, radius): the grounds', and each hall's.
 var _blocks: Array[Vector3] = []
 var _hall_blocks: Dictionary = {}
@@ -106,6 +117,8 @@ func _ready() -> void:
 		welcome(id)
 	for id: String in run.guests:
 		welcome(id)
+	for id: String in Catalog.hosts():
+		_employ(id)
 	camera.fov = 52.0
 	camera.far = 260.0
 	camera.current = true
@@ -128,11 +141,13 @@ func _lay_out() -> void:
 	_land = Node3D.new()
 	add_child(_land)
 	_blocks.clear()
+	_seats.clear()
 	var rounds: Array[Vector3] = [Vector3(0, 1, 9.5), Vector3(-14, 7.5, 5.0)]
 	var paint: ShaderMaterial = Scenery.ground(_land, "sect", rounds, PATHS, EDGE)
 	paint.set_shader_parameter("paved", 1.0 if run.works.has("avenue") else 0.0)
 	_build_court()
 	_build_works()
+	_build_tea_house()
 	_build_groves()
 	_build_map_table()
 	_stand(Works.plan_stand(), PLACES.grounds[0])
@@ -192,6 +207,8 @@ func _build_works() -> void:
 				_stand(Works.lanterns(), at)
 			"pond":
 				_pond = _stand(Works.pond(), at)
+				for index in 2:
+					_seats.append({"at": at + Works.seat(index), "table": at + Works.ISLET, "rise": at + Works.rise_spot()})
 			"pagoda":
 				_stand(Halls.pagoda(Color("3f7a78")), at)
 			"quarters":
@@ -203,14 +220,35 @@ func _build_works() -> void:
 			_blocks.append(Vector3(at.x + spot.x, at.y + spot.y, spot.z))
 
 
+func _build_tea_house() -> void:
+	_tea = _stand(TeaHouse.build(), TEA_AT, TEA_TURN)
+	for spot in TeaHouse.blocks():
+		var at: Vector2 = tea_spot(Vector2(spot.x, spot.y))
+		_blocks.append(Vector3(at.x, at.y, spot.z))
+	for one in TeaHouse.seats():
+		_seats.append({"at": tea_spot(one.at), "table": tea_spot(one.table), "rise": tea_spot(one.rise)})
+	for z: float in [28.5, 37.0]:
+		for side: float in [-1.0, 1.0]:
+			_stand(Buildings.lantern(), Vector2(side * 2.8, z))
+
+
+## A spot in the tea house, out in the world, and back again.
+static func tea_spot(at: Vector2) -> Vector2:
+	return TEA_AT + at.rotated(-TEA_TURN)
+
+
+static func _in_tea_house(at: Vector2) -> Vector2:
+	return (at - TEA_AT).rotated(TEA_TURN)
+
+
 ## Trees inside the walls and the belt beyond, clear of everything built.
 func _build_groves() -> void:
 	var held: int = run.captured.size()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 41
-	var taken: Array[Vector3] = [Vector3(0, 1, 9.8), Vector3(-14, 7.5, 5.4)]
+	var taken: Array[Vector3] = [Vector3(0, 1, 9.8), Vector3(-14, 7.5, 5.4), Vector3(TEA_AT.x, TEA_AT.y, 8.0), Vector3(6, 38, 3), Vector3(6, 27, 3), Vector3(-9, 31, 6), Vector3(-9, 39, 6)]
 	for id: String in PLACES:
-		taken.append(Vector3(PLACES[id][0].x, PLACES[id][0].y, 7.5 if id not in ["map", "grounds"] else 1.8))
+		taken.append(Vector3(PLACES[id][0].x, PLACES[id][0].y, 7.5 if id not in ["map", "grounds", "dice"] else 1.8))
 	for id: String in run.works:
 		if float(WORKS[id].clear) > 0.0:
 			taken.append(Vector3(WORKS[id].plot.x, WORKS[id].plot.y, WORKS[id].clear))
@@ -330,6 +368,20 @@ func welcome(id: String) -> void:
 	people[id] = {"figure": _body(id), "pos": at, "dir": Vector2(0, 1), "doing": "stroll", "left": 1.0 + place, "spot": at, "beat": 0.0}
 
 
+## Puts someone to work at the tea house.
+func _employ(id: String) -> void:
+	var made := Figure.new(Catalog.host(id).look)
+	made.scale = Vector3.ONE * 1.05
+	add_child(made)
+	var at: Vector2 = tea_spot(TeaHouse.POST)
+	people[id] = {"figure": made, "pos": at, "spot": at, "beat": 0.0}
+	_tend(people[id])
+
+
+func _tend(who: Dictionary) -> void:
+	who.merge({"doing": "tend", "left": 9999.0, "dir": Vector2(0, 1).rotated(-TEA_TURN)}, true)
+
+
 func _body(id: String) -> Figure:
 	var info: Dictionary = Catalog.disciple(id)
 	var made := Figure.new(info.look, info.weapon, run.realm_of(id))
@@ -364,7 +416,7 @@ func advance(delta: float, push: Vector2) -> void:
 	if push.length() > 0.1:
 		master_dir = master_dir.slerp(push.normalized(), 1.0 - exp(-12.0 * delta)) if master_dir.dot(push) > -0.95 * push.length() else push.normalized()
 		master_at = _step(master_at, master_at + push * MASTER_PACE * delta)
-	_floor = lerpf(_floor, _height(master_at), 1.0 - exp(-18.0 * delta))
+	_floor = lerpf(_floor, ground_under(master_at), 1.0 - exp(-18.0 * delta))
 	master.position = Vector3(master_at.x, _floor, master_at.y)
 	master.rotation.y = atan2(master_dir.x, master_dir.y)
 	if seat >= 0:
@@ -390,7 +442,9 @@ func _step(from: Vector2, to: Vector2) -> Vector2:
 	return _clear(to)
 
 
-func _height(at: Vector2) -> float:
+func ground_under(at: Vector2) -> float:
+	if at.y > ROAD.position.y:
+		return TeaHouse.floor_height(_in_tea_house(at))
 	var spot: Vector2 = at - WORKS.pond.plot
 	return Works.deck_height(spot) if _pond != null and Works.on_deck(spot) else 0.0
 
@@ -398,20 +452,26 @@ func _height(at: Vector2) -> float:
 func sit_down(index: int) -> void:
 	seat = index
 	_rested = false
-	master_at = WORKS.pond.plot + Works.seat(index)
-	master_dir = master_at.direction_to(WORKS.pond.plot + Works.ISLET)
+	master_at = _seats[index].at
+	master_dir = master_at.direction_to(_seats[index].table)
 
 
 func stand_up() -> void:
+	master_at = _seats[seat].rise
 	seat = -1
-	master_at = WORKS.pond.plot + Works.rise_spot()
 
 
 func _clear(at: Vector2) -> Vector2:
 	at = _pushed(at, _blocks)
 	for id: String in _hall_blocks:
 		at = _pushed(at, _hall_blocks[id])
-	return at.clamp(-HALF + Vector2(2, 4.5), HALF - Vector2(2, 4.5))
+	# Held to whichever of the open places is nearest.
+	var found := Vector2.INF
+	for place: Rect2 in [YARD, GATEWAY, ROAD]:
+		var near: Vector2 = at.clamp(place.position, place.end)
+		if found == Vector2.INF or near.distance_squared_to(at) < found.distance_squared_to(at):
+			found = near
+	return found
 
 
 static func _pushed(at: Vector2, circles: Array) -> Vector2:
@@ -439,7 +499,7 @@ func _live(id: String, who: Dictionary, delta: float) -> void:
 		_settle(who, body, delta)
 		if who.left <= 0.0:
 			_plan(id, who)
-	body.position = Vector3(who.pos.x, 0.06 if who.doing == "sit" and apart.length() <= 0.15 else 0.0, who.pos.y)
+	body.position = Vector3(who.pos.x, 0.06 if who.doing == "sit" and apart.length() <= 0.15 else ground_under(who.pos), who.pos.y)
 	body.rotation.y = lerp_angle(body.rotation.y, atan2(who.dir.x, who.dir.y), 1.0 - exp(-9.0 * delta))
 	body.advance(delta)
 
@@ -466,6 +526,9 @@ func _settle(who: Dictionary, body: Figure, delta: float) -> void:
 
 ## What she does next: sit, train, walk somewhere, or seek out a sister.
 func _plan(id: String, who: Dictionary) -> void:
+	if Catalog.hosts().has(id):
+		_tend(who)
+		return
 	var others: Array = people.keys().filter(func(other: String) -> bool: return other != id and people[other].doing in ["stroll", "talk"])
 	var resting: bool = run.guests.has(id)
 	var choice: int = _rng.randi() % 4
@@ -498,12 +561,11 @@ func within_reach() -> Dictionary:
 		return {"kind": "place", "id": "stand"}
 	var found: Dictionary = {}
 	var best: float = 2.6
-	if _pond != null:
-		for index in 2:
-			var far: float = master_at.distance_to(WORKS.pond.plot + Works.seat(index))
-			if far < minf(best, 1.7):
-				best = far
-				found = {"kind": "place", "id": "seat", "seat": index}
+	for index in _seats.size():
+		var far: float = master_at.distance_to(_seats[index].at)
+		if far < minf(best, 1.7):
+			best = far
+			found = {"kind": "place", "id": "seat", "seat": index}
 	for id: String in people:
 		var far: float = master_at.distance_to(people[id].pos)
 		if far < best:
@@ -530,7 +592,7 @@ func face(id: String) -> void:
 ## Holds the camera on a person's face, from the side the sun is on.
 func look_at_person(id: String) -> void:
 	var who: Dictionary = people[id]
-	var at := Vector3(who.pos.x, 1.35, who.pos.y)
+	var at := Vector3(who.pos.x, ground_under(who.pos) + 1.35, who.pos.y)
 	var side: Vector2 = (who.dir as Vector2).rotated(0.55)
 	gaze = {"from": at + Vector3(side.x, 0.1, side.y) * 2.7, "at": at}
 
@@ -539,10 +601,11 @@ func _look(delta: float) -> void:
 	var want := Vector3(master_at.x, _floor + 1.5, master_at.y)
 	if seat >= 0:
 		# Turns about the table, so that no post stands before the master.
-		var table: Vector2 = WORKS.pond.plot + Works.ISLET
+		var table: Vector2 = _seats[seat].table
 		want = Vector3(table.x, _floor + 1.0, table.y)
 	_focus = _focus.lerp(want, 1.0 - exp(-10.0 * delta))
-	_far = lerpf(_far, 8.0 if seat < 0 else 5.2, 1.0 - exp(-5.0 * delta))
+	var indoors: bool = TeaHouse.inside(_in_tea_house(master_at))
+	_far = lerpf(_far, 5.2 if seat >= 0 else 6.2 if indoors else 8.0, 1.0 - exp(-5.0 * delta))
 	if _pond != null:
 		# The roof would hide the master from a camera looking down on it.
 		var under: bool = gaze.is_empty() and master_at.distance_to(WORKS.pond.plot + Works.ISLET) < 2.4
@@ -550,6 +613,9 @@ func _look(delta: float) -> void:
 	var turn := Basis.from_euler(Vector3(pitch, yaw, 0))
 	var from: Vector3 = _focus + turn.z * _far
 	from.y = maxf(from.y, 0.6)
+	if indoors:
+		# The sect's wall runs close behind the house.
+		from.z = maxf(from.z, ROAD.position.y + 0.3)
 	var at: Vector3 = _focus
 	if not gaze.is_empty():
 		from = gaze.from
@@ -559,6 +625,7 @@ func _look(delta: float) -> void:
 	# A cut to a talk, a glide otherwise.
 	_eye = _eye.lerp(from, 1.0 - exp(-(7.0 if not gaze.is_empty() else 14.0) * delta))
 	camera.position = _eye
+	TeaHouse.open_to(_tea, _tea.transform.affine_inverse() * _eye, indoors)
 	camera.look_at(at)
 
 

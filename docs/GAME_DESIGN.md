@@ -48,6 +48,14 @@ Six works are bought with spirit stones at the plans by the gate (`works` in `da
 | Second land | Lotus pond, disciples' quarters |
 | Third land | Scripture pagoda |
 
+## The tea house
+
+It stands outside the wall, on the road below the gate, and is open from the start: the master walks out through the gate to it. Strangers may stop there without entering the sect, which is why it is the place for rumours. More will be added here later.
+
+- **Mei Yun** keeps the counter (`data/teahouse.json`). Her rumours (`talk_mei_<lands held>` in `data/scenes.json`) change as land is taken.
+- **Big or Small** is three dice under a cup. Small (4 to 10) and Big (11 to 17) pay 1 to 1; three of a kind beats both and pays 30 to 1 to those who called it. The house keeps about 3 stones in 100 on Small and Big, and 14 on a triple. Stakes and odds are `dice` in `data/balance.json`. Nobody plays on credit, and every roll is saved as the cup goes down, so loading again changes nothing.
+- The chairs can be sat on.
+
 ## Decided
 
 - Nobody fights in the sect, so its buildings (`sect_halls.gd`, `sect_works.gd`) carry detail the battlefields go without.

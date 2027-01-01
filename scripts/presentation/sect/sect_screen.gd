@@ -7,6 +7,7 @@ const Panel_ = preload("res://scripts/presentation/sect/panel.gd")
 const MapPanel = preload("res://scripts/presentation/sect/map_panel.gd")
 const CultivationPanel = preload("res://scripts/presentation/sect/cultivation_panel.gd")
 const WorkshopPanel = preload("res://scripts/presentation/sect/workshop_panel.gd")
+const DicePanel = preload("res://scripts/presentation/sect/dice_panel.gd")
 const GroundsPanel = preload("res://scripts/presentation/sect/grounds_panel.gd")
 const GainsPanel = preload("res://scripts/presentation/sect/gains_panel.gd")
 const Text = preload("res://scripts/core/text.gd")
@@ -217,6 +218,8 @@ func use_place(id: String) -> void:
 	match id:
 		"map":
 			open(MapPanel.new(main))
+		"dice":
+			open(DicePanel.new(main))
 		"grounds":
 			var page := GroundsPanel.new(main)
 			page.finished.connect(_show_work)
@@ -270,7 +273,9 @@ func talk_to(id: String) -> void:
 	var held: int = run.captured.size()
 	while held > 0 and Catalog.scene("talk_%s_%d" % [id, held]).is_empty():
 		held -= 1
-	if run.guests.has(id):
+	if Catalog.hosts().has(id) and run.first_time(id + "_meet"):
+		play_scene(id + "_meet")
+	elif run.guests.has(id):
 		play_scene("su_guest")
 	else:
 		play_scene("talk_%s_%d" % [id, held])
@@ -283,14 +288,14 @@ func _next_line() -> void:
 	var line: Array = _lines.pop_front()
 	_speaker = line[0]
 	_talk.visible = true
-	_talk_name.text = Text.label("speaker_master") if _speaker == "master" else Catalog.disciple(_speaker).name
+	_talk_name.text = Text.label("speaker_master") if _speaker == "master" else Catalog.name_of(_speaker)
 	_talk_words.text = line[1]
 	_talk_hint.text = Text.label("prompt_next")
 	main.sound.cue("click", 0.8, -4.0)
 	if view.people.has(_speaker):
 		view.look_at_person(_speaker)
 	else:
-		var at := Vector3(view.master_at.x, 1.4, view.master_at.y)
+		var at := Vector3(view.master_at.x, view.ground_under(view.master_at) + 1.4, view.master_at.y)
 		view.gaze = {"from": at + Vector3(view.master_dir.x, 0.15, view.master_dir.y).rotated(Vector3.UP, 0.5) * 2.9, "at": at}
 
 
@@ -399,7 +404,7 @@ func _show_prompt() -> void:
 	_prompt.visible = not near.is_empty()
 	if near.is_empty():
 		return
-	_prompt.text = Text.format("prompt_talk", {"name": Catalog.disciple(near.id).name}) if near.kind == "person" else Text.format("prompt_use", {"name": Text.label("place_" + near.id)})
+	_prompt.text = Text.format("prompt_talk", {"name": Catalog.name_of(near.id)}) if near.kind == "person" else Text.format("prompt_use", {"name": Text.label("place_" + near.id)})
 
 
 func _unhandled_input(event: InputEvent) -> void:

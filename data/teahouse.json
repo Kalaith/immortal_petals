@@ -1,0 +1,6 @@
+{
+	"schema_version": 1,
+	"people": [
+		{"id": "mei", "name": "Mei Yun", "age": 42, "look": {"model": "attendant", "robe": "4f7f6c", "trim": "e3c58a", "under": "f3e9d2", "sash": "a8483c", "hair": "2b211d", "hair_style": "loops", "glow": "ffe2a8", "eyes": "6a4a32"}}
+	]
+}

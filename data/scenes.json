@@ -47,6 +47,15 @@
 		{"id": "talk_hong_2", "lines": [["hong", "Golden armour. I've always wanted to see if it dents."], ["hong", "If you've iron to spare, my glaive has a notch in it. Shaped like Duan's helmet."]]},
 		{"id": "talk_hong_3", "lines": [["hong", "I was going to leave when I got bored. Just so you know, I'm not bored."]]},
 		{"id": "talk_su_2", "lines": [["su", "The Tribute Vault at the pass holds a seal older than the Sovereign. He uses it as a paperweight."], ["su", "I prefer a little distance in a fight. The wind is happy to carry things for me."]]},
+		{"id": "mei_meet", "lines": [
+			["mei", "Sit anywhere, Master. The roof is new, the tea is old, and I'm somewhere between."],
+			["mei", "You built your wall to keep strangers out. I built this so they'd have somewhere to stop. They talk, you know. I pour, and they talk."],
+			["master", "And the dice?"],
+			["mei", "Big or Small. Honest dice, honest cup. The house wins slowly, like water. Come and try your luck."]]},
+		{"id": "talk_mei_0", "lines": [["mei", "A ferryman was in this morning. Duan's men take one coin in three at the Willow Ford now."], ["mei", "He says there's a woman with a glaive at the mill who gives hers back when nobody's looking."]]},
+		{"id": "talk_mei_1", "lines": [["mei", "The ford is open again, and the road has been busy ever since. I've had to buy cups."], ["mei", "A herb seller won't go back to the Bamboo Vale. He heard a bell in the mist, and then he couldn't feel his hands."]]},
+		{"id": "talk_mei_2", "lines": [["mei", "Two men in gold sat over there and left without paying. Crimson Gate, by the boots."], ["mei", "They said nobody passes their gate without a founded cultivation. They said it very loudly, for men who were whispering."]]},
+		{"id": "talk_mei_3", "lines": [["mei", "Everyone who stops here asks the way to Plum Mountain now. I point up. It's not a hard job."], ["mei", "Your disciples come down after dark for the sesame cakes. I was told not to tell you."]]},
 		{"id": "talk_su_3", "lines": [["su", "I found the last page. It was blank, except for one line: 'bring friends'."]]}
 	]
 }
