@@ -1,4 +1,4 @@
-"""Export an edited v07 without saving any runtime reductions into the file."""
+"""Export an edited v08 without saving any runtime reductions into the file."""
 import bpy
 import numpy as np
 from pathlib import Path
@@ -6,10 +6,11 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 out = here.parents[1]/"assets/characters/lian_ruoxue"
 out.mkdir(exist_ok=True,parents=True)
-bpy.ops.wm.open_mainfile(filepath=str(here/"Lian_Ruoxue_v07.blend"))
+bpy.ops.wm.open_mainfile(filepath=str(here/"Lian_Ruoxue_v08.blend"))
 scene = bpy.context.scene
 rig = bpy.data.objects["Ruoxue"]
 bpy.context.view_layer.objects.active = rig
+rig.animation_data_clear()
 bpy.ops.object.mode_set(mode="POSE")
 for pb in rig.pose.bones:
     for c in list(pb.constraints):

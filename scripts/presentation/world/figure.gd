@@ -141,7 +141,11 @@ func _dress() -> void:
 					var base := Vector3(sin(angle)*0.078,0.215,cos(angle)*0.081)
 					crown.rod(base,base+Vector3(sin(angle)*0.018,0.065-absf(step-2)*0.012,0),0.007,Color("f5bd66"),0.2,0.002)
 				crown.ball(Vector3(0,0.25,0.087),Vector3.ONE*0.009,Color("abe8ff"),0.7)
-				_put("head",crown)
+				var mount := BoneAttachment3D.new()
+				actor.skeleton.add_child(mount)
+				mount.bone_name = "Head"
+				var ornament := _put("head",crown)
+				ornament.reparent(mount,false)
 	elif look.has("model"):
 		NamedModel.dress(self)
 	else:

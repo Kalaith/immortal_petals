@@ -41,6 +41,10 @@ func build(s: Skeleton3D) -> AnimationLibrary:
 			pose.hand_r = Vector3.ZERO
 		clip(label,[0.0,0.19,0.36,0.53,0.73,1.0],[GUARD,ready,hit,follow,follow,GUARD])
 		clip("ready_"+label,[0.0],[ready])
+		if label=="thrust":
+			var coil := change(ready,{"torso":Vector3(12,-55,0),"leg_l":Vector3(-40,0,0),"shin_l":Vector3(50,0,0)})
+			var reach := change(hit,{"torso":Vector3(23,34,0),"arm_r":Vector3(-114,-31,0),"leg_r":Vector3(-51,0,0)})
+			clip("lunge",[0.0,0.21,0.36,0.58,0.76,1.0],[GUARD,coil,reach,reach,hit,GUARD])
 	clip("lotus",[0.0,0.16,0.29,0.39,0.474,0.61,0.737,1.0],
 		[GUARD,P.WINDUP.cast,P.STRIKE.cast,P.WINDUP.cast,P.STRIKE.cast,
 		change(P.WINDUP.cast,{"head":Vector3(22,0,0)}),P.STRIKE.cast,GUARD])
@@ -48,7 +52,20 @@ func build(s: Skeleton3D) -> AnimationLibrary:
 		P.STRIKE.spin,change(P.STRIKE.spin,{"arm_r":Vector3(-112,-58,0)}),P.STRIKE.spin,P.WINDUP.cast,GUARD])
 	for key: String in ["HURT","STUNNED","DODGE","BOW","PARRY","KNEEL","SIT","CHAIR"]:
 		var pose: Dictionary = (P as Script).get_script_constant_map()[key]
-		clip(key,[0.0],[pose])
+		match key:
+			"DODGE":
+				var dip := change(pose,{"torso":Vector3(50,0,-12),"head":Vector3(-30,14,0)})
+				clip(key,[0.0,.18,.58,.85,1.0],[GUARD,dip,pose,change(pose,{"torso":Vector3(24,0,0)}),GUARD])
+			"HURT":
+				clip(key,[0.0,.22,.59,1.0],[GUARD,pose,change(pose,{"head":Vector3(12,-10,0)}),GUARD])
+			"STUNNED":
+				pose = change(pose,{"arm_r":Vector3(-42,0,-39),"fore_r":Vector3(-12,0,0),"hand_r":Vector3(0,0,-9)})
+				clip(key,[0.0,.5,1.0],[pose,change(pose,{"torso":Vector3(29,-6,6),"head":Vector3(17,0,-8)}),pose])
+			"KNEEL":
+				pose = change(pose,{"arm_r":Vector3(-46,-15,-38),"fore_r":Vector3(-47,0,0),"hand_r":Vector3(-9,0,0)})
+				clip(key,[0.0],[pose])
+			_:
+				clip(key,[0.0],[pose])
 	clip("down",[0.0],[{"arm_r":Vector3(-20,0,-50),"arm_l":Vector3(-30,0,60),"leg_l":Vector3(-20,0,0),"shin_l":Vector3(35,0,0)}])
 	return library
 

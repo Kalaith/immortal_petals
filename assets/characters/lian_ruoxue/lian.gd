@@ -1,6 +1,7 @@
 extends Node3D
 const Motion = preload("res://assets/characters/lian_ruoxue/motion.gd")
 const P = Motion.P
+const Balance = preload("res://addons/hatchery/core/balance.gd")
 const SILK = preload("res://assets/characters/lian_ruoxue/silk.gdshader")
 const CLOTH = preload("res://assets/characters/lian_ruoxue/brocade.png")
 const MOODS := {
@@ -26,6 +27,7 @@ var focus := Vector2.ZERO
 var _emotion := Vector4.ZERO
 var _time := 0.0
 var _last_yaw := 0.0
+var _reaction := 0.0
 var _sway := Vector3.ZERO
 var _velocity := Vector3.ZERO
 var _fold := 0.0
@@ -34,6 +36,13 @@ var _blend := 0.0
 var _bones := {}
 var _base := {}
 var _armed := false
+var _near := true
+var _meshes: Array[MeshInstance3D] = []
+var _ground := 0.0
+var _curl := 0.0
+var _sleeve := 0.0
+var _sleeve_speed := 0.0
+var _last_arm := Quaternion.IDENTITY
 var _chair := 0.0
 var celebration := ""
 var elapsed := 0.0
@@ -42,6 +51,13 @@ var poses: Dictionary = (P as Script).get_script_constant_map()
 func celebrate(clip: String) -> void:
 	celebration = clip
 	elapsed = 0.0
+
+func _ready() -> void:
+	# The scene can also stand on its own in a preview or retargeting stage.
+	if skeleton == null:
+		setup(0)
+		skeleton.get_node("Open").hide()
+		sample("guard",0,0)
 
 func setup(realm: int) -> void:
 	skeleton = $Model/Ruoxue/Skeleton3D
@@ -56,7 +72,8 @@ func setup(realm: int) -> void:
 	for mesh: MeshInstance3D in skeleton.find_children("*","MeshInstance3D",false,false):
 		mesh.material_override = silk
 		mesh.extra_cull_margin = 1.5
-		mesh.lod_bias = 0.55
+		mesh.lod_bias = 1.0
+		_meshes.append(mesh)
 	socket.name = "SwordSocket"
 	skeleton.add_child(socket)
 	socket.bone_name = "Sword"
@@ -75,7 +92,9 @@ func setup(realm: int) -> void:
 
 func strike(label: String, seconds: float, contact: float, total: float, floats: bool) -> void:
 	hit = label
-	if label=="cast" and floats:
+	if label=="thrust" and total>.55:
+		hit = "lunge"
+	elif label=="cast" and floats:
 		hit = "lotus"
 	elif label=="spin" and total>0.85:
 		hit = "snow"
@@ -106,6 +125,14 @@ func sample(label: String, at: float, dt: float) -> void:
 
 func animate(body: Node3D, dt: float) -> void:
 	_time += dt
+	var camera := get_viewport().get_camera_3d()
+	if camera:
+		var distance := camera.global_position.distance_squared_to(global_position)
+		var near := distance < (49.0 if _near else 36.0)
+		if near!=_near:
+			_near = near
+			for mesh in _meshes:
+				mesh.lod_bias = 1.0 if near else 0.16
 	_armed = body.weapon=="jian" and not body._unarmed and body._seat<1.0
 	for name_tag: String in ["Grip","Jian","Open","Legs"]:
 		skeleton.get_node(name_tag).visible = (body._seat<1.0 if name_tag=="Legs" else (_armed != (name_tag=="Open")))
@@ -137,6 +164,12 @@ func animate(body: Node3D, dt: float) -> void:
 			if body._wanted == poses[key]:
 				label = key
 				break
+	if label in ["DODGE","HURT","STUNNED"]:
+		_reaction = (_reaction+dt) if label==action else 0.0
+		match label:
+			"DODGE": at = _reaction/float(Balance.dict("battle").dodge_time)
+			"HURT": at = _reaction/.34
+			"STUNNED": at = fmod(_reaction,1.0)
 	if celebration!="":
 		elapsed += dt
 		label = celebration
@@ -144,6 +177,8 @@ func animate(body: Node3D, dt: float) -> void:
 		if at>=1:
 			celebration = ""
 	sample(label,at,dt)
+	plant_feet(body,dt)
+	gesture(dt)
 	var expression := "neutral"
 	if hit!="":
 		expression = "determined"
@@ -153,7 +188,7 @@ func animate(body: Node3D, dt: float) -> void:
 		expression = "concerned"
 	face(mood if mood!="" else expression,dt)
 	secondary(local,rate,body._seat,dt)
-	_chair = lerpf(_chair,1.0 if body._in_chair else 0.0,1-exp(-14*dt))
+	_chair = lerpf(_chair,1.0 if body._in_chair or action=="KNEEL" else 0.0,1-exp(-14*dt))
 	silk.set_shader_parameter("chair",_chair)
 	silk.set_shader_parameter("seated",_fold)
 	silk.set_shader_parameter("flash",body._flash*0.7)
@@ -162,6 +197,44 @@ func animate(body: Node3D, dt: float) -> void:
 		silk.set_shader_parameter("tint",tint)
 	hit = ""
 	speed = 0
+
+## Fit the lower sole to the field. Sample the heel and toe separately so
+## the foot can roll on its ball during push-off. Preserve deliberate jumps.
+func plant_feet(body: Node3D,dt: float) -> void:
+	var target := 0.0
+	if action in ["walk","stroll","run","turn","left","right","back","thrust","lunge","slash_r","slash_l","overhead","spin","snow","DODGE","PARRY"]:
+		var low := INF
+		for p: String in ["LeftFoot","RightFoot"]:
+			var i: int = _bones[p]
+			var skin := skeleton.get_bone_global_pose(i)*skeleton.get_bone_global_rest(i).affine_inverse()
+			var x := skeleton.get_bone_global_rest(i).origin.x
+			low = minf(low,(skin*Vector3(x,0,-.038)).y)
+			low = minf(low,(skin*Vector3(x,0,.13)).y)
+		target = clampf(-low-body._body.position.y,-.16,.08)
+	_ground = lerpf(_ground,target,1-exp(-48*dt))
+	position.y = _ground
+
+func gesture(dt: float) -> void:
+	var target := .17 if action in ["run","guard","walk"] else .065
+	if action=="talk":
+		target += .14*sin(phase*TAU)
+	if hit!="":
+		target = .23*(1-sin(phase*PI))
+	_curl = lerpf(_curl,target,1-exp(-12*dt))
+	# The free palm lies down in bind space. Curl towards its pads.
+	for digit: String in ["Index","Middle","Ring","Little"]:
+		var key := "Left"+digit
+		var amount := _curl*(.6 if digit=="Index" else 1.0)
+		turn_bone(key+"Proximal",Vector3(0,0,-amount))
+		turn_bone(key+"Intermediate",Vector3(0,0,-amount*.78))
+		turn_bone(key+"Distal",Vector3(0,0,-amount*.48))
+	turn_bone("LeftThumbProximal",Vector3(0,-_curl*.4,-_curl*.45))
+	var arm := skeleton.get_bone_pose_rotation(_bones.RightUpperArm)
+	var h := minf(dt,.035)
+	var swing := minf(.35,arm.angle_to(_last_arm)/maxf(dt,.001)*.018)
+	_last_arm = arm
+	_sleeve_speed += (100*(swing-_sleeve)-18*_sleeve_speed)*h
+	_sleeve += _sleeve_speed*h
 
 func offset(key: String, shift: Vector3) -> void:
 	var id: int = _bones[key]
@@ -215,12 +288,22 @@ func secondary(local: Vector3, rate: float, seat: float, dt: float) -> void:
 	for p: String in ["Right","Left"]:
 		turn_bone(p+"Drop",_sway*.82)
 		turn_bone(p+"Pin",_sway*.58)
-		turn_bone(p+"Sleeve",_sway*.35+Vector3(impulse*.17,0,0))
+		var follow := _sleeve if p=="Right" else impulse*.12
+		turn_bone(p+"Sleeve",_sway*.35+Vector3(follow*.68,0,0))
+		var twist := .1*sin(phase*TAU) if action in ["talk","stroll","walk","run"] else 0.0
+		turn_bone(p+"Twist",Vector3(twist*.75,twist*.6 if p=="Right" else -twist*.6,0))
+	# Push each front panel clear of the knee underneath it, including lunges.
+	var left := skeleton.get_bone_global_pose(_bones.LeftLowerLeg).origin
+	var right := skeleton.get_bone_global_pose(_bones.RightLowerLeg).origin
 	for i in 8:
 		var angle := i*PI/4
 		var forward := maxf(0,cos(angle))
 		var run := minf(1,speed/5)
 		var lift := run*forward*(.37+.19*sin(TAU*phase)*signf(sin(angle)))
+		if seat==0 and action!="CHAIR":
+			var knee := maxf(left.z,right.z) if i==0 else (left.z if i<4 else right.z)
+			var clearance := clampf((knee-.105)*2.4,0,.65)*forward
+			lift = maxf(lift,clearance+_sway.x*.3*forward)
 		var turn := _sway*.3+Vector3(-lift,0,0)
 		turn_bone("Skirt"+str(i),turn)
 		turn_bone("Hem"+str(i),turn*.45)
