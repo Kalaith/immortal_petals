@@ -9,6 +9,7 @@ const Threats = preload("res://scripts/presentation/battle/threats.gd")
 const Fx = preload("res://scripts/presentation/battle/fx.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
+const Openings = preload("res://scripts/rules/battle/openings.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 
 const GROUND := Color(0.05, 0.05, 0.09, 0.62)
@@ -48,7 +49,7 @@ func _init(battle: RefCounted, view_camera: Camera3D, with_hints: bool) -> void:
 	_plain = Style.palette.body_font
 	numbers = DamageNumbers.new(_display, _on_screen)
 	if with_hints:
-		_to_learn = {"move": 60, "light": 4, "heavy": 2, "launch": 1, "dodge": 2, "art": 1, "lock": 1}
+		_to_learn = {"move": 60, "light": 4, "heavy": 2, "launch": 1, "dodge": 2, "dash": 2, "art": 1, "lock": 1}
 
 
 func say(who: String, words: String) -> void:
@@ -267,6 +268,10 @@ func _draw_marker() -> void:
 			title = camp.name
 	if goal != null and best > float(goal.radius) + 4.0:
 		_mark(Vector3(goal.pos.x, 6.5, goal.pos.y), title, best)
+	var open: Fighter = Openings.open_officer(sim)
+	if open != null and sim.hero.victim == null:
+		var over: Vector2 = camera.unproject_position(Vector3(open.pos.x, 2.9 * float(open.info.scale), open.pos.y))
+		_words(_display, over + Vector2(-250, sin(_clock * 9.0) * 4.0), Text.label("battle_finish"), 32, Color("ffe08a"), HORIZONTAL_ALIGNMENT_CENTER, 500)
 	if sim.locked != null:
 		var at: Vector2 = camera.unproject_position(Vector3(sim.locked.pos.x, 1.2, sim.locked.pos.y))
 		draw_arc(at, 46.0, _clock * 2.0, _clock * 2.0 + 4.6, 28, Color("ffe08a"), 3.0)
@@ -323,7 +328,7 @@ func _draw_hints() -> void:
 	if _to_learn.is_empty():
 		return
 	var lines: PackedStringArray = Text.label("battle_controls_pad" if Text.on_pad else "battle_controls").split("\n")
-	var names: Array[String] = ["move", "light", "heavy", "launch", "dodge", "art", "lock"]
+	var names: Array[String] = ["move", "light", "heavy", "launch", "dodge", "dash", "art", "lock"]
 	var at := Vector2(56, 414)
 	draw_rect(Rect2(at, Vector2(470, 32.0 * _to_learn.size() + 28.0)), Color(0.05, 0.05, 0.09, 0.62))
 	# The one to try now stands out; a technique waits until it can be cast.

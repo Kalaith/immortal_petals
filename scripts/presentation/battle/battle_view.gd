@@ -38,6 +38,8 @@ var distance: float = 8.2
 ## 0 with room to breathe, 1 in the thick of a hundred: the camera rises and
 ## draws back so the whole press of them is seen.
 var press: float = 0.0
+## How far the camera has leaned in on a finishing blow.
+var lean: float = 0.0
 ## Slow circling after the battle is decided.
 var ending: float = 0.0
 ## Fighter -> where she dances, once the battle is won.
@@ -254,6 +256,9 @@ func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
 			body.hold(body.Poses.HURT, 30.0)
 		"stunned":
 			body.hold(body.Poses.STUNNED, 9.0)
+		"thrown":
+			body.hold(body.Poses.HURT, 30.0)
+			body.position.y = sin(clampf(one.time / 0.5, 0.0, 1.0) * PI) * 1.1
 		"yielded":
 			body.hold_kneel()
 		"down":
@@ -350,14 +355,17 @@ func _aim_camera(blend: float, delta: float) -> void:
 	for one in sim.soldiers_near(at, 13.0):
 		about += one.team
 	press = lerpf(press, clampf((about - 25) / 65.0, 0.0, 1.0) if ending <= 0.0 else 0.0, 1.0 - exp(-1.6 * delta))
+	var finishing: bool = sim.hero.state == "attack" and sim.hero.move_kind == "finish"
+	lean = lerpf(lean, 1.0 if finishing else 0.0, 1.0 - exp(-(9.0 if finishing else 3.0) * delta))
+	var far: float = (distance + press * 6.0) * (1.0 - 0.42 * lean)
 	shake.step(delta)
-	var turn := Basis.from_euler(Vector3(maxf(pitch - press * 0.3, -1.25), yaw, 0))
+	var turn := Basis.from_euler(Vector3(maxf(pitch - press * 0.3 * (1.0 - lean), -1.25), yaw, 0))
 	camera.basis = turn
-	camera.position = _focus + turn.z * (distance + press * 6.0) + turn.x * 0.3 + Vector3(0, 0.35, 0)
+	camera.position = _focus + turn.z * far + turn.x * 0.3 + Vector3(0, 0.35, 0)
 	camera.position.y = maxf(camera.position.y, 0.5)
 	camera.h_offset = shake.offset.x * 0.02
 	camera.v_offset = shake.offset.y * 0.02
-	_sun.directional_shadow_max_distance = 42.0 + distance + press * 6.0
+	_sun.directional_shadow_max_distance = 42.0 + far
 
 
 ## A steering push (right, down) turned into a battlefield direction.
@@ -385,6 +393,12 @@ func react(event: Dictionary) -> void:
 		"hurt":
 			figure_of(sim.hero).flash()
 			shake.add(0.4 if event.big else 0.14)
+		"finish":
+			fx.pillar(event.who.pos, Fx.TONES[sim.hero.element], 1.2, 0.9)
+			fx.ring(event.who.pos, 7.0, Color("fff3c9"), 0.5)
+			shake.add(0.6)
+		"riposte":
+			fx.ring(event.pos, 2.4, Fx.TONES[sim.hero.element], 0.3)
 		"perfect":
 			fx.ring(event.pos, 3.0, Color("fff3c9"), 0.4)
 		"burst":

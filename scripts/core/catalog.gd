@@ -206,6 +206,10 @@ static func _check_disciples(errors: Array[String]) -> void:
 			at.fail("heavies must hold three attacks (after 0, 1-2 and 3+ light attacks)")
 		for move: Dictionary in entry.lights + entry.heavies:
 			_check_move(at, move)
+		for key in ["dash", "finish"]:
+			if at.object(entry, key):
+				_check_move(at, entry[key])
+		at.number_between(entry.get("finish", {}), "blow", 1.0, 100.0)
 		for key in ["art", "secret"]:
 			if at.object(entry, key):
 				at.text(entry[key], "name")

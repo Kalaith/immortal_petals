@@ -34,6 +34,11 @@ static func _officer(sim: RefCounted, one: Fighter) -> void:
 			one.velocity = Vector2.ZERO
 			if one.time >= float(sim.rules.stun_seconds):
 				one.enter("free")
+		"thrown":
+			one.velocity = Vector2.ZERO
+			if one.time >= float(sim.rules.thrown_seconds):
+				one.rest = 0.8
+				one.enter("free")
 		"windup":
 			# It commits to a direction for the last part, so it can be read.
 			one.velocity = Vector2.ZERO

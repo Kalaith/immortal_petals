@@ -14,9 +14,14 @@ const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Shots = preload("res://scripts/rules/battle/shots.gd")
+const Openings = preload("res://scripts/rules/battle/openings.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
 const STEP: float = 1.0 / 60.0
+## The attacks that gather spirit: techniques do not pay for themselves.
+const PLAIN_ATTACKS: Array[String] = ["light", "heavy", "dash"]
+## Nothing interrupts or hurts her in the middle of these.
+const UNBROKEN: Array[String] = ["art", "secret", "finish"]
 const SISTER_POWER: float = 0.35
 const AIM_REACH: float = 7.0
 const SQUARE: float = 4.0
@@ -239,6 +244,7 @@ func tick() -> void:
 		if streak_left <= 0.0:
 			streak = 0
 	_drive_hero()
+	Openings.tick(self)
 	Duelists.tick(self)
 	for one in fighters:
 		_move_fighter(one)
@@ -279,6 +285,8 @@ func _drive_hero() -> void:
 			if hero.time >= float(rules.dodge_time):
 				hero.dodge_gap = float(rules.dodge_gap)
 				hero.enter("free")
+			elif hero.wanted in ["light", "heavy"] and Openings.answer(self):
+				hero.wanted = ""
 		"hurt":
 			hero.velocity = Vector2.ZERO
 			if hero.time >= 0.34:
@@ -288,6 +296,9 @@ func _drive_hero() -> void:
 ## Acts on the waiting button press, if it can be acted on now.
 func _answer() -> void:
 	var wanted: String = hero.wanted
+	if Openings.answer(self):
+		hero.wanted = ""
+		return
 	match wanted:
 		"dodge":
 			if hero.dodge_gap > 0.0:
@@ -429,8 +440,7 @@ func _strike(one: Fighter, hit: Dictionary, reach: float) -> void:
 func _reward(one: Fighter, gained: float) -> void:
 	if gained <= 0.0 or not one.is_hero:
 		return
-	# Casting does not pay for itself.
-	if one.move_kind in ["light", "heavy"]:
+	if one.move_kind in PLAIN_ATTACKS:
 		add_spirit(minf(gained, float(rules.spirit_strike_cap)))
 	one.hp = minf(one.hp + one.max_hp * float(one.stats.lifesteal), one.max_hp)
 
@@ -448,7 +458,8 @@ static func covers(hit: Dictionary, from: Vector2, dir: Vector2, at: Vector2, bo
 			return far <= float(hit.range) * reach + body and (far < 0.9 or absf(dir.angle_to(apart)) <= deg_to_rad(float(hit.angle)) * 0.5)
 		"line":
 			var along: float = apart.dot(dir)
-			return along > -0.6 and along <= float(hit.range) * reach + body and absf(apart.cross(dir)) <= float(hit.width) * 0.5 * reach + body
+			# A lunge that carries her through also cuts what she has passed.
+			return along > -0.6 - float(hit.get("back", 0.0)) and along <= float(hit.range) * reach + body and absf(apart.cross(dir)) <= float(hit.width) * 0.5 * reach + body
 		"circle":
 			return at.distance_to(from + dir * float(hit.ahead)) <= float(hit.radius) * reach + body
 	return false
@@ -466,13 +477,11 @@ func hurt_fighter(other: Fighter, by: Fighter, hit: Dictionary, middle: Vector2)
 	var amount: float = by.power * float(hit.dmg) * (1.0 if by.is_hero else SISTER_POWER) * rng.randf_range(0.92, 1.08)
 	if by.team == Fighter.OURS and other.afflicted():
 		amount *= float(by.stats.vs_afflicted)
-	if other.state == "stunned":
-		amount *= float(rules.stun_damage)
 	if hit.get("element", false):
 		_afflict(other, by)
 	other.awake = true
 	other.push += (other.pos - middle).normalized() * float(hit.push) * 0.35
-	if other.state != "stunned" and by.is_hero:
+	if other.state not in ["stunned", "thrown"] and by.is_hero:
 		other.poise -= float(hit.dmg) * 14.0
 		if other.poise <= 0.0:
 			other.poise = other.max_poise
@@ -514,8 +523,7 @@ func hurt_hero(amount: float, away: Vector2, shove: float) -> bool:
 			add_spirit(float(rules.spirit_perfect))
 			emit("perfect", {"pos": hero.pos})
 		return false
-	# Nothing interrupts a technique once it has begun.
-	if hero.state == "attack" and hero.move_kind in ["art", "secret"]:
+	if hero.state == "attack" and hero.move_kind in UNBROKEN:
 		return false
 	hero.hp -= amount
 	hero.since_hurt = 0.0

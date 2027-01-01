@@ -34,12 +34,13 @@ var power: float = 10.0
 var poise: float = 100.0
 var max_poise: float = 100.0
 
-## "free", "windup", "attack", "dodge", "hurt", "stunned", "down", "yielded".
+## "free", "windup", "attack", "dodge", "hurt", "stunned", "thrown" (by a
+## finishing blow), "down", "yielded".
 var state: String = "free"
 ## Seconds in this state.
 var time: float = 0.0
 var move: Dictionary = {}
-## "light", "heavy", "art" or "secret" while attacking.
+## "light", "heavy", "dash", "finish", "art" or "secret" while attacking.
 var move_kind: String = ""
 var next_hit: int = 0
 var rest: float = 0.0
@@ -59,6 +60,8 @@ var wanted_left: float = 0.0
 var dodge_gap: float = 0.0
 var dodge_rewarded: bool = false
 var since_hurt: float = 99.0
+## The officer a finishing blow is falling on.
+var victim: RefCounted = null
 
 var chill: float = 0.0
 var burn: float = 0.0

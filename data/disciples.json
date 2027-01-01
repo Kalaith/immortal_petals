@@ -18,6 +18,8 @@
 				{"pose": "rise", "t": 0.66, "chain": 0.52, "step": 1.2, "hits": [{"at": 0.2, "shape": "arc", "range": 3.8, "angle": 150, "dmg": 1.9, "push": 2.0, "lift": 8.5, "element": true}]},
 				{"pose": "overhead", "t": 0.82, "chain": 0.66, "step": 1.6, "hits": [{"at": 0.3, "shape": "circle", "radius": 4.4, "ahead": 2.4, "dmg": 2.6, "push": 8.0, "lift": 5.0, "element": true}]}
 			],
+			"dash": {"pose": "thrust", "t": 0.5, "chain": 0.34, "step": 4.4, "hits": [{"at": 0.13, "shape": "line", "range": 4.2, "back": 4.0, "width": 1.9, "dmg": 1.1, "push": 4.0}]},
+			"finish": {"pose": "rise", "t": 1.1, "chain": 0.95, "blow": 5.5, "step": 0.0, "hits": [{"at": 0.45, "shape": "circle", "radius": 4.4, "ahead": 1.6, "dmg": 1.3, "push": 10.0, "lift": 6.0, "element": true}]},
 			"art": {"name": "Plum Snow Step", "cost": 40, "pose": "spin", "t": 0.9, "chain": 0.8, "step": 5.5, "hits": [
 				{"at": 0.15, "shape": "circle", "radius": 4.0, "ahead": 0.0, "dmg": 1.3, "push": 1.0, "element": true},
 				{"at": 0.35, "shape": "circle", "radius": 4.6, "ahead": 0.0, "dmg": 1.3, "push": 1.0, "element": true},
@@ -51,6 +53,8 @@
 					{"at": 0.5, "shape": "circle", "radius": 4.8, "ahead": 0.0, "dmg": 1.3, "push": 2.0, "element": true},
 					{"at": 0.8, "shape": "circle", "radius": 5.6, "ahead": 0.0, "dmg": 2.0, "push": 11.0, "lift": 6.0, "element": true}]}
 			],
+			"dash": {"pose": "slash_l", "t": 0.66, "chain": 0.48, "step": 2.4, "hits": [{"at": 0.18, "shape": "arc", "range": 4.9, "angle": 230, "dmg": 1.15, "push": 4.0, "lift": 4.0}]},
+			"finish": {"pose": "overhead", "t": 1.25, "chain": 1.1, "blow": 5.5, "step": 0.0, "hits": [{"at": 0.55, "shape": "circle", "radius": 5.0, "ahead": 1.6, "dmg": 1.3, "push": 11.0, "lift": 6.0, "element": true}]},
 			"art": {"name": "Sparrow Burns the Field", "cost": 40, "pose": "slash_r", "t": 0.9, "chain": 0.78, "step": 2.0, "hits": [
 				{"at": 0.3, "shape": "arc", "range": 9.5, "angle": 110, "dmg": 3.0, "push": 8.0, "lift": 4.0, "element": true}]},
 			"secret": {"name": "Vermilion Bird Descends", "cost": 100, "pose": "cast", "t": 1.9, "chain": 1.8, "step": 0.0, "hits": [
@@ -79,6 +83,8 @@
 				{"pose": "rise", "t": 0.7, "chain": 0.56, "step": 0.0, "hits": [{"at": 0.24, "shape": "circle", "radius": 4.2, "ahead": 5.0, "dmg": 1.7, "push": 1.0, "lift": 9.0, "element": true}]},
 				{"pose": "fans", "t": 0.86, "chain": 0.7, "step": 0.0, "hits": [{"at": 0.28, "shape": "bolt", "count": 5, "spread": 24, "speed": 26, "range": 13.0, "width": 2.2, "dmg": 1.2, "push": 7.0, "lift": 3.0, "element": true}]}
 			],
+			"dash": {"pose": "fans", "t": 0.52, "chain": 0.36, "step": -3.0, "hits": [{"at": 0.14, "shape": "bolt", "count": 3, "spread": 20, "speed": 25, "range": 10.0, "width": 1.9, "dmg": 0.6, "push": 3.5}]},
+			"finish": {"pose": "spin", "t": 1.1, "chain": 0.95, "blow": 5.5, "step": 0.0, "hits": [{"at": 0.45, "shape": "circle", "radius": 5.0, "ahead": 1.0, "dmg": 1.3, "push": 11.0, "lift": 7.0, "element": true}]},
 			"art": {"name": "Heron Gathers the Reeds", "cost": 40, "pose": "cast", "t": 1.0, "chain": 0.9, "step": 0.0, "hits": [
 				{"at": 0.25, "shape": "circle", "radius": 7.5, "ahead": 5.0, "dmg": 0.9, "push": 0.0, "element": true},
 				{"at": 0.5, "shape": "circle", "radius": 6.5, "ahead": 5.0, "dmg": 0.9, "push": 0.0, "element": true},

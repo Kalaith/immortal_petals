@@ -28,7 +28,7 @@ const VOICES: Dictionary = {
 	"su": {"clips": LIAN_SHOUTS, "pitch": 0.9},
 }
 ## How often an attack of each kind comes with a shout.
-const SHOUT_CHANCE: Dictionary = {"light": 0.25, "heavy": 0.55, "art": 1.0, "secret": 1.0}
+const SHOUT_CHANCE: Dictionary = {"light": 0.25, "heavy": 0.55, "dash": 0.4, "finish": 1.0, "art": 1.0, "secret": 1.0}
 ## Seconds of quiet after a shout; only a technique breaks it.
 const SHOUT_GAP: float = 1.6
 

@@ -3,6 +3,7 @@ extends RefCounted
 ## swings at what is closest, sidesteps what it sees coming most of the time,
 ## and spends spirit when it has it. For checks and balance reports.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
+const Openings = preload("res://scripts/rules/battle/openings.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 var rng := RandomNumberGenerator.new()
@@ -36,6 +37,12 @@ func act(sim: RefCounted) -> void:
 					sim.press("dodge")
 					return
 	if hero.state == "dodge":
+		if hero.time > 0.2 and hero.wanted.is_empty():
+			sim.press("light")
+		return
+	# A broken guard is hard to miss, though not for the one she is not near.
+	if hero.state == "free" and sim.ticks % 9 == 0 and Openings.open_officer(sim) != null:
+		sim.press("heavy")
 		return
 	var goal: Vector2 = _goal(sim)
 	var mark: Variant = null

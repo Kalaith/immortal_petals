@@ -35,11 +35,14 @@
 		"dodge_safe": 0.3,
 		"dodge_speed": 13.0,
 		"dodge_gap": 0.12,
+		"dash_from": 0.24,
+		"dash_rewarded": 1.7,
 		"spirit_max": 100,
 		"spirit_troop": 1.1,
 		"spirit_officer": 3.0,
 		"spirit_strike_cap": 7.0,
 		"spirit_perfect": 15,
+		"spirit_finish": 15,
 		"capture_heal": 0.45,
 		"last_camp_heal": 0.5,
 		"heal_seconds": 9.0,
@@ -56,7 +59,7 @@
 			"foot": {"hp": 28, "speed": 4.1, "damage": 9, "reach": 1.9, "windup": 0.65, "rest": 1.5},
 			"archer": {"hp": 18, "speed": 3.6, "damage": 7, "reach": 15.0, "windup": 1.1, "rest": 3.2}
 		},
-		"blow_bodies": {"light": 6, "heavy": 10, "art": 11, "secret": 32},
+		"blow_bodies": {"light": 6, "heavy": 10, "dash": 7, "finish": 14, "art": 11, "secret": 32},
 		"blow_glance": 0.12,
 		"arrow_speed": 15.0,
 		"arrow_stray": 9.0,
@@ -66,6 +69,8 @@
 		"wind": {"pull": 3.2},
 		"poise_recover": 7.0,
 		"stun_seconds": 2.6,
-		"stun_damage": 1.5
+		"finish_reach": 5.0,
+		"finish_throw": 20.0,
+		"thrown_seconds": 0.9
 	}
 }

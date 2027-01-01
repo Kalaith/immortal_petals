@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Eleven improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Ten improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -8,7 +8,7 @@ When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and del
 
 What the code and the history show today:
 
-- **Good play pays little.** Breaking a guard gives 50% more damage for 2.6 seconds and no move of its own. Nothing follows from a dodge. A streak is only a number.
+- **A streak is only a number.**
 - **Sisters cannot be directed.** They follow, strike at 35% strength and never use a technique.
 - **Every camp is the same job:** fell three quarters, beat the captain. There are two kinds of soldier in the whole game.
 - **The lands are small.** Each is one open rectangle with four or five camps in sight of each other, over in a minute and a half. There is no road to choose and nothing to come upon.
@@ -16,7 +16,7 @@ What the code and the history show today:
 
 ## Rules for all of it
 
-- **Size limits.** `battle_sim.gd` is at 766 of 800 lines. New rules go in new files under `scripts/rules/battle/`, as static functions that take `sim`, as `crowd.gd` and `duelists.gd` do. The simulation gets a field and a call. 3.1 makes the room.
+- **Size limits.** `battle_sim.gd` is at about 720 of 800 lines. New rules go in new files under `scripts/rules/battle/`, as static functions that take `sim`, as `crowd.gd` and `duelists.gd` do. The simulation gets a field and a call.
 - **Numbers and words** go in `data/`. New keys are validated in `Catalog.problems()`.
 - **A new button** needs: an action in `project.godot`; `KEY_ACTIONS` and `PAD_ACTIONS` in `game_settings.gd`; a label; `BUTTONS` in `battle_screen.gd` or its own branch. A control hint needs a line in both `battle_controls` texts and the same place in `names` in `hud.gd` `_draw_hints`, which pairs them by position.
 - **Saves** are at version 2. A new saved field means `VERSION`, a step in `STEPS`, `snapshot`, `from_snapshot`, `problems`, and a check that a version 2 save loads.
@@ -49,31 +49,13 @@ Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools
 
 ---
 
-## 3. A dodge opens an attack, and a broken guard opens an ending
-
-### 3.1 She strikes out of a dodge
-
-- **Player sees:** light or heavy at the end of a dodge gives a move of its own: Lian lunges through, Hong sweeps low, Su throws back as she slides. After a dodge through a blow it is stronger.
-- **Change:** first move shots (`_loose`, `_fly_shots`, `_shot_lands`) out of `battle_sim.gd` into `shots.gd`, with no change in behaviour, to make room for this and 4 to 10. Then add `dash` to each disciple in `disciples.json`, built from poses they already have. `_drive_hero` answers a waiting attack near the end of a dodge with it, and `dodge_rewarded` raises its damage. **Balance.**
-- **Depends on:** nothing.
-- **Done when:** each disciple has a dash move. Dodge, attack, dodge cannot be repeated faster than `dodge_gap` allows. An ordinary light chain is unchanged.
-- **Verify:** `check_same_seed_same_battle` passes straight after the move to `shots.gd`. `check_dash` then covers the plain and the rewarded dash. Teach the bot to attack after a dodge.
-
-### 3.2 A broken guard is answered with a finishing blow
-
-- **Player sees:** "Guard broken" becomes an invitation. A heavy attack near a stunned officer becomes her finishing blow: the camera leans in, the officer is thrown, the crowd around is knocked back, and spirit is paid.
-- **Change:** replace the flat `stun_damage` bonus, which nobody can see, with a `finish` move for each disciple that lands once per broken guard and ends the stun. Nothing interrupts her during it. `hud.gd` shows the heavy button by the officer while it is open. **Balance:** one finish should be worth about what the whole stun gives now.
-- **Depends on:** 3.1 for the room in `battle_sim.gd`.
-- **Done when:** it works once per stun and only in reach. Letting it pass leaves the officer to recover as now. It can beat a captain, and Hong still yields rather than dies.
-- **Verify:** `check_finish` for once only, out of reach, a commander, and Hong yielding. Capture each disciple's blow.
-
 ## 4. Her blade turns arrows
 
 One milestone.
 
 - **Player sees:** a swing that meets an arrow knocks it away with a spark. One met just as the swing starts goes back to the archer who loosed it. Arrows take a quarter of her health in the vale, and until now the only answer was to run.
 - **Change:** in `shots.gd`, an arrow entering the arc of the hero's light or heavy attack is removed, or has its team, direction and owner turned round if it came within a short opening window. The archer has to be kept on the shot. Techniques clear arrows across their whole shape. **Balance:** if the vale gets much easier, raise `shooters` from 2 to 3 so there is more to answer.
-- **Depends on:** 3.1.
+- **Depends on:** nothing.
 - **Done when:** an arrow from behind still hits. A returned arrow fells an ordinary archer and counts for the streak. Officers' bolts are not affected.
 - **Verify:** `check_arrows` for ahead, behind, early, late and returned. Vale and gate spread before and after.
 
@@ -83,7 +65,7 @@ One milestone.
 
 - **Player does:** presses one button to call the nearest ready sister. She runs in and uses her own technique where the leader is facing. Each sister has her own rest before she can be called again, shown by her face on the HUD.
 - **Change:** a new `calls.gd` and an action `call_sister`. `duelists.gd` `_sister` gets a called state which uses `info.art` at a strength of its own in `balance.json`, not `SISTER_POWER`. Say what the button does the first time there is a sister. **Balance.**
-- **Depends on:** 3.1.
+- **Depends on:** nothing.
 - **Done when:** with one sister and with two, calls take turns. With none, the button and its faces are not shown. Calling never moves the leader or spends her spirit.
 - **Verify:** `check_calls` for turns, rest, no sister, and a sister far away. Teach the bot to call when surrounded. Capture Hong's technique called by Lian.
 
@@ -111,7 +93,7 @@ Two new kinds, each with one answer that can be seen. The crowd stays the same s
 
 - **Player sees:** a wall of tall shields. Light attacks from the front only ring on them. A heavy, a technique, a dash or a blow from behind opens them.
 - **Change:** `Trooper` has a single `archer: bool`. Replace it with a kind, used by `crowd.gd`, `crowd_view.gd` and the camp's data (`"shields": 12`). `hurt_trooper` asks the kind before it wounds. Add the mesh to all three distance tiers. **Balance.**
-- **Depends on:** 3.1 (dash).
+- **Depends on:** nothing.
 - **Done when:** they can be told from foot soldiers at 15 m. A blocked blow has its own sound and spark. No camp has so many that its count cannot be brought down by light attacks elsewhere.
 - **Verify:** `check_shields` for front, behind, heavy and technique. `capture_ring.gd` and `capture_frames.gd -- --still` hold. Teach the bot to use heavies on them.
 
@@ -132,7 +114,7 @@ The unexpected one. It suits the place: in these stories a master who bows is ow
 - **Player does:** facing a captain who is awake, presses Interact to lower her weapon and bow. The soldiers step back into a wide ring and watch, the sisters stand aside, and the two fight alone. Win, and the whole camp lays down its arms at once.
 - **The choice:** it is quicker and nobody else touches her, but the captain fights harder, no sister can be called, nothing heals her, and every soldier who surrenders is qi not earned (`qi.per_ko`).
 - **Change:** a new `challenge.gd` holds the state. The soldiers' keeping of distance exists in `crowd.gd` (`CIRCLE`, `STAND_OFF`); give it a wider radius and no attackers while the duel lasts. On winning, set the camp's `hold` to 0 and `_hold_camps` does the rest. Captains only, not the commander. **Balance.**
-- **Depends on:** 3.2, so that a duel has an ending worth fighting for.
+- **Depends on:** nothing. The finishing blow gives the duel its ending.
 - **Done when:** it can be offered to every captain, Hong included. Nobody outside strikes her while it lasts. The prompt shows only when it would be accepted.
 - **Verify:** `check_challenge` for the ring holding, surrender, no soldiers' blows and Hong still yielding. Spread with a bot that always bows and one that never does: both must be workable. Capture the ring.
 
@@ -152,7 +134,7 @@ At present an officer picks any move in reach at random, from full health to non
 
 - **Player sees:** at half health Duan roars, pushes everyone back and fights faster, in chains of two, with a long rest after each chain: wait, then punish.
 - **Change:** the system. An optional `second` in `officers.json` (`at`, `moves`, `speed`, `rest`, a line) read by `duelists.gd`. The change cannot be interrupted, and happens once. A mark on the health bar shows where. Moves are chosen by distance and never the same three times running. **Balance.**
-- **Depends on:** 2.1.
+- **Depends on:** nothing.
 - **Done when:** one huge blow past the mark still lets the change happen, or beats him outright if it takes all he has. Officers without `second` behave as before.
 - **Verify:** `check_second_half` for once only, a skipped mark, and no `second`. Ford spread.
 
@@ -189,7 +171,7 @@ Camps differ only in size. Each now does something for the enemy until it falls,
 
 - **Player does:** knocks over oil jars and braziers in the camps. Jars burst into fire that hurts both sides, and soldiers thrown against a wall or into the river go down for good.
 - **Change:** a few props for each land in `territories.json`, each with a place, a radius and one use. `_strike` and officers' blows both set them off, so drawing Duan's slam on to a jar is a plan. Thrown soldiers who meet a solid in `_tumble` take the blow. **Balance.**
-- **Depends on:** 3.1. Use 8.3's patches for the fire if they are in, and otherwise add them here.
+- **Depends on:** nothing. Use 8.3's patches for the fire if they are in, and otherwise add them here.
 - **Done when:** props read as usable at 10 m, stand where the fight passes, and never block a path. They cannot fell an officer alone.
 - **Verify:** `check_props` for the player's blow, an officer's blow, a thrown soldier, and used once. Capture a jar bursting in the Fang Camp.
 
@@ -229,7 +211,7 @@ The last page of the story, after the fifteenth land: a disciple strong enough i
 
 - **Player does:** sets out from the map table with a disciple at the highest realm there is to a small round summit. There are no camps and no soldiers. Lightning is announced on the ground in patterns, and a strike dodged through pays spirit. She must last, and spend that spirit on the storm's heart when it comes down.
 - **Change:** an entry in `territories.json` with a flag for its own kind, and `tribulation.gd`, run by `battle_sim.gd` in place of the camps. Strikes are timed circles drawn by the existing warnings. It must not count as a land held, or the chapters and `finished()` go wrong (see M1).
-- **Depends on:** 2.1, 3.1.
+- **Depends on:** nothing.
 - **Done when:** it needs the highest realm and every other land. It lasts 60 to 90 seconds. Losing costs nothing but the try. No pattern covers the whole ground.
 - **Verify:** `check_tribulation` for the gate, patterns always leaving room, won and lost. It also confirms that the chapters end where they did. Capture the storm.
 

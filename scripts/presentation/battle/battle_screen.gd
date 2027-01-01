@@ -208,6 +208,10 @@ func _react(event: Dictionary) -> void:
 			_stilled = 0.1
 		"arrow":
 			sound.cue("arrow")
+		"finish":
+			sound.cue("gong", 1.5, -4.0)
+			sound.cue(sim.hero.element)
+			_stilled = 0.14
 		"stunned":
 			sound.cue("bell", 1.6, -6.0)
 		"challenge":
