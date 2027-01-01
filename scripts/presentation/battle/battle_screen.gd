@@ -7,6 +7,7 @@ const BattleView = preload("res://scripts/presentation/battle/battle_view.gd")
 const Hud = preload("res://scripts/presentation/battle/hud.gd")
 const Threats = preload("res://scripts/presentation/battle/threats.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
+const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Text = preload("res://scripts/core/text.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Display = preload("res://addons/hatchery/settings/display.gd")
@@ -112,6 +113,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_calling = -1.0
 		Calls.call_sister(sim)
 		get_viewport().set_input_as_handled()
+	if event.is_action_pressed("bow") or (event is not InputEventJoypadButton and event.is_action_pressed("interact")):
+		Challenge.bow(sim)
+		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("lock_on"):
 		sim.toggle_lock()
 		hud.learned("lock")
@@ -154,6 +158,8 @@ func _physics_process(delta: float) -> void:
 		_react(event)
 	if sim.drummed and _after < 0.0:
 		_teach("drummed")
+	elif _after < 0.0 and Challenge.offer(sim) != null:
+		_teach("duel")
 
 
 func _process(delta: float) -> void:
@@ -231,6 +237,14 @@ func _react(event: Dictionary) -> void:
 		"drum_silenced":
 			sound.cue("drum", 0.7, 8.0)
 			hud.announce(Text.label("drum_silenced"))
+		"bowed":
+			sound.cue("bell", 0.8)
+			hud.hush()
+			_speak("bow_" + event.who.id)
+		"duel_broken":
+			sound.cue("drum", 0.8, 8.0)
+			sound.cue("gong", 0.7)
+			hud.announce(Text.label("duel_broken"), Text.format("duel_broken_note", {"name": event.who.name}))
 		"called":
 			hud.learned("call")
 			sound.shout(event.who.id, "art")
@@ -292,6 +306,8 @@ func _teach(what: String) -> void:
 
 
 func _taken_note(camp: Dictionary) -> String:
+	if camp.honour:
+		return Text.label("duel_won")
 	if not str(camp.treasure).is_empty():
 		return Text.format("battle_treasure", {"name": load("res://scripts/core/catalog.gd").treasure(camp.treasure).name})
 	return Text.label("battle_last_camp") if sim.camps_left() == 0 else Text.format("battle_camps_left", {"count": sim.camps_left()})

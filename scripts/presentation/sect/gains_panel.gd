@@ -34,6 +34,8 @@ func fill() -> void:
 		facts.add_child(note(Text.label("gains_lost_note"), Style.palette.muted))
 	else:
 		facts.add_child(note(Text.format("gains_store", {"cost": cost_words(gains)}), Style.palette.good))
+	if gains.won and int(gains.honour) > 0:
+		facts.add_child(note(Text.format("gains_honour", {"count": gains.honour}), Style.palette.accent))
 	for id: String in gains.treasures if gains.won else []:
 		var found: Dictionary = Catalog.treasure(id)
 		facts.add_child(note(Text.format("gains_treasure", {"name": found.name, "text": found.text}), Style.palette.accent))

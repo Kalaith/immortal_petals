@@ -31,10 +31,12 @@ const KEY_ACTIONS: Dictionary = {
 	"art": "Technique", "secret_art": "Secret art", "lock_on": "Face an officer", "call_sister": "Call a sister",
 }
 ## Rebindable gamepad buttons. Start (settings) and B (back) stay fixed, and so
-## does A for Interact in the sanctuary, where nothing else uses it.
+## does A for Interact in the sanctuary, where nothing else uses it. In battle A
+## dodges, so a bow, Interact on the keyboard, has a button of its own.
 const PAD_ACTIONS: Dictionary = {
 	"attack_light": "Light attack", "attack_heavy": "Heavy attack", "dodge": "Dodge",
 	"art": "Technique", "secret_art": "Secret art", "lock_on": "Face an officer", "call_sister": "Call a sister",
+	"bow": "Bow to a captain",
 }
 
 

@@ -18,6 +18,7 @@ const Openings = preload("res://scripts/rules/battle/openings.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Reactions = preload("res://scripts/rules/battle/reactions.gd")
 const Ranks = preload("res://scripts/rules/battle/ranks.gd")
+const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
 const STEP: float = 1.0 / 60.0
@@ -52,6 +53,9 @@ var solids: Array[Vector3] = []
 var _solid_squares: Dictionary = {}
 ## Waking soldiers by Crowd.CELL square, as of the last tick.
 var grid: Dictionary = {}
+## The duel being fought, or empty, and how many were won (challenge.gd).
+var duel: Dictionary = {}
+var honour: int = 0
 ## She stands in the ring of a beating drum (ranks.gd).
 var drummed: bool = false
 ## Enemies on foot inside the open circle about the disciple (Crowd.CIRCLE).
@@ -141,7 +145,7 @@ func _add_camp(entry: Dictionary, seat: bool) -> void:
 		"optional": bool(entry.get("optional", false)), "commander": seat, "captain": null,
 		"treasure": entry.get("treasure", ""),
 		# A ring garrison waits round its court, then closes on her from all sides.
-		"ring": bool(entry.get("ring", false)), "sprung": false, "full": ceili(int(entry.troops) * float(rules.break_share)),
+		"ring": bool(entry.get("ring", false)), "sprung": false, "spurned": false, "honour": false, "full": ceili(int(entry.troops) * float(rules.break_share)),
 	})
 	if not entry.has("captain"):
 		return
@@ -261,6 +265,7 @@ func tick() -> void:
 		_move_fighter(one)
 	Shots.tick(self)
 	Reactions.tick(self)
+	Challenge.tick(self)
 	_hold_camps()
 	Crowd.tick(self)
 	if locked != null and (not locked.standing() or locked.pos.distance_to(hero.pos) > 32.0):
@@ -278,7 +283,7 @@ func _drive_hero() -> void:
 		hero.combo_left -= STEP
 		if hero.combo_left <= 0.0:
 			hero.combo = 0
-	if hero.since_hurt > float(rules.heal_seconds):
+	if hero.since_hurt > float(rules.heal_seconds) and duel.is_empty():
 		hero.hp = minf(hero.hp + hero.max_hp * float(rules.heal_rate) * STEP, hero.max_hp)
 	match hero.state:
 		"free":
@@ -299,6 +304,9 @@ func _drive_hero() -> void:
 				hero.enter("free")
 			elif hero.wanted in ["light", "heavy"] and Openings.answer(self):
 				hero.wanted = ""
+		"bow":
+			if hero.time >= float(rules.duel.bow):
+				hero.enter("free")
 		"hurt":
 			hero.velocity = Vector2.ZERO
 			if hero.time >= 0.34:
@@ -375,6 +383,8 @@ func begin_move(one: Fighter, move: Dictionary, kind: String) -> void:
 func _aim() -> Variant:
 	if locked != null and locked.pos.distance_to(hero.pos) > 0.1:
 		return locked.pos
+	if not duel.is_empty() and duel.captain.pos.distance_to(hero.pos) <= AIM_REACH:
+		return duel.captain.pos
 	var found: Variant = null
 	var best: float = AIM_REACH
 	for one in fighters:
@@ -441,6 +451,8 @@ func _strike(one: Fighter, hit: Dictionary, reach: float) -> void:
 	for other in troops:
 		if other.team != one.team and other.state != Trooper.DEAD and covers(hit, one.pos, one.dir, other.pos, 0.4, reach):
 			struck.append(other)
+	if not struck.is_empty() and Challenge.spares(self, one):
+		struck.clear()
 	# A blow spends itself on the nearest few; those behind them only reel.
 	var bodies: int = int(rules.blow_bodies.get(one.move_kind, rules.blow_bodies.light))
 	if struck.size() > bodies:
@@ -457,7 +469,8 @@ func _reward(one: Fighter, gained: float) -> void:
 		return
 	if one.move_kind in PLAIN_ATTACKS:
 		add_spirit(minf(gained, float(rules.spirit_strike_cap)))
-	one.hp = minf(one.hp + one.max_hp * float(one.stats.lifesteal), one.max_hp)
+	if duel.is_empty():
+		one.hp = minf(one.hp + one.max_hp * float(one.stats.lifesteal), one.max_hp)
 
 
 func add_spirit(amount: float) -> void:
@@ -482,7 +495,7 @@ static func covers(hit: Dictionary, from: Vector2, dir: Vector2, at: Vector2, bo
 
 ## Damage from one fighter's blow to another. False when it did not land.
 func hurt_fighter(other: Fighter, by: Fighter, hit: Dictionary, middle: Vector2) -> bool:
-	if other.team == Fighter.OURS and not other.is_hero:
+	if other.team == Fighter.OURS and not other.is_hero or Challenge.watches(self, other):
 		return false
 	if other.is_hero:
 		return hurt_hero(by.power * float(hit.dmg), other.pos - middle, float(hit.push))
@@ -666,7 +679,7 @@ func _hold_camps() -> void:
 				camp.awake = true
 				emit("camp_seen", {"camp": index})
 			continue
-		if camp.ring and not camp.sprung and (hero.pos.distance_to(camp.pos) < float(camp.radius) * 0.5 or int(camp.hold) < int(camp.full)):
+		if camp.ring and not camp.sprung and duel.is_empty() and not camp.honour and (hero.pos.distance_to(camp.pos) < float(camp.radius) * 0.5 or int(camp.hold) < int(camp.full)):
 			camp.sprung = true
 			for one in troops:
 				if one.camp == index and one.state != Trooper.DEAD:
@@ -712,7 +725,7 @@ func result() -> Dictionary:
 	return {
 		"territory": land.id, "leader": leader, "won": outcome == "won", "kos": kos, "officers": officers_beaten,
 		"treasures": treasures.duplicate(), "recruit": recruit if outcome == "won" else "",
-		"seconds": clock, "best_streak": best_streak,
+		"seconds": clock, "best_streak": best_streak, "honour": honour,
 	}
 
 
@@ -726,6 +739,7 @@ func release() -> void:
 	troops.clear()
 	shots.clear()
 	reacting.clear()
+	duel = {}
 	for camp in camps:
 		camp.captain = null
 	fighters.clear()

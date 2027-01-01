@@ -7,6 +7,7 @@ extends RefCounted
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
+const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 
 
 ## Called as an element lands on `other`, before it takes hold. True when it met
@@ -43,7 +44,7 @@ static func _break_out(sim: RefCounted, one: Dictionary) -> void:
 	var by: Fighter = one.by
 	var reach: float = float(rule.radius)
 	sim.emit("reaction", {"what": one.kind, "pos": at, "dir": one.dir, "radius": reach})
-	for other: Trooper in sim.soldiers_near(at, reach):
+	for other: Trooper in sim.soldiers_near(at, reach) if sim.duel.is_empty() else []:
 		if other.team == by.team or other.state == Trooper.DEAD or not _reached(rule, at, one.dir, other.pos):
 			continue
 		if one.kind == "spread":
@@ -51,7 +52,7 @@ static func _break_out(sim: RefCounted, one: Dictionary) -> void:
 		var away: Vector2 = (other.pos - at).normalized() if other.pos != at else one.dir
 		Crowd.wound(sim, other, by.power * float(rule.dmg), away * float(rule.push), float(rule.lift), by)
 	for other: Fighter in sim.fighters:
-		if other.team == by.team or not other.standing() or other.shielded or not _reached(rule, at, one.dir, other.pos):
+		if other.team == by.team or not other.standing() or other.shielded or Challenge.watches(sim, other) or not _reached(rule, at, one.dir, other.pos):
 			continue
 		if one.kind == "spread":
 			_light(sim, other, by, one.heat)

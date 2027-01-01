@@ -11,6 +11,7 @@ const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
 const Warnings = preload("res://scripts/presentation/battle/warnings.gd")
 const Drums = preload("res://scripts/presentation/battle/drums.gd")
 const Fx = preload("res://scripts/presentation/battle/fx.gd")
+const RING_TONE := Color("fff0c0")
 const Shake = preload("res://addons/hatchery/fx/shake.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
@@ -30,6 +31,8 @@ var sim: RefCounted
 var camera := Camera3D.new()
 var fx := Fx.new()
 var crowd: CrowdView
+var _ring: MeshInstance3D
+var _ring_seen: float = 0.0
 var drums := Drums.new()
 var shake := Shake.new(4)
 ## What sinks when it comes between her and the eye.
@@ -232,6 +235,7 @@ func draw_state(blend: float, delta: float) -> void:
 		_barrier.global_position = figure_of(sim.commander).global_position + Vector3(0, 1.2, 0)
 		_barrier.rotation.y += delta
 	fx.advance(delta)
+	_draw_ring(delta)
 	drums.show_state(sim, blend, delta)
 	_aim_camera(blend, delta)
 	clear.update(sim.hero.prev.lerp(sim.hero.pos, blend), camera.position, delta)
@@ -265,6 +269,8 @@ func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
 			body.position.y = sin(clampf(one.time / 0.5, 0.0, 1.0) * PI) * 1.1
 		"yielded":
 			body.hold_kneel()
+		"bow":
+			body.hold(body.Poses.BOW, 7.0)
 		"down":
 			body.hold_down()
 		_:
@@ -277,6 +283,23 @@ func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
 		body.tint(Color(0, 0, 0, 0))
 	body.advance(delta)
 	_draw_warning(one, body)
+
+
+## The ground of a duel, drawn for as long as it is fought.
+func _draw_ring(delta: float) -> void:
+	if _ring == null:
+		if sim.duel.is_empty():
+			return
+		_ring = MeshInstance3D.new()
+		_ring.mesh = Fx.sector(float(sim.duel.radius) - 0.18, float(sim.duel.radius), 360.0)
+		_ring.material_override = Fx._paint(Fx.DECAL, {"tone": RING_TONE, "fill": 1.0, "alpha": 0.0})
+		_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_ring)
+	if not sim.duel.is_empty():
+		_ring.position = Vector3(sim.duel.middle.x, 0.07, sim.duel.middle.y)
+	_ring_seen = move_toward(_ring_seen, 0.0 if sim.duel.is_empty() else 0.9, delta * 1.5)
+	_ring.visible = _ring_seen > 0.0
+	_ring.material_override.set_shader_parameter("alpha", _ring_seen)
 
 
 ## Every disciple on the winning side, one who has just yielded to it included,
@@ -405,6 +428,8 @@ func react(event: Dictionary) -> void:
 			fx.ring(event.pos, 2.4, Fx.TONES[sim.hero.element], 0.3)
 		"reaction":
 			_show_reaction(event)
+		"bowed":
+			fx.ring(sim.duel.middle, sim.duel.radius, RING_TONE, 0.9)
 		"called":
 			fx.ring(event.who.pos, 2.4, Fx.TONES[event.who.element], 0.35)
 		"changed":

@@ -228,6 +228,9 @@ static func _check_officers(errors: Array[String]) -> void:
 		for key in ["hp", "power", "speed", "poise", "scale"]:
 			at.number_between(entry, key, 0.1, 100000.0)
 		at.one_of(entry, "weapon", WEAPONS)
+		if entry.has("bow") and at.object(entry, "bow"):
+			at.at("bow").boolean(entry.bow, "bows")
+			at.at("bow").number_between(entry.bow, "wait", 0.0, 5.0)
 		if entry.has("disciple"):
 			if disciple(entry.disciple).is_empty():
 				at.fail("unknown disciple " + str(entry.disciple))
@@ -298,6 +301,8 @@ static func _check_territories(errors: Array[String]) -> void:
 			at.integer_between(hold, "troops", 1, 220)
 			at.optional(hold, "ring", "boolean")
 			_check_ranks(at, hold)
+			if hold.has("captain") and not officer(hold.captain).has("bow"):
+				at.fail("%s has no answer to a bow" % hold.captain)
 			if hold.has("captain") and officer(hold.captain).is_empty():
 				at.fail("unknown captain " + str(hold.captain))
 			if hold.has("treasure") and treasure(hold.treasure).is_empty():

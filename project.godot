@@ -88,6 +88,10 @@ call_sister={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":70), Object(InputEventJoypadButton,"button_index":7)]
 }
+bow={
+"deadzone": 0.5,
+"events": [Object(InputEventJoypadButton,"button_index":11)]
+}
 camera_left={
 "deadzone": 0.2,
 "events": [Object(InputEventJoypadMotion,"axis":2,"axis_value":-1.0)]

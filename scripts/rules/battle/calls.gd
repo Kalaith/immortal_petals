@@ -16,6 +16,8 @@ static func sisters(sim: RefCounted) -> Array[Fighter]:
 ## The nearest sister rested enough to be called, or null.
 static func ready(sim: RefCounted) -> Fighter:
 	var found: Fighter = null
+	if not sim.duel.is_empty():
+		return null
 	for one in sisters(sim):
 		if one.call_rest <= 0.0 and (found == null or one.pos.distance_to(sim.hero.pos) < found.pos.distance_to(sim.hero.pos)):
 			found = one
@@ -67,12 +69,14 @@ static func strength(sim: RefCounted, one: Fighter, crowd: bool) -> float:
 	return sim.SISTER_POWER * (2.0 if crowd else 1.0)
 
 
-## Why she cannot change places now: "", "busy", "alone" or "realm".
+## Why she cannot change places now: "", "busy", "alone", "duel" or "realm".
 static func change_block(sim: RefCounted) -> String:
 	if sim.hero.state != "free" or not sim.outcome.is_empty():
 		return "busy"
 	if sisters(sim).is_empty():
 		return "alone"
+	if not sim.duel.is_empty():
+		return "duel"
 	return "" if _next(sim) != null else "realm"
 
 

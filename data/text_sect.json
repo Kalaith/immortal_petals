@@ -122,6 +122,7 @@
 		"gains_treasure": "{name}: {text}",
 		"gains_recruit": "{name} has joined the sect",
 		"gains_guest": "{name} was rescued and rests here",
+		"gains_honour": "Won with honour. Camps that laid down their arms: {count}",
 		"gains_lost_note": "Nothing was lost but the day. She learned a little.",
 		"gains_go_on": "Go on",
 		"ending_title": "The mountain in flower",

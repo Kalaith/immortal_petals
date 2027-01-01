@@ -5,6 +5,7 @@ extends RefCounted
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Openings = preload("res://scripts/rules/battle/openings.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
+const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 var rng := RandomNumberGenerator.new()
@@ -12,6 +13,8 @@ var rng := RandomNumberGenerator.new()
 var thorough: bool = true
 ## The share of attacks it sees coming.
 var care: float = 0.6
+## Bows to every captain who would answer.
+var bows: bool = false
 var _read: Dictionary = {}
 
 
@@ -37,6 +40,8 @@ func act(sim: RefCounted) -> void:
 					sim.steer(one.pos.direction_to(hero.pos).orthogonal())
 					sim.press("dodge")
 					return
+	if bows and Challenge.bow(sim):
+		return
 	# Hemmed in, or face to face with an officer, she calls for help.
 	if sim.ticks % 45 == 0 and Calls.ready(sim) != null and (sim.inside >= 4 or _officer_near(sim)):
 		Calls.call_sister(sim)
@@ -56,7 +61,7 @@ func act(sim: RefCounted) -> void:
 			best = one.pos.distance_to(hero.pos)
 			mark = one.pos
 	var shield: bool = false
-	for one: Trooper in sim.troops:
+	for one: Trooper in sim.troops if sim.duel.is_empty() else []:
 		if one.team != Fighter.THEIRS or one.state == Trooper.DEAD:
 			continue
 		# A drum is worth crossing the crowd for.
@@ -65,6 +70,9 @@ func act(sim: RefCounted) -> void:
 			best = far
 			mark = one.pos
 			shield = one.kind == Trooper.SHIELD
+	if not sim.duel.is_empty():
+		mark = sim.duel.captain.pos
+		best = mark.distance_to(hero.pos)
 	if mark == null:
 		sim.steer(_around(sim, hero.pos.direction_to(goal)))
 		return

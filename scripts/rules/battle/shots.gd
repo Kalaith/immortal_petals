@@ -6,6 +6,7 @@ extends RefCounted
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
+const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 
 
 static func loose(sim: RefCounted, one: Fighter, hit: Dictionary) -> void:
@@ -101,6 +102,8 @@ static func _lands(sim: RefCounted, shot: Dictionary) -> bool:
 	for other in sim.soldiers_near(at, wide + 0.4):
 		if other.team == int(shot.team) or other.state == Trooper.DEAD or at.distance_to(other.pos) > wide + 0.4:
 			continue
+		if Challenge.spares(sim, shot.owner):
+			break
 		if shot.arrow:
 			# One sent back flies over the rest to the archer who loosed it.
 			if shot.get("mark") != null and shot.mark != other and shot.mark.state != Trooper.DEAD:

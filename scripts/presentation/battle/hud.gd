@@ -11,6 +11,7 @@ const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Openings = preload("res://scripts/rules/battle/openings.gd")
 const SisterFaces = preload("res://scripts/presentation/battle/sister_faces.gd")
+const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 
@@ -68,6 +69,11 @@ func say(who: String, words: String) -> void:
 	_lines.append([who, words])
 	if _lines.size() == 1:
 		_line_left = _line_time(words)
+
+
+## Whatever was still to be said gives way to what comes next.
+func hush() -> void:
+	_lines.clear()
 
 
 static func _line_time(words: String) -> float:
@@ -282,12 +288,18 @@ func _draw_marker() -> void:
 			best = far
 			goal = camp
 			title = camp.name
-	if goal != null and best > float(goal.radius) + 4.0:
+	if goal != null and sim.duel.is_empty() and best > float(goal.radius) + 4.0:
 		_mark(Vector3(goal.pos.x, 6.5, goal.pos.y), title, best)
 	var open: Fighter = Openings.open_officer(sim)
 	if open != null and sim.hero.victim == null:
 		var over: Vector2 = camera.unproject_position(Vector3(open.pos.x, 2.9 * float(open.info.scale), open.pos.y))
 		_words(_display, over + Vector2(-250, sin(_clock * 9.0) * 4.0), Text.label("battle_finish"), 32, Color("ffe08a"), HORIZONTAL_ALIGNMENT_CENTER, 500)
+	var captain: Fighter = Challenge.offer(sim)
+	if captain != null:
+		var over: Vector2 = camera.unproject_position(Vector3(captain.pos.x, 2.9 * float(captain.info.scale), captain.pos.y))
+		_words(_plain, over + Vector2(-250, 0), Text.format("duel_offer_pad" if Text.on_pad else "duel_offer", {"name": captain.name}), 26, Color("fff0c0"), HORIZONTAL_ALIGNMENT_CENTER, 500)
+	if not sim.duel.is_empty() and sim.hero.pos.distance_to(sim.duel.middle) > float(sim.duel.radius) - 0.4:
+		_words(_plain, Vector2(0, size.y * 0.68), Text.label("duel_edge"), 26, Color("ffcf8a"), HORIZONTAL_ALIGNMENT_CENTER, size.x)
 	if sim.locked != null:
 		var at: Vector2 = camera.unproject_position(Vector3(sim.locked.pos.x, 1.2, sim.locked.pos.y))
 		draw_arc(at, 46.0, _clock * 2.0, _clock * 2.0 + 4.6, 28, Color("ffe08a"), 3.0)

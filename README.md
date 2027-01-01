@@ -13,6 +13,7 @@ A cultivation action RPG in Godot 4.7. Walk a small mountain sanctuary, send a d
 | Dodge | Space | A |
 | Technique, secret art | Q, R | Right bumper, left bumper |
 | Face an officer | Middle click or Tab | Right stick press |
+| Bow to a captain | E | D-pad up |
 | Call a sister; hold to change places | F | Left stick press |
 | Talk, use | E | A |
 | Close a page, pause | Esc | B |

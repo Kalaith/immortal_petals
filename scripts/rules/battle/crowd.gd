@@ -5,6 +5,7 @@ extends RefCounted
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Ranks = preload("res://scripts/rules/battle/ranks.gd")
+const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 
 const CELL: float = 1.7
 const BODY: float = 1.15
@@ -157,6 +158,10 @@ static func tick(sim: RefCounted) -> void:
 			one.chill -= step
 			continue
 		if _asleep(sim, one):
+			continue
+		if not sim.duel.is_empty():
+			Challenge.watch(sim, one)
+			_jostle(sim, one, grid, step)
 			continue
 		if one.kind == Trooper.DRUMMER:
 			Ranks.drum(sim, one)

@@ -40,6 +40,8 @@ static func beat(sim: RefCounted) -> void:
 	if sim.ticks % BEAT != 0:
 		return
 	sim.drummed = false
+	if not sim.duel.is_empty():
+		return
 	var wide: float = float(sim.rules.drum.radius)
 	for one: Trooper in sim.troops:
 		if not beating(sim, one):

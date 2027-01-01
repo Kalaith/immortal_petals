@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Seven improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Six improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -47,27 +47,6 @@ timeout 55 "$GODOT" --path . --headless --audio-driver Dummy --script res://tool
 Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools/<tour>.gd` and looked at. Run `--only=limits` after adding files.
 
 ---
-
-## 7. The challenge: a bow before the duel
-
-The unexpected one. It suits the place: in these stories a master who bows is owed a fair fight, and the two lines officers already speak have been waiting for it.
-
-### 7.1 She bows, and the garrison makes a ring
-
-- **Player does:** facing a captain who is awake, presses Interact to lower her weapon and bow. The soldiers step back into a wide ring and watch, the sisters stand aside, and the two fight alone. Win, and the whole camp lays down its arms at once.
-- **The choice:** it is quicker and nobody else touches her, but the captain fights harder, no sister can be called, nothing heals her, and every soldier who surrenders is qi not earned (`qi.per_ko`).
-- **Change:** a new `challenge.gd` holds the state. The soldiers' keeping of distance exists in `crowd.gd` (`CIRCLE`, `STAND_OFF`); give it a wider radius and no attackers while the duel lasts. On winning, set the camp's `hold` to 0 and `_hold_camps` does the rest. Captains only, not the commander. **Balance.**
-- **Depends on:** nothing. The finishing blow gives the duel its ending.
-- **Done when:** it can be offered to every captain, Hong included. Nobody outside strikes her while it lasts. The prompt shows only when it would be accepted.
-- **Verify:** `check_challenge` for the ring holding, surrender, no soldiers' blows and Hong still yielding. Spread with a bot that always bows and one that never does: both must be workable. Capture the ring.
-
-### 7.2 Honour can be broken
-
-- **Player sees:** striking a soldier or leaving the ring breaks the duel. The crowd roars and closes in, and that captain will not bow again. Each captain answers a bow in character: Peng laughs and strikes first, Rong returns it, Oracle Bai already knew.
-- **Change:** breaking states in `challenge.gd`. Lines in `text_battle.json` through `_speak`. A `bow` entry in `officers.json` for how each answers. On the results page, say when a land was won with honour.
-- **Depends on:** 7.1.
-- **Done when:** blows that only pass over the ring's edge do not break it by accident. Every captain has an answer. A broken duel is not a lost battle.
-- **Verify:** `check_challenge_broken` for both ways of breaking and no second bow. The same check confirms that every captain has words.
 
 ## 8. Commanders change as they weaken
 

@@ -42,6 +42,7 @@
 		"action_art": "Technique",
 		"action_secret_art": "Secret art",
 		"action_lock_on": "Face an officer",
-		"action_call_sister": "Call a sister"
+		"action_call_sister": "Call a sister",
+		"action_bow": "Bow to a captain"
 	}
 }

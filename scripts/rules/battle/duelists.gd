@@ -4,6 +4,7 @@ extends RefCounted
 ## the leader and fight whatever comes closest.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
+const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 const SIGHT: float = 17.0
@@ -15,6 +16,10 @@ static func tick(sim: RefCounted) -> void:
 		if one.is_hero or not one.standing():
 			continue
 		one.time += sim.STEP
+		if Challenge.watches(sim, one):
+			one.call_rest = maxf(one.call_rest - sim.STEP, 0.0)
+			Challenge.stand_aside(sim, one)
+			continue
 		if one.team == Fighter.OURS:
 			_sister(sim, one)
 		else:
@@ -31,6 +36,9 @@ static func _officer(sim: RefCounted, one: Fighter) -> void:
 		return
 	one.poise = minf(one.poise + float(sim.rules.poise_recover) * sim.STEP, one.max_poise)
 	match one.state:
+		"bow":
+			if one.time >= float(sim.rules.duel.bow):
+				one.enter("free")
 		"stunned":
 			one.velocity = Vector2.ZERO
 			if one.time >= float(sim.rules.stun_seconds):
@@ -55,7 +63,8 @@ static func _officer(sim: RefCounted, one: Fighter) -> void:
 
 static func _stalk(sim: RefCounted, one: Fighter, far: float) -> void:
 	var hero: Fighter = sim.hero
-	one.rest -= sim.STEP
+	# A captain who has been bowed to gives her no time to breathe.
+	one.rest -= sim.STEP * (1.0 if sim.duel.is_empty() else float(sim.rules.duel.haste))
 	if hero.pos.distance_to(one.home) > LEASH and far > 12.0:
 		var back: Vector2 = one.home - one.pos
 		one.velocity = back.normalized() * one.speed if back.length() > 1.0 else Vector2.ZERO

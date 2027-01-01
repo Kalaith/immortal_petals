@@ -35,7 +35,7 @@ var poise: float = 100.0
 var max_poise: float = 100.0
 
 ## "free", "windup", "attack", "dodge", "hurt", "stunned", "thrown" (by a
-## finishing blow), "down", "yielded".
+## finishing blow), "bow", "down", "yielded".
 var state: String = "free"
 ## Seconds in this state.
 var time: float = 0.0
