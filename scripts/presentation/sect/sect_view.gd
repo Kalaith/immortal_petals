@@ -3,6 +3,7 @@ extends Node3D
 ## halls as they are raised, and everyone who lives here going about her day.
 ## It grows with the campaign: each captured land adds trees, lanterns and
 ## banners. Also the title's backdrop.
+const Landmarks = preload("res://scripts/presentation/world/landmarks.gd")
 const Scenery = preload("res://scripts/presentation/world/scenery.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
 const Plants = preload("res://scripts/presentation/world/plants.gd")
@@ -12,6 +13,8 @@ const Catalog = preload("res://scripts/core/catalog.gd")
 
 const ROOF := Color("3f6f86")
 const HALF := Vector2(30, 27)
+## Where the land beyond the walls begins.
+const EDGE := Vector2(31, 26)
 const MASTER_LOOK: Dictionary = {"model": "master", "robe": "77808c", "trim": "c9a86a", "under": "3c424c", "sash": "3a3f48", "hair": "b9b6b2", "hair_style": "hat", "glow": "fff0c9", "eyes": "54606c", "build": "robe"}
 ## Where each place stands: [middle, turn, where the master stands to use it].
 const PLACES: Dictionary = {
@@ -59,7 +62,7 @@ func _ready() -> void:
 	Scenery.light(self, "sect", 60.0)
 	var rounds: Array[Vector3] = [Vector3(0, 1, 9.5), Vector3(-14, 7.5, 5.0)]
 	var paths: Array[Vector4] = [Vector4(0, 27, 0, -12), Vector4(0, -5, 15, -7), Vector4(0, -5, -15, -7), Vector4(0, 9, 13, 11), Vector4(0, 13, -8, 14)]
-	Scenery.ground(self, "sect", rounds, paths)
+	Scenery.ground(self, "sect", rounds, paths, EDGE)
 	Scenery.peaks(self, "sect", 42.0, 26)
 	_build_grounds()
 	for id: String in ["meditation", "alchemy", "forge", "lodge"]:
@@ -142,7 +145,8 @@ func _build_grounds() -> void:
 	var taken: Array[Vector3] = [Vector3(0, 1, 9.8), Vector3(-14, 7.5, 5.4)]
 	for id: String in PLACES:
 		taken.append(Vector3(PLACES[id][0].x, PLACES[id][0].y, 7.5))
-	Scenery.grow(self, "sect", Vector2(31, 26), taken, 90)
+	Scenery.grow(self, "sect", EDGE, taken, Vector2.ZERO, 90)
+	Landmarks.build(self, "sect", EDGE)
 
 
 func _near_place(at: Vector2) -> bool:

@@ -3,22 +3,25 @@ extends RefCounted
 ## on the horizon and growing things. Each theme is a palette and a planting.
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
 const Plants = preload("res://scripts/presentation/world/plants.gd")
+const Terrain = preload("res://scripts/presentation/world/terrain.gd")
+const Landmarks = preload("res://scripts/presentation/world/landmarks.gd")
 const GROUND: Shader = preload("res://scripts/presentation/shaders/ground.gdshader")
 const SKY: Shader = preload("res://scripts/presentation/shaders/sky.gdshader")
 
 const THEMES: Dictionary = {
 	"willow": {"high": "5f9fd0", "low": "dcebe6", "mist": "cfe3e0", "sun": "fff0cf", "shade": "b6cbe2", "sun_turn": Vector3(-46, 38, 0),
-		"grass_a": "97b768", "grass_b": "7da55e", "earth": "cfb68a", "trees": ["willow", "willow", "plum"], "peaks": "6f8d9c", "petals": "dfeeb0", "grass": 2600},
+		"grass_a": "8aaa64", "grass_b": "73985a", "earth": "cfb68a", "trees": ["willow", "willow", "plum"], "peaks": "6f8d9c", "petals": "dfeeb0", "grass": 2600},
 	"bamboo": {"high": "7aa9b0", "low": "d8e8d8", "mist": "cfe0d2", "sun": "f4f6d8", "shade": "b4cbc8", "sun_turn": Vector3(-52, -30, 0),
-		"grass_a": "7fa668", "grass_b": "648f61", "earth": "b8a982", "trees": ["bamboo", "bamboo", "bamboo", "pine"], "peaks": "5f807c", "petals": "b9dc8c", "grass": 2600},
+		"grass_a": "769a66", "grass_b": "5f8760", "earth": "b8a982", "trees": ["bamboo", "bamboo", "bamboo", "pine"], "peaks": "5f807c", "petals": "b9dc8c", "grass": 2600},
 	"maple": {"high": "d77f58", "low": "f6d9ab", "mist": "efcba3", "sun": "ffdca8", "shade": "c3aec6", "sun_turn": Vector3(-30, 52, 0),
-		"grass_a": "b9a25c", "grass_b": "a28a50", "earth": "c99f74", "trees": ["maple", "maple", "pine"], "peaks": "8a5f70", "petals": "ef7a3e", "grass": 1900},
+		"grass_a": "a3915c", "grass_b": "8a7b50", "earth": "c99f74", "trees": ["maple", "maple", "pine"], "peaks": "8a5f70", "petals": "ef7a3e", "grass": 1900},
 	"sect": {"light": 0.84, "high": "6aa5d8", "low": "fbe6e4", "mist": "f2dde0", "sun": "fff0d6", "shade": "bfc7e6", "sun_turn": Vector3(-44, 34, 0),
 		"grass_a": "93b878", "grass_b": "7ba86d", "earth": "d9c6a4", "trees": ["plum", "plum", "pine"], "peaks": "7c8cb0", "petals": "f9b6cd", "grass": 900},
 }
 
 ## Metres across a patch of trees drawn together.
 const PATCH: float = 24.0
+const WOOD_PATCH: float = 60.0
 
 
 static func colour(theme: String, key: String) -> Color:
@@ -63,10 +66,9 @@ static func light(root: Node3D, theme: String, shadow_reach: float = 48.0) -> Di
 	return sun
 
 
-## The painted ground. `camps` are (x, z, radius); `paths` join points.
-static func ground(root: Node3D, theme: String, camps: Array[Vector3], paths: Array[Vector4], river := Vector2.ZERO) -> void:
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(520, 520)
+## The painted ground. `camps` are (x, z, radius); `paths` join points; the land
+## rises beyond `half`.
+static func ground(root: Node3D, theme: String, camps: Array[Vector3], paths: Array[Vector4], half: Vector2, river := Vector2.ZERO) -> void:
 	var paint := ShaderMaterial.new()
 	paint.shader = GROUND
 	for key in ["grass_a", "grass_b", "earth"]:
@@ -81,7 +83,7 @@ static func ground(root: Node3D, theme: String, camps: Array[Vector3], paths: Ar
 	paint.set_shader_parameter("camp_count", mini(camps.size(), 10))
 	paint.set_shader_parameter("river", river)
 	var node := MeshInstance3D.new()
-	node.mesh = plane
+	node.mesh = Terrain.mesh(half, river)
 	node.material_override = paint
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(node)
@@ -102,7 +104,7 @@ static func peaks(root: Node3D, theme: String, clear: float, count: int = 22) ->
 
 ## Trees in a thick belt round the field and grass across it. `taken` are
 ## circles (x, z, radius) to keep clear.
-static func grow(root: Node3D, theme: String, half: Vector2, taken: Array[Vector3], belt: int = 110) -> void:
+static func grow(root: Node3D, theme: String, half: Vector2, taken: Array[Vector3], river := Vector2.ZERO, belt: int = 110) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(theme) + 1
 	var groves: Dictionary = {}
@@ -112,8 +114,9 @@ static func grow(root: Node3D, theme: String, half: Vector2, taken: Array[Vector
 		var out: float = rng.randf_range(2.5, 15.0)
 		var at := Vector3(along * half.x, 0, half.y + out) if side == 0 else Vector3(along * half.x, 0, -half.y - out) if side == 1 \
 			else Vector3(half.x + out, 0, along * half.y) if side == 2 else Vector3(-half.x - out, 0, along * half.y)
-		if not _clear(at, taken, 2.0):
+		if not _clear(at, taken, 2.0) or Landmarks.covers(theme, Vector2(at.x, at.z), half):
 			continue
+		at.y = Terrain.rise(Vector2(at.x, at.z), half, river)
 		var kind: String = THEMES[theme].trees[rng.randi() % THEMES[theme].trees.size()]
 		if not groves.has(kind):
 			groves[kind] = []
@@ -125,12 +128,32 @@ static func grow(root: Node3D, theme: String, half: Vector2, taken: Array[Vector
 			patches.get_or_add(Vector2i((Vector2(spot.origin.x, spot.origin.z) / PATCH).floor()), []).append(spot)
 		for patch: Vector2i in patches:
 			root.add_child(Plants.plant(kind, patches[patch]))
+	_wood(root, theme, half, river, rng)
 	var tufts: Array = []
+	var blooms: Array = []
 	for step in int(THEMES[theme].grass):
 		var at := Vector3(rng.randf_range(-half.x - 8, half.x + 8), 0, rng.randf_range(-half.y - 8, half.y + 8))
 		if _clear(at, taken, -0.5):
-			tufts.append(Plants.place(at, rng.randf_range(0.7, 1.5), rng))
+			(blooms if step % 7 == 0 else tufts).append(Plants.place(at, rng.randf_range(0.7, 1.5), rng))
 	root.add_child(Plants.plant("grass", tufts, false))
+	root.add_child(Plants.plant("flower", blooms, false))
+
+
+## Woods on the slopes beyond the field, in wide patches and without shadows.
+static func _wood(root: Node3D, theme: String, half: Vector2, river: Vector2, rng: RandomNumberGenerator) -> void:
+	var patches: Dictionary = {}
+	for step in 170:
+		var way := Vector2.from_angle(rng.randf() * TAU)
+		# Out to the field's edge that way, then on up the slope.
+		var edge: float = minf(half.x / maxf(absf(way.x), 0.001), half.y / maxf(absf(way.y), 0.001))
+		var at: Vector2 = way * (edge + rng.randf_range(24.0, 75.0))
+		var high: float = Terrain.rise(at, half, river)
+		if high < 1.0 or Landmarks.covers(theme, at, half):
+			continue
+		var kind: String = THEMES[theme].trees[rng.randi() % THEMES[theme].trees.size()]
+		patches.get_or_add([kind, Vector2i((at / WOOD_PATCH).floor())], []).append(Plants.place(Vector3(at.x, high - 0.2, at.y), rng.randf_range(1.0, 1.8), rng))
+	for patch: Array in patches:
+		root.add_child(Plants.plant(patch[0], patches[patch], false))
 
 
 static func _clear(at: Vector3, taken: Array[Vector3], spare: float) -> bool:

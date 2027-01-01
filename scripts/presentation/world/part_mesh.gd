@@ -7,6 +7,9 @@ const Limb = preload("res://addons/hatchery/draw/limb_mesh.gd")
 ## When set, written to every vertex's UV instead of the flutter (the crowd's
 ## shader reads which limb a vertex belongs to from it).
 var mark: Variant = null
+## What prop.gdshader paints on the parts added next (UV.y).
+enum {PLAIN, TILES, MASONRY, STRATA}
+var grain: int = PLAIN
 ## Share of the usual roundness: the crowd is drawn by the hundred and uses less.
 var fine: float = 1.0
 
@@ -40,7 +43,7 @@ func add(mesh: Mesh, pose: Transform3D, colour: Color, glow: float = 0.0, loose:
 			_vertices.append(pose * points[i])
 			_normals.append((turned * normals[i]).normalized())
 			_colours.append(here)
-			_uvs.append(Vector2(loose * down, 0.0) if mark == null else mark)
+			_uvs.append(Vector2(loose * down, grain) if mark == null else mark)
 		var indices: Variant = arrays[Mesh.ARRAY_INDEX]
 		if indices == null or indices.is_empty():
 			for i in points.size():

@@ -5,6 +5,7 @@
 - **Layout:** `scripts/rules` is the game without a screen (`run.gd` the sect, `battle/` the fight at 60 ticks a second); `scripts/presentation` shows it. Checks: `tools/sim_checks.gd`. Captures: `tools/capture.gd` (title, sanctuary, by gamepad into battle), `capture_sect.gd`, `capture_battle.gd -- --land=<id>`, `capture_figures.gd`.
 - **Frame cost:** `tools/capture_frames.gd` (run alone) times real frames; with `-- --still` it holds the same instant every run, for before and after. Never quote `Performance.TIME_FPS` after `skip()`.
 - **Detail by distance:** `PartMesh.commit()` makes coarser versions the renderer picks by itself. A MultiMesh is judged as one body, so plant in patches (`scenery.gd`) and give a crowd its own tiers (`crowd_view.gd`).
+- **Landscape:** quiet on purpose, so the crowd and effects stand out. The field is flat; `terrain.gd` raises the land beyond it and `landmarks.gd` stands there without collision. Roof tiles, masonry and rock layers are painted by `prop.gdshader` from `PartMesh.grain`, not modelled.
 - **Balance:** after touching battle numbers run `tools/battle_spread.gd` for each land; one won battle proves nothing.
 - **Colours:** the Compatibility renderer lights in sRGB, so vertex colours are stored as written. A MultiMesh needs `use_colors` and white instances or it draws black.
 - **Buildings in battle:** `battle_sim.gd` `_add_buildings` blocks where `battle_view.gd` `_build_camp` draws them; change both together.

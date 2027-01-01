@@ -1,6 +1,7 @@
 shader_type spatial;
-// A painted battlefield: two grasses in broad patches, worn paths between the
-// camps, paving inside them, and a river across the ford.
+// A painted battlefield: two grasses in broad soft washes, worn paths between
+// the camps, trodden earth about their paving, a river across the ford and
+// wooded slopes beyond. Kept quiet, so that the crowd and the effects stand out.
 const int MOST = 10;
 uniform vec3 grass_a : source_color = vec3(0.45, 0.62, 0.35);
 uniform vec3 grass_b : source_color = vec3(0.34, 0.52, 0.33);
@@ -38,17 +39,26 @@ void fragment() {
 	vec2 at = world.xz;
 	float broad = noise(at * 0.07) * 0.65 + noise(at * 0.23) * 0.35;
 	float fine = noise(at * 1.9);
-	vec3 base = mix(grass_a, grass_b, smoothstep(0.42, 0.56, broad));
-	base *= 0.93 + 0.12 * step(0.62, fine) + 0.05 * noise(at * 7.0);
+	vec3 base = mix(grass_a, grass_b, smoothstep(0.25, 0.72, broad));
+	// Short brush strokes, lost in the distance.
+	float stroke = noise(vec2(at.x * 2.6 + at.y * 1.5, at.y * 1.7 - at.x * 1.1));
+	base *= 0.96 + 0.045 * smoothstep(0.45, 0.8, stroke) + 0.05 * fine;
 	float wander = (noise(at * 0.35) - 0.5) * 2.6 + (fine - 0.5) * 0.7;
 	float path = 99.0;
 	for (int i = 0; i < path_count; i++) path = min(path, to_line(at, paths[i].xy, paths[i].zw));
-	base = mix(base, earth * (0.92 + 0.14 * fine), smoothstep(2.9, 2.3, path + wander * 0.5));
+	float worn = path + wander * 0.5;
+	base = mix(base, mix(base, earth, 0.55) * 0.9, smoothstep(3.9, 2.7, worn));
+	base = mix(base, earth * (0.9 + 0.14 * fine), smoothstep(2.8, 2.1, worn));
+	// Two ruts where the carts go.
+	base *= 1.0 - 0.045 * smoothstep(0.3, 0.1, abs(path - 0.85 + (fine - 0.5) * 0.2)) * step(path, 2.0);
 	float camp = 99.0;
 	for (int i = 0; i < camp_count; i++) camp = min(camp, distance(at, camps[i].xy) - camps[i].z);
 	vec2 slab = vec2(at.x + step(0.5, fract(at.y * 0.25)) * 1.0, at.y) * vec2(0.5, 0.5);
 	float joint = step(0.045, fract(slab.x)) * step(0.045, fract(slab.y));
-	vec3 paving = stone * (0.86 + 0.16 * hash(floor(slab))) * mix(0.72, 1.0, joint);
+	vec3 paving = stone * (0.84 + 0.14 * hash(floor(slab))) * mix(0.76, 1.0, joint);
+	// Moss and dust creep in from the edge.
+	paving = mix(paving, base * 0.95, 0.28 * smoothstep(-4.5, -0.5, camp + wander * 0.8));
+	base = mix(base, earth * (0.84 + 0.12 * fine), 0.75 * smoothstep(2.6, 0.2, camp + wander * 0.7));
 	base = mix(base, paving, smoothstep(0.35, 0.0, camp + wander * 0.35 + 1.0));
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
@@ -60,5 +70,6 @@ void fragment() {
 		base = mix(base, earth * 0.85, smoothstep(1.1, 0.5, bank));
 		base = mix(base, flow, step(bank, 0.0));
 	}
+	base = mix(base, grass_b * vec3(0.72, 0.8, 0.76) * (0.9 + 0.2 * broad), smoothstep(1.0, 12.0, world.y));
 	ALBEDO = base;
 }

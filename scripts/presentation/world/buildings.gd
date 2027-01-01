@@ -65,7 +65,9 @@ static func roof_mesh(wide: float, deep: float, tall: float, ridge: float, lift:
 static func roof(parts: PartMesh, at: Vector3, wide: float, deep: float, tall: float, colour: Color, ridge: float = -1.0) -> void:
 	var along: float = maxf(wide - deep, 0.0) + wide * 0.18 if ridge < 0.0 else ridge
 	var lift: float = tall * 0.34
+	parts.grain = PartMesh.TILES
 	parts.add(roof_mesh(wide, deep, tall, along, lift), Transform3D(Basis.IDENTITY, at), colour)
+	parts.grain = PartMesh.PLAIN
 	parts.block(at + Vector3(0, 0.04, 0), Vector3(wide * 0.86, 0.14, deep * 0.86), DARK_WOOD)
 	parts.rod(at + Vector3(-along * 0.5 - 0.1, tall, 0), at + Vector3(along * 0.5 + 0.1, tall, 0), 0.11, colour.darkened(0.3))
 	for side: float in [-1.0, 1.0]:
@@ -88,8 +90,13 @@ static func roof(parts: PartMesh, at: Vector3, wide: float, deep: float, tall: f
 ## stacks smaller roofs above.
 static func hall(wide: float, deep: float, tall: float, roof_colour: Color, open: bool = false, tiers: int = 1, glow := Color("ffd489")) -> MeshInstance3D:
 	var parts := PartMesh.new()
+	parts.grain = PartMesh.MASONRY
 	parts.block(Vector3(0, 0.2, 0), Vector3(wide + 1.6, 0.4, deep + 1.6), STONE)
+	parts.grain = PartMesh.PLAIN
 	parts.block(Vector3(0, 0.1, deep * 0.5 + 1.1), Vector3(wide * 0.35, 0.2, 0.8), STONE.lightened(0.08))
+	# A pair of lamps under the front eaves.
+	for side: float in [-1.0, 1.0]:
+		_hanging_lamp(parts, Vector3(side * wide * 0.5, 0.4 + tall - 0.3, deep * 0.5 + 0.55), glow)
 	var floor_at: float = 0.4
 	var columns: int = maxi(int(wide / 2.2), 2)
 	for tier in tiers:
@@ -110,9 +117,19 @@ static func hall(wide: float, deep: float, tall: float, roof_colour: Color, open
 						parts.block(Vector3(x + (bar - 1) * w / columns * 0.2, floor_at + h * 0.52, z + side * 0.03), Vector3(0.05, h * 0.62, 0.04), WOOD)
 					parts.block(Vector3(x, floor_at + h * 0.52, z + side * 0.03), Vector3(w / columns * 0.62, 0.05, 0.04), WOOD)
 		parts.block(Vector3(0, floor_at + h - 0.12, 0), Vector3(w + 0.3, 0.22, d + 0.3), Color("2f6b6a"))
+		# Brackets carry the eaves out over the columns.
+		for column in columns + 1:
+			for side: float in [-1.0, 1.0]:
+				parts.block(Vector3(lerpf(-w, w, float(column) / columns) * 0.5, floor_at + h - 0.06, side * (d * 0.5 + 0.35)), Vector3(0.26, 0.2, 0.7), GOLD.darkened(0.15))
 		roof(parts, Vector3(0, floor_at + h, 0), w + 2.2, d + 2.2, tall * 0.62 * (1.0 - tier * 0.2), roof_colour)
 		floor_at += h + tall * 0.34
 	return node(parts)
+
+
+static func _hanging_lamp(parts: PartMesh, at: Vector3, glow: Color) -> void:
+	parts.block(at + Vector3(0, 0.1, 0), Vector3(0.03, 0.5, 0.03), DARK_WOOD)
+	parts.ball(at - Vector3(0, 0.3, 0), Vector3(0.2, 0.24, 0.2), Color("d8442e").lerp(glow, 0.35), 0.7)
+	parts.block(at - Vector3(0, 0.62, 0), Vector3(0.05, 0.24, 0.05), GOLD)
 
 
 ## A ceremonial gate: posts, a name board and two lifted roofs.
@@ -121,6 +138,9 @@ static func gate(wide: float, tall: float, roof_colour: Color) -> MeshInstance3D
 	for side: float in [-1.0, 1.0]:
 		parts.block(Vector3(side * wide * 0.5, 0.35, 0), Vector3(0.9, 0.7, 0.9), STONE)
 		parts.rod(Vector3(side * wide * 0.5, 0, 0), Vector3(side * wide * 0.5, tall, 0), 0.26, WOOD)
+		# A lean-to post braces each side, and a lamp hangs within.
+		parts.rod(Vector3(side * wide * 0.5, tall * 0.62, 0), Vector3(side * wide * 0.5, 0, 1.3), 0.1, DARK_WOOD)
+		_hanging_lamp(parts, Vector3(side * wide * 0.3, tall * 0.8 - 0.35, 0), Color("ffd489"))
 	parts.block(Vector3(0, tall * 0.8, 0), Vector3(wide + 0.8, 0.35, 0.35), DARK_WOOD)
 	parts.block(Vector3(0, tall * 0.98, 0), Vector3(wide + 0.8, 0.3, 0.4), Color("2f6b6a"))
 	parts.block(Vector3(0, tall * 0.89, 0.12), Vector3(wide * 0.34, 0.62, 0.1), Color("1d2a3c"))
@@ -133,6 +153,9 @@ static func wall(from: Vector3, to: Vector3, tall: float, colour: Color = PLASTE
 	var parts := PartMesh.new()
 	var long: float = from.distance_to(to)
 	parts.block(Vector3(0, tall * 0.5, 0), Vector3(long, tall, 0.5), colour)
+	parts.grain = PartMesh.MASONRY
+	parts.block(Vector3(0, 0.2, 0), Vector3(long, 0.4, 0.62), STONE)
+	parts.grain = PartMesh.TILES
 	parts.block(Vector3(0, tall + 0.08, 0), Vector3(long + 0.1, 0.16, 0.95), cap)
 	parts.block(Vector3(0, tall + 0.24, 0), Vector3(long + 0.1, 0.18, 0.45), cap.darkened(0.2))
 	var made: MeshInstance3D = node(parts)
@@ -154,8 +177,16 @@ static func lantern(tall: float = 1.5, glow := Color("ffcf7a")) -> MeshInstance3
 static func tent(colour: Color) -> MeshInstance3D:
 	var parts := PartMesh.new()
 	parts.add(roof_mesh(4.2, 4.2, 2.1, 0.3, 0.35), Transform3D(Basis.IDENTITY, Vector3(0, 1.3, 0)), colour)
-	parts.block(Vector3(0, 0.7, 0), Vector3(3.3, 1.4, 3.3), PLASTER.darkened(0.12))
-	parts.block(Vector3(0, 0.62, 1.66), Vector3(1.0, 1.24, 0.04), DARK_WOOD)
+	# Cloth walls in broad stripes, the flaps tied back from a dark doorway.
+	var pale: Color = PLASTER.darkened(0.16)
+	parts.block(Vector3(0, 0.7, 0), Vector3(3.3, 1.4, 3.3), pale)
+	for turn in 4:
+		var facing := Basis(Vector3.UP, PI * 0.5 * turn)
+		for x: float in [-1.35, -0.72, 0.72, 1.35]:
+			parts.block(facing * Vector3(x, 0.7, 1.66), Vector3(0.3, 1.4, 0.03), colour.darkened(0.12), 0.0, Vector3(0, PI * 0.5 * turn, 0))
+		parts.rod(facing * Vector3(2.0, 1.45, 2.0), facing * Vector3(2.75, 0, 2.75), 0.025, DARK_WOOD)
+	parts.block(Vector3(0, 0.62, 1.66), Vector3(0.95, 1.24, 0.04), DARK_WOOD.darkened(0.4))
+	parts.block(Vector3(0, 1.36, 1.72), Vector3(3.4, 0.12, 0.06), GOLD)
 	parts.ball(Vector3(0, 3.5, 0), Vector3(0.12, 0.2, 0.12), GOLD)
 	return node(parts)
 

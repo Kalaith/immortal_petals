@@ -3,6 +3,7 @@ extends Node3D
 ## the camera and the effects. It reads the simulation and never changes it.
 const Scenery = preload("res://scripts/presentation/world/scenery.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
+const Landmarks = preload("res://scripts/presentation/world/landmarks.gd")
 const Plants = preload("res://scripts/presentation/world/plants.gd")
 const Figure = preload("res://scripts/presentation/world/figure.gd")
 const CrowdView = preload("res://scripts/presentation/battle/crowd_view.gd")
@@ -75,7 +76,7 @@ func _build_land(theme: String) -> void:
 		paths.append(Vector4(last.x, last.y, camp.pos.x, camp.pos.y))
 		last = camp.pos
 	var river := Vector2(6.0, 3.4) if theme == "willow" else Vector2.ZERO
-	Scenery.ground(self, theme, rounds, paths, river)
+	Scenery.ground(self, theme, rounds, paths, sim.half, river)
 	Scenery.peaks(self, theme, maxf(sim.half.x, sim.half.y))
 	var taken: Array[Vector3] = rounds.duplicate()
 	var rng := RandomNumberGenerator.new()
@@ -93,7 +94,8 @@ func _build_land(theme: String) -> void:
 			var x: float = -sim.half.x - 8.0 + step * 4.2
 			taken.append(Vector3(x, river.x + sin(x * 0.07) * 3.0, 4.6))
 	add_child(Plants.plant("rock", rocks))
-	Scenery.grow(self, theme, sim.half, taken)
+	Scenery.grow(self, theme, sim.half, taken, river)
+	Landmarks.build(self, theme, sim.half, river)
 
 
 func _build_camp(index: int) -> void:

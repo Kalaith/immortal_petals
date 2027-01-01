@@ -30,6 +30,8 @@ static func mesh(kind: String) -> ArrayMesh:
 				_rock(parts, rng)
 			"grass":
 				_grass(parts, rng)
+			"flower":
+				_flower(parts, rng)
 		_meshes[kind] = parts.commit()
 	return _meshes[kind]
 
@@ -111,14 +113,40 @@ static func _pine(parts: PartMesh, rng: RandomNumberGenerator) -> void:
 		_puff(parts, Vector3(sin(angle) * out, high, cos(angle) * out), Vector3(1.35 - shelf * 0.12, 0.3, 1.1 - shelf * 0.1), Color("3f6f56").lerp(Color("5f8f5f"), rng.randf()))
 
 
-## A weathered boulder, radius about 1.
+## A weathered boulder, radius about 1: a few chipped lumps with flat faces, and
+## moss on the crown.
 static func _rock(parts: PartMesh, rng: RandomNumberGenerator) -> void:
-	for lump in 5:
-		var box := BoxMesh.new()
-		box.size = Vector3(rng.randf_range(0.8, 1.3), rng.randf_range(0.7, 1.7), rng.randf_range(0.8, 1.2))
-		var turn := Basis.from_euler(Vector3(rng.randf_range(-0.3, 0.3), rng.randf() * TAU, rng.randf_range(-0.3, 0.3)))
-		parts.add(box, Transform3D(turn, Vector3(rng.randf_range(-0.4, 0.4), rng.randf_range(0.1, 0.6), rng.randf_range(-0.4, 0.4))), Color("8d8c8a").lerp(Color("a9a296"), rng.randf()))
-	parts.ball(Vector3(0.1, 1.05, 0), Vector3(0.6, 0.14, 0.5), Color("7f9a5c"))
+	for lump in 4:
+		var out: float = 0.0 if lump == 0 else 0.55
+		var size: float = 1.0 if lump == 0 else rng.randf_range(0.4, 0.62)
+		var angle: float = lump * 2.2 + rng.randf() * 0.6
+		var stone: Color = Color("85837f").lerp(Color("a09888"), rng.randf())
+		parts.add(_chipped(rng), Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(size, size * 1.15, size)), Vector3(sin(angle) * out, 0.1, cos(angle) * out)),
+			Color("7d9159"), 0.0, 0.0, stone, 1.05, 0.55)
+
+
+static func _chipped(rng: RandomNumberGenerator) -> ArrayMesh:
+	var rows: int = 5
+	var around: int = 8
+	var points := PackedVector3Array()
+	for row in rows + 1:
+		var tip: float = PI * row / rows
+		for step in around:
+			var angle: float = TAU * (step + 0.5 * (row % 2)) / around
+			var far: float = rng.randf_range(0.82, 1.06)
+			points.append(Vector3(sin(angle) * sin(tip) * far, cos(tip) * (far if row % rows else 0.9), cos(angle) * sin(tip) * far))
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(-1)
+	for row in rows:
+		for step in around:
+			var a: int = row * around + step
+			var b: int = row * around + (step + 1) % around
+			var corners: Array = [a, b, a + around, b, b + around, a + around] if row % 2 else [a, b + around, a + around, a, b, b + around]
+			for index: int in corners:
+				tool.add_vertex(points[index])
+	tool.generate_normals()
+	return tool.commit()
 
 
 static func _grass(parts: PartMesh, rng: RandomNumberGenerator) -> void:
@@ -131,6 +159,14 @@ static func _grass(parts: PartMesh, rng: RandomNumberGenerator) -> void:
 			tool.set_normal(Vector3.UP)
 			tool.add_vertex(corner)
 		parts.add(tool.commit(), Transform3D.IDENTITY, Color("8fb35f"), 0.05, 0.8, Color("5f8f4a"), foot.y, tip.y)
+
+
+## Small pale heads low in the grass.
+static func _flower(parts: PartMesh, rng: RandomNumberGenerator) -> void:
+	for head in 7:
+		var at := Vector3(rng.randf_range(-0.5, 0.5), rng.randf_range(0.05, 0.14), rng.randf_range(-0.5, 0.5))
+		parts.block(at, Vector3(0.055, 0.025, 0.055), Color("efe3bd"), 0.0, Vector3(0.3, rng.randf() * TAU, 0.2))
+		parts.block(at * Vector3(1, 0.5, 1), Vector3(0.015, at.y, 0.015), Color("6f9350"))
 
 
 ## A karst pillar for the horizon, its foot at the origin.
@@ -157,5 +193,6 @@ static func peak(rng: RandomNumberGenerator, wide: float, tall: float, colour: C
 				tool.add_index(index)
 	tool.generate_normals()
 	var parts := PartMesh.new()
-	parts.add(tool.commit(), Transform3D.IDENTITY, colour, 0.0, 0.0, colour.lerp(Color("6f9a78"), 0.55), 0.0, tall)
+	parts.grain = PartMesh.STRATA
+	parts.add(tool.commit(), Transform3D.IDENTITY, colour.darkened(0.18), 0.0, 0.0, colour.darkened(0.1).lerp(Color("5f8a64"), 0.6), 0.0, tall)
 	return Buildings.node(parts, false)
