@@ -44,6 +44,10 @@ static func land_with_posts() -> Dictionary:
 		{"id": "grove", "name": "Grove Post", "pos": [-52, -10], "radius": 6, "troops": 30, "archers": 2, "gives": "allies"},
 		{"id": "toll", "name": "Toll Post", "pos": [-20, -30], "radius": 7, "troops": 32, "gives": "gate"},
 	]
+	made.bands = [
+		{"pos": [-22, 41], "troops": 10}, {"pos": [41, 14], "troops": 14, "archers": 2}, {"pos": [-34, -40], "troops": 12}, {"pos": [34, -16], "troops": 10},
+	]
+	made.sights = [{"kind": "cart", "pos": [4, 58], "turn": 0.4}, {"kind": "shrine", "pos": [-53, 8], "turn": 1.5}]
 	made.gates = [{"at": [19, -47], "opens": "toll"}]
 	return made
 

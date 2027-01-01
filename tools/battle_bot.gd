@@ -164,7 +164,7 @@ func _goal(sim: RefCounted) -> Vector2:
 	var best: float = 9999.0
 	for index in sim.camps.size():
 		var camp: Dictionary = sim.camps[index]
-		if camp.taken or camp.kind == "seat" or (camp.optional and not thorough):
+		if camp.taken or camp.kind in ["seat", "band"] or (camp.optional and not thorough):
 			continue
 		var far: float = 999.0 - _start.distance_to(camp.pos) if far_first else Ways.walk_to_camp(sim, index, sim.hero.pos)
 		if far < best:

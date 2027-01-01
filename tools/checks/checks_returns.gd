@@ -35,7 +35,7 @@ func check_vows():
 				hero.since_hurt = 99.0
 				for step in 60:
 					sim.tick()
-				sim._take_camp(0)
+				sim.Camps.take(sim, 0)
 				_check("unhealed: nothing heals her", hero.hp <= 50.0)
 			"second":
 				sim.commander.awake = true
@@ -89,7 +89,7 @@ func check_returns():
 	run.captured.append("mist_vale")
 	_check("Su still waits in a land taken without her", Returns.waiting(run, "mist_vale").is_empty())
 	var rescue := BattleSim.new(run.battle_setup("mist_vale", "lian"))
-	rescue._take_camp(2)
+	rescue.Camps.take(rescue, 2)
 	_check("and can be rescued", rescue.recruit == "su" and rescue.treasures == ["heron_scroll"])
 	rescue.release()
 	run.join("su")
@@ -111,7 +111,7 @@ func check_returns():
 		if camp.captain != null:
 			_check("made a match for this land", camp.captain.max_hp < float(Catalog.officer(kind).hp) and camp.captain.id == kind)
 		var ours: int = sim.troops.filter(func(one: Trooper) -> bool: return one.team == 0).size()
-		sim._take_camp(2)
+		sim.Camps.take(sim, 2)
 		var joined: int = sim.troops.filter(func(one: Trooper) -> bool: return one.team == 0).size() - ours - int(sim.rules.capture_allies)
 		_check("%s: %s" % [kind, "they join" if kind == "prisoners" else "nobody joins"], (joined > 0) == (kind == "prisoners"))
 		_check("%s: nothing found is announced" % kind, sim.treasures.is_empty())

@@ -28,6 +28,7 @@ const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
 const Wounds = preload("res://scripts/rules/battle/wounds.gd")
 const Ground = preload("res://scripts/rules/battle/ground.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
+const Camps = preload("res://scripts/rules/battle/camps.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Bloom = preload("res://scripts/rules/battle/bloom.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
@@ -153,6 +154,7 @@ func _init(setup: Dictionary) -> void:
 		Layout.add_camp(self, entry)
 	for entry: Dictionary in land.get("outposts", []):
 		Layout.add_camp(self, entry, "outpost")
+	Layout.add_bands(self)
 	var seat: Dictionary = land.commander.duplicate()
 	seat.merge({"id": "commander", "captain": seat.officer})
 	Layout.add_camp(self, seat, "seat")
@@ -160,12 +162,13 @@ func _init(setup: Dictionary) -> void:
 	solids = obstacles.duplicate()
 	for camp in camps:
 		Layout.add_buildings(self, camp)
+	Layout.add_sights(self)
 	_square_solids()
 	if ground != null:
 		Posts.shut_gates(self)
 		var spots: Array[Vector2] = []
 		spots.assign(camps.map(func(camp: Dictionary) -> Vector2: return camp.pos))
-		ways = Ways.new(ground, spots, start)
+		ways = Ways.new(ground, spots, start, camps.find_custom(func(camp: Dictionary) -> bool: return camp.kind == "band"))
 	for index in camps.size():
 		Crowd.garrison(self, index)
 	Holdings.set_out(self)
@@ -255,7 +258,7 @@ func tick() -> void:
 	Reactions.tick(self)
 	Challenge.tick(self)
 	Tribulation.tick(self)
-	_hold_camps()
+	Camps.tick(self)
 	Crowd.tick(self)
 	if locked != null and (not locked.standing() or locked.pos.distance_to(hero.pos) > 32.0):
 		locked = null
@@ -681,58 +684,6 @@ func camps_left() -> int:
 		if not camp.taken and not camp.optional and camp.kind == "stronghold":
 			left += 1
 	return left
-
-
-func _hold_camps() -> void:
-	for index in camps.size():
-		var camp: Dictionary = camps[index]
-		if camp.taken:
-			continue
-		if not camp.awake:
-			if hero.pos.distance_to(camp.pos) < float(rules.wake_distance) + float(camp.radius):
-				camp.awake = true
-				emit("camp_seen", {"camp": index})
-			continue
-		if camp.ring and not camp.sprung and duel.is_empty() and not camp.honour and (hero.pos.distance_to(camp.pos) < float(camp.radius) * 0.5 or int(camp.hold) < int(camp.full)):
-			camp.sprung = true
-			for one in troops:
-				if one.camp == index and one.state != Trooper.DEAD:
-					one.target = hero
-					# A breath to see what she has walked into.
-					one.rest = rng.randf_range(2.0, 4.5)
-			emit("ringed", {"camp": index})
-		var captain: Fighter = camp.captain
-		if camp.kind != "seat" and int(camp.hold) <= 0 and (captain == null or not captain.standing()):
-			_take_camp(index)
-
-
-func _take_camp(index: int) -> void:
-	var camp: Dictionary = camps[index]
-	camp.taken = true
-	Crowd.rout(self, index)
-	if camp.kind == "outpost":
-		emit("captured", {"camp": index})
-		Posts.fall(self, camp)
-		return
-	heal(float(rules.capture_heal))
-	add_spirit(25.0)
-	# More of the sect come in from the near edge of the field.
-	Crowd.muster_allies(self, int(rules.capture_allies), Layout.way_in(self, camp))
-	Crowd.muster_allies(self, Holdings.lift(self, camp), camp.pos + Vector2(0, -float(camp.radius) * 0.6))
-	emit("captured", {"camp": index})
-	if not str(camp.treasure).is_empty():
-		treasures.append(camp.treasure)
-	if camp.returns == "cache":
-		cache = true
-	var plan: Dictionary = land.get("recruit", {})
-	if not _meet.is_empty() and plan.get("how") == "rescue" and plan.stronghold == camp.id:
-		recruit = _meet
-		emit("rescued", {"who": add_disciple(_meet, _meet_stats, camp.pos + Vector2(0, -float(camp.radius)))})
-	if camps_left() == 0 and commander.shielded:
-		commander.shielded = false
-		# She gathers herself before the last duel.
-		heal(float(rules.last_camp_heal))
-		emit("shield_down", {"who": commander})
 
 
 func _finish(how: String) -> void:

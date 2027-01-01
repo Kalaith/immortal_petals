@@ -21,6 +21,8 @@ func _init() -> void:
 	var wins: int = 0
 	var played: int = 0
 	var blooms: int = 0
+	## The most enemy soldiers awake at once.
+	var awake: int = 0
 	var left: Array[int] = []
 	var seconds: Array[int] = []
 	## Share of her health each kind of enemy takes in a battle, on average.
@@ -49,6 +51,8 @@ func _init() -> void:
 		while sim.outcome.is_empty() and sim.clock < 400.0:
 			bot.act(sim)
 			sim.tick()
+			if sim.ticks % 30 == 0:
+				awake = maxi(awake, sim.troops.filter(func(one: RefCounted) -> bool: return one.team == 1 and one.state != 4 and sim.camps[one.camp].awake).size())
 			for event: Dictionary in sim.take_events():
 				if event.kind == "bloom":
 					blooms += 1
@@ -64,5 +68,5 @@ func _init() -> void:
 		sim.release()
 	print("%s %s%s: won %d of %d, health left %s, seconds %s" % [land, leader, " open" if LaunchArgs.has("open") else "", wins, played, left, seconds])
 	print("  she loses: foot %.2f, arrows %.2f, officers %.2f, fire underfoot %.2f of her health; fell with %s strongholds left" % [hurt.foot / played, hurt.arrows / played, hurt.officers / played, hurt.ground / played, fell])
-	print("  + %s blooms %d" % [land, blooms])
+	print("  + %s blooms %d, at most %d awake" % [land, blooms, awake])
 	quit()

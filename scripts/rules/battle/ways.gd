@@ -22,6 +22,7 @@ var across: int = 0
 var down: int = 0
 var places: Array[Flood] = []
 var _ground: Ground
+var _bands: int = -1
 var _corner := Vector2.ZERO
 var _hers: Flood = null
 var _coming: Flood = null
@@ -33,7 +34,10 @@ var _renewing: Array[int] = []
 var _renewed: Flood = null
 
 
-func _init(ground: Ground, spots: Array[Vector2], her: Vector2) -> void:
+## `bands` is the first of the spots that only its own people ever walk to, and
+## only from near by; -1 when there is none.
+func _init(ground: Ground, spots: Array[Vector2], her: Vector2, bands: int = -1) -> void:
+	_bands = bands
 	_ground = ground
 	_spots = spots
 	_corner = Vector2(ground.corner) - Vector2.ONE * SQUARE
@@ -41,13 +45,17 @@ func _init(ground: Ground, spots: Array[Vector2], her: Vector2) -> void:
 	down = ceili(ground.down / SQUARE) + 3
 	open.resize(across * down)
 	_look(Rect2i(1, 1, across - 2, down - 2))
-	for spot in spots:
-		var laid := Flood.new(_square(spot), open.size())
+	for index in spots.size():
+		var laid := Flood.new(_square(spots[index]), open.size(), _reach(index))
 		laid.spread(open, across, Flood.NEVER)
 		places.append(laid)
 	_hers = Flood.new(_square(her), open.size(), REACH)
 	_hers.spread(open, across, Flood.NEVER)
 	_nearest_place(her)
+
+
+func _reach(index: int) -> int:
+	return REACH if _bands >= 0 and index >= _bands and index < _spots.size() - 1 else Flood.NEVER
 
 
 ## Notes which squares of an area are open. The outermost never are.
@@ -82,7 +90,7 @@ func tick(her: Vector2) -> void:
 			_nearest_place(her)
 	elif not _renewing.is_empty():
 		if _renewed == null:
-			_renewed = Flood.new(_square(_spots[_renewing[0]]), open.size())
+			_renewed = Flood.new(_square(_spots[_renewing[0]]), open.size(), _reach(_renewing[0]))
 		_renewed.spread(open, across, SHARE * 2)
 		if _renewed.done:
 			places[_renewing.pop_front()] = _renewed

@@ -84,4 +84,39 @@ static func _ours(sim: RefCounted) -> int:
 static func _fell(sim: RefCounted, index: int) -> void:
 	sim.camps[index].awake = true
 	sim.camps[index].hold = 0
-	sim._hold_camps()
+	sim.Camps.tick(sim)
+
+
+func check_bands():
+	var sim: RefCounted = Grounds.battle(Grounds.land_with_posts())
+	var band: int = sim.camps.find_custom(func(camp: Dictionary) -> bool: return camp.kind == "band" and camp.pos == Vector2(-34, -40))
+	var men: Array = sim.troops.filter(func(one: Trooper) -> bool: return one.camp == band)
+	_check("they stand on the road from the start", men.size() == 12 and men.all(func(one: Trooper) -> bool: return sim.ground.inside(one.pos) > 0.5))
+	_check("the commander's camp is still the last", sim.camps[-1].kind == "seat")
+	# A dead end north of the cliff: near in a straight line, far on foot.
+	sim.hero.pos = Vector2(-52, -14)
+	sim.ways.tick(sim.hero.pos)
+	_check("they are near as the crow flies", sim.hero.pos.distance_to(sim.camps[band].pos) < 34.0)
+	_walk(sim, sim.hero.pos, 30)
+	_check("but sleep while the road is long", not sim.camps[band].awake or sim.ways.to_place(band, sim.hero.pos) < 45.0)
+	_walk(sim, Vector2(-26, -34), 60)
+	_check("they wake when she comes", sim.camps[band].awake)
+	_check("and nobody is told of it as a goal", not sim.take_events().any(func(event: Dictionary) -> bool: return event.kind == "camp_seen" and event.camp == band))
+	# Away again down the road: home, and to sleep.
+	_walk(sim, Vector2(40, 8), 60 * 30)
+	_check("left behind, they go home and sleep", not sim.camps[band].awake and men.all(func(one: Trooper) -> bool: return one.state == Trooper.DEAD or one.pos.distance_to(one.home) < 3.5), str(sim.camps[band].awake))
+	sim.take_events()
+	var friends: int = _ours(sim)
+	_fell(sim, band)
+	_check("beaten, they give nothing", sim.camps[band].taken and _ours(sim) <= friends and not sim.take_events().any(func(event: Dictionary) -> bool: return event.kind == "captured"))
+	_check("and were never a goal", Posts.errand(sim) != band and sim.camps_left() == 2)
+	sim.release()
+	return verdict()
+
+
+static func _walk(sim: RefCounted, at: Vector2, ticks: int) -> void:
+	for step in ticks:
+		sim.hero.pos = at
+		sim.hero.prev = at
+		sim.hero.hp = 9999.0
+		sim.tick()

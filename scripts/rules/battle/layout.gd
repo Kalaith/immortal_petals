@@ -8,7 +8,8 @@ const Returns = preload("res://scripts/rules/returns.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 
 
-## `kind` is "stronghold", "outpost" (posts.gd) or "seat", where the commander is.
+## `kind` is "stronghold", "outpost" (posts.gd), "band" (camps.gd) or "seat",
+## where the commander is.
 static func add_camp(sim: RefCounted, entry: Dictionary, kind: String = "stronghold") -> void:
 	var seat: bool = kind == "seat"
 	var returns: String = sim.returns if entry.get("optional", false) else ""
@@ -48,6 +49,14 @@ static func add_camp(sim: RefCounted, entry: Dictionary, kind: String = "strongh
 		sim.commander = one
 
 
+## Small companies on the roads between places.
+static func add_bands(sim: RefCounted) -> void:
+	for band: Dictionary in sim.land.get("bands", []):
+		var entry: Dictionary = band.duplicate()
+		entry.merge({"id": "band", "name": "", "radius": 2.2 + int(band.troops) * 0.14})
+		add_camp(sim, entry, "band")
+
+
 ## An officer of theirs as the data has him, standing at a spot.
 static func officer(info: Dictionary, at: Vector2) -> Fighter:
 	var one := Fighter.new()
@@ -79,6 +88,12 @@ static func _as_found_again(entry: Dictionary, returns: String) -> Dictionary:
 	if returns not in [Returns.CACHE, Returns.PRISONERS]:
 		made.captain = returns
 	return made
+
+
+## What stands by the road where nobody is: no wider than the thing itself.
+static func add_sights(sim: RefCounted) -> void:
+	for sight: Dictionary in sim.land.get("sights", []):
+		sim.solids.append(Vector3(sight.pos[0], sight.pos[1], 1.3 if sight.kind == "cart" else 0.8))
 
 
 ## The same land always has the same rocks, whatever the battle's seed.
@@ -122,6 +137,8 @@ static func way_in(sim: RefCounted, camp: Dictionary) -> Vector2:
 ## Circles over a camp's buildings, where battle_view's `_build_camp` stands them.
 static func add_buildings(sim: RefCounted, camp: Dictionary) -> void:
 	var wide: float = camp.radius
+	if camp.kind == "band":
+		return
 	var back: Vector2 = camp.pos + Vector2(0, -wide - 3.5)
 	if camp.kind == "outpost":
 		sim.solids.append(Vector3(camp.pos.x, camp.pos.y - wide + 0.5, 1.5))

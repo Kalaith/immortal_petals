@@ -18,6 +18,7 @@ func tour() -> void:
 	_screen.set_physics_process(false)
 	await seconds(4.5)
 	await _look("post_standing", Vector2(-34, -24), -1.9)
+	await _look("band_on_the_road", Vector2(-3, 49), 1.15)
 	await _look("gate_shut", Vector2(11.5, -36.5), -0.62)
 	var sim: RefCounted = _screen.sim
 	Checks._fell(sim, Checks._find(sim, "toll"))

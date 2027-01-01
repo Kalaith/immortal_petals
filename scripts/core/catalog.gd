@@ -362,6 +362,17 @@ static func _check_posts(at: RefCounted, entry: Dictionary, names: Array) -> voi
 			at.fail("%s gives a gate, or has one, but not both" % post.get("id"))
 
 
+## Bands on the roads and what stands beside them.
+static func _check_roadside(at: RefCounted, entry: Dictionary) -> void:
+	for band: Dictionary in entry.get("bands", []):
+		at.at("bands").vec2(band, "pos")
+		at.at("bands").integer_between(band, "troops", 6, 24)
+		_check_ranks(at, band)
+	for sight: Dictionary in entry.get("sights", []):
+		at.at("sights").vec2(sight, "pos")
+		at.at("sights").one_of(sight, "kind", ["cart", "shrine"])
+
+
 static func _check_territories(errors: Array[String]) -> void:
 	var rules := DataRules.new(errors, "territories.json")
 	_check_trial(rules)
@@ -408,6 +419,7 @@ static func _check_territories(errors: Array[String]) -> void:
 			if hold.has("treasure") and treasure(hold.treasure).is_empty():
 				at.fail("unknown treasure " + str(hold.treasure))
 		_check_posts(at, entry, names)
+		_check_roadside(at, entry)
 		_check_ranks(at, entry.commander)
 		if officer(entry.commander.officer).is_empty():
 			at.fail("unknown commander " + str(entry.commander.officer))

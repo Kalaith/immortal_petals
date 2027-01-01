@@ -3,6 +3,7 @@ extends Node3D
 ## that swing back to the road's edges when the one who opens them has fallen.
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
+const Wayside = preload("res://scripts/presentation/world/wayside.gd")
 const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
 
 const TALL: float = 2.7
@@ -52,6 +53,16 @@ func build_gates(sim: RefCounted, clear: ClearView, roof: Color) -> void:
 			root.add_child(leaf)
 			leaves.append(leaf)
 		_gates.append({"leaves": leaves, "open": 0.0})
+
+
+## Carts and shrines by the road, turned the way it runs.
+func build_sights(sim: RefCounted, clear: ClearView) -> void:
+	for sight: Dictionary in sim.land.get("sights", []):
+		var node: MeshInstance3D = Buildings.node(Wayside.parts(sight.kind))
+		node.position = Vector3(sight.pos[0], 0, sight.pos[1])
+		node.rotation.y = float(sight.get("turn", 0.0))
+		add_child(node)
+		clear.add(node, Vector2(1.0, 0.8), node.get_aabb().end.y, true)
 
 
 ## Stakes bound by two beams, hung from its outer end.

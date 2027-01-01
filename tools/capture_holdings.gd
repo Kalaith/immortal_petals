@@ -17,6 +17,6 @@ func tour() -> void:
 	main.start_battle("crimson_gate", "lian")
 	var screen: Node = main.screens.current
 	await seconds(0.5)
-	screen.sim._take_camp(0)
+	screen.sim.Camps.take(screen.sim, 0)
 	await seconds(0.7)
 	await shot("holdings_taken")

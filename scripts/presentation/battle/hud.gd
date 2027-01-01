@@ -216,6 +216,8 @@ func _draw_map() -> void:
 	if sim.summit > 0.0:
 		draw_arc(middle, sim.summit * scale_by, 0, TAU, 48, Color(1, 0.9, 0.7, 0.6), 2.0)
 	for camp: Dictionary in sim.camps:
+		if camp.kind == "band":
+			continue
 		var at: Vector2 = middle + camp.pos * scale_by
 		var tone: Color = OURS if camp.taken else (Color("ffcf5a") if camp.optional or camp.kind == "outpost" else THEIRS)
 		draw_circle(at, float(camp.radius) * scale_by, Color(tone, 0.28))
@@ -250,7 +252,7 @@ func _draw_goals() -> void:
 		_words(_plain, at, Text.format("trial_step", {"step": maxi(sim.trial.step + 1, 1), "all": order.size()}), 22, Color("fff3df"))
 		return
 	for camp: Dictionary in sim.camps:
-		if camp.kind == "outpost":
+		if camp.kind in ["outpost", "band"]:
 			continue
 		var words: String
 		var tone := Color("fff3df")

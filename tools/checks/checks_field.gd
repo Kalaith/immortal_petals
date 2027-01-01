@@ -30,7 +30,7 @@ func check_holdings():
 			var shared: bool = sim.camps.filter(func(one: Dictionary) -> bool: return one.holds == what).size() > 1
 			_check("%s holds something, with words before and after" % camp.name, Holdings.has(sim, what) and Text.has("holds_%s_%s" % [land.id, camp.id]) and Text.has("lifted_" + what))
 			var ours: int = _ours(sim)
-			sim._take_camp(index)
+			sim.Camps.take(sim, index)
 			_check("%s: taking it lifts it" % camp.name, Holdings.has(sim, what) == shared)
 			var joined: int = _ours(sim) - ours - int(sim.rules.capture_allies)
 			_check("%s: %s" % [camp.name, "captives join" if what == "captives" else "nobody else joins"], joined == (int(sim.rules.holds.captives) if what == "captives" else 0), str(joined))

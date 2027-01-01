@@ -62,7 +62,7 @@ static func errand(sim: RefCounted) -> int:
 			var camp: Dictionary = sim.camps[index]
 			if camp.taken or (camp.kind == "seat" and sim.camps_left() > 0):
 				continue
-			var wanted: bool = not camp.optional if camp.kind != "outpost" else false
+			var wanted: bool = camp.kind in ["stronghold", "seat"] and not camp.optional
 			if wanted != needed or (not needed and camp.gives != "gate"):
 				continue
 			var far: float = Ways.walk_to_camp(sim, index, sim.hero.pos)
@@ -106,4 +106,7 @@ static func problems(land: Dictionary) -> Array[String]:
 	for place: Dictionary in places:
 		if not reached.has(Vector2i(Balance.vec(place.pos).round())):
 			found.append("no road reaches " + str(place.name))
+	for thing: Dictionary in land.get("bands", []) + land.get("sights", []):
+		if not reached.has(Vector2i(Balance.vec(thing.pos).round())):
+			found.append("a band or a sight at %s is off the road" % str(thing.pos))
 	return found

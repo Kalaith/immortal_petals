@@ -93,6 +93,7 @@ func _ready() -> void:
 	for index in sim.camps.size():
 		_build_camp(index)
 	posts.build_gates(sim, clear, _roof())
+	posts.build_sights(sim, clear)
 	var coats: Array = ENEMY.get(sim.land.id, ENEMY.willow_ford)
 	crowd = CrowdView.new(coats[0], coats[1])
 	add_child(crowd)
@@ -117,6 +118,8 @@ func _build_land(theme: String) -> void:
 	var paths: Array[Vector4] = []
 	var last: Vector2 = sim.hero.pos
 	for camp: Dictionary in sim.camps:
+		if camp.kind == "band":
+			continue
 		rounds.append(Vector3(camp.pos.x, camp.pos.y, float(camp.radius)))
 		if camp.optional:
 			paths.append(Vector4(camp.pos.x, camp.pos.y, paths[0].z if not paths.is_empty() else 0.0, paths[0].w if not paths.is_empty() else 0.0))
@@ -165,6 +168,9 @@ func _build_camp(index: int) -> void:
 	root.position = Vector3(camp.pos.x, 0, camp.pos.y)
 	add_child(root)
 	var cloths: Array[ShaderMaterial] = []
+	if camp.kind == "band":
+		_camps.append({"root": root, "cloths": cloths, "edge": null, "taken": false})
+		return
 	var wide: float = camp.radius
 	var post: bool = camp.kind == "outpost"
 	for step in 2 if post else 6:

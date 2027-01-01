@@ -18,6 +18,8 @@ const BODY: float = 1.15
 const CIRCLE: float = 3.5
 const STAND_OFF: float = 4.3
 const THINK_TICKS: int = 24
+## Metres of road after which a ring that has closed lets her go.
+const GIVE_UP: float = 45.0
 
 
 # --- Coming and going ---------------------------------------------------------
@@ -214,7 +216,7 @@ static func _choose(sim: RefCounted, one: Trooper, foes: Array) -> RefCounted:
 	if one.camp >= 0 and sim.camps[one.camp].ring:
 		if not sim.camps[one.camp].sprung:
 			return null
-		if sim.hero.standing():
+		if sim.hero.standing() and (sim.ground == null or Ways.walk_to_her(sim, one.pos) < GIVE_UP):
 			return sim.hero
 	var found: RefCounted = null
 	var best: float = 16.0
