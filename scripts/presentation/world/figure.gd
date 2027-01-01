@@ -9,6 +9,7 @@ extends Node3D
 ## trim; at Core Formation a halo and brighter air around her.
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 const LianModel = preload("res://scripts/presentation/world/lian_model.gd")
+const NamedModel = preload("res://scripts/presentation/world/named_model.gd")
 const Poses = preload("res://scripts/presentation/world/poses.gd")
 const Armoury = preload("res://scripts/presentation/world/armoury.gd")
 const FIGURE_SHADER: Shader = preload("res://scripts/presentation/shaders/figure.gdshader")
@@ -34,6 +35,7 @@ var seated_legs: Node3D = null
 var hand_surface: ShaderMaterial = null
 var relaxed_hand: MeshInstance3D = null
 var gripping_hand: MeshInstance3D = null
+var hand_pairs: Array = []
 ## The weapon's nodes, put away while she sits.
 var weapons: Array[Node3D] = []
 
@@ -104,6 +106,8 @@ func _dress() -> void:
 	var lit: float = 0.35 * realm
 	if look.get("model", "") == "lian":
 		LianModel.dress(self)
+	elif look.has("model"):
+		NamedModel.dress(self)
 	else:
 		_torso(robe, trim, under, sash, armoured, male, lit)
 		_head(male)
@@ -407,6 +411,10 @@ func advance(delta: float) -> void:
 		var armed: bool = weapon == "jian" and _seat < 1.0 and not _unarmed
 		gripping_hand.visible = armed
 		relaxed_hand.visible = not armed
+	for pair: Array in hand_pairs:
+		var armed: bool = _seat < 1.0 and not _unarmed
+		pair[0].visible = not armed
+		pair[1].visible = armed
 	for side in ["leg_r", "leg_l"]:
 		bones[side].visible = _seat < 1.0
 	if seated_legs != null:

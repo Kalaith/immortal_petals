@@ -36,7 +36,7 @@
 			"style": "Long glaive, wide arcs. Slow to start and hard to stop.",
 			"story": "She sold her glaive to anyone who paid. You beat her, then offered her tea.",
 			"hp": 380, "power": 25, "speed": 6.6,
-			"look": {"robe": "b3282d", "trim": "e9b44c", "under": "4a1420", "sash": "e9b44c", "hair": "221412", "hair_style": "ponytail", "glow": "ff9a3c", "eyes": "c96a2f"},
+			"look": {"model": "hong", "robe": "b3282d", "trim": "e9b44c", "under": "4a1420", "sash": "e9b44c", "hair": "221412", "hair_style": "ponytail", "glow": "ff9a3c", "eyes": "c96a2f"},
 			"lights": [
 				{"pose": "slash_r", "t": 0.5, "chain": 0.35, "step": 1.0, "hits": [{"at": 0.2, "shape": "arc", "range": 4.2, "angle": 170, "dmg": 0.85, "push": 3.5}]},
 				{"pose": "slash_l", "t": 0.5, "chain": 0.35, "step": 1.0, "hits": [{"at": 0.2, "shape": "arc", "range": 4.2, "angle": 170, "dmg": 0.85, "push": 3.5}]},
@@ -67,7 +67,7 @@
 			"style": "Twin war fans thrown on the wind. Gathers crowds from a distance.",
 			"story": "She kept the vale's archive until the Ashen Bell sealed her inside it.",
 			"hp": 300, "power": 19, "speed": 7.9,
-			"look": {"robe": "e9f0dc", "trim": "3f8f6e", "under": "77b893", "sash": "1f5a48", "hair": "4a3a34", "hair_style": "loops", "glow": "a8ffce", "eyes": "3f8f6e"},
+			"look": {"model": "su", "robe": "e9f0dc", "trim": "3f8f6e", "under": "77b893", "sash": "1f5a48", "hair": "4a3a34", "hair_style": "loops", "glow": "a8ffce", "eyes": "3f8f6e"},
 			"lights": [
 				{"pose": "slash_r", "t": 0.36, "chain": 0.24, "step": 0.5, "hits": [{"at": 0.13, "shape": "bolt", "count": 1, "spread": 0, "speed": 24, "range": 9.0, "width": 1.9, "dmg": 0.65, "push": 2.5}]},
 				{"pose": "slash_l", "t": 0.36, "chain": 0.24, "step": 0.5, "hits": [{"at": 0.13, "shape": "bolt", "count": 1, "spread": 0, "speed": 24, "range": 9.0, "width": 1.9, "dmg": 0.65, "push": 2.5}]},

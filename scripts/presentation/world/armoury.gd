@@ -54,15 +54,31 @@ static func _glaive(glow: Color, trim: Color, lit: float) -> PartMesh:
 
 static func _fan(glow: Color, trim: Color, lit: float) -> PartMesh:
 	var parts := PartMesh.new()
-	var at := Vector3(0, -0.05, 0)
+	var at := Vector3(0, -0.05, 0.075)
+	parts.rod(Vector3(0,-0.05,-0.065),at,0.013,GRIP)
 	var ribs: int = 11
-	for rib in ribs:
-		var angle: float = lerpf(-1.15, 1.15, float(rib) / (ribs - 1))
-		var out := Vector3(0, sin(angle), cos(angle))
-		parts.rod(at, at + out * 0.37, 0.005, trim, 0.1, 0.003)
-		var leaf := BoxMesh.new()
-		leaf.size = Vector3(0.006, 0.085, 0.22)
-		parts.add(leaf, Transform3D(Basis(Vector3.RIGHT, -angle), at + out * 0.25), Color("fdfbef").lerp(glow, 0.25 if rib % 2 else 0.5), lit * 0.7)
+	var sheet := SurfaceTool.new()
+	sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Continuous silk fan leaf, triangulated with alternating rib/fold relief.
+	for face: int in 2:
+		for i: int in 21:
+			var angle: float = lerpf(-1.15,1.15,float(i)/20)
+			var out := Vector3(0,sin(angle),cos(angle))
+			var x: float = (0.004 if i%2==0 else -0.003)+(0.001 if face==0 else -0.001)
+			sheet.add_vertex(at+out*0.13+Vector3(x,0,0))
+			sheet.add_vertex(at+out*0.37+Vector3(x,0,0))
+		for i: int in 20:
+			var a: int = face*42+i*2
+			var order: Array = [a,a+1,a+2,a+1,a+3,a+2]
+			if face>0: order.reverse()
+			for index: int in order: sheet.add_index(index)
+	sheet.generate_normals()
+	parts.add(sheet.commit(),Transform3D.IDENTITY,Color("fdfbef").lerp(glow,0.3),lit*0.6)
+	for rib: int in ribs:
+		var angle: float = lerpf(-1.15,1.15,float(rib)/(ribs-1))
+		var out := Vector3(0,sin(angle),cos(angle))
+		parts.rod(at+Vector3(0.004,0,0),at+out*0.37+Vector3(0.004,0,0),0.003,trim,0.1,0.002)
+		parts.rod(at+Vector3(-0.004,0,0),at+out*0.37+Vector3(-0.004,0,0),0.003,trim,0.1,0.002)
 	parts.ball(at, Vector3.ONE * 0.016, trim, 0.3)
 	return parts
 

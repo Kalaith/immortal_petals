@@ -136,7 +136,7 @@ static func _stroke(parts: Parts, points: Array, width: float, colour: Color, li
 	parts.tube(path, radii, colour, 0.0, 0.0, null, Vector3.UP)
 
 
-static func _eyes(parts: Parts, side: float, iris: Color) -> void:
+static func _eyes(parts: Parts, side: float, iris: Color, openness: float = 1.0, slant: float = 0.006, brow: Color = HAIR) -> void:
 	var cy := 0.127
 	var contour := PackedVector2Array()
 	var upper: Array = []
@@ -144,9 +144,9 @@ static func _eyes(parts: Parts, side: float, iris: Color) -> void:
 	for i in 17:
 		var u: float = float(i) / 16.0
 		var x: float = side * lerpf(0.017, 0.074, u)
-		var y: float = cy + u * 0.006 + sin(PI * u) * 0.014
+		var y: float = cy + u * slant + sin(PI * u) * 0.014 * openness
 		upper.append(Vector2(x, y))
-		lower.append(Vector2(x, cy + u * 0.006 - sin(PI * u) * 0.009))
+		lower.append(Vector2(x, cy + u * slant - sin(PI * u) * 0.009 * openness))
 	if side > 0:
 		contour.append_array(PackedVector2Array(lower))
 		upper.reverse()
@@ -158,14 +158,14 @@ static func _eyes(parts: Parts, side: float, iris: Color) -> void:
 		contour.append_array(PackedVector2Array(lower))
 		lower.reverse()
 	_patch(parts, contour, Color("fff3e9"), 0.0014)
-	var center := Vector2(side * 0.044, cy + 0.004)
-	_face_ellipse(parts, center, Vector2(0.0115, 0.0115), iris.darkened(0.45), 0.0032)
-	_face_ellipse(parts, center + Vector2(0.0, -0.002), Vector2(0.0105, 0.009), iris, 0.004)
-	_face_ellipse(parts, center + Vector2(0.0, -0.0025), Vector2(0.0045, 0.0075), INK, 0.0048)
+	var center := Vector2(side * 0.044, cy + 0.004 + (slant - 0.006) * 0.48)
+	_face_ellipse(parts, center, Vector2(0.0115, 0.0115 * openness), iris.darkened(0.45), 0.0032)
+	_face_ellipse(parts, center + Vector2(0.0, -0.002), Vector2(0.0105, 0.009 * openness), iris, 0.004)
+	_face_ellipse(parts, center + Vector2(0.0, -0.0025), Vector2(0.0045, 0.0075 * openness), INK, 0.0048)
 	_face_ellipse(parts, center + Vector2(-0.003, 0.0035), Vector2(0.003, 0.0028), Color("fff6ea"), 0.0055)
 	_stroke(parts, upper, 0.0019, INK, 0.005)
 	_stroke(parts, lower, 0.0009, Color("9a6777"), 0.0045)
-	_stroke(parts, [Vector2(side * 0.018, 0.155), Vector2(side * 0.036, 0.164), Vector2(side * 0.056, 0.165), Vector2(side * 0.074, 0.157)], 0.0022, HAIR, 0.002)
+	_stroke(parts, [Vector2(side * 0.018, 0.155), Vector2(side * 0.036, 0.164), Vector2(side * 0.056, 0.165), Vector2(side * 0.074, 0.157)], 0.0022, brow, 0.002)
 
 
 static func _hair(parts: Parts, realm: int) -> void:

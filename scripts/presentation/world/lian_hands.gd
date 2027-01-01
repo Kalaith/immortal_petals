@@ -34,9 +34,9 @@ static func attach(figure: Node3D) -> void:
 	grip.visible = figure.weapon == "jian"
 
 
-static func relaxed(mirror: float) -> Parts:
+static func relaxed(mirror: float, skin: Color = SKIN, quality: float = 1.0) -> Parts:
 	var parts := Parts.new()
-	parts.fine = 1.0
+	parts.fine = quality
 	# Wrist is narrower than the tapered metacarpals; the palm's depth is
 	# along X and width along Z. This is mirrored for inward-facing palms.
 	parts.tube([
@@ -44,7 +44,7 @@ static func relaxed(mirror: float) -> Parts:
 		Vector3(mirror*0.002,-0.027,0), Vector3(mirror*0.003,-0.050,-0.001),
 		Vector3(mirror*0.004,-0.062,0.0), Vector3(mirror*0.007,-0.066,0.0)],
 		[Vector2(0.019,0.021),Vector2(0.019,0.023),Vector2(0.017,0.029),
-		Vector2(0.014,0.035),Vector2(0.011,0.029),Vector2(0.008,0.024)],SKIN)
+		Vector2(0.014,0.035),Vector2(0.011,0.029),Vector2(0.008,0.024)],skin)
 	var lengths: Array[float] = [0.060,0.072,0.065,0.051]
 	var widths: Array[float] = [0.0082,0.0085,0.0074,0.0064]
 	var spacing: Array[float] = [0.024,0.007,-0.010,-0.026]
@@ -62,7 +62,7 @@ static func relaxed(mirror: float) -> Parts:
 			Vector3(mirror*0.018,a-l*0.82,z+spread),
 			tip,
 			tip+Vector3(mirror*0.003,-0.002,0)]
-		parts.tube(path,[Vector2(w*0.96,w*1.02),Vector2(w,w*0.92),Vector2(w*0.88,w*0.86),Vector2(w*0.73,w*0.72),Vector2(w*0.56,w*0.57),Vector2(0.001,0.001)],SKIN,0,0,null,Vector3.BACK)
+		parts.tube(path,[Vector2(w*0.96,w*1.02),Vector2(w,w*0.92),Vector2(w*0.88,w*0.86),Vector2(w*0.73,w*0.72),Vector2(w*0.56,w*0.57),Vector2(0.001,0.001)],skin,0,0,null,Vector3.BACK)
 		# Thin, matte nail on the dorsal tip, subtle at regular camera scale.
 		parts.ball(tip+Vector3(-mirror*w*0.40,0.005,0),Vector3(0.0012,0.006,w*0.39),NAIL,0,Vector3(0,0,mirror*0.42))
 	# The first metacarpal departs from the index side of the palm and its
@@ -74,36 +74,36 @@ static func relaxed(mirror: float) -> Parts:
 		Vector3(mirror*0.023,-0.056,0.041),
 		Vector3(mirror*0.029,-0.072,0.033),
 		Vector3(mirror*0.030,-0.077,0.028)],
-		[Vector2(0.012,0.010),Vector2(0.010,0.009),Vector2(0.009,0.008),Vector2(0.007,0.007),Vector2(0.001,0.001)], SKIN,0,0,null,Vector3.BACK)
+		[Vector2(0.012,0.010),Vector2(0.010,0.009),Vector2(0.009,0.008),Vector2(0.007,0.007),Vector2(0.001,0.001)], skin,0,0,null,Vector3.BACK)
 	parts.ball(Vector3(mirror*0.029,-0.071,0.037),Vector3(0.003,0.005,0.0012),NAIL)
 	return parts
 
 
-static func held() -> Parts:
+static func held(shaft_radius: float = SHAFT_RADIUS, skin: Color = SKIN, quality: float = 1.0) -> Parts:
 	var parts := Parts.new()
-	parts.fine = 1.0
+	parts.fine = quality
 	# Palm shifts to the outside of the shaft and widens towards the
 	# knuckles. The closest point at the shaft is x=-0.016, not through it.
 	parts.tube([
 		Vector3(0,0.010,0),Vector3(-0.005,0.0,0),
-		Vector3(-0.013,-0.018,0),Vector3(-0.023,-0.031,0),
-		Vector3(-0.026,-0.043,0),Vector3(-0.026,-0.050,0)],
+		Vector3(-0.013,-0.018,0),Vector3(-0.023-(shaft_radius-SHAFT_RADIUS),-0.031,0),
+		Vector3(-0.026-(shaft_radius-SHAFT_RADIUS),-0.043,0),Vector3(-0.026-(shaft_radius-SHAFT_RADIUS),-0.050,0)],
 		[Vector2(0.019,0.021),Vector2(0.017,0.023),Vector2(0.015,0.029),
-		Vector2(0.012,0.034),Vector2(0.010,0.035),Vector2(0.008,0.031)],SKIN)
+		Vector2(0.012,0.034),Vector2(0.010,0.035),Vector2(0.008,0.031)],skin)
 	var spacing: Array[float] = [0.028,0.009,-0.010,-0.028]
 	var widths: Array[float] = [0.0084,0.0090,0.0080,0.0070]
 	var finish: Array[float] = [345.0,355.0,348.0,325.0]
 	for i in 4:
 		var w: float = widths[i]
 		var z: float = spacing[i]
-		var path: Array = [Vector3(-0.024,-0.031,z)]
+		var path: Array = [Vector3(-0.024-(shaft_radius-SHAFT_RADIUS),-0.031,z)]
 		var sizes: Array = [Vector2(w*0.9,0.007)]
 		# Individual phalanges curve around the handle. 0.023m centre
 		# radius less the largest 0.008m radial thickness still clears
 		# the real 0.013m cylinder, rather than intersecting the grip.
 		for k in range(5):
 			var a: float = deg_to_rad(lerpf(180.0,finish[i],float(k)/4.0))
-			var r: float = SHAFT_RADIUS+0.010
+			var r: float = shaft_radius+0.010
 			path.append(Vector3(cos(a)*r,SHAFT_Y+sin(a)*r,z))
 			sizes.append(Vector2(w*(1.0-0.10*k),0.0075-0.0008*k))
 		var tip: Vector3 = path.back()
@@ -115,12 +115,12 @@ static func held() -> Parts:
 	# top of the handle, with a visible gap before the guard.
 	parts.tube([
 		Vector3(-0.009,-0.013,0.022),
-		Vector3(-0.009,-0.022,0.038),
-		Vector3(0.008,-0.026,0.042),
-		Vector3(0.023,-0.033,0.032),
-		Vector3(0.025,-0.041,0.017),
-		Vector3(0.024,-0.042,0.013)],
+		Vector3(-0.009,-0.022+(shaft_radius-SHAFT_RADIUS),0.038),
+		Vector3(0.008,-0.026+(shaft_radius-SHAFT_RADIUS),0.042),
+		Vector3(0.023+(shaft_radius-SHAFT_RADIUS),-0.033,0.032),
+		Vector3(0.025+(shaft_radius-SHAFT_RADIUS),-0.041,0.017),
+		Vector3(0.024+(shaft_radius-SHAFT_RADIUS),-0.042,0.013)],
 		[Vector2(0.012,0.009),Vector2(0.011,0.009),Vector2(0.009,0.008),
-		Vector2(0.008,0.007),Vector2(0.006,0.005),Vector2(0.001,0.001)],SKIN,0,0,null,Vector3.UP)
-	parts.ball(Vector3(0.029,-0.037,0.023),Vector3(0.0012,0.004,0.005),NAIL)
+		Vector2(0.008,0.007),Vector2(0.006,0.005),Vector2(0.001,0.001)],skin,0,0,null,Vector3.UP)
+	parts.ball(Vector3(0.029+(shaft_radius-SHAFT_RADIUS),-0.037,0.023),Vector3(0.0012,0.004,0.005),NAIL)
 	return parts

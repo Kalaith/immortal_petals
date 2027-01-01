@@ -12,7 +12,7 @@ const Catalog = preload("res://scripts/core/catalog.gd")
 
 const ROOF := Color("3f6f86")
 const HALF := Vector2(30, 27)
-const MASTER_LOOK: Dictionary = {"robe": "77808c", "trim": "c9a86a", "under": "3c424c", "sash": "3a3f48", "hair": "b9b6b2", "hair_style": "hat", "glow": "fff0c9", "eyes": "54606c", "build": "robe"}
+const MASTER_LOOK: Dictionary = {"model": "master", "robe": "77808c", "trim": "c9a86a", "under": "3c424c", "sash": "3a3f48", "hair": "b9b6b2", "hair_style": "hat", "glow": "fff0c9", "eyes": "54606c", "build": "robe"}
 ## Where each place stands: [middle, turn, where the master stands to use it].
 const PLACES: Dictionary = {
 	"meditation": [Vector2(0, -18), 0.0, Vector2(0, -11.4)],

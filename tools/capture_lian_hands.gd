@@ -6,15 +6,17 @@ const Catalog = preload("res://scripts/core/catalog.gd")
 const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 var stage: Node3D
 var phase: String
+var disciple_id: String = "lian"
 const Hands = preload("res://scripts/presentation/world/lian_hands.gd")
 
 
 func tour() -> void:
 	phase = LaunchArgs.value("phase", "after")
+	disciple_id = LaunchArgs.value("disciple","lian")
 	stage = Node3D.new()
 	root.add_child(stage)
 	await review("grip",func(one: Node3D) -> void: one.hold_walk(0,0.016),false)
-	await review("attack",func(one: Node3D) -> void: one.strike("slash_r",0.25,0.13,0.55),true)
+	await review("attack",func(one: Node3D) -> void: one.strike("fans" if disciple_id == "su" else "slash_r",0.25,0.13,0.55),true)
 	await review("meditation",func(one: Node3D) -> void: one.hold_sit(),true)
 	if phase == "after":
 		check_grip_clearance()
@@ -22,7 +24,7 @@ func tour() -> void:
 
 
 func review(label: String, pose: Callable, sleeve: bool) -> void:
-	var info: Dictionary = Catalog.disciple("lian")
+	var info: Dictionary = Catalog.disciple(disciple_id)
 	var figure := Figure.new(info.look, info.weapon, 0)
 	stage.add_child(figure)
 	for i in 50:
@@ -85,7 +87,7 @@ func review(label: String, pose: Callable, sleeve: bool) -> void:
 		root.add_child(caption)
 		tiles.append(caption)
 	await frames(5)
-	await shot("lian_hands_"+label+"_"+phase)
+	await shot(disciple_id+"_hands_"+label+"_"+phase)
 	for tile in tiles:
 		tile.free()
 	figure.free()
@@ -94,7 +96,8 @@ func review(label: String, pose: Callable, sleeve: bool) -> void:
 func check_grip_clearance() -> void:
 	# Check the actual generated skin/nail mesh against the jian shaft.
 	# This measures mesh vertices, not an exhaustive swept collision test.
-	var mesh: ArrayMesh = Hands.held().commit()
+	var shaft_radius: float = 0.016 if disciple_id == "hong" else 0.013
+	var mesh: ArrayMesh = Hands.held(shaft_radius).commit()
 	var points: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var nearest: float = INF
 	var intersections: int = 0
@@ -102,7 +105,7 @@ func check_grip_clearance() -> void:
 		if absf(point.z) < 0.065:
 			var radius: float = Vector2(point.x,point.y-Hands.SHAFT_Y).length()
 			nearest = minf(nearest,radius)
-			if radius < Hands.SHAFT_RADIUS:
+			if radius < shaft_radius:
 				intersections += 1
 	print("Grip: %d vertices; minimum radial distance %.5f m; %d shaft intersections" % [points.size(),nearest,intersections])
 	if intersections > 0:
