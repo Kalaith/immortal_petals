@@ -228,6 +228,8 @@ func _react(event: Dictionary) -> void:
 			if not event.who.is_commander:
 				hud.announce(Text.format("battle_beaten", {"name": event.who.name}))
 		"won", "lost":
+			if event.kind == "won" and view.figure_of(sim.hero).actor != null:
+				view.figure_of(sim.hero).actor.celebrate("victory")
 			_after = 0.0
 			sound.set_mood("")
 			sound.cue("bell" if event.kind == "won" else "gong", 0.75)

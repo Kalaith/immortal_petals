@@ -45,22 +45,35 @@ for o in list(scene.objects):
             u,v = np.indices((64,64))
             tile[:,:,:3] *= (1-.032*((u+v)%3))[:,:,None]
     i = tiles[mat.name]
-    layer = m.uv_layers.active
+    layer = m.uv_layers.active or m.uv_layers.new(name="Surface")
     uv = np.empty(len(m.loops)*2,dtype=np.float32)
     layer.data.foreach_get("uv",uv)
     uv.reshape(-1,2)[:] = (uv.reshape(-1,2)*54+5+[64*(i%8),64*(i//8)])/512
     layer.data.foreach_set("uv",uv)
     if not painted:
         painted = m.color_attributes.new(name="Tint", type="FLOAT_COLOR",domain="POINT")
-        painted.data.foreach_set("color",np.ones(len(m.vertices)*4,dtype=np.float32))
+        values = np.ones((len(m.vertices),4),dtype=np.float32)
+        if o["part"]=="04":
+            values[:,3] = 0.0
+        painted.data.foreach_set("color",values.flatten())
     m.materials.clear()
     sets.setdefault(o.get("set","Costume"),[]).append(o)
-img = bpy.data.images.new("Brocade",width=512,height=512,alpha=True,float_buffer=True)
-img.alpha_mode = "CHANNEL_PACKED"
-img.pixels.foreach_set(atlas.flatten())
-img.filepath_raw = str(out/"brocade.png")
-img.file_format = "PNG"
-img.save()
+# Encode channels independently. Blender colour management otherwise unpremultiplies
+# the albedo using roughness, clipping the silk, skin and gold highlights.
+import struct
+import zlib
+
+
+def chunk(tag, payload):
+    return struct.pack(">I",len(payload))+tag+payload+struct.pack(">I",zlib.crc32(tag+payload))
+
+
+atlas[:,:,:3] **= (1/2.2)
+pixels = (atlas[::-1]*255).round().astype(np.uint8)
+rows = b"".join(b"\0"+row.tobytes() for row in pixels)
+(out/"brocade.png").write_bytes(b"\x89PNG\r\n\x1a\n"+
+    chunk(b"IHDR",struct.pack(">IIBBBBB",512,512,8,6,0,0,0))+
+    chunk(b"IDAT",zlib.compress(rows,9))+chunk(b"IEND",b""))
 
 bpy.ops.object.select_all(action="DESELECT")
 for label,group in sets.items():
@@ -82,4 +95,3 @@ bpy.ops.export_scene.gltf(filepath=str(out/"ruoxue.glb"),use_selection=True,
     export_format="GLB",export_materials="NONE",export_animations=False,
     export_vertex_color="ACTIVE",export_active_vertex_color_when_no_material=True,
     export_tangents=False,export_yup=True)
-

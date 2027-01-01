@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/lian_ruoxue/ruoxue.glb" id="1"]
+[ext_resource type="Script" path="res://assets/characters/lian_ruoxue/lian.gd" id="2"]
+
+[node name="Lian" type="Node3D"]
+script = ExtResource("2")
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Player" type="AnimationPlayer" parent="."]
+
+[node name="Tree" type="AnimationTree" parent="."]
+anim_player = NodePath("../Player")
+

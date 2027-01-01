@@ -354,6 +354,9 @@ func _run_rite(delta: float) -> void:
 		_rite_turned = true
 		view.transform_disciple(_rite_who)
 		view.summon(_rite_who, ALTAR, "stand")
+		var disciple: Node3D = view.people[_rite_who].figure
+		if disciple.actor != null:
+			disciple.actor.celebrate("breakthrough")
 		view.fx.pillar(ALTAR, glow, 3.0, 3.2)
 		view.fx.burst(ALTAR, 7.5, info.element)
 		view.fx.ring(ALTAR, 14.0, glow, 1.3)

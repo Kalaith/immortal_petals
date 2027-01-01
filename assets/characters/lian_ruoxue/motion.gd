@@ -1,0 +1,111 @@
+extends RefCounted
+## Animation times are fractions of an action. The adapter maps contact to the
+## simulation clock and gait to distance, including the accelerated frost dao.
+const P = preload("res://scripts/presentation/world/poses.gd")
+const CHANNELS := {
+	"torso":"Spine", "head":"Head", "arm_r":"RightUpperArm", "arm_l":"LeftUpperArm",
+	"fore_r":"RightLowerArm", "fore_l":"LeftLowerArm", "hand_l":"LeftHand", "hand_r":"RightHand",
+	"leg_l":"LeftUpperLeg","leg_r":"RightUpperLeg","shin_l":"LeftLowerLeg","shin_r":"RightLowerLeg",
+	"foot_l":"LeftFoot","foot_r":"RightFoot"
+}
+const GUARD := {"arm_r":Vector3(26,0,-24),"fore_r":Vector3(-8,0,0),"hand_r":Vector3(28,0,-8),
+	"arm_l":Vector3(-23,-18,21),"fore_l":Vector3(-65,-24,0),"torso":Vector3(2,-9,0)}
+const REST := {"arm_r":Vector3(-4,0,-28),"arm_l":Vector3(-7,0,28),
+	"fore_l":Vector3(-14,0,0),"fore_r":Vector3(-17,0,0)}
+
+var library := AnimationLibrary.new()
+var skeleton: Skeleton3D
+
+func build(s: Skeleton3D) -> AnimationLibrary:
+	skeleton = s
+	clip("RESET",[0.0],[REST])
+	clip("guard",[0.0,0.5,1.0],[GUARD,change(GUARD,{"head":Vector3(-2,8,0),"arm_l":Vector3(-26,-20,21)}),GUARD])
+	clip("relax",[0.0,0.4,0.7,1.0],[REST,change(REST,{"head":Vector3(-4,14,1)}),
+		change(REST,{"head":Vector3(3,-6,-3),"torso":Vector3(1,-6,1)}),REST])
+	clip("talk",[0.0,0.35,0.72,1.0],[REST,P.TALK,change(P.TALK,{"head":Vector3(9,8,0),"fore_l":Vector3(-50,0,10)}),REST])
+	clip("victory",[0.0,0.4,0.72,1.0],[GUARD,P.STRIKE.rise,change(GUARD,{"head":Vector3(-14,0,0)}),GUARD])
+	clip("breakthrough",[0.0,0.44,0.8,1.0],[REST,P.WINDUP.cast,P.STRIKE.cast,REST])
+	for label: String in ["walk","run","back","left","right","turn","stroll"]:
+		gait(label)
+	for label: String in ["slash_r","slash_l","thrust","spin","rise","overhead","cast","fans"]:
+		var ready: Dictionary = P.WINDUP[label].duplicate()
+		var hit: Dictionary = P.STRIKE[label].duplicate()
+		if label == "thrust":
+			hit.arm_r = Vector3(-105,-35,0)
+		elif label.begins_with("slash"):
+			hit.arm_r = Vector3(-88,-36 if label=="slash_r" else 34,0)
+		elif label == "overhead":
+			hit.arm_r = Vector3(-118,5,0)
+		var follow: Dictionary = P.STRIKE[label].duplicate()
+		for pose: Dictionary in [ready,hit,follow]:
+			pose.hand_r = Vector3.ZERO
+		clip(label,[0.0,0.19,0.36,0.53,0.73,1.0],[GUARD,ready,hit,follow,follow,GUARD])
+		clip("ready_"+label,[0.0],[ready])
+	clip("lotus",[0.0,0.16,0.29,0.39,0.474,0.61,0.737,1.0],
+		[GUARD,P.WINDUP.cast,P.STRIKE.cast,P.WINDUP.cast,P.STRIKE.cast,
+		change(P.WINDUP.cast,{"head":Vector3(22,0,0)}),P.STRIKE.cast,GUARD])
+	clip("snow",[0.0,0.11,0.167,0.389,0.667,0.84,1.0],[GUARD,P.WINDUP.spin,
+		P.STRIKE.spin,change(P.STRIKE.spin,{"arm_r":Vector3(-112,-58,0)}),P.STRIKE.spin,P.WINDUP.cast,GUARD])
+	for key: String in ["HURT","STUNNED","DODGE","BOW","PARRY","KNEEL","SIT","CHAIR"]:
+		var pose: Dictionary = (P as Script).get_script_constant_map()[key]
+		clip(key,[0.0],[pose])
+	clip("down",[0.0],[{"arm_r":Vector3(-20,0,-50),"arm_l":Vector3(-30,0,60),"leg_l":Vector3(-20,0,0),"shin_l":Vector3(35,0,0)}])
+	return library
+
+func change(base: Dictionary, values: Dictionary) -> Dictionary:
+	var result := base.duplicate()
+	result.merge(values,true)
+	return result
+
+func gait(label: String) -> void:
+	var times: Array[float] = []
+	var poses: Array[Dictionary] = []
+	var run := label == "run"
+	for i in 17:
+		var t := i/16.0
+		var swing := sin(t*TAU)
+		var pose := REST.duplicate() if label=="stroll" else GUARD.duplicate()
+		pose.torso = Vector3(13 if run else 4,swing*7,cos(t*TAU)*2)
+		pose.arm_l = Vector3((33 if run else 22)*swing-8,0,27)
+		pose.fore_l = Vector3(-48 if run else -22,0,0)
+		if label=="stroll":
+			pose.arm_r = Vector3(-22*swing-7,0,-27)
+		elif run:
+			pose.arm_r = Vector3(43+7*swing,0,-25)
+		for side: String in ["l","r"]:
+			var sign_side := 1.0 if side=="r" else -1.0
+			var step := sign_side*swing*(40 if run else 22)
+			var bend := maxf(0,cos(t*TAU)*sign_side)*(75 if run else 36)
+			var lateral := label in ["left","right","turn"]
+			var roll := step*0.68*(-1 if label=="left" else 1) if lateral else 0.0
+			var pitch := step*(1 if label=="back" else -1) if not lateral else 0.0
+			pose["leg_"+side] = Vector3(pitch-bend*0.54,0,roll)
+			pose["shin_"+side] = Vector3(bend,0,0)
+			pose["foot_"+side] = Vector3(-pitch-bend*0.2,0,-roll)
+		times.append(t)
+		poses.append(pose)
+	clip(label,times,poses)
+
+func clip(label: String, times: Array, poses: Array) -> void:
+	var anim := Animation.new()
+	anim.length = 1.0
+	for key: String in CHANNELS:
+		var joint: String = CHANNELS[key]
+		var id := skeleton.find_bone(joint)
+		var basis := skeleton.get_bone_global_rest(id).basis.orthonormalized()
+		var rest := skeleton.get_bone_rest(id).basis.orthonormalized()
+		var track := anim.add_track(Animation.TYPE_ROTATION_3D)
+		anim.track_set_path(track,NodePath("Model/Ruoxue/Skeleton3D:"+joint))
+		var align := Basis(Vector3.BACK,0.862 if key.ends_with("_r") else -0.862)
+		for i in times.size():
+			var angle: Vector3 = poses[i].get(key,Vector3.ZERO)
+			if key.begins_with("hand"):
+				angle.x = clampf(angle.x,-26,28)
+			var turn := Basis.from_euler(angle*PI/180.0)
+			if key.begins_with("arm"):
+				turn *= align
+			elif key.begins_with("fore") or key.begins_with("hand"):
+				turn = align.inverse()*turn*align
+			var local := rest*basis.inverse()*turn*basis
+			anim.rotation_track_insert_key(track,times[i],local.get_rotation_quaternion())
+	library.add_animation(label,anim)

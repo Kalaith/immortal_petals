@@ -8,6 +8,23 @@ here = Path(__file__).resolve().parent
 bpy.ops.wm.open_mainfile(filepath=str(here/"Lian_Ruoxue_v06.blend"))
 scene = bpy.context.scene
 objects = [o for o in scene.objects if "part" in o]
+# Line the opening behind the lips. Both borders follow the same smile controls.
+lip = next(o for o in objects if o.name.startswith("Cupid bow"))
+width = lip["width"]
+points = [v.co.copy() for v in lip.data.vertices[:width]]
+mesh = bpy.data.meshes.new("Mouth")
+mesh.from_pydata([v+V((0,.00035,z)) for z in (.0005,-.0005) for v in points],[],
+                 [(i,i+1,i+1+width,i+width) for i in range(width-1)])
+mesh.materials.append(bpy.data.materials["Kohl"])
+mouth = bpy.data.objects.new("Mouth",mesh)
+lip.users_collection[0].objects.link(mouth)
+mouth["width"],mouth["rings"],mouth["part"] = width,1,"01"
+objects.append(mouth)
+for o in objects:
+    if o.name.startswith("Arm"):
+        for v in o.data.vertices:
+            if abs(v.co.x)<.31:
+                v.co.z -= .014
 for obj in objects:
     if obj.name.split()[0] in ("Index","Little","Middle","Ring"):
         obj.name = "Left " + obj.name
@@ -129,6 +146,8 @@ def weights(o,v):
             return {p+"Brow":1}
         if name in ("Filigree","Seed pearl","Frost drop"):
             return {p+"Drop":1}
+        if name=="Mouth":
+            return blend("Jaw" if t else "Lip",p+"Smile",(abs(x)-6)/12)
         if name in ("Cupid bow","Vermilion"):
             return blend("Jaw" if o.get("lower") else "Lip",p+"Smile",(abs(x)-6)/12)
         if name.startswith("Cheek"):
@@ -237,8 +256,3 @@ for o in objects:
 print(len(data.bones), "bones",sum(len(o.data.vertices) for o in objects),"vertices")
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=str(here/"Lian_Ruoxue_v07.blend"))
-
-
-
-
-

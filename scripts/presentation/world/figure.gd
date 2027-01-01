@@ -29,6 +29,9 @@ const BONES: Dictionary = {
 	"skirt": ["hips", Vector3(0, 0.05, 0)],
 }
 
+const LIAN_SCENE := "res://assets/characters/lian_ruoxue/lian.tscn"
+var actor: Node3D
+
 var weapon: String = "none"
 var look: Dictionary = {}
 var realm: int = 0
@@ -124,7 +127,21 @@ func _dress() -> void:
 	var male: bool = look.has("build")
 	var lit: float = 0.35 * realm
 	if look.get("model", "") == "lian":
-		LianModel.dress(self)
+		if "--classic-lian" in OS.get_cmdline_user_args():
+			LianModel.dress(self)
+		else:
+			actor = (load(LIAN_SCENE) as PackedScene).instantiate()
+			_body.add_child(actor)
+			actor.setup(realm)
+			weapons.append(actor.skeleton.get_node("Jian"))
+			if realm > 0:
+				var crown := PartMesh.new()
+				for step in 5:
+					var angle := (step-2)*0.42
+					var base := Vector3(sin(angle)*0.078,0.215,cos(angle)*0.081)
+					crown.rod(base,base+Vector3(sin(angle)*0.018,0.065-absf(step-2)*0.012,0),0.007,Color("f5bd66"),0.2,0.002)
+				crown.ball(Vector3(0,0.25,0.087),Vector3.ONE*0.009,Color("abe8ff"),0.7)
+				_put("head",crown)
 	elif look.has("model"):
 		NamedModel.dress(self)
 	else:
@@ -134,7 +151,8 @@ func _dress() -> void:
 			_arm(side, robe, trim, under, armoured, lit)
 			_leg(side, under)
 		_skirt(robe, trim, under, sash, armoured, lit)
-	Armoury.arm(self, weapon, Color(look.glow), trim, realm)
+	if actor == null:
+		Armoury.arm(self, weapon, Color(look.glow), trim, realm)
 	if realm >= 1:
 		_shawl(trim)
 	if realm >= 2:
@@ -338,6 +356,8 @@ func hold(pose: Dictionary, rate: float = 12.0) -> void:
 
 ## Standing or running at `pace` metres a second.
 func hold_walk(pace: float, delta: float, calm: bool = false, carrying: bool = false) -> void:
+	if actor != null:
+		actor.speed = pace
 	_unarmed = calm
 	if pace < 0.3:
 		hold(Poses.idle("none" if calm else weapon), 9.0)
@@ -383,7 +403,7 @@ func hold_sit() -> void:
 
 ## On a chair whose seat is half a metre up.
 func hold_chair() -> void:
-	if _lap == null:
+	if _lap == null and actor == null:
 		var cloth := PartMesh.new()
 		cloth.tube([Vector3(0, 0.03, -0.08), Vector3(0, 0.0, 0.1), Vector3(0, -0.025, 0.36), Vector3(0, -0.09, 0.47), Vector3(0, -0.24, 0.5), Vector3(0, -0.41, 0.51)],
 			[Vector2(0.14, 0.1), Vector2(0.175, 0.105), Vector2(0.185, 0.09), Vector2(0.19, 0.085), Vector2(0.2, 0.08), Vector2(0.225, 0.085)], Color(look.robe))
@@ -403,17 +423,24 @@ func hold_kneel() -> void:
 func hold_down() -> void:
 	hold({"arm_r": Vector3(-20, 0, -50), "arm_l": Vector3(-30, 0, 60), "leg_l": Vector3(-20, 0, 0), "shin_l": Vector3(35, 0, 0)}, 6.0)
 	_lean = Vector3(-86, 0, 0)
-	_lift = -0.78
+	_lift = 0.0 if actor != null else -0.78
 
 
 ## Gathering an attack; `share` 0..1 of the wait.
 func hold_windup(pose: String, share: float) -> void:
+	if actor != null:
+		_unarmed = false
+		actor.hit = "ready_" + pose
+		actor.hit_phase = share
 	hold(Poses.WINDUP[pose], 9.0)
 	_lift = -0.05 * share
 
 
 ## An attack `time` seconds in, landing at `lands`, over at `total`.
 func strike(pose: String, time: float, lands: float, total: float, floats: bool = false) -> void:
+	if actor != null:
+		_unarmed = false
+		actor.strike(pose,time,lands,total,floats)
 	var ready: Dictionary = Poses.WINDUP[pose]
 	var done: Dictionary = Poses.STRIKE[pose]
 	if time < lands * 0.55:
@@ -466,6 +493,12 @@ func advance(delta: float) -> void:
 		bones[bone].rotation_degrees = turn
 	_body.position.y = lerpf(_body.position.y, _lift - _seat * 0.68 if _seat == 1.0 else _lift, 1.0 - exp(-16.0 * delta))
 	_body.rotation_degrees = Vector3(lerpf(_body.rotation_degrees.x, _lean.x, 1.0 - exp(-7.0 * delta)), _spin, 0)
+	if actor != null:
+		# Rotate around the hips when falling, keeping the support point on the field.
+		var lean := _body.rotation.x
+		_body.position.z = -0.9*sin(lean)
+		if absf(lean)>0.01:
+			_body.position.y = (1.0-cos(lean))*0.13
 	var folded: Vector3 = Vector3(1.0 + _seat * 0.75, 1.0 - _seat * 0.72, 1.0 + _seat * 0.75)
 	bones.skirt.scale = bones.skirt.scale.lerp(folded, 1.0 - exp(-9.0 * delta))
 	bones.skirt.visible = not _in_chair
@@ -502,3 +535,5 @@ func advance(delta: float) -> void:
 		surface.set_shader_parameter("flash", _flash * 0.7)
 	if hand_surface != null:
 		hand_surface.set_shader_parameter("flash", _flash * 0.7)
+	if actor != null:
+		actor.animate(self,delta)
