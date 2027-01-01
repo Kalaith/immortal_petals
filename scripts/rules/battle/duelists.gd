@@ -7,6 +7,7 @@ const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Second = preload("res://scripts/rules/battle/second.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
+const LightFoot = preload("res://scripts/rules/battle/light_foot.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
@@ -142,7 +143,7 @@ static func _sister(sim: RefCounted, one: Fighter) -> void:
 		var spot: Vector2 = leader + side
 		if not Ways.straight(sim, leader, spot):
 			spot = leader
-		var haste: float = 1.1 if sim.ground == null or Ways.walk_to_her(sim, one.pos) < LEFT_BEHIND else 2.0
+		var haste: float = 1.1 * LightFoot.pace(sim) if sim.ground == null or Ways.walk_to_her(sim, one.pos) < LEFT_BEHIND else 2.0
 		var apart: Vector2 = Ways.round_to_her(sim, one.pos, spot) - one.pos
 		one.velocity = apart.limit_length(1.0) * one.speed * haste if apart.length() > 1.2 else Vector2.ZERO
 		if apart.length() > 1.2:

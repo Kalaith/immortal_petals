@@ -71,6 +71,7 @@ static func take(sim: RefCounted, index: int) -> void:
 		sim.emit("captured", {"camp": index})
 		Posts.fall(sim, camp)
 		return
+	sim.refuge = index
 	sim.heal(float(sim.rules.capture_heal))
 	sim.add_spirit(25.0)
 	# More of the sect come in from the near edge of the field.

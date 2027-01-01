@@ -75,6 +75,9 @@ var dodge_rewarded: bool = false
 ## The technique under way was paid for by a bloom.
 var bloomed: bool = false
 var since_hurt: float = 99.0
+## Seconds with nobody near, and how far she has broken into her light run, 0 to 1.
+var alone: float = 0.0
+var lightness: float = 0.0
 ## The officer a finishing blow is falling on.
 var victim: RefCounted = null
 

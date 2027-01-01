@@ -9,6 +9,7 @@ const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Props = preload("res://scripts/rules/battle/props.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 
+const LightFoot = preload("res://scripts/rules/battle/light_foot.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 
 const CELL: float = 1.7
@@ -339,8 +340,10 @@ static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 		# Waiting their turn, they ring the hero instead of stacking up on her.
 		if one.target == sim.hero and far < 4.5 and one.rest > 0.4 and one.kind != Trooper.ARCHER:
 			wish = ahead.orthogonal() * (0.5 if one.slot % 2 else -0.5)
-	# A closing ring comes at a run.
+	# A closing ring comes at a run, and friends keep up with a light foot.
 	var haste: float = 1.5 if far > 5.0 and one.camp >= 0 and sim.camps[one.camp].sprung else 1.0
+	if one.team == Fighter.OURS and one.target == null:
+		haste = LightFoot.pace(sim)
 	one.velocity = one.velocity.lerp(wish * float(kind.speed) * haste, 0.15)
 	return false
 

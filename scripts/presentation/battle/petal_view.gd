@@ -10,6 +10,8 @@ var _petals: Array[MeshInstance3D] = []
 var _paint := StandardMaterial3D.new()
 var _clock: float = 0.0
 var _out: float = 0.0
+## What streams behind her while she runs light-footed.
+var _trail := CPUParticles3D.new()
 
 
 func _init() -> void:
@@ -28,12 +30,38 @@ func _init() -> void:
 		petal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(petal)
 		_petals.append(petal)
+	var small := QuadMesh.new()
+	small.size = Vector2(0.12, 0.07)
+	var tint := StandardMaterial3D.new()
+	tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tint.cull_mode = BaseMaterial3D.CULL_DISABLED
+	tint.albedo_color = Color("ffd0e0")
+	small.material = tint
+	_trail.mesh = small
+	_trail.amount = 46
+	_trail.lifetime = 1.1
+	_trail.local_coords = false
+	_trail.emitting = false
+	_trail.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_trail.emission_box_extents = Vector3(0.35, 0.7, 0.35)
+	_trail.position.y = 0.9
+	_trail.gravity = Vector3(0, -0.5, 0)
+	_trail.direction = Vector3.UP
+	_trail.spread = 90.0
+	_trail.initial_velocity_min = 0.3
+	_trail.initial_velocity_max = 1.1
+	_trail.particle_flag_rotate_y = true
+	_trail.angle_max = 180.0
+	_trail.angular_velocity_max = 240.0
+	_trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_trail)
 
 
 func show_state(sim: RefCounted, blend: float, delta: float) -> void:
 	_clock += delta * (2.2 if sim.bloom else 1.3)
 	var at: Vector2 = sim.hero.prev.lerp(sim.hero.pos, blend)
 	position = Vector3(at.x, 0, at.y)
+	_trail.emitting = sim.hero.lightness > 0.3 and sim.outcome.is_empty()
 	_out = lerpf(_out, Bloom.share(sim) if sim.outcome.is_empty() else 0.0, 1.0 - exp(-6.0 * delta))
 	var tone: Color = Fx.TONES[sim.hero.element]
 	_paint.albedo_color = Color(tone.lerp(Color("ffd9e8"), 0.35), 0.95 if sim.bloom else 0.7)

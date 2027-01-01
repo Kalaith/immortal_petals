@@ -38,6 +38,8 @@ var _foe: Fighter = null
 var _foe_trail: float = 1.0
 var _clock: float = 0.0
 var _hurt: float = 0.0
+## The dark that falls while she is carried from the field.
+var _dark: float = 0.0
 var _display: Font
 var _plain: Font
 ## Moves still to be tried, in the order of the lines of `battle_controls`:
@@ -106,6 +108,8 @@ func advance(delta: float) -> void:
 	_clock += delta
 	_banner_left -= delta
 	_hurt = maxf(_hurt - delta * 2.2, 0.0)
+	var falling: bool = sim.hero.state == "down" and sim.outcome.is_empty()
+	_dark = move_toward(_dark, 1.0 if falling else 0.0, delta * (0.75 if falling else 1.6))
 	numbers.step(delta)
 	_hp_trail = move_toward(_hp_trail, sim.hero.hp / sim.hero.max_hp, delta * 0.35)
 	if not _lines.is_empty():
@@ -173,6 +177,8 @@ func _draw() -> void:
 	if sim.outcome.is_empty():
 		Threats.draw(self, sim, camera)
 	numbers.draw(self)
+	if _dark > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.02, 0.05, _dark))
 	_draw_banner()
 	_draw_line_of_speech()
 	_draw_hints()

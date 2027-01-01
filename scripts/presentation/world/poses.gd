@@ -17,6 +17,8 @@ const RUN: Dictionary = {
 	"glaive": {"arm_r": Vector3(30, 0, -22), "fore_r": Vector3(-25, 0, 0), "hand_r": Vector3(165, 0, 0), "arm_l": Vector3(-25, 0, 14), "fore_l": Vector3(-60, 0, 0)},
 	"fans": {"arm_r": Vector3(46, 0, -26), "fore_r": Vector3(-8, 0, 0), "hand_r": Vector3(90, 0, 0), "arm_l": Vector3(46, 0, 26), "fore_l": Vector3(-8, 0, 0), "hand_l": Vector3(90, 0, 0)},
 }
+## Laid forward over the ground, sleeves and weapon streaming behind.
+const LIGHT: Dictionary = {"torso": Vector3(26, 0, 0), "head": Vector3(-16, 0, 0), "arm_r": Vector3(62, 0, -20), "fore_r": Vector3(-6, 0, 0), "hand_r": Vector3(112, 0, 0), "arm_l": Vector3(62, 0, 20), "fore_l": Vector3(-6, 0, 0)}
 const WINDUP: Dictionary = {
 	"slash_r": {"torso": Vector3(0, -38, 0), "arm_r": Vector3(-75, -95, 0), "fore_r": Vector3(-35, 0, 0), "hand_r": Vector3(50, 0, 0), "arm_l": Vector3(-40, 0, 20), "fore_l": Vector3(-50, 0, 0)},
 	"slash_l": {"torso": Vector3(0, 42, 0), "arm_r": Vector3(-80, 75, 0), "fore_r": Vector3(-50, 40, 0), "hand_r": Vector3(50, 0, 0), "arm_l": Vector3(20, 0, 35), "fore_l": Vector3(-30, 0, 0)},

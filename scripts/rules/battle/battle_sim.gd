@@ -30,6 +30,8 @@ const Ground = preload("res://scripts/rules/battle/ground.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 const Camps = preload("res://scripts/rules/battle/camps.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
+const LightFoot = preload("res://scripts/rules/battle/light_foot.gd")
+const Rise = preload("res://scripts/rules/battle/rise.gd")
 const Bloom = preload("res://scripts/rules/battle/bloom.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
@@ -81,6 +83,9 @@ var reacting: Array[Dictionary] = []
 var camps: Array[Dictionary] = []
 ## Which ground is open (ground.gd), or null when all of it is.
 var ground: Ground = null
+## The last stronghold taken, and whether she has been carried back to one (rise.gd).
+var refuge: int = -1
+var risen: bool = false
 ## Gates across the roads: {pos, dir, width, opens, open, bar} (posts.gd).
 var gates: Array[Dictionary] = []
 ## The way round what is shut, one place for each camp; null without `ground`.
@@ -277,9 +282,12 @@ func _drive_hero() -> void:
 			hero.combo = 0
 	if hero.since_hurt > float(rules.heal_seconds) and duel.is_empty():
 		heal(float(rules.heal_rate) * STEP)
+	LightFoot.tick(self)
 	match hero.state:
+		"down":
+			Rise.tick(self)
 		"free":
-			hero.velocity = _steer * hero.speed * Patches.pace(self)
+			hero.velocity = _steer * hero.speed * Patches.pace(self) * LightFoot.pace(self)
 			if _steer.length() > 0.1:
 				hero.dir = _turn(hero.dir, _steer.normalized(), 14.0 * STEP)
 			_answer()
@@ -574,7 +582,10 @@ func hurt_hero(amount: float, away: Vector2, shove: float, source: String) -> bo
 		hero.hp = 0.0
 		hero.velocity = Vector2.ZERO
 		hero.enter("down")
-		_finish("lost")
+		if Rise.may(self):
+			Rise.fall(self)
+		else:
+			_finish("lost")
 	elif shove >= 5.0 and hero.state != "hurt":
 		hero.push += away.normalized() * shove * 0.8
 		hero.combo = 0

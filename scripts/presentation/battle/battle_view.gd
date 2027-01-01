@@ -335,7 +335,7 @@ func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
 		"down":
 			body.hold_down()
 		_:
-			body.hold_walk(one.velocity.length(), delta)
+			body.hold_walk(one.velocity.length(), delta, false, false, one.lightness > 0.4)
 	if one.info.has("shade"):
 		body.tint(Color(0.72, 0.74, 1.0, 0.72 + 0.1 * sin(sim.clock * 3.0)))
 	elif one.chill > 0.0:
@@ -437,7 +437,8 @@ func _draw_warning(one: Fighter, body: Figure) -> void:
 func _aim_camera(blend: float, delta: float) -> void:
 	var at: Vector2 = sim.hero.prev.lerp(sim.hero.pos, blend)
 	var want := Vector3(at.x, 1.5, at.y)
-	_focus = _focus.lerp(want, 1.0 - exp(-14.0 * delta))
+	# Carried across the land, she is found again at once.
+	_focus = want if _focus.distance_to(want) > 20.0 else _focus.lerp(want, 1.0 - exp(-14.0 * delta))
 	if ending > 0.0:
 		ending += delta
 		# It circles a lost field, and sways before the dancers of a won one.

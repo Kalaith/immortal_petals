@@ -363,17 +363,17 @@ func hold(pose: Dictionary, rate: float = 12.0) -> void:
 
 
 ## Standing or running at `pace` metres a second.
-func hold_walk(pace: float, delta: float, calm: bool = false, carrying: bool = false) -> void:
+func hold_walk(pace: float, delta: float, calm: bool = false, carrying: bool = false, light: bool = false) -> void:
 	if actor != null:
 		actor.speed = pace
 	_unarmed = calm
 	if pace < 0.3:
 		hold(Poses.idle("none" if calm else weapon), 9.0)
 		return
-	_stride += pace * delta * (2.3 if pace > 4.0 else 3.2)
+	_stride += pace * delta * (1.5 if light else 2.3 if pace > 4.0 else 3.2)
 	var swing: float = sin(_stride)
-	var reach: float = clampf(pace * 8.0, 14.0, 46.0)
-	var pose: Dictionary = (Poses.run(weapon) if pace > 4.0 else Poses.idle("none" if calm else weapon)).duplicate()
+	var reach: float = clampf(pace * 8.0, 14.0, 62.0 if light else 46.0)
+	var pose: Dictionary = (Poses.LIGHT if light else Poses.run(weapon) if pace > 4.0 else Poses.idle("none" if calm else weapon)).duplicate()
 	if carrying and tool != null:
 		pose = Poses.carry(task).duplicate()
 	pose["leg_r"] = Vector3(-swing * reach, 0, 0)

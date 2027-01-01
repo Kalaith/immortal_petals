@@ -46,6 +46,8 @@
 		"spirit_perfect": 15,
 		"spirit_finish": 15,
 		"outpost": {"heal": 0.1, "spirit": 10, "allies": 3, "gift_heal": 0.45, "gift_allies": 12},
+		"light_foot": {"after": 1.5, "near": 15.0, "pace": 1.5},
+		"rise": {"seconds": 1.7, "health": 0.5},
 		"capture_heal": 0.45,
 		"last_camp_heal": 0.5,
 		"heal_seconds": 9.0,

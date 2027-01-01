@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Five improvements to the sect (S1 to S5), larger maps with many outposts (F6 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Five improvements to the sect (S1 to S5), larger maps with many outposts (F7 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -72,16 +72,7 @@ Three maps were the models: a parchment dungeon, an open-world map, and a castle
 
 The fight itself keeps its density. No more soldiers are awake round her than now: the rest are further along the road. Her run is 6.6 to 7.9 m a second, so the longest land is about half a minute from end to end with nobody in the way.
 
-**Order:** F6 to F8 make it pleasant, F9 to F11 redraw the lands. The old fields keep working until each is redrawn, so the game can be played after every one.
-
-### F6. Crossing the country is a pleasure
-
-- **Player does:** with nobody near for a second and a half, she breaks into a light-footed run over the ground, half as fast again, petals behind her. It ends the moment she strikes, dodges or is seen.
-- **Falling in a long battle:** the first time she falls, her sisters carry her to the last stronghold taken, and she rises with half her health and no spirit. The second fall loses the battle. Before any stronghold is held, the first does. Losing five minutes to one mistake at the end is the danger of a larger land.
-- **Change:** pace in `_drive_hero` with numbers in `balance.json`, and a run in `poses.gd`. `hurt_hero` asks for a place to rise before `_finish("lost")`.
-- **Depends on:** nothing.
-- **Done when:** the run never starts in a fight. Rising is offered once, is said on screen, and a commander she has been fighting goes back to the seat with its health kept.
-- **Verify:** `check_light_foot` and `check_rises_once`. Capture the run.
+**Order:** F7 and F8 make it pleasant, F9 to F11 redraw the lands. The old fields keep working until each is redrawn, so the game can be played after every one.
 
 ### F7. A map that can be read
 
@@ -142,7 +133,7 @@ At 1.2 to 1.3 ms a tick a battle of five minutes takes the bot over 20 seconds, 
 
 Playtests went well and the three lands read clearly, so the campaign grows from three to fifteen in four chapters, with the tribulation (Heaven's Step, already in the game) as its last page. The three that exist are Chapter One: F9 to F11 redraw their ground, and their story does not change.
 
-**When:** the larger lands first, F6 to F11. Then M1 to M3, then the lands in order. Each land names what it needs.
+**When:** the larger lands first, F7 to F11. Then M1 to M3, then the lands in order. Each land names what it needs.
 
 ## What happened ten years ago
 
