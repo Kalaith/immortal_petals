@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Thirteen improvements to the battle, five smaller ones to the sect (S1 to S5), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Thirteen improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -13,6 +13,7 @@ What the code and the history show today:
 - **Good play pays little.** Breaking a guard gives 50% more damage for 2.6 seconds and no move of its own. Nothing follows from a dodge. A streak is only a number.
 - **Sisters cannot be directed.** They follow, strike at 35% strength and never use a technique.
 - **Every camp is the same job:** fell three quarters, beat the captain. There are two kinds of soldier in the whole game.
+- **The lands are small.** Each is one open rectangle with four or five camps in sight of each other, over in a minute and a half. There is no road to choose and nothing to come upon.
 - **The end runs out.** Core Formation needs the third land, which is the last, so its doubled strength has nothing to meet. The new lands answer most of this. A held land is the same battle for half the spoils, and its optional camp yields nothing new.
 
 ## Rules for all of it
@@ -34,7 +35,7 @@ What the code and the history show today:
 | Mist Bamboo Vale | 9 of 9 | 80 to 100 | 0.06 / 0.25 / 0.72 |
 | Crimson Gate Pass | 6 of 7 | 76 to 90 | 0.03 / 0.17 / 0.96 |
 
-These are small samples. Measure before and after each milestone marked **Balance**. The ford and the vale should still be won most of the time, and the gate should stay the hardest. Put a new effect right by its own number, not by changing every officer.
+These are small samples, on the fields as they are before F9 to F11. Measure before and after each milestone marked **Balance**. The ford and the vale should still be won most of the time, and the gate should stay the hardest. Put a new effect right by its own number, not by changing every officer.
 
 ### Verifying
 
@@ -227,6 +228,7 @@ Camps differ only in size. Each now does something for the enemy until it falls,
 ### 9.1 What each camp holds over the field
 
 - **Player sees:** "Old Jetty: sends boats of bandits across the ford", "Lower Belfry: its bell wakes the whole vale", "West Watch: its archers see further". Taking it ends that at once, with a word on screen.
+- **With larger lands:** this is for strongholds. Outposts have their own reason (F4), and eleven effects at once could not be read.
 - **Change:** `holds` for each stronghold in `territories.json`, from a small set of effects: archers' reach, the wake distance, captains' poise, allies who come in when it falls. Apply and lift them in a new `holdings.gd`. No soldier may appear from nowhere: this is settled in `GAME_DESIGN.md`, so "boats" means that camp's own garrison sets out to meet her, seen from the start. **Balance.**
 - **Depends on:** nothing. Best after 6.2.
 - **Done when:** every stronghold has one effect, said in one line before the battle and during it. Lifting it can be noticed without reading.
@@ -308,11 +310,147 @@ One milestone. Small, and last because it reads what the others add.
 
 ---
 
+# Larger lands, many outposts
+
+Before any new land is built, the three there are grow into real country: roads, gates, side valleys and many outposts between the start and the commander. Every later land is then made this way from its first day, and none has to be made twice.
+
+## What a large land is
+
+Three maps were the models: a parchment dungeon, an open-world map, and a castle battle from a game of the same kind as this one. What is taken from them:
+
+- **Rooms and roads.** Fights happen in clearings. Winding roads join them, and what lies between cannot be walked: cliff, thicket, water.
+- **Loops, not a corridor.** From the start there are always two ways on, and most places can be reached from two sides. Roads cross near the middle.
+- **Gates.** A shut gate bars a road until the outpost that holds it falls. Opening one often makes a short way back.
+- **Small places between large ones.** Outposts on the roads, strongholds with captains where roads meet, the commander at a far end in the widest room.
+- **Dead ends pay.** A side valley always has something in it.
+- **Ground with its own shape.** A river, a ridge or a wall divides the land into two or three parts that can be told apart on the map and from the road.
+
+| | Now | Large (a place to start) |
+| --- | --- | --- |
+| Field | 88 by 120 to 104 by 144 m | 140 by 190 m for the ford, 180 by 240 m for the rest |
+| Places | 4 or 5 | Ford 8, vale 10, gate 12 |
+| of which outposts | none | 4, 6, 7 |
+| Dead ends with a find | none | 2, 3, 4 |
+| Enemy soldiers | 415, 455, 655 | 560, 750, 900 |
+| Battle, played by the bot | 70 to 100 s | 180, 240 and 300 s |
+
+The fight itself keeps its density. No more soldiers are awake round her than now: the rest are further along the road. Her run is 6.6 to 7.9 m a second, so the longest land is about half a minute from end to end with nobody in the way.
+
+**Order:** F1 to F5 build it, F6 to F8 make it pleasant, F9 to F11 redraw the lands. The old fields keep working until each is redrawn, so the game can be played after every one.
+
+### F1. Ground that is open, and ground that is not
+
+- **Player sees:** nothing yet, except in a test land.
+- **Change:** a field is an open rectangle with up to sixteen rocks. Add to a territory `roads` (a list of points and a width) and `clearings` (a place and a radius). With the rounds of its camps, these are the open ground and all else is shut. A new `scripts/rules/battle/ground.gd` lays them on a grid of 1 m squares holding the distance to the nearest edge, one shape at a time and only within its own box, so it is quick to build. `keep_clear` slides a body along the edge by that distance. Rocks and buildings stay as circles in `solids`. What is shut is `cliff`, `thicket` or `water`; arrows are stopped by the first two and fly over water. A land with neither `roads` nor `clearings` skips all of it.
+- **Detail:** roads are at least 12 m wide, since the camera stands 8 m behind her and up to 14 m in a crowd. A ring garrison is drawn up to 1.2 times its camp's radius, so its clearing must be that wide. `_place_obstacles` must keep rocks out of roads. `muster_allies` brings friends in at the field's edge, which will now be shut: use the nearest open road that is ours.
+- **Depends on:** 3.1, for room in `battle_sim.gd`.
+- **Done when:** nobody can leave the open ground by walking, dodging, being thrown or being pushed by a crowd. The three present lands play exactly as before.
+- **Verify:** `check_ground` pushes bodies at every kind of edge and corner. `Catalog.problems()` refuses a land with a place that no road reaches. `check_same_seed_same_battle`.
+
+### F2. Everyone knows the way round
+
+- **Player sees:** soldiers, officers and sisters come round a cliff rather than press against it.
+- **Change:** a new `ways.gd`. Everybody now walks in a straight line at the target. Flood out from her over squares of 2 m, to about 60 m, and let whoever has shut ground between them and her follow that one shared field. Do the flood a few hundred squares a tick and swap it in when finished, so no single frame pays for it. For places, flood once from each at the start and again when a gate opens: the bot, the goal marker, sisters left behind and `LEASH` use those. Sisters who are far off and out of the picture may catch up at twice the pace.
+- **Depends on:** F1.
+- **Done when:** nobody is stuck in a field shaped like a U. Same seed, same battle. Under 15% more time a tick than the gate's 1.3 ms, measured on 2 January 2027.
+- **Verify:** `check_ways`: round a U, through a gate after it opens, a shut room, and no cost in a land without roads. The bot crosses the test land.
+
+### F3. Cliffs, thickets and banks
+
+- **Player sees:** a road that winds between slopes, with the next banner showing over the trees.
+- **Change:** `Terrain.rise` lifts the land only beyond the outer rectangle: lift it by F1's distance from open ground instead. Its mesh is 65 by 65 points over 520 m, 8 m apart, which is too coarse for a road's edge: use a finer one over the field. `Scenery.grow` plants the belt along every edge, more trees but in the same patches. Grass is 2,600 tufts over the whole field, so four times the land looks bare: plant by patch and near the open ground. `ground.gdshader` and `Scenery.ground` hold ten paths and ten camps; give the shader F1's grid as a texture instead of longer lists.
+- **Detail:** a slope stays below the camera: no more than 3 m high within 10 m of the edge, trees further back than that. Otherwise every road is a fight with 1.1. Also look at `camera.far` (260) and the crowd's `custom_aabb` (120 m each way, just enough for 240 m).
+- **Depends on:** F1. Best after 1.1 and 1.2.
+- **Done when:** where she can walk is plain without touching the edge. She is in view from every yaw in a 12 m road. The old lands and the sanctuary look as before.
+- **Verify:** capture the test land from the road, a bend and above. `capture_frames.gd -- --still` at a crowded clearing: no worse than Crimson Gate now.
+
+### F4. Outposts and gates
+
+- **Player does:** takes small posts on the way: 25 to 40 soldiers, a watchtower, a flag and no captain, over in ten to twenty seconds. When the flag changes, the gate beside it swings open.
+- **Change:** `kind` on a camp: `outpost`, `stronghold` or `seat`, in place of reading `commander` and `optional`. Gates are `{"at", "width", "opens"}` in the land: shut squares in F1's grid until the place named falls, then cleared, with F2 told. Only strongholds hold up the commander's barrier; `camps_left` must not count outposts. Each outpost is worth taking for one reason, said in its line on the map: it opens a gate, brings allies, or has healing. `battle_view.gd` `_build_camp` and `_add_buildings` get a small tower and a gate, and both must change together.
+- **Balance:** taking a camp now heals 45%, gives 25 spirit and brings 8 allies, which seven more camps would make far too much. Start outposts at 10%, 10 and 3, and leave strongholds alone.
+- **Depends on:** F1, F2.
+- **Done when:** an outpost can be passed by if its gate is not needed. No order of taking places can shut her in or leave a stronghold out of reach.
+- **Verify:** `check_outposts` for falling, the gate and the barrier. `Catalog.problems()` walks the gates of every land and refuses one that cannot be finished. Capture an outpost before and after.
+
+### F5. The roads are not empty
+
+- **Player sees:** small bands on the road between places, seen from the last bend, and villagers' carts or a shrine where nobody is.
+- **Change:** a `bands` list: a place on a road, 8 to 20 soldiers, perhaps two archers. They are camps of a kind that is never shown as a goal and has nothing to take. `_asleep` already leaves anyone far off standing at no cost: wake them by the way round and not in a straight line, or a camp behind a cliff wakes for nothing. The same goes for `wake_distance` in `_hold_camps`.
+- **Balance:** no more than about 200 enemies awake at once. A camp she has left behind goes back to its place and to sleep.
+- **Depends on:** F2, F4.
+- **Done when:** there is never more than about 12 seconds of road with nothing on it. The whole garrison still stands on the field from the start.
+- **Verify:** `check_bands` for waking, going home and never counting as a goal. The most awake at once is printed by `battle_spread.gd`.
+
+### F6. Crossing the country is a pleasure
+
+- **Player does:** with nobody near for a second and a half, she breaks into a light-footed run over the ground, half as fast again, petals behind her. It ends the moment she strikes, dodges or is seen.
+- **Falling in a long battle:** the first time she falls, her sisters carry her to the last stronghold taken, and she rises with half her health and no spirit. The second fall loses the battle. Before any stronghold is held, the first does. Losing five minutes to one mistake at the end is the danger of a larger land.
+- **Change:** pace in `_drive_hero` with numbers in `balance.json`, and a run in `poses.gd`. `hurt_hero` asks for a place to rise before `_finish("lost")`.
+- **Depends on:** F4.
+- **Done when:** the run never starts in a fight. Rising is offered once, is said on screen, and a commander she has been fighting goes back to the seat with its health kept.
+- **Verify:** `check_light_foot` and `check_rises_once`. Capture the run.
+
+### F7. A map that can be read
+
+- **Player does:** glances at the corner for what is near, and holds a button for the whole land: roads, gates, who holds what, and what has been found.
+- **Change:** the HUD's map fits the whole field into 290 pixels and draws every soldier. At 240 m that is hardly more than a pixel a metre: show about 50 m round her instead. Draw the whole land on a parchment from F1's grid, kept as a texture and drawn once. It is a new action and needs all that "A new button" lists above. The battle goes on behind it.
+- **Also:** the goal list is one line for each camp and would run into the hints below it. Show strongholds and the commander, and one line for the nearest outpost. The marker follows F2's road to the next goal instead of pointing through a cliff. The map table shows the same parchment before setting out.
+- **Depends on:** F1, F4.
+- **Done when:** somebody new finds the second stronghold without being told. Gates shut and open can be told apart without colour alone.
+- **Verify:** `check_field_map` for what each page holds. Capture both maps in the ford and the gate.
+
+### F8. Dead ends pay
+
+- **Player sees:** a side valley with a shrine, a broken cart, a spring or someone hiding, marked on the map only once seen.
+- **Change:** `finds` in a land: a place and one of four kinds: stones, herbs, a spring that fills health or spirit once, or a traveller who joins as an ally or says one line. Picked up by walking there. Add what was found to `result()` and to the page of gains. Nothing is saved: on a return they pay half like the rest.
+- **Depends on:** F1. Use 11.2 for the optional camp when it is in.
+- **Done when:** every dead end in every land has one. Together they are worth no more than a quarter of the land's own spoils.
+- **Verify:** `check_finds` for each kind, once only, and a lost battle bringing none home. `Catalog.problems()` refuses a dead end with nothing in it.
+
+### F9. Willow Ford, redrawn
+
+- **Player sees:** the river cuts the land in two, with two fords and a bridge. Old Jetty and Broken Mill lie on either bank, the Smugglers' Barge up a creek, and Fang Camp beyond the far reeds.
+- **The plan:** the first outpost is on the road ahead and teaches the gate. After it the road parts: the jetty by the west ford, or the mill by the bridge, whose gate is held by an outpost. The river becomes real `water` here, as a barrier with crossings; now it is only painted. Mill stays a ring, and Hong still yields there.
+- **Balance:** it is the first battle anybody plays: keep it the shortest and the most open. Qi comes with every soldier felled (`qi.per_ko`) and officer, so lower `per_ko` until a land pays about what it does now, or a breakthrough comes a land early.
+- **Depends on:** F1 to F7, and F8 for its two finds.
+- **Done when:** the bot wins most of the time in about three minutes. A new player is never more than one turn from knowing where to go.
+- **Verify:** `check_willow_ford_won`, the spread, `capture_ring.gd`, `capture_battle.gd`, and a whole-land picture. Ask for a playtest before going on: this is the one to learn from.
+
+### F10. Mist Bamboo Vale, redrawn
+
+- **Player sees:** narrow paths through bamboo, opening suddenly on terraces. Three parts: the terraces, the belfry's hill, and the sunken archive behind a hidden path.
+- **The plan:** thicket for walls, so a fight is heard before it is seen. Two loops joined at the Lower Belfry. The archive, where Su is held, is reached by either of two dead ends that are not. Archers stand on the outer bends, never where there is no way to come at them.
+- **Balance:** arrows and officers already do most of the harm here, and a narrow path gives arrows better aim. Count archers by what is awake, not by the land.
+- **Depends on:** F9 and what its playtest taught.
+- **Done when:** as F9, in about four minutes. Su can still be found by somebody who is not looking for her.
+- **Verify:** as F9, with `check_mist_vale_won`.
+
+### F11. Crimson Gate Pass, redrawn
+
+- **Player sees:** a fortress in layers: the outer road, two Watches on either side, War Drum Court in the middle where every road meets, and the Golden Throne behind the last gate. The Tribute Vault is at the end of the east wall.
+- **The plan:** the closest to the castle map: short roads between courts, a gate at each, and loops which open from the inside. Either Watch opens a way into the court. Walls of masonry in place of slopes, which need a look of their own in F3's edge.
+- **Balance:** the hardest stays the hardest, by the officers and not by its length. Healing from the outposts must not make up for it.
+- **Depends on:** F10.
+- **Done when:** as F9, in about five minutes and won less often than the vale. All three leaders can win.
+- **Verify:** as F9, with `check_crimson_gate_won`, and the spread for each leader.
+
+### Checks when battles are long
+
+At 1.2 to 1.3 ms a tick a battle of five minutes takes the bot over 20 seconds, where the gate now takes 7.
+
+- `battle_spread.gd` stops after 45 seconds and would see two battles, which proves nothing. Before F9, give it `--from=` and `--battles=` so that several runs with different seeds go side by side, each within the limit, and add their lines up.
+- One `check_<land>_won` a call. Both Crimson Gate checks together would pass 60 seconds, so give the second leader to the spread.
+- Checks of a rule use a small test land, never a whole one.
+- The balance table above is for the old fields. Measure it again as each land is redrawn, and replace its row.
+
+---
+
 # The story: fifteen lands
 
-Playtests went well and the three lands read clearly, so the campaign grows from three to fifteen in four chapters, with the tribulation (12) as its last page. The three that exist are Chapter One and do not change.
+Playtests went well and the three lands read clearly, so the campaign grows from three to fifteen in four chapters, with the tribulation (12) as its last page. The three that exist are Chapter One: F9 to F11 redraw their ground, and their story does not change.
 
-**When:** do 1 to 3 of the battle list first, since every land gains from them. Then M1 to M4, then the lands in order. Each land names the battle milestones it needs, so the two lists can be worked in turn: a chapter, then a few from the battle.
+**When:** do 1 to 3 of the battle list first, since every land gains from them. Then the larger lands, F1 to F11. Then M1 to M3, then the lands in order. Each land names the battle milestones it needs, so the two lists can be worked in turn: a chapter, then a few from the battle.
 
 ## What happened ten years ago
 
@@ -373,13 +511,7 @@ Two lands are open at once in the middle of each later chapter, so the player ch
 - **Done when:** the first three lands look exactly as before. `Catalog.problems()` refuses a land with no look.
 - **Verify:** `check_looks` builds every land. Compare `capture_battle.gd` for the first three. Capture the two new themes with a crowd on them: soldiers must stand out at 20 m.
 
-### M4. Walls, water and the way round them
-
-- **Player sees:** cliffs, causeways and streets that shape a fight, and soldiers who come round a wall rather than press against it.
-- **Change:** fields are open rectangles with up to sixteen rocks, and everybody walks in straight lines. Add `walls` to a territory: lines with a width, laid down as rows of circles in `solids`, so that `keep_clear`, arrows and the squares work as they are. Soldiers after the hero who have a wall between follow a shared flow field: a new `ways.gd` floods out from her once or twice a second on squares of about 2 m, one field for everyone. Officers, sisters and the bot use it too. Lands with no walls skip it all.
-- **Depends on:** 3.1 for room in `battle_sim.gd`.
-- **Done when:** nobody is stuck in a field with a U of walls. The fields of the first three lands do not change, and the same seed still gives the same battle. Under 15% more time a tick where there are walls.
-- **Verify:** `check_ways` for reaching her round a U, a shut room, and no cost without walls. `check_same_seed_same_battle`.
+There is no M4: walls, water and the way round them are F1 and F2.
 
 ### M5. The realm beyond the Core
 
@@ -393,11 +525,12 @@ Two lands are open at once in the middle of each later chapter, so the player ch
 
 One session each, unless it says otherwise. What is always needed, so the entries below need not repeat it:
 
+- A large land, as F1 to F8 have it: roads, clearings, gates, six to eight outposts, bands, and a find in every dead end. The `Change` below says what is different about its ground. Duels (L7, L14) are the exception and stay small.
 - An entry in `territories.json` with `map`, `needs`, `look`, rewards and one treasure in an optional camp. Two new officers and a commander in `officers.json`, each with one move that no other has. The strongholds' `holds`, if 9.1 is in.
 - Lines in `text_battle.json`: start, each officer, shield down. After it, a `talk_<id>_<lands held>` for each disciple and for Mei Yun, and a scene at the sect where the story moves. Short and dry, as they are now.
 - **Settled, and still holds:** the whole garrison stands on the field from the start, and the ground is flat. "Stairs" and "cliffs" are walls and scenery.
-- **Done when:** the bot wins it at the realm expected there, most of the time but not always, in 75 to 150 seconds. Somebody seeing one still picture can say which land it is.
-- **Verify:** `check_<land>_won` beside the present ones, run by name or by chapter: all fifteen together would pass 60 seconds. `battle_spread.gd` for each leader. `capture_battle.gd` with its table of leaders extended, and `capture_frames.gd` against Crimson Gate.
+- **Done when:** the bot wins it at the realm expected there, most of the time but not always, in four to six minutes, or two to three for duels. Somebody seeing one still picture can say which land it is.
+- **Verify:** `check_<land>_won` beside the present ones, run by name or by chapter: one a call, since two long battles would pass 60 seconds. `battle_spread.gd` for each leader. `capture_battle.gd` with its table of leaders extended, and `capture_frames.gd` against Crimson Gate.
 
 ## Chapter Two: the ten-year road
 
@@ -405,15 +538,15 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 
 - **Player sees:** a town at night, stalls and narrow streets, with the sect's own stolen things for sale. It is dark beyond the nearest lamps. Each camp taken lights its quarter, and its archers can no longer hide.
 - **Rival:** the Jade Abacus Guild. Madam Jin fights with an abacus of throwing beads and would rather settle.
-- **Change:** streets from M4. Darkness is a view matter: fog drawn in close, lamps as light, and the HUD's map showing only soldiers in lit quarters. 2.2's marks still show every danger, so the dark is never unfair.
-- **Depends on:** M1 to M4. Better with 2.2.
+- **Change:** streets are roads of F1 with houses for walls. Darkness is a view matter: fog drawn in close, lamps as light, and the HUD's map showing only soldiers in lit quarters. 2.2's marks still show every danger, so the dark is never unfair.
+- **Depends on:** F1 to F8, M1 to M3. Better with 2.2.
 - **Story:** the guild's books show who was paid to burn Plum Mountain. The page with the payer's name has been sent away.
 
 ### L5.0 Pursuit: a job
 
 - **Player does:** chases someone who will not stand and fight. The courier runs to the next camp whenever hurt badly enough or left too long. Camps not yet taken give shelter and healing, so clearing the road first or riding straight after are both plans.
-- **Change:** `job` on a territory, "strongholds" by default, with what wins and what the goals say in a new `jobs.gd` in place of fixed rules in `_hold_camps` and `_draw_goals`. Pursuit is the first job in it: a commander who has no barrier and moves between camps by `ways.gd`. The courier never leaves the field, so the battle cannot be lost by slowness, only made longer.
-- **Depends on:** M4.
+- **Change:** `job` on a territory, "strongholds" by default, with what wins and what the goals say in a new `jobs.gd` in place of fixed rules in `_hold_camps` and `_draw_goals`. Pursuit is the first job in it: a commander who has no barrier and moves between camps by F2's `ways.gd`. The courier never leaves the field, so the battle cannot be lost by slowness, only made longer.
+- **Depends on:** F2, F4.
 - **Done when:** the three old lands run through `jobs.gd` and are unchanged. The courier can be caught at the first camp by good play. The goal marker follows.
 - **Verify:** `check_pursuit` for running, healing, caught early and caught at the last. `check_same_seed_same_battle`.
 
@@ -421,7 +554,7 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 
 - **Player sees:** a road folded between cliffs, with archers on the inner bends and the courier's red cloak always one turn ahead.
 - **Rival:** the Swift Hoof Riders, with Lu the Ferret, who talks all the way.
-- **Change:** cliffs as walls, three camps along one road, and one short cut held by the optional camp.
+- **Change:** one long road folded between cliffs, three strongholds along it with outposts at the bends, and short cuts behind gates, the best of them held by the optional camp.
 - **Depends on:** L5.0, M3.
 - **Story:** the page is caught. The payer is a seal, not a name: a pair of scales.
 
@@ -437,7 +570,7 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 
 - **Player sees:** blinding white ground to the horizon, no rocks, no trees. Every band of riders is seen long before it arrives.
 - **Rival:** the White Scar Clan, paid in salt. Their chief Batu respects whoever stands in the open.
-- **Change:** the salt theme from M3. Camps lie either side of the road, and how near she lets each come is the choice. Ally soldiers matter here: there is nothing to hide behind.
+- **Change:** the salt theme from M3. The one land that is all clearing: no roads, and only its edge is shut. Camps lie either side of the road, and how near she lets each come is the choice. Ally soldiers matter here: there is nothing to hide behind.
 - **Depends on:** L6.0, M3.
 - **Story:** the man escorted is old Ferryman Qiu, who carried one passenger away from the mountain that night: the first sword, going willingly, in chains.
 
@@ -466,8 +599,8 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 
 - **Player sees:** a library sunk to its second floor in a still lake. Causeways join the islands, and a soldier knocked off one is gone.
 - **Rival:** the Silent Index, librarians of the Court. Archivist Yao blots out the ground with ink where her brush lands.
-- **Change:** water as a wall for walking but not for arrows or for anyone thrown: soldiers thrown in are out. She cannot fall in. Narrow causeways make wide arcs worth less and lines worth more, so Su and Lian do well.
-- **Depends on:** M3, M4, M5. Use 8.3's patches for the ink.
+- **Change:** F1's `water`, with one rule added: soldiers thrown in are out. She cannot fall in. Narrow causeways make wide arcs worth less and lines worth more, so Su and Lian do well.
+- **Depends on:** F1, M3, M5. Use 8.3's patches for the ink.
 - **Story:** the Court's own account of itself. Su finds that her archive was one of its branches, and that she was guarding its books for eleven years.
 
 ### L9. Ember Quarry
@@ -491,8 +624,8 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 
 - **Player does:** keeps a line while they come to her. Between bands there is a breath to move allies, set a brazier or an oil jar, and choose where to stand.
 - **Change:** a fifth job. Every enemy camp stands in sight at the far side from the start, and sets out in turn with a horn, so nobody appears from nowhere. Too many past the line loses it. They cannot be ignored, and do not chase her.
-- **Depends on:** L5.0, M4. Better with 9.2.
-- **Done when:** the next band and its road are shown before it sets out. Three bands and then their leader, in two and a half minutes. Losing ground is seen on a meter, not guessed.
+- **Depends on:** L5.0, F2. Better with 9.2.
+- **Done when:** the next band and its road are shown before it sets out. Three bands and then their leader, in about four minutes. Losing ground is seen on a meter, not guessed.
 - **Verify:** `check_hold` for each band, the line, won and lost. Teach the bot to go back to the line.
 
 ### L11. Foot of the Mountain
@@ -512,7 +645,7 @@ Two sessions: **L12a** the job, **L12b** the land.
 - **Player does:** the field is cut in two by a wall of tombs, with a fight on each side. She leads one and a sister the other, and she can change places with her at any time (5.3). Left alone, a side holds but does not win.
 - **L12a:** a sixth job: two halves, each with its own camps and its own state on the HUD, and sisters who stay on their side. A side pressed too long calls out.
 - **L12b:** moonlight, leaning stones, the banners of every sect that paid. Rival: the Keepers of the Paid. Their leader, Lady Hua, guards the dead honestly.
-- **Depends on:** 5.3, L5.0, M4.
+- **Depends on:** 5.3, L5.0, F2.
 - **Verify:** `check_two_fronts` for holding, changing over and winning both. Teach the bot to change when called.
 - **Story:** the Court let many through. Here are their sects, all of them empty. Everyone who went up, went up alone.
 
@@ -541,7 +674,7 @@ Two sessions: **L15a** the field, **L15b** the Registrar.
 - **L15a:** every land held with its optional camp taken sends a band of its own colours, up to the limit on allies. The strongholds reuse the jobs in small: hold one, break a bell in one, bow in one.
 - **L15b:** Registrar Wuyou, in three parts by 8.1: writes names in the air that become blows; strikes a sister from the register, who sits out until the leader reaches her; and at last puts the brush down and fights.
 - **Depends on:** all the jobs, 8.1. Better with 5.1, 5.2 and 9.1.
-- **Done when:** it takes three to four minutes and can be won with any leader. Nothing in it is new to the player except the Registrar.
+- **Done when:** it takes six to seven minutes and can be won with any leader. Nothing in it is new to the player except the Registrar.
 - **Story:** the register is closed, and not burned. Su would not allow it. The last shelf is empty, and has the mountain's name on it. Then the peak, and 12 in the battle list.
 
 ### M6. The story can be read again
@@ -627,5 +760,7 @@ One milestone.
 - **Lands beyond the fifteen.** Each of these has a job or a ground of its own. One that would only be another set of camps is left out.
 - **More disciples after Yulan.** Each needs moves, art, words and a place in every pair. Four done well is enough.
 - **Loot, gear slots or a skill tree.** "Her own path" is a pillar: each disciple has two daos, chosen once.
-- **Bigger crowds.** The number drawn already sets the frame cost. What they do matters more now.
+- **Bigger crowds.** Larger lands have more soldiers in all, but no more round her at once. The number drawn already sets the frame cost, and what they do matters more now.
+- **Lost ground taken back.** A place that falls stays ours. Running back to save outposts is a chore in games like this one; L11 is the land for defending.
+- **One open world.** Each land is its own map, entered from the map table.
 - **A block button.** Dodging through a blow is the game's answer to danger, and 3 and 4 build on it.
