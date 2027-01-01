@@ -33,6 +33,7 @@ const Ways = preload("res://scripts/rules/battle/ways.gd")
 const Camps = preload("res://scripts/rules/battle/camps.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
 const LightFoot = preload("res://scripts/rules/battle/light_foot.gd")
+const Footwork = preload("res://scripts/rules/battle/footwork.gd")
 const Rise = preload("res://scripts/rules/battle/rise.gd")
 const Finds = preload("res://scripts/rules/battle/finds.gd")
 const Bloom = preload("res://scripts/rules/battle/bloom.gd")
@@ -330,18 +331,17 @@ func _drive_hero() -> void:
 		"down":
 			Rise.tick(self)
 		"free":
-			hero.velocity = _steer * hero.speed * Patches.pace(self) * LightFoot.pace(self)
-			if _steer.length() > 0.1:
-				hero.dir = _turn(hero.dir, _steer.normalized(), 14.0 * STEP)
+			Footwork.run(self, _steer * hero.speed * Patches.pace(self) * LightFoot.pace(self))
 			_answer()
 		"attack":
 			run_move(hero, float(hero.stats.attack_speed))
+			Footwork.through_blow(self, _steer)
 			if hero.state == "attack" and hero.time >= float(hero.move.chain):
 				_answer()
 			elif hero.wanted == "dodge" and hero.move_kind in ["light", "heavy"]:
 				_answer()
 		"dodge":
-			hero.velocity = hero.dir * float(rules.dodge_speed) * (1.0 - 0.6 * hero.time / float(rules.dodge_time))
+			Footwork.through_dodge(self, _steer)
 			if hero.time >= float(rules.dodge_time):
 				hero.dodge_gap = float(rules.dodge_gap)
 				hero.enter("free")

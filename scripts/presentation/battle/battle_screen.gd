@@ -21,6 +21,11 @@ const LINGER: float = 4.0
 const LINGER_WON: float = 6.4
 ## The call button held this long changes places instead.
 const HOLD: float = 0.3
+## Running sideways, the camera comes round with her at this many radians a
+## second, so a held direction runs a curve. It leaves off for a moment after
+## the player has turned the camera, and while locked on.
+const SWING: float = 0.75
+const SWING_AFTER: float = 0.8
 
 var main: Node
 var sim: RefCounted
@@ -38,6 +43,9 @@ var _told: bool = false
 var _held: float = 0.0
 ## Seconds the call button has been down, or below nothing when it is not.
 var _calling: float = -1.0
+## Seconds since the player last turned the camera, and its own turn just now.
+var _unlooked: float = SWING_AFTER
+var _swing: float = 0.0
 
 
 func _init(owner_main: Node, setup: Dictionary) -> void:
@@ -103,6 +111,7 @@ func _speak(moment: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var rate: float = 0.0012 + 0.0042 * float(main.settings.store.values.camera_speed)
+		_unlooked = 0.0
 		view.yaw -= event.relative.x * rate
 		view.pitch = clampf(view.pitch - event.relative.y * rate, -1.1, 0.25)
 		return
@@ -152,6 +161,10 @@ func _steer(delta: float) -> void:
 	var look: Vector2 = Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 	var rate: float = (1.4 + 3.2 * float(main.settings.store.values.camera_speed)) * delta
 	view.yaw -= look.x * rate
+	_unlooked = 0.0 if look != Vector2.ZERO else _unlooked + delta
+	var swing: float = push.x * SWING if sim.locked == null and _unlooked > SWING_AFTER else 0.0
+	_swing = lerpf(_swing, swing, 1.0 - exp(-(4.0 if _unlooked > 0.0 else 20.0) * delta))
+	view.yaw -= _swing * delta
 	view.pitch = clampf(view.pitch - look.y * rate * 0.6, -1.1, 0.25)
 
 

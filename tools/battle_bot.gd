@@ -29,6 +29,11 @@ var bows: bool = false
 var far_first: bool = false
 ## In a pursuit: takes every place that could shelter him before going after him.
 var clears: bool = false
+## Until this tick it goes round things by their other side.
+var _back_until: int = 0
+## Where it last came to a stop beside something, and since when.
+var _stood := Vector2.INF
+var _stood_from: int = 0
 var _read: Dictionary = {}
 var _start := Vector2.ZERO
 
@@ -228,7 +233,15 @@ func _around(sim: RefCounted, way: Vector2) -> Vector2:
 		var apart := Vector2(solid.x, solid.y) - hero.pos
 		if apart.length() < solid.z + 1.6 and way.dot(apart.normalized()) > 0.3:
 			var side: Vector2 = apart.normalized().orthogonal()
-			return side if side.dot(way) >= 0.0 else -side
+			side = side if side.dot(way) >= 0.0 else -side
+			# Wedged between it and the edge of the ground: round the other side.
+			if hero.pos.distance_to(_stood) > 0.3:
+				_stood = hero.pos
+				_stood_from = sim.ticks
+			elif sim.ticks - _stood_from > 90:
+				_stood_from = sim.ticks
+				_back_until = sim.ticks + 90
+			return -side if sim.ticks < _back_until else side
 	return way
 
 
