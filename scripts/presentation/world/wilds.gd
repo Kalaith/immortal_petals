@@ -26,11 +26,15 @@ static func grow(root: Node3D, theme: String, trees: Array, grass: float, lie: L
 		for column in int(edge.x * 2.0 / gap):
 			var at: Vector2 = (Vector2(column, row) + Vector2(rng.randf(), rng.randf())) * gap - edge
 			var out: float = lie.out(at)
-			if out < TREES_FROM or out > 34.0 or rng.randf() < 0.2 or lie.to_water(at) < 2.0 or Landmarks.covers(theme, at, lie.half):
+			# A town has a tree here and there, in a yard.
+			if lie.ground.shut == "street" and (rng.randf() < 0.55 or not _clear(at, taken, 0.8)):
+				continue
+			if out < (4.0 if lie.ground.shut == "street" else TREES_FROM) or out > 34.0 or rng.randf() < 0.2 or lie.to_water(at) < 2.0 or Landmarks.covers(theme, at, lie.half):
 				continue
 			_bed(near if out < 15.0 else beds, trees[rng.randi() % trees.size()], at, lie.rise(at) - 0.1, rng.randf_range(0.85, 1.45), rng)
-	_edges(beds, lie, taken, rng)
-	_grass(beds, grass, lie, taken, rng)
+	if lie.ground.shut != "street":
+		_edges(beds, lie, taken, rng)
+		_grass(beds, grass, lie, taken, rng)
 	var planted: Array[Array] = []
 	for bed: Array in near:
 		planted.append([Plants.plant(bed[0], near[bed]), near[bed]])

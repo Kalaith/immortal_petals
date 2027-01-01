@@ -263,7 +263,7 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 		elif blades < 90:
 			var size: float = float(shot.width) * 0.62
 			_blades.set_instance_transform(blades, Transform3D(turn.scaled(Vector3.ONE * size), Vector3(at.x, 1.05, at.y) - turn.z * size * 0.7))
-			_blades.set_instance_color(blades, tones[shot.owner.element] if shot.team == 0 else Color("e8b4ff"))
+			_blades.set_instance_color(blades, tones[shot.owner.element] if shot.team == 0 else Color("ffd24a") if shot.hit.get("returns", false) else Color("e8b4ff"))
 			blades += 1
 	_shots.visible_instance_count = arrows
 	_blades.visible_instance_count = blades

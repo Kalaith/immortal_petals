@@ -28,6 +28,10 @@ func check_crimson_gate_won_with_fans():
 	return _play_through("crimson_gate", "su", 24)
 
 
+func check_lantern_market_won():
+	return _play_through("lantern_market", "lian", 25)
+
+
 func check_same_seed_same_battle():
 	var ends: Array = []
 	for i in 2:
@@ -116,13 +120,21 @@ static func sect_for(land: String, seed_value: int) -> RefCounted:
 		return run
 	run.join("hong")
 	run.captured.append("willow_ford")
-	if land == "crimson_gate":
-		run.join("su")
-		run.captured.append("mist_vale")
-		for id: String in run.roster:
-			run.roster[id].realm = 1
-			run.roster[id].dao = load("res://scripts/core/catalog.gd").disciple(id).daos[0].id
-			run.roster[id].temper = 1
+	if land == "mist_vale":
+		return run
+	run.join("su")
+	run.captured.append("mist_vale")
+	if land != "crimson_gate":
+		# Past the first chapter: every land before it, and the realm it leads to.
+		for entry: Dictionary in Catalog.territories():
+			if entry.id == land:
+				break
+			if not run.captured.has(entry.id):
+				run.captured.append(entry.id)
+	for id: String in run.roster:
+		run.roster[id].realm = 1 if land == "crimson_gate" else 2
+		run.roster[id].dao = load("res://scripts/core/catalog.gd").disciple(id).daos[0].id
+		run.roster[id].temper = 1
 	return run
 
 

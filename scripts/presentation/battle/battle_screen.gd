@@ -48,6 +48,7 @@ func _ready() -> void:
 	view = BattleView.new(sim)
 	add_child(view)
 	hud = Hud.new(sim, view.camera, main.run.battles < 2)
+	hud.corner.seen = view.lamps.seen
 	add_child(hud)
 	_follow_settings()
 	main.settings.changed.connect(_follow_settings)

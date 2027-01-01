@@ -319,7 +319,7 @@ func finish_battle(result: Dictionary) -> Dictionary:
 	var land: Dictionary = Catalog.territory(result.territory)
 	var won: bool = result.won
 	var first: bool = won and not captured.has(land.id)
-	var gains: Dictionary = {"won": won, "first": first, "honour": int(result.get("honour", 0)), "stones": 0, "herbs": 0, "iron": 0, "qi": 0, "treasures": [], "recruit": "", "guest": ""}
+	var gains: Dictionary = {"won": won, "land": land.id, "first": first, "honour": int(result.get("honour", 0)), "stones": 0, "herbs": 0, "iron": 0, "qi": 0, "treasures": [], "recruit": "", "guest": ""}
 	var qi: float = float(result.kos) * Balance.number("qi.per_ko") + float(result.officers) * Balance.number("qi.per_officer")
 	if won:
 		var vows: Array = result.get("vows", [])

@@ -59,7 +59,9 @@ func _stage(one: Fighter) -> Control:
 		stage.size = Vector2.ONE * ACROSS
 		stage.ambient(Color("c3c9e6"), 0.8)
 		stage.lamp(Vector3(-35, 30, 0), Color("fff0d8"), 0.8)
-		stage.show_model(Figure.new(one.info.look, one.info.weapon, int(one.stats.realm)))
+		var model := Figure.new(one.info.look, one.info.weapon, int(one.stats.realm))
+		model.carry_light()
+		stage.show_model(model)
 		stage.aim(Vector3(0.16, 1.66, 1.15), Vector3(0, 1.6, 0))
 		add_child(stage)
 		_stages[one] = stage

@@ -4,6 +4,8 @@ extends Node3D
 const Scenery = preload("res://scripts/presentation/world/scenery.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
 const Lie = preload("res://scripts/presentation/world/lie.gd")
+const Town = preload("res://scripts/presentation/world/town.gd")
+const Lamps = preload("res://scripts/presentation/battle/lamps.gd")
 const Landmarks = preload("res://scripts/presentation/world/landmarks.gd")
 const Plants = preload("res://scripts/presentation/world/plants.gd")
 const Figure = preload("res://scripts/presentation/world/figure.gd")
@@ -22,6 +24,7 @@ const Fx = preload("res://scripts/presentation/battle/fx.gd")
 const RING_TONE := Color("fff0c0")
 const Shake = preload("res://addons/hatchery/fx/shake.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const Layout = preload("res://scripts/rules/battle/layout.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 
 const OURS := Color("7fb6ff")
@@ -45,6 +48,8 @@ var props := PropView.new()
 var petals := PetalView.new()
 var posts := PostView.new()
 var finds := FindView.new()
+## What is seen of a land that is dark.
+var lamps := Lamps.new()
 var storm: StormView
 var shake := Shake.new(4)
 ## What sinks when it comes between her and the eye.
@@ -88,6 +93,8 @@ func _ready() -> void:
 		storm = StormView.new()
 		add_child(storm)
 		storm.build(sim, _sun)
+	add_child(lamps)
+	lamps.build(sim)
 	add_child(posts)
 	for index in sim.camps.size():
 		_build_camp(index)
@@ -151,6 +158,10 @@ func _build_land(theme: String) -> void:
 	var stones: MultiMeshInstance3D = Plants.plant("rock", rocks)
 	add_child(stones)
 	_watch_copies(stones, rocks, true)
+	if sim.ground != null and sim.ground.shut == "street":
+		var town := Town.new()
+		town.build(self, _lie, sim.solids, clear)
+		taken.append_array(town.taken)
 	for patch: Array in Scenery.grow(self, theme, sim.half, taken, river, 110, _lie):
 		_watch_copies(patch[0], patch[1], false)
 	Landmarks.build(self, theme, sim.half, river, _lie)
@@ -203,12 +214,14 @@ func _build_camp(index: int) -> void:
 		gate.position = back + Vector3(0, 0, 2.5)
 		root.add_child(gate)
 		clear.add(gate, Vector2(4.2, 1.1), gate.get_aabb().end.y, false)
-	for side: float in [] if post else [-1.0, 1.0]:
+	for at: Vector2 in [] if post else Layout.tents(sim, camp):
+		var side: float = signf(at.x - camp.pos.x)
 		var tent: MeshInstance3D = Buildings.tent(_look("cloth"))
-		tent.position = Vector3(side * (wide + 3.0), 0, -wide * 0.35)
+		tent.position = Vector3(at.x - camp.pos.x, 0, at.y - camp.pos.y)
 		tent.rotation.y = -side * 1.2
 		root.add_child(tent)
 		clear.add(tent, Vector2(1.9, 1.9), tent.get_aabb().end.y, true)
+	for side: float in [] if post else [-1.0, 1.0]:
 		var lamp: MeshInstance3D = Buildings.lantern()
 		lamp.position = Vector3(side * 3.2, 0, wide + 0.6)
 		root.add_child(lamp)
@@ -269,6 +282,8 @@ func figure_of(one: Fighter) -> Figure:
 		var weapon: String = one.info.weapon
 		var made := Figure.new(look, weapon, int(one.stats.get("realm", 0)))
 		made.scale = Vector3.ONE * (1.06 if one.disciple != "" else float(one.info.scale))
+		if one.team == Fighter.OURS:
+			made.carry_light()
 		add_child(made)
 		_figures[one] = made
 	return _figures[one]
@@ -295,6 +310,7 @@ func draw_state(blend: float, delta: float) -> void:
 	petals.show_state(sim, blend, delta)
 	posts.show_state(sim, delta)
 	finds.show_state(sim, delta)
+	lamps.show_state(blend, delta)
 	_aim_camera(blend, delta)
 	clear.update(sim.hero.prev.lerp(sim.hero.pos, blend), camera.position, delta)
 	# After the camera has moved: only those it sees are drawn.

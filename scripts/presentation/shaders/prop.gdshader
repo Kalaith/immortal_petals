@@ -5,10 +5,12 @@ render_mode cull_disabled;
 // what is painted on: 1 roof tiles, 2 masonry, 3 layered rock, 4 foliage, 5 bark,
 // 6 brick, 7 planks, 8 worked metal. The painting fades where it would be finer than the pixels.
 #include "res://scripts/presentation/shaders/flutter.gdshaderinc"
+#include "res://scripts/presentation/shaders/lamplight.gdshaderinc"
 uniform float soft = 0.1;
 
 varying vec3 spot;
 varying vec3 side;
+varying float lit_here;
 
 // 1 on the line between two of them, 0 elsewhere and in the distance.
 float seam(float at, float width) {
@@ -71,6 +73,7 @@ float painted(float grain) {
 void vertex() {
 	spot = VERTEX;
 	side = NORMAL;
+	lit_here = lamplit((MODEL_MATRIX * vec4(VERTEX, 1.0)).xz);
 	VERTEX = flutter(VERTEX, UV.x, MODEL_MATRIX, TIME);
 }
 
@@ -83,9 +86,11 @@ void fragment() {
 		vec3 back = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;
 		ALBEDO *= 0.9 + 0.45 * smoothstep(0.1, 0.25, back.y) * (1.0 - smoothstep(0.55, 0.7, back.y));
 	}
+	ALBEDO = in_lamplight(ALBEDO, lit_here);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
-	EMISSION = COLOR.rgb * COLOR.a;
+	// Windows and lamps are out where it is dark.
+	EMISSION = COLOR.rgb * COLOR.a * clamp(lit_here * 2.6, 0.04, 1.0);
 }
 
 void light() {

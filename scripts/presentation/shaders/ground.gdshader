@@ -2,6 +2,7 @@ shader_type spatial;
 // A painted battlefield: two grasses in broad soft washes, worn paths between
 // the camps, trodden earth about their paving, a river across the ford and
 // wooded slopes beyond. Kept quiet, so that the crowd and the effects stand out.
+#include "res://scripts/presentation/shaders/lamplight.gdshaderinc"
 const int MOST = 24;
 uniform vec3 grass_a : source_color = vec3(0.45, 0.62, 0.35);
 uniform vec3 grass_b : source_color = vec3(0.34, 0.52, 0.33);
@@ -17,7 +18,7 @@ uniform vec2 river = vec2(0.0);
 // 1 when the paths are cut stone and the first round has a blossom laid in it.
 uniform float paved = 0.0;
 
-// A land whose ground is partly shut (lie.gd): 1 by cliffs, 2 by thickets. The
+// A land whose ground is partly shut (lie.gd): 1 by cliffs, 2 by thickets, 3 by houses. The
 // maps hold metres inside the open, from the middle of a road and from water.
 uniform float shut = 0.0;
 uniform vec2 lie_corner = vec2(0.0);
@@ -128,15 +129,20 @@ void fragment() {
 		float open = texture(open_map, lie).r + wander * 0.16;
 		float wet = texture(water_map, lie).r + wander * 0.25;
 		float dry = smoothstep(0.5, 2.5, wet);
+		if (shut > 2.5) {
+			// A town is paved from wall to wall, worn pale where the carts go.
+			vec3 street = paving * mix(0.8, 1.04, smoothstep(4.5, 1.5, path + wander * 0.4));
+			base = mix(earth * (0.62 + 0.1 * fine), mix(street, base, smoothstep(0.6, 0.0, camp)), smoothstep(-0.5, -0.2, open));
+		}
 		// The foot of it lies in shade, then bare rock, or the dark of the bushes.
 		base *= 1.0 - 0.2 * smoothstep(1.5, 0.0, open) * smoothstep(-0.6, 0.0, open) * dry;
 		float strata = noise(vec2((at.x + at.y) * 0.5, world.y * 3.4)) * 0.6 + noise(at * 1.1) * 0.4;
 		vec3 rock = mix(earth, stone, 0.55) * (0.5 + 0.44 * strata);
 		float face = smoothstep(0.1, -0.35, open) * smoothstep(-2.9, -1.9, open + (strata - 0.5)) * dry;
 		base = mix(base, rock, face * (shut < 1.5 ? 0.92 : 0.0));
-		base = mix(base, grass_b * 0.66, smoothstep(0.1, -1.0, open) * (shut < 1.5 ? 0.3 : 0.85) * (1.0 - face) * dry);
+		base = mix(base, grass_b * 0.66, smoothstep(0.1, -1.0, open) * (shut < 1.5 ? 0.3 : shut < 2.5 ? 0.85 : 0.0) * (1.0 - face) * dry);
 		base = flood(base, at, wet, 0.55 * smoothstep(-0.2, 0.5, open), TIME);
 	}
 	base = mix(base, grass_b * vec3(0.72, 0.8, 0.76) * (0.9 + 0.2 * broad), smoothstep(1.0, 12.0, world.y));
-	ALBEDO = base;
+	ALBEDO = in_lamplight(base, lamplit(at));
 }

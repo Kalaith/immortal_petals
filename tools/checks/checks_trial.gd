@@ -1,6 +1,7 @@
 extends "res://addons/hatchery/testing/check_module.gd"
 ## The tribulation: who may climb, that there is always room under the
 ## lightning, the shades, and what winning and losing bring.
+const Chapters = preload("res://tools/checks/checks_chapters.gd")
 const Sects = preload("res://tools/checks/checks_battle.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
@@ -16,7 +17,7 @@ const PEAK: String = "heaven_step"
 
 static func ready_sect() -> RefCounted:
 	var run: RefCounted = Sects.sect_for("crimson_gate", 3)
-	run.captured.append("crimson_gate")
+	Chapters.hold_all(run)
 	run.treasures = Catalog.treasure_ids()
 	for id: String in run.roster:
 		run.roster[id].realm = 2
@@ -27,8 +28,8 @@ func check_tribulation():
 	var run: RefCounted = Sects.sect_for("crimson_gate", 3)
 	run.roster.lian.realm = 2
 	_check("every land comes first", run.territory_block(PEAK, "lian") == "land")
-	run.captured.append("crimson_gate")
-	_check("the chapters end where they did", run.finished() and Catalog.territories().size() == 3)
+	Chapters.hold_all(run)
+	_check("with the last land held nothing is left to take", run.finished())
 	_check("then the highest realm", run.territory_block(PEAK, "lian").is_empty() and run.territory_block(PEAK, "hong") == "realm")
 	var sim := BattleSim.new(run.battle_setup(PEAK, "lian"))
 	_check("nobody else is there", sim.troops.is_empty() and sim.camps.is_empty())

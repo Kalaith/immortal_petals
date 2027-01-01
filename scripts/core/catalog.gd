@@ -13,7 +13,7 @@ const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
 const ELEMENTS: Array = ["none", "frost", "fire", "wind"]
 const POSES: Array = ["slash_r", "slash_l", "thrust", "spin", "rise", "overhead", "cast", "fans"]
-const WEAPONS: Array = ["jian", "glaive", "fans", "sabre", "bell"]
+const WEAPONS: Array = ["jian", "glaive", "fans", "sabre", "bell", "abacus"]
 const JOINS: Array = ["founder", "yield", "heal"]
 const BUILDINGS: Array[String] = ["meditation", "alchemy", "forge", "lodge"]
 
@@ -329,6 +329,7 @@ static func _check_move(at: RefCounted, move: Dictionary) -> void:
 				at.number_between(hit, "speed", 1.0, 100.0)
 				at.number_between(hit, "range", 1.0, 60.0)
 				at.number_between(hit, "width", 0.2, 10.0)
+				at.optional(hit, "returns", "boolean")
 			_:
 				at.fail("unknown hit shape %s" % str(hit.get("shape")))
 
@@ -381,7 +382,7 @@ static func _check_roadside(at: RefCounted, entry: Dictionary) -> void:
 		_check_ranks(at, band)
 	for sight: Dictionary in entry.get("sights", []):
 		at.at("sights").vec2(sight, "pos")
-		at.at("sights").one_of(sight, "kind", ["cart", "shrine"])
+		at.at("sights").one_of(sight, "kind", ["cart", "shrine", "stall"])
 	for find: Dictionary in entry.get("finds", []):
 		at.at("finds").vec2(find, "pos")
 		at.at("finds").one_of(find, "kind", Finds.KINDS)
@@ -438,8 +439,9 @@ static func _check_territories(errors: Array[String]) -> void:
 				at.at("bridges").vec2(bridge, key)
 			for key in ["length", "width"]:
 				at.at("bridges").number_between(bridge, key, 4.0, 40.0)
+		at.optional(entry, "dark", "boolean")
 		if entry.has("shut"):
-			at.one_of(entry, "shut", ["cliff", "thicket"])
+			at.one_of(entry, "shut", ["cliff", "thicket", "street"])
 		for problem: String in Posts.problems(entry):
 			at.fail(problem)
 		var names: Array = at.at("strongholds").unique_ids(entry.strongholds)

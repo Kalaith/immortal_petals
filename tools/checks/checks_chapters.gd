@@ -9,15 +9,14 @@ const MapPanel = preload("res://scripts/presentation/sect/map_panel.gd")
 const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
 
 
-## Stands in for the lands still to be made, four to a chapter.
+## Stands in for the lands still to be made, each chapter up to its full count.
 ## Returns them; `take_away` removes them again.
 static func stand_in() -> Array:
 	var made: Array = []
-	for row: Array in [["two", 4], ["three", 4], ["four", 4]]:
-		if not Chapters.lands(row[0]).is_empty():
-			continue
+	for chapter: Dictionary in Chapters.all():
+		var row: Array = [chapter.id]
 		var before: Array = Catalog.territories().map(func(land: Dictionary) -> String: return land.id)
-		for index in row[1]:
+		for index in range(Chapters.lands(row[0]).size(), int(chapter.lands)):
 			var land: Dictionary = Catalog.territory("crimson_gate").duplicate(true)
 			land.merge({"id": "%s_%d" % [row[0], index + 1], "name": "Land %s %d" % [row[0], index + 1], "chapter": row[0], "map": [0.2 + 0.2 * index, 0.7 - 0.4 * (index % 2)]}, true)
 			land.needs = {"captured": before if made.is_empty() else [made[-1].id], "realm": 1}
@@ -26,6 +25,10 @@ static func stand_in() -> Array:
 	Catalog.territories().append_array(made)
 	_learn_anew()
 	return made
+
+
+static func hold_all(run: RefCounted) -> void:
+	run.captured.assign(Catalog.territories().map(func(land: Dictionary) -> String: return land.id))
 
 
 static func take_away(made: Array) -> void:
@@ -52,13 +55,13 @@ func check_chapters():
 	_check("a save with three lands loads among fifteen", loaded != null and loaded.captured.size() == 3 and Catalog.territories().size() == 15)
 	_check("and the ending is not told again", Chapters.untold(loaded).is_empty())
 	loaded.roster.lian.realm = 1
-	made[0].needs.realm = 2
+	var next: Dictionary = Chapters.open_lands(loaded)[0]
+	next.needs.realm = 2
 	_check("a land she is not yet ready for says so", SectScreen.next_aim(loaded) == "land_realm" and Chapters.open_lands(loaded).size() == 1, SectScreen.next_aim(loaded))
-	made[0].needs.realm = 1
+	next.needs.realm = 1
 	_check("one she is ready for is named", SectScreen.next_aim(loaded) == "land" and Chapters.open_lands(loaded)[0].chapter == "two")
 	_check("the sky waits for the last of them", not loaded.finished() and loaded.territory_block(Catalog.trial().id) == "land")
-	for land: Dictionary in made:
-		loaded.captured.append(land.id)
+	hold_all(loaded)
 	_check("fifteen lands end them all", Chapters.behind(loaded) == 4 and loaded.finished() and Chapters.now(loaded).id == "four")
 	_check("a later ending waits to be told", Chapters.untold(loaded).ending == "ending_two")
 	_check("no aim left but the grounds", SectScreen.next_aim(loaded) in ["grounds", "heaven"])
@@ -77,7 +80,7 @@ func check_chapters():
 			_check("room to %s at %s" % [kind, at], view._clear(at).distance_to(at) < 0.01, str(view._clear(at)))
 	view.queue_free()
 	take_away(made)
-	_check("nothing is left standing in", Catalog.territories().size() == 3 or not Chapters.lands("two").is_empty())
+	_check("nothing is left standing in", not Catalog.territories().any(func(land: Dictionary) -> bool: return made.has(land)))
 	return verdict()
 
 
@@ -94,7 +97,7 @@ func check_map_pages():
 	var panel: Control = MapPanel.new(main)
 	main.screens.current.open(panel)
 	var map: Control = panel._map
-	_check("it opens on the newest chapter", map.page == "two" and panel.land == made[0].id, str([map.page, panel.land]))
+	_check("it opens on the newest chapter", map.page == "two" and panel.land == Chapters.open_lands(run)[0].id, str([map.page, panel.land]))
 	_check("with that chapter's lands on it", map._buttons().size() == Chapters.lands("two").size())
 	map.size = Vector2(880, 766)
 	for one: Button in map._buttons():
@@ -115,11 +118,11 @@ func check_map_pages():
 	panel._unhandled_input(turn)
 	panel._unhandled_input(turn)
 	_check("the last page is the last", map.page == "four" and map.leaves[1].disabled)
-	for land: Dictionary in made:
-		run.captured.append(land.id)
+	hold_all(run)
 	_check("the summit is on the last page", Chapters.on_page(run, "four").size() == 5 and Chapters.on_page(run, "one").size() == 3)
 	take_away(made)
-	_check("with three lands it is on the first", Chapters.on_page(run, "one").size() == 4 or not Chapters.lands("two").is_empty())
+	var last: String = Catalog.territories()[-1].chapter
+	_check("with fewer lands it is on the last that has any", Chapters.on_page(run, last).size() == Chapters.lands(last).size() + 1)
 	main.queue_free()
 	return verdict()
 

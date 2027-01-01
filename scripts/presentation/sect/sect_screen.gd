@@ -99,10 +99,17 @@ func _tell_news() -> void:
 		play_scene("hong_joined")
 	elif not str(_gains.guest).is_empty() and run.first_time("su_guest"):
 		play_scene("su_guest")
+	elif _gains.get("first", false) and not Catalog.scene("after_" + _gains.land).is_empty() and run.first_time("after_" + _gains.land):
+		play_scene("after_" + _gains.land, _tell_ending)
 	else:
-		var over: Dictionary = Chapters.untold(run)
-		if not over.is_empty() and run.first_time(over.ending):
-			play_scene(over.ending, func() -> void: open(GainsPanel.new(main, {}, true)))
+		_tell_ending()
+
+
+## The end of a chapter, if the last battle was it.
+func _tell_ending() -> void:
+	var over: Dictionary = Chapters.untold(run)
+	if not over.is_empty() and run.first_time(over.ending):
+		play_scene(over.ending, func() -> void: open(GainsPanel.new(main, {}, true)))
 
 
 ## She has been answered and asks what the master thinks.

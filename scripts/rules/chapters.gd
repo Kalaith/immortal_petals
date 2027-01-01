@@ -1,6 +1,6 @@
 extends RefCounted
 ## The campaign's chapters (`chapters` in territories.json): each is over when
-## every land in it is held. One with no lands yet is still to come.
+## all its `lands` are held. One whose lands are not all made yet cannot end.
 const Catalog = preload("res://scripts/core/catalog.gd")
 
 
@@ -14,7 +14,7 @@ static func lands(chapter: String) -> Array:
 
 static func done(run: RefCounted, chapter: String) -> bool:
 	var its: Array = lands(chapter)
-	return not its.is_empty() and its.all(func(land: Dictionary) -> bool: return run.captured.has(land.id))
+	return its.size() >= int(Catalog.data.find("territories", "chapters", chapter).lands) and its.all(func(land: Dictionary) -> bool: return run.captured.has(land.id))
 
 
 ## How many are over.

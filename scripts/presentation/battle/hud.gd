@@ -47,7 +47,7 @@ var _plain: Font
 ## name -> times left. A line goes once its move has been used.
 var _to_learn: Dictionary = {}
 var _faces: SisterFaces
-var _corner: CornerMap
+var corner: CornerMap
 ## The whole land, while the map is held open; none on the summit.
 var sheet: LandSheet
 ## Where the goal marker stands, drawn after the corner it makes for.
@@ -71,8 +71,8 @@ func _init(battle: RefCounted, view_camera: Camera3D, with_hints: bool) -> void:
 			teach("map")
 	_faces = SisterFaces.new(sim)
 	add_child(_faces)
-	_corner = CornerMap.new(sim, camera)
-	add_child(_corner)
+	corner = CornerMap.new(sim, camera)
+	add_child(corner)
 	if sim.trial.is_empty():
 		sheet = LandSheet.new(sim.land, sim)
 		sheet.visible = false
@@ -146,7 +146,7 @@ func advance(delta: float) -> void:
 	_pick_foe(delta)
 	_faces.position = Vector2(60, size.y - 276.0)
 	_faces.advance()
-	_corner.position = Vector2(size.x - _corner.size.x - 44, 40)
+	corner.position = Vector2(size.x - corner.size.x - 44, 40)
 	queue_redraw()
 
 
@@ -376,7 +376,7 @@ func _draw_banner() -> void:
 func _draw_line_of_speech() -> void:
 	if _lines.is_empty():
 		return
-	var wide: float = 900.0
+	var wide: float = maxf(900.0, _plain.get_string_size(_lines[0][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 52.0)
 	var at := Rect2((size.x - wide) * 0.5, size.y - 300, wide, 96)
 	draw_rect(at, Color(0.06, 0.05, 0.1, 0.78))
 	draw_rect(Rect2(at.position, Vector2(4, at.size.y)), Color("ffcf5a"))

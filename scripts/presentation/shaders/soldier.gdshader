@@ -4,16 +4,19 @@ render_mode cull_back;
 // leg, 2 right leg, 3 weapon arm, 4 other arm) and UV.y its joint height.
 // INSTANCE_CUSTOM: x stride in radians, y weapon swing 0..1, z flash, w frost (below
 // nothing: driven by a drum).
+#include "res://scripts/presentation/shaders/lamplight.gdshaderinc"
 uniform vec3 cloth : source_color = vec3(0.5);
 uniform vec3 trim : source_color = vec3(0.3);
 
 varying vec3 struck;
+varying float lit_here;
 
 mat3 pitch(float a) {
 	return mat3(vec3(1.0, 0.0, 0.0), vec3(0.0, cos(a), sin(a)), vec3(0.0, -sin(a), cos(a)));
 }
 
 void vertex() {
+	lit_here = lamplit(MODEL_MATRIX[3].xz);
 	float part = UV.x * 8.0;
 	float stride = INSTANCE_CUSTOM.x;
 	float swing = INSTANCE_CUSTOM.y;
@@ -39,10 +42,10 @@ void fragment() {
 	float driven = max(-struck.y, 0.0);
 	base = mix(base, vec3(0.55, 0.82, 1.0), cold * 0.75);
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	ALBEDO = base;
+	ALBEDO = in_lamplight(base, lit_here);
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.1;
-	EMISSION = vec3(struck.x * 0.9) + vec3(0.9, 0.85, 0.75) * edge * 0.18 + vec3(0.1, 0.2, 0.3) * cold + vec3(1.0, 0.5, 0.1) * driven * (0.08 + edge * 0.9);
+	EMISSION = vec3(struck.x * 0.9) + vec3(0.9, 0.85, 0.75) * edge * 0.18 * lit_here + vec3(0.1, 0.2, 0.3) * cold + vec3(1.0, 0.5, 0.1) * driven * (0.08 + edge * 0.9);
 }
 
 void light() {

@@ -29,6 +29,8 @@ static func piece(weapon: String, glow: Color, trim: Color, lit: float) -> PartM
 			return _sabre(trim)
 		"bell":
 			return _bell(glow, trim)
+		"abacus":
+			return _abacus(glow, trim)
 	return null
 
 
@@ -101,6 +103,23 @@ static func _sabre(trim: Color) -> PartMesh:
 	for step in 6:
 		var share: float = step / 5.0
 		parts.block(at + Vector3(0, share * share * 0.09, 0.18 + share * 0.66), Vector3(0.014, 0.065 + share * 0.045, 0.16), STEEL, 0.05, Vector3(-share * 0.25, 0, 0))
+	return parts
+
+
+## A merchant's abacus on a short haft, its beads alight.
+static func _abacus(glow: Color, trim: Color) -> PartMesh:
+	var parts := PartMesh.new()
+	var at := Vector3(0, -0.05, 0)
+	parts.rod(at + Vector3(0, 0, -0.1), at + Vector3(0, 0, 0.14), 0.017, GRIP)
+	for z: float in [0.16, 0.66]:
+		parts.block(at + Vector3(0, 0, z), Vector3(0.035, 0.34, 0.035), trim, 0.15)
+	for y: float in [-0.16, 0.05, 0.16]:
+		parts.block(at + Vector3(0, y, 0.41), Vector3(0.03, 0.025, 0.5), trim, 0.15)
+	for row in 6:
+		var z: float = 0.22 + row * 0.076
+		parts.rod(at + Vector3(0, -0.16, z), at + Vector3(0, 0.16, z), 0.005, STEEL)
+		for bead: float in [-0.12, -0.08, -0.04 + 0.05 * (row % 2), 0.1]:
+			parts.ball(at + Vector3(0, bead, z), Vector3(0.026, 0.017, 0.026), glow, 0.9)
 	return parts
 
 

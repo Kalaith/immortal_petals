@@ -2,7 +2,8 @@ extends RefCounted
 ## Everything in flight: a volley thrown by a fighter, or a soldier's arrow.
 ## Shots are dictionaries {pos, prev, dir, speed, left, width, hit, owner, team,
 ## arrow, struck, damage} in the simulation's `shots`; an arrow also has the
-## `archer` who loosed it, and a `mark` once she has sent it back.
+## `archer` who loosed it, and a `mark` once she has sent it back. What is thrown
+## with a hit that `returns` turns round where it ends and flies `home` to the hand.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
@@ -73,10 +74,28 @@ static func tick(sim: RefCounted) -> void:
 		shot.left -= travel
 		if shot.arrow and _turned(sim, shot):
 			continue
-		if _lands(sim, shot) or float(shot.left) <= 0.0:
+		if _lands(sim, shot) or (float(shot.left) <= 0.0 and not _turns_home(shot)) or _home(shot):
 			continue
 		flying.append(shot)
 	sim.shots = flying
+
+
+## At the end of its flight: true if it comes back, to strike again on the way.
+static func _turns_home(shot: Dictionary) -> bool:
+	if shot.arrow or shot.has("home") or not shot.hit.get("returns", false) or not shot.owner.standing():
+		return false
+	shot["home"] = true
+	shot.struck.clear()
+	shot.left = float(shot.hit.range) * 2.0
+	return true
+
+
+## Steers one that is on its way back; true once it is in the hand.
+static func _home(shot: Dictionary) -> bool:
+	if not shot.has("home"):
+		return false
+	shot.dir = shot.pos.direction_to(shot.owner.pos)
+	return not shot.owner.standing() or shot.pos.distance_to(shot.owner.pos) < 0.9
 
 
 ## Strikes whoever the shot touches; true when that stops it.

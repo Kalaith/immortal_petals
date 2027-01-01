@@ -11,11 +11,21 @@ func tour() -> void:
 	for id: String in ["lian","hong","su"]:
 		var info: Dictionary = Catalog.disciple(id)
 		heroes.append([info.name,info.look,info.weapon])
-	await group("disciples",heroes,true)
+	if LaunchArgs.value("ids","").is_empty():
+		await group("disciples",heroes,true)
 	var enemies: Array = []
 	for id: String in ["ford_captain","ford_lord","bell_acolyte","bell_warden","bell_elder","gate_guard","gate_twin","sovereign"]:
 		var info: Dictionary = Catalog.officer(id)
 		enemies.append([info.name,Catalog.look_of(info),info.weapon])
+	# `--ids=a,b,c`: those officers alone, as the picture of their land.
+	var ids: PackedStringArray = LaunchArgs.value("ids","").split(",",false)
+	if not ids.is_empty():
+		enemies.clear()
+		for id: String in ids:
+			var info: Dictionary = Catalog.officer(id)
+			enemies.append([info.name,Catalog.look_of(info),info.weapon])
+		await group("officers_"+LaunchArgs.value("name","new"),enemies,false)
+		return
 	await group("officers_west",enemies.slice(0,4),false)
 	await group("officers_east",enemies.slice(4,8),false)
 	await group("master",[["Sect Master",SectView.MASTER_LOOK,"none"]],true)

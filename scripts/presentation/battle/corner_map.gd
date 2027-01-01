@@ -15,6 +15,8 @@ const THEIRS := Color("c02a26")
 
 var sim: RefCounted
 var camera: Camera3D
+## Whether someone at a spot may be told of: not in streets still dark.
+var seen := func(_at: Vector2) -> bool: return true
 var _picture: Texture2D = null
 
 
@@ -56,13 +58,13 @@ func _draw() -> void:
 		if mark.kind in ["gate", "find"]:
 			FieldMap.draw_mark(self, mark, middle + mark.pos * scale_by, 9.0, scale_by)
 	for one: Trooper in sim.troops:
-		if one.state == Trooper.DEAD or absf(one.pos.x - eye.x) > around or absf(one.pos.y - eye.y) > around:
+		if one.state == Trooper.DEAD or absf(one.pos.x - eye.x) > around or absf(one.pos.y - eye.y) > around or (one.team != 0 and not seen.call(one.pos)):
 			continue
 		if one.kind == Trooper.DRUMMER:
 			draw_circle(middle + one.pos * scale_by, 5.0, FieldMap.EITHER)
 		draw_rect(Rect2(middle + one.pos * scale_by - Vector2.ONE * 1.8, Vector2.ONE * 3.6), OURS if one.team == 0 else THEIRS)
 	for one: Fighter in sim.fighters:
-		if one.standing() and not one.is_hero:
+		if one.standing() and not one.is_hero and (one.team == 0 or seen.call(one.pos)):
 			var at: Vector2 = middle + one.pos * scale_by
 			draw_circle(at, 7.0, FieldMap.INK)
 			draw_circle(at, 5.2, OURS if one.team == 0 else (Color("ffd56a") if one.is_commander else Color("ff6a58")))

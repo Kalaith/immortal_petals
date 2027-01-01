@@ -40,12 +40,17 @@ func _draw() -> void:
 	var scale_by: float = size.x / (float(land.half[0]) * 2.0)
 	var mark_size: float = 15.0 if named else 7.0
 	var font: Font = Style.palette.body_font
+	var written: Array[Rect2] = []
 	for mark: Dictionary in FieldMap.marks(land, sim):
 		var at: Vector2 = size * 0.5 + mark.pos * scale_by
 		FieldMap.draw_mark(self, mark, at, mark_size, scale_by)
 		if named and not str(mark.name).is_empty():
 			var wide: float = font.get_string_size(mark.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 			var from := Vector2(clampf(at.x - wide * 0.5, 0.0, size.x - wide), at.y + 38.0)
+			# Above its mark where a neighbour's name is in the way.
+			if written.any(func(other: Rect2) -> bool: return other.intersects(Rect2(from - Vector2(4, 20), Vector2(wide + 8, 26)))):
+				from.y = at.y - 24.0
+			written.append(Rect2(from - Vector2(4, 20), Vector2(wide + 8, 26)))
 			draw_string_outline(font, from, mark.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 8, FieldMap.PAPER)
 			draw_string(font, from, mark.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, FieldMap.INK)
 	if sim == null:

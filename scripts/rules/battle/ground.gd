@@ -1,7 +1,7 @@
 extends RefCounted
 ## Which ground of a land is open. A land with `roads` ({points, width}) or
 ## `clearings` ({pos, radius}) is open there, about its start and in the rounds
-## of its camps, and shut everywhere else: by `shut` ("cliff" or "thicket"), or
+## of its camps, and shut everywhere else: by `shut` ("cliff", "thicket" or "street"), or
 ## by water where one of its `waters` ({points, width}) runs. Arrows fly over
 ## water and are stopped by the rest.
 ##

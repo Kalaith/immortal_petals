@@ -17,7 +17,7 @@ const THEMES: Dictionary = {
 		"grass_a": "769a66", "grass_b": "5f8760", "earth": "b8a982", "trees": ["bamboo", "bamboo", "bamboo", "pine"], "peaks": "5f807c", "petals": "b9dc8c", "grass": 2600},
 	"maple": {"high": "d77f58", "low": "f6d9ab", "mist": "efcba3", "sun": "ffdca8", "shade": "c3aec6", "sun_turn": Vector3(-30, 52, 0),
 		"grass_a": "a3915c", "grass_b": "8a7b50", "earth": "c99f74", "trees": ["maple", "maple", "pine"], "peaks": "8a5f70", "petals": "ef7a3e", "grass": 1900},
-	"night": {"light": 0.78, "high": "131a3a", "low": "3d4a78", "mist": "35406b", "sun": "bccdff", "shade": "7f8fd0", "sun_turn": Vector3(-48, 32, 0),
+	"night": {"light": 0.78, "fog": 0.011, "high": "10152f", "low": "2b3560", "mist": "222a4c", "sun": "bccdff", "shade": "7f8fd0", "sun_turn": Vector3(-48, 32, 0),
 		"grass_a": "62795e", "grass_b": "526a5b", "earth": "a8957c", "trees": ["pine", "plum", "pine"], "peaks": "39456e", "petals": "ffd890", "grass": 1500},
 	"salt": {"light": 0.8, "high": "79aede", "low": "f3efe6", "mist": "ece7dd", "sun": "fff6e2", "shade": "c3cbe0", "sun_turn": Vector3(-58, 24, 0), "stone": "b9ae9c", "water": "8fc7cf",
 		"grass_a": "d8d2c8", "grass_b": "c6c0ba", "earth": "b9a07c", "trees": ["scrub"], "peaks": "a7a3b0", "petals": "ffffff", "grass": 260, "edges": {"rock": "crust", "bush": "scrub", "grass": "scrub", "flower": "scrub"}},
@@ -68,7 +68,7 @@ static func light(root: Node3D, theme: String, shadow_reach: float = 48.0) -> Di
 	env.ambient_light_energy = 0.44 * float(THEMES[theme].get("light", 1.0))
 	env.fog_enabled = true
 	env.fog_light_color = colour(theme, "mist")
-	env.fog_density = 0.0045
+	env.fog_density = float(THEMES[theme].get("fog", 0.0045))
 	env.fog_sky_affect = 0.0
 	env.fog_sun_scatter = 0.05
 	air.environment = env

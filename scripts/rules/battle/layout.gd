@@ -93,7 +93,7 @@ static func _as_found_again(entry: Dictionary, returns: String) -> Dictionary:
 ## What stands by the road where nobody is: no wider than the thing itself.
 static func add_sights(sim: RefCounted) -> void:
 	for sight: Dictionary in sim.land.get("sights", []):
-		sim.solids.append(Vector3(sight.pos[0], sight.pos[1], 1.3 if sight.kind == "cart" else 0.8))
+		sim.solids.append(Vector3(sight.pos[0], sight.pos[1], 0.8 if sight.kind == "shrine" else 1.3))
 
 
 ## The same land always has the same rocks, whatever the battle's seed.
@@ -148,5 +148,15 @@ static func add_buildings(sim: RefCounted, camp: Dictionary) -> void:
 			sim.solids.append(Vector3(back.x + step, back.y - 3.0, 3.3))
 	elif camp.optional:
 		sim.solids.append(Vector3(back.x, back.y, 2.5))
+	for tent: Vector2 in tents(sim, camp):
+		sim.solids.append(Vector3(tent.x, tent.y, 2.0))
+
+
+## Where a camp's tents stand, one to each side, but never in the mouth of a road.
+static func tents(sim: RefCounted, camp: Dictionary) -> Array[Vector2]:
+	var found: Array[Vector2] = []
 	for side: float in [-1.0, 1.0]:
-		sim.solids.append(Vector3(camp.pos.x + side * (wide + 3.0), camp.pos.y - wide * 0.35, 2.0))
+		var at: Vector2 = camp.pos + Vector2(side * (float(camp.radius) + 3.0), -float(camp.radius) * 0.35)
+		if sim.ground == null or _off_the_road(sim.land, at, 5.0):
+			found.append(at)
+	return found

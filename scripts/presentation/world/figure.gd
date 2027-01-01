@@ -110,6 +110,14 @@ func _init(with_look: Dictionary, with_weapon: String = "none", at_realm: int = 
 	_clock = randf() * 10.0
 
 
+## Seen however dark the land is.
+func carry_light() -> void:
+	for node: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		var paint := node.material_override as ShaderMaterial
+		if paint != null and paint.shader == FIGURE_SHADER:
+			paint.set_shader_parameter("own_light", 1.0)
+
+
 # --- Building -----------------------------------------------------------------
 
 func _put(bone: String, parts: PartMesh, inked: bool = true) -> MeshInstance3D:

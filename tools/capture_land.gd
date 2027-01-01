@@ -20,6 +20,10 @@ func tour() -> void:
 	await seconds(0.2)
 	await shot("land_%s_map" % land)
 	screen.hud.open_map(false)
+	if "--taken" in OS.get_cmdline_user_args():
+		for camp: Dictionary in sim.camps:
+			camp.hold = 0
+		await seconds(6.0)
 	for name: String in LaunchArgs.value("at", "").split(",", false):
 		var spot: PackedStringArray = name.split("/")
 		sim.hero.pos = Vector2(float(spot[1]), float(spot[2]))
@@ -28,6 +32,10 @@ func tour() -> void:
 		await shot("land_%s_%s" % [land, spot[0]])
 	screen.set_process(false)
 	screen.hud.visible = false
+	# From up there by daylight, whatever the hour and the weather.
+	RenderingServer.global_shader_parameter_set("night", 0.0)
+	for air: WorldEnvironment in screen.view.find_children("*", "WorldEnvironment", true, false):
+		air.environment.fog_density = minf(air.environment.fog_density, 0.0045)
 	var camera := Camera3D.new()
 	camera.fov = 42.0
 	camera.far = 900.0

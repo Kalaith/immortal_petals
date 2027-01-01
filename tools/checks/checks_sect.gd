@@ -25,7 +25,7 @@ func check_campaign_can_be_finished():
 	_check("then she heals and joins", run.heal("su") and run.roster.has("su"))
 	_check("the gate opens to a founded leader only", run.territory_block("crimson_gate", "lian").is_empty() and run.territory_block("crimson_gate", "su") == "realm")
 	run.finish_battle(_won("crimson_gate", "lian", "", 170, 3))
-	_check("and the campaign ends", run.finished())
+	_check("and the first chapter ends", load("res://scripts/rules/chapters.gd").done(run, "one"))
 	return verdict()
 
 

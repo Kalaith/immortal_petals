@@ -1,10 +1,10 @@
 {
 	"schema_version": 1,
 	"chapters": [
-		{"id": "one", "name": "Chapter One", "title": "The road back", "ending": "ending"},
-		{"id": "two", "name": "Chapter Two", "title": "The ten-year road", "ending": "ending_two"},
-		{"id": "three", "name": "Chapter Three", "title": "A tenth of everything", "ending": "ending_three"},
-		{"id": "four", "name": "Chapter Four", "title": "The register", "ending": "ending_four"}
+		{"id": "one", "name": "Chapter One", "title": "The road back", "lands": 3, "ending": "ending"},
+		{"id": "two", "name": "Chapter Two", "title": "The ten-year road", "lands": 4, "ending": "ending_two"},
+		{"id": "three", "name": "Chapter Three", "title": "A tenth of everything", "lands": 4, "ending": "ending_three"},
+		{"id": "four", "name": "Chapter Four", "title": "The register", "lands": 4, "ending": "ending_four"}
 	],
 	"territories": [
 		{
@@ -88,6 +88,54 @@
 				{"id": "vault", "holds": "captives", "name": "Tribute Vault", "pos": [32, -24], "radius": 9, "troops": 95, "archers": 5, "optional": true, "treasure": "phoenix_seal"}
 			],
 			"commander": {"officer": "sovereign", "pos": [0, -54], "name": "The Golden Throne", "radius": 15, "troops": 140, "archers": 5}
+		},
+		{
+			"id": "lantern_market", "chapter": "two", "name": "Lantern Market", "rival": "Jade Abacus Guild", "map": [0.26, 0.7], "theme": "night", "look": {"cloth": "3f9478", "trim": "ecd07a", "roof": "3c5a5c", "storeys": 2}, "level": 2.7,
+			"shut": "street", "dark": true,
+			"blurb": "A town that trades after dark. Half of what it sells came down our own stairs, ten years ago.",
+			"yields": "Trade by lamplight: spirit stones",
+			"needs": {"captured": ["crimson_gate"], "realm": 1},
+			"rewards": {"stones": 220, "herbs": 12, "iron": 10, "qi": 150},
+			"half": [72, 96], "start": [0, 86],
+			"roads": [
+				{"width": 14, "points": [[0, 86], [0, 56]]},
+				{"width": 12, "points": [[-52, 56], [0, 56], [52, 56]]},
+				{"width": 12, "points": [[-52, 56], [-58, 78]]},
+				{"width": 12, "points": [[52, 56], [58, 78]]},
+				{"width": 13, "points": [[-52, 56], [-52, 14]]},
+				{"width": 13, "points": [[52, 56], [52, 14]]},
+				{"width": 14, "points": [[0, 56], [0, 14]]},
+				{"width": 12, "points": [[-52, 14], [0, 14], [52, 14]]},
+				{"width": 13, "points": [[0, 14], [0, -32]]},
+				{"width": 13, "points": [[-52, 14], [-52, -32]]},
+				{"width": 13, "points": [[52, 14], [52, -32]]},
+				{"width": 12, "points": [[-52, -32], [0, -32], [52, -32]]},
+				{"width": 14, "points": [[0, -32], [0, -74]]},
+				{"width": 12, "points": [[-52, -32], [-52, -70], [0, -74]]},
+				{"width": 12, "points": [[52, -32], [56, -64]]}
+			],
+			"outposts": [
+				{"id": "lamps", "name": "Lamplighters' Hall", "pos": [-26, 56], "radius": 6, "troops": 26, "gives": "gate"},
+				{"id": "herbs", "name": "Apothecary Row", "pos": [26, 56], "radius": 6, "troops": 26, "archers": 2, "gives": "healing"},
+				{"id": "puppets", "name": "Puppet Theatre", "pos": [-27, 14], "radius": 6, "troops": 28, "gives": "allies"},
+				{"id": "tea", "name": "Tea Stair", "pos": [0, -12], "radius": 6, "troops": 28, "archers": 2, "gives": "healing"},
+				{"id": "ledgers", "name": "Ledger House", "pos": [28, -32], "radius": 6, "troops": 30, "gives": "gate"},
+				{"id": "well", "name": "Well Court", "pos": [-28, -32], "radius": 6, "troops": 28, "gives": "allies"}
+			],
+			"gates": [{"at": [0, 39], "opens": "lamps"}, {"at": [0, -49], "opens": "ledgers"}],
+			"bands": [{"pos": [0, 64], "troops": 12}, {"pos": [-52, 36], "troops": 14, "archers": 2}, {"pos": [52, 36], "troops": 14, "archers": 2}, {"pos": [29, 14], "troops": 14}, {"pos": [-52, -12], "troops": 14}, {"pos": [52, -12], "troops": 14, "archers": 2}],
+			"finds": [{"kind": "stones", "pos": [-58, 78], "amount": 45}, {"kind": "traveller", "pos": [58, 78], "says": "find_lantern_market", "friends": 8}, {"kind": "herbs", "pos": [56, -64], "amount": 2}],
+			"sights": [{"kind": "stall", "pos": [-4.5, 46], "turn": 1.57}, {"kind": "stall", "pos": [47.5, 44], "turn": 1.57}, {"kind": "stall", "pos": [-56.5, 42], "turn": -1.57}, {"kind": "stall", "pos": [-13, 52], "turn": 0.0}, {"kind": "stall", "pos": [13, 52], "turn": 0.0},
+				{"kind": "stall", "pos": [20, 10], "turn": 0.0}, {"kind": "stall", "pos": [4.5, -24], "turn": -1.57}, {"kind": "stall", "pos": [-47.5, -18], "turn": -1.57}, {"kind": "stall", "pos": [15, -36], "turn": 0.0}, {"kind": "cart", "pos": [-41, -28.5], "turn": 1.4}],
+			"props": [{"kind": "jar", "pos": [-46.5, 19]}, {"kind": "brazier", "pos": [-58, 8.5]}, {"kind": "jar", "pos": [58, 19]}, {"kind": "brazier", "pos": [46, 8.5]},
+				{"kind": "brazier", "pos": [-8, 21]}, {"kind": "jar", "pos": [8, 21]}, {"kind": "jar", "pos": [-46.5, -66]}, {"kind": "jar", "pos": [7, -68]}, {"kind": "brazier", "pos": [-7, -80.5]}],
+			"strongholds": [
+				{"id": "pawn", "holds": "alarm", "name": "Pawn Row", "pos": [-52, 14], "radius": 11, "troops": 110, "archers": 4, "shields": 8, "captain": "market_collector"},
+				{"id": "scales", "holds": "guard", "name": "Weighing Hall", "pos": [52, 14], "radius": 11, "troops": 110, "archers": 4, "captain": "market_lampwright"},
+				{"id": "square", "holds": "drive", "name": "Night Market Square", "pos": [0, 14], "radius": 12, "troops": 130, "ring": true, "drummers": 2},
+				{"id": "auction", "holds": "captives", "name": "Auction Yard", "pos": [-52, -70], "radius": 9, "troops": 70, "archers": 4, "optional": true, "treasure": "jade_abacus"}
+			],
+			"commander": {"officer": "madam_jin", "pos": [0, -74], "name": "The Counting House", "radius": 13, "troops": 120, "archers": 5, "shields": 10}
 		}
 	],
 	"trials": [
@@ -114,6 +162,7 @@
 	"treasures": [
 		{"id": "willow_pendant", "name": "Willow Jade Pendant", "text": "Every disciple has 10% more health.", "effects": {"hp": 1.1}},
 		{"id": "heron_scroll", "name": "Scroll of the White Heron", "text": "Every disciple gathers spirit 20% faster.", "effects": {"spirit_gain": 1.2}},
-		{"id": "phoenix_seal", "name": "Phoenix Seal", "text": "Every disciple strikes 15% harder.", "effects": {"power": 1.15}}
+		{"id": "phoenix_seal", "name": "Phoenix Seal", "text": "Every disciple strikes 15% harder.", "effects": {"power": 1.15}},
+		{"id": "jade_abacus", "name": "Abacus of Small Debts", "text": "Every disciple's technique costs 8 less spirit.", "effects": {"art_cost": -8}}
 	]
 }

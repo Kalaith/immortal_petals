@@ -14,7 +14,7 @@ func _init() -> void:
 	var first: int = int(LaunchArgs.value("first", "1"))
 	for index in int(LaunchArgs.value("count", "3")):
 		var run: RefCounted = Checks.sect_for("crimson_gate", first + index)
-		run.captured.append("crimson_gate")
+		load("res://tools/checks/checks_chapters.gd").hold_all(run)
 		run.treasures = Catalog.treasure_ids()
 		run.roster[leader].realm = 2
 		var sim := BattleSim.new(run.battle_setup(Catalog.trial().id, leader))

@@ -167,14 +167,6 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 
 ## Chapter Two: the ten-year road
 
-### L4. Lantern Market
-
-- **Player sees:** a town at night, stalls and narrow streets, with the sect's own stolen things for sale. It is dark beyond the nearest lamps. Each camp taken lights its quarter, and its archers can no longer hide.
-- **Rival:** the Jade Abacus Guild. Madam Jin fights with an abacus of throwing beads and would rather settle.
-- **Change:** streets are roads of F1 with houses for walls. Darkness is a view matter: fog drawn in close, lamps as light, and the HUD's map showing only soldiers in lit quarters. 2.2's marks still show every danger, so the dark is never unfair.
-- **Depends on:** nothing. Better with 2.2.
-- **Story:** the guild's books show who was paid to burn Plum Mountain. The page with the payer's name has been sent away.
-
 ### L5.0 Pursuit: a job
 
 - **Player does:** chases someone who will not stand and fight. The courier runs to the next camp whenever hurt badly enough or left too long. Camps not yet taken give shelter and healing, so clearing the road first or riding straight after are both plans.
@@ -188,7 +180,7 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 - **Player sees:** a road folded between cliffs, with archers on the inner bends and the courier's red cloak always one turn ahead.
 - **Rival:** the Swift Hoof Riders, with Lu the Ferret, who talks all the way.
 - **Change:** one long road folded between cliffs, three strongholds along it with outposts at the bends, and short cuts behind gates, the best of them held by the optional camp.
-- **Depends on:** L5.0, M3.
+- **Depends on:** L5.0.
 - **Story:** the page is caught. The payer is a seal, not a name: a pair of scales.
 
 ### L6.0 Escort: a job
@@ -223,7 +215,7 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 - **Player sees:** snow falling on empty courts, one above another. No crowd: monks line the walls and watch. One duel in each court, harder each time, and no healing between except by asking for it, which costs her honour with them.
 - **Rival:** nobody's enemy. Abbot Kongming tests all who climb. At the top the Court's own guest waits, in a mask.
 - **Change:** a third job, `ladder`, which is the ring of `challenge.gd` without the bow: officers one after another. Snow theme, pines bent white, and footprints if they are cheap. About thirty monks who never fight. Few fallen means little qi, so its reward in qi is higher.
-- **Depends on:** L7.0, L5.0, M3.
+- **Depends on:** L7.0, L5.0.
 - **Story:** the mask is Yulan. She loses on purpose, or says so. She comes home, and Lian does not speak to her for a day.
 
 ## Chapter Three: the weighing of the world
@@ -241,7 +233,7 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 - **Player sees:** black rock, red light from below, and a half-cast bell as big as a house. Vents breathe out in a rhythm that can be learned, and do not care who stands on them.
 - **Rival:** the Foundry of the Ninth Bell. Forewoman Shi swings a casting hammer.
 - **Change:** vents as props (`props.gd`) on a clock: a mark, then fire, then quiet. Luring a crowd over one is the best blow in the land. Each camp taken stops its vents, and with them the chance to use them, so the order matters.
-- **Depends on:** M3.
+- **Depends on:** nothing.
 - **Story:** Hong was hired here once and left without her pay. She knows the way in. Every bell is stamped with the land it will weigh, and the next has a plum blossom on it.
 
 ### L10. Lotus Marsh
@@ -249,7 +241,7 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 - **Player sees:** pale people in the mist who fall and get up again. They are villagers with the qi drawn out of them, not soldiers. While a bell rings they rise. When it breaks they sit down, and look about them.
 - **Rival:** Collector Meng, who is very polite about it.
 - **Change:** a fourth job: bells in place of captains, each a thing to be struck and guarded by real soldiers. Villagers who fall rise after some seconds while their bell rings, and count for nothing: no kills, no qi, no streak. When the bell breaks they become allies who only stand and watch.
-- **Depends on:** L5.0, M3.
+- **Depends on:** L5.0.
 - **Done when:** it is quite plain that fighting villagers is pointless and the bells are the way. No villager dies: the word "defeated" is not counted for them.
 - **Story:** what a tenth means to those who pay it. Yulan carried the scales here for two years.
 
@@ -287,7 +279,7 @@ Two sessions: **L12a** the job, **L12b** the land.
 - **Player sees:** white bridges between towers over a sea of cloud. Before each gust the banners lift, and then everyone on a bridge slides.
 - **Rival:** the Collectors, led by Meng again, who has begun to doubt it. Falling from a bridge is the end for a soldier, and costs her some health and her place.
 - **Change:** a gust as an even push on all fighters and soldiers, always announced two seconds before. Water's rule from L8 serves for the drop.
-- **Depends on:** L8, M3.
+- **Depends on:** L8.
 - **Done when:** a gust can always be answered by standing still behind a pillar or dodging into it. Arrows drift with it too.
 - **Story:** the collectors were disciples once, each given up by a sect as the price. Meng opens the last gate for her.
 
