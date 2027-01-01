@@ -33,6 +33,9 @@ var camp: int = -1
 ## Height above the ground and rise, while thrown.
 var height: float = 0.0
 var rise: float = 0.0
+## The direction of the fatal blow outlasts the slide across the ground.
+var fall_dir := Vector2.DOWN
+var grounded_for: float = 0.0
 ## Distance walked, for the legs.
 var stride: float = 0.0
 var flash: float = 0.0

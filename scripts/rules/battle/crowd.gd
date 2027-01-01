@@ -121,12 +121,21 @@ static func wound(sim: RefCounted, one: Trooper, amount: float, shove: Vector2, 
 
 
 static func _fall(one: Trooper, shove: Vector2, lift: float) -> void:
+	one.fall_dir = shove.normalized() if not shove.is_zero_approx() else -one.dir
+	if one.fall_dir.is_zero_approx():
+		one.fall_dir = Vector2.DOWN
+	one.grounded_for = 0.0
 	one.state = Trooper.DEAD
 	one.time = 0.0
 	one.velocity = shove
 	one.rise = lift
 	one.target = null
 	one.thrown_by = null
+
+
+static func _finished_fall(one: Trooper) -> bool:
+	# Villagers move to the bell's care on their original schedule.
+	return one.time > 1.3 if one.kind == Trooper.VILLAGER else one.grounded_for >= 2.0
 
 
 # --- The tick -----------------------------------------------------------------
@@ -164,8 +173,11 @@ static func tick(sim: RefCounted) -> void:
 		one.flash = maxf(one.flash - step, 0.0)
 		one.swept = maxf(one.swept - step, 0.0)
 		if one.state == Trooper.DEAD:
-			_tumble(sim, one, step)
-			gone = gone or one.time > 1.3
+			if one.grounded_for == 0.0:
+				_tumble(sim, one, step)
+			if one.height == 0.0 and one.rise == 0.0 and one.velocity.is_zero_approx():
+				one.grounded_for += step
+			gone = gone or _finished_fall(one)
 			continue
 		if one.burn > 0.0:
 			one.burn -= step
@@ -206,8 +218,8 @@ static func tick(sim: RefCounted) -> void:
 		if one.target != null or one.team == Fighter.OURS or one.velocity.length_squared() > 0.04:
 			_jostle(sim, one, grid, step)
 	if gone:
-		var still: Array = sim.troops.filter(func(one: Trooper) -> bool: return one.kind == Trooper.VILLAGER and one.state == Trooper.DEAD and one.time > 1.3)
-		sim.troops = sim.troops.filter(func(one: Trooper) -> bool: return one.state != Trooper.DEAD or one.time <= 1.3)
+		var still: Array = sim.troops.filter(func(one: Trooper) -> bool: return one.kind == Trooper.VILLAGER and one.state == Trooper.DEAD and _finished_fall(one))
+		sim.troops = sim.troops.filter(func(one: Trooper) -> bool: return one.state != Trooper.DEAD or not _finished_fall(one))
 		for one: Trooper in still:
 			Bells.lay(sim, one)
 

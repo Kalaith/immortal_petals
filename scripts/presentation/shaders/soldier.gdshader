@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_back;
 // UV.x matches the joint enum in troop_mesh.gd, UV.y is the side.
-// INSTANCE_CUSTOM: stride, attack phase (2 seated), flash, frost or drum boost.
+// INSTANCE_CUSTOM: stride, attack phase (2 seated, -1 fallen), flash, frost or drum boost.
 #include "res://scripts/presentation/shaders/lamplight.gdshaderinc"
 uniform vec3 cloth : source_color = vec3(0.5);
 uniform vec3 trim : source_color = vec3(0.3);
@@ -99,6 +99,11 @@ void vertex() {
 				shoulder += -0.88 * ready + 0.84 * reach;
 				forearm += -0.73 * ready + 0.63 * reach;
 			}
+			// Let the arms drop and lay the spear alongside the body.
+			float down = max(-swing, 0.0);
+			shoulder = mix(shoulder, 0.1, down);
+			forearm = mix(forearm, -0.27, down);
+			if (part == 9) grip = mix(grip, -1.57, down);
 			vec3 elbow = vec3(0.0, 1.32, 0.0) + pitch(shoulder) * vec3(0.0, -0.25, 0.0);
 			mat3 bend = pitch(part == 6 ? shoulder : forearm);
 			if (part >= 8) {

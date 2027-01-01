@@ -148,7 +148,8 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 		if left.distance_to(body) > SPARE or right.distance_to(body) > SPARE:
 			continue
 		# Nor one whose back would fill the picture, unless he is about to strike her.
-		if won <= 0.0 and not (one.state == Trooper.WINDUP and one.target == sim.hero) and ClearView.soldier_covers(hero, camera.position, at, IN_REACH):
+		var fallen: bool = one.state == Trooper.DEAD
+		if not fallen and won <= 0.0 and not (one.state == Trooper.WINDUP and one.target == sim.hero) and ClearView.soldier_covers(hero, camera.position, at, IN_REACH):
 			continue
 		var far: float = out.length_squared()
 		if far > FAR * FAR:
@@ -158,33 +159,32 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 		if counts[group] >= MOST:
 			continue
 		var turn := Basis(Vector3.UP, atan2(facing.x, facing.y))
-		var size: float = 1.0
 		var high: float = one.height
-		if one.state == Trooper.DEAD or (one.state == Trooper.TUMBLE and one.height > 0.05):
+		if fallen or (one.state == Trooper.TUMBLE and one.height > 0.05):
 			var fall: float = minf(one.time * 4.5, PI * 0.5)
-			var along := Vector3(one.velocity.y, 0, -one.velocity.x)
+			var direction: Vector2 = one.fall_dir if fallen else one.velocity
+			var along := Vector3(direction.y, 0, -direction.x)
 			if still:
 				# Half up already as the sound comes to them.
 				fall = PI * 0.5 * (smoothstep(0.0, 0.5, one.rest) if one.driven > 0.0 else 1.0)
-				along = Vector3(facing.y, 0, -facing.x)
 			if along.length() > 0.1:
 				turn = Basis(along.normalized(), fall) * turn
-			high += 0.15
-			if one.state == Trooper.DEAD:
-				size = 1.0 if one.kind == Trooper.VILLAGER else 1.0 - smoothstep(0.8, 1.3, one.time)
-		turn = turn.scaled(Vector3.ONE * maxf(size, 0.01) * (0.95 + (one.slot % 5) * 0.03))
+			high += 0.15 * sin(fall)
+		turn = turn.scaled(Vector3.ONE * (0.95 + (one.slot % 5) * 0.03))
 		_many[group].set_instance_transform(counts[group], Transform3D(turn, Vector3(at.x, high, at.y)))
 		var swing: float = 0.0
 		if one.state == Trooper.WINDUP:
 			swing = 0.05 + minf(one.time / float(sim.rules.troop[Trooper.NAMES[one.kind]].windup), 1.0) * 0.64
 		elif one.state == Trooper.STRIKE:
 			swing = 0.7 + minf(one.time / 0.35, 1.0) * 0.3
-		elif one.kind == Trooper.DRUMMER and one.target == null and sim.camps[one.camp].awake:
+		elif not fallen and one.kind == Trooper.DRUMMER and one.target == null and sim.camps[one.camp].awake:
 			swing = 0.05 + fmod(sim.clock * 1.82, 1.0) * 0.9
-		var stride: float = one.stride * 2.6 if one.velocity.length() > 0.3 else 0.0
+		var stride: float = one.stride * 2.6 if not fallen and one.velocity.length() > 0.3 else 0.0
 		if still:
 			stride = 0.0
 			swing = 2.0 if one.state != Trooper.DEAD and one.time > one.rest else 0.0
+		elif fallen:
+			swing = -smoothstep(0.0, 0.35, one.time)
 		elif won > 0.0:
 			stride = won * 11.0 if stepping else 0.0
 			swing = 0.0
