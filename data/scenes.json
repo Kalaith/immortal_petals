@@ -65,6 +65,17 @@
 		{"id": "talk_hong_5", "lines": [["hong", "We're past the ford, past the gate, and I still get asked if I'm the cook."], ["hong", "I said yes, once. They've stopped asking."]]},
 		{"id": "talk_su_5", "lines": [["su", "I have been thinking about the bell in the vale. There was a pair of scales cut on the underside, where nobody would look."], ["su", "I took it for the maker's mark. I am less sure of that every week."]]},
 		{"id": "talk_mei_5", "lines": [["mei", "People have started paying with news. I've had to write up a board: two rumours, one cup."], ["mei", "The one they all bring is that somebody has been asking what your mountain is worth. Not to buy. To weigh, they said."]]},
+		{"id": "after_salt_flats", "lines": [
+			["lian", "Ferryman Qiu, this is the Master. Say it the way you said it to me."],
+			["lian", "He says he took one passenger off the mountain that night. A tall woman with a sabre on her back, and chains on her wrists."],
+			["hong", "Yulan. He's talking about Yulan."],
+			["lian", "Nobody was holding the chains, Master. She stepped into the boat by herself. She helped him with the rope."],
+			["su", "And on the far shore?"],
+			["lian", "A white cart, and a road going up into snow. She paid her own fare."]]},
+		{"id": "talk_lian_6", "lines": [["lian", "I used to hide behind Yulan when the seniors shouted. She never told me to stop."], ["lian", "I thought she had died on the stairs. I set out a cup for her every spring. I don't know where to put it now."]]},
+		{"id": "talk_hong_6", "lines": [["hong", "So there was a first sword before Lian. Nobody thought to mention it."], ["hong", "Who walks into chains on her own feet? Somebody who got a good price for it. I want to know what she bought."]]},
+		{"id": "talk_su_6", "lines": [["su", "Scales on the seal, scales on the bell. Somebody weighs things, and somebody pays, and it is all written down."], ["su", "I have begun to think our mountain is standing because of an entry in a book."]]},
+		{"id": "talk_mei_6", "lines": [["mei", "Ferryman Qiu has the table by the window. He won't sit with his back to the road."], ["mei", "Pilgrims for the Snow Crane Monastery used to stop here every autumn. None this year, and none last. The porters say the gate is open. They say that's what's wrong with it."]]},
 		{"id": "ending_two", "lines": [
 			["lian", "There are four cups on the table, Master. I put out the fourth without thinking."],
 			["hong", "Ten years of road, and it goes in a circle. Typical."],

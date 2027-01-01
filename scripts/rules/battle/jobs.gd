@@ -135,7 +135,7 @@ static func errand(sim: RefCounted) -> Dictionary:
 
 
 ## Back to them if they are down or left behind, to whatever bars the road, or
-## on ahead along it.
+## on ahead along it, which has no name.
 static func _escort_errand(sim: RefCounted) -> Dictionary:
 	var one: Fighter = sim.ward
 	var found: Dictionary = {"camp": sim.commander.camp, "pos": one.pos, "name": one.name, "near": 6.0}
@@ -143,9 +143,10 @@ static func _escort_errand(sim: RefCounted) -> Dictionary:
 		found.near = 2.0
 	elif one.pos.distance_to(sim.hero.pos) < float(sim.rules.escort.follow) - 2.0:
 		found.pos = Escort.along(sim, sim.way.gone + 16.0)
+		found.name = ""
 		if sim.way.threat != null:
 			found.pos = sim.way.threat
-			found.name = sim.way.name if not sim.way.name.is_empty() else one.name
+			found.name = sim.way.name
 	found.far = sim.hero.pos.distance_to(found.pos)
 	return found
 

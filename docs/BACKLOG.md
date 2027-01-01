@@ -137,8 +137,7 @@ The master stays nameless and undescribed. Others may say what they remember of 
 | L3 | Crimson Gate Pass | One | L2 | 1.75 | Strongholds | As now | The gate had two sides |
 | L4 | Lantern Market | Two | L3 | 2.0 | Strongholds | Night; each camp taken lights the streets | Who paid Duan |
 | L5 | Nine Bend Gorge | Two | L4 | 2.15 | Pursuit | Cliffs and switchbacks | Where the ledger went |
-| L6 | Salt Pan Flats | Two | L4 | 2.15 | Escort | Open white ground, no cover | A witness speaks |
-| L7 | Snow Crane Monastery | Two | L5 and L6 | 2.4 | Ladder of duels | Snow, and almost no soldiers | Yulan is alive |
+| L7 | Snow Crane Monastery | Two | L7.0 | 2.4 | Ladder of duels | Snow, and almost no soldiers | Yulan is alive |
 | L8 | Drowned Library | Three | L7 | 2.6 | Strongholds | Causeways over a lake | What the Court is |
 | L9 | Ember Quarry | Three | L7 | 2.6 | Strongholds | Vents that burn both sides | Where the bells are cast |
 | L10 | Lotus Marsh | Three | L8 | 2.8 | Break the bells | The fallen rise while a bell rings | What a tenth costs |
@@ -166,14 +165,6 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 - **Verify:** `check_<land>_won` beside the present ones, run by name or by chapter: one a call, since two long battles would pass 60 seconds. `battle_spread.gd` for each leader. `capture_battle.gd` with its table of leaders extended, and `capture_frames.gd` against Crimson Gate.
 
 ## Chapter Two: the ten-year road
-
-### L6. Salt Pan Flats
-
-- **Player sees:** blinding white ground to the horizon, no rocks, no trees. Every band of riders is seen long before it arrives.
-- **Rival:** the White Scar Clan, paid in salt. Their chief Batu respects whoever stands in the open.
-- **Change:** the `salt` theme (`scenery.gd`). The one land that is all clearing: no roads, and only its edge is shut. Camps lie either side of the road, and how near she lets each come is the choice. Ally soldiers matter here: there is nothing to hide behind.
-- **Depends on:** nothing.
-- **Story:** the man escorted is old Ferryman Qiu, who carried one passenger away from the mountain that night: the first sword, going willingly, in chains.
 
 ### L7.0 Jiang Yulan, a fourth disciple
 

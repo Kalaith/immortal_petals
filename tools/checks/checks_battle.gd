@@ -32,6 +32,10 @@ func check_nine_bend_won():
 	return _play_through("nine_bend", "lian", 25)
 
 
+func check_salt_flats_won():
+	return _play_through("salt_flats", "lian", 25)
+
+
 func check_lantern_market_won():
 	return _play_through("lantern_market", "lian", 25)
 

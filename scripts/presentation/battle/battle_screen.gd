@@ -54,7 +54,7 @@ func _ready() -> void:
 	add_child(hud)
 	_follow_settings()
 	main.settings.changed.connect(_follow_settings)
-	hud.announce(sim.land.name, Text.format("battle_goal", {"rival": sim.land.rival}) if sim.trial.is_empty() else Text.label("trial_goal"))
+	hud.announce(sim.land.name, Text.format("battle_goal_" + sim.land.get("job", "strongholds"), {"rival": sim.land.rival, "name": sim.commander.name, "ward": sim.ward.name if sim.ward != null else ""}) if sim.trial.is_empty() else Text.label("trial_goal"))
 	if not Calls.sisters(sim).is_empty() and main.run.first_time("call_sister"):
 		hud.teach("call")
 	_speak("start")

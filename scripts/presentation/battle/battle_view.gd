@@ -156,7 +156,7 @@ func _build_land(theme: String) -> void:
 		for step in 26:
 			var x: float = -sim.half.x - 8.0 + step * 4.2
 			taken.append(Vector3(x, river.x + sin(x * 0.07) * 3.0, 4.6))
-	var stones: MultiMeshInstance3D = Plants.plant("rock", rocks)
+	var stones: MultiMeshInstance3D = Plants.plant(Scenery.THEMES[theme].get("edges", {}).get("rock", "rock"), rocks)
 	add_child(stones)
 	_watch_copies(stones, rocks, true)
 	if sim.ground != null and sim.ground.shut == "street":

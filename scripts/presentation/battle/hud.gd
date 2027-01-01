@@ -244,6 +244,8 @@ func _draw_goals() -> void:
 		var order: Array = sim.trial.plan.order
 		_words(_plain, at, Text.format("trial_step", {"step": maxi(sim.trial.step + 1, 1), "all": order.size()}), 22, Color("fff3df"))
 		return
+	# Shade behind the list, so that it reads over snow and salt too.
+	draw_rect(Rect2(36, 84, 590, _list_ends - 78), Color(0.05, 0.04, 0.08, 0.3))
 	for goal: Dictionary in Jobs.goals(sim):
 		var camp: Dictionary = goal.camp
 		var words: String = Text.format(goal.key, {"name": goal.name, "place": goal.place})
@@ -258,12 +260,11 @@ func _draw_goals() -> void:
 			draw_string_outline(_plain, at + Vector2(16, -5), held, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 4, Color(0.05, 0.04, 0.08, 0.9))
 			draw_string(_plain, at + Vector2(16, -5), held, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("f3d9ae"))
 			at.y += 22
-	_list_ends = at.y + 30.0
-	_draw_post(at)
+	_list_ends = at.y + (30.0 if _draw_post(at) else -22.0)
 
 
 ## One line for the outpost she would come to first.
-func _draw_post(at: Vector2) -> void:
+func _draw_post(at: Vector2) -> bool:
 	var near: Dictionary = {}
 	var best: float = 60.0
 	for index in sim.camps.size():
@@ -272,9 +273,10 @@ func _draw_post(at: Vector2) -> void:
 			best = far
 			near = sim.camps[index]
 	if near.is_empty():
-		return
+		return false
 	_words(_plain, at, Text.format("goal_outpost", {"name": near.name}) + ("  " + Text.format("goal_left", {"count": near.hold}) if near.awake else ""), 22, Color("ffe08a"))
 	_words(_plain, at + Vector2(16, 25), Text.label("post_" + near.gives), 19, Color("f3d9ae"))
+	return true
 
 
 func _draw_count() -> void:
@@ -319,7 +321,7 @@ func _draw_marker() -> void:
 			var to: Vector2 = Ways.round_to_camp(sim, goal.camp, sim.hero.pos, goal.pos)
 			var spot := Vector3(to.x, 6.5 if to == goal.pos else 3.0, to.y)
 			_marker = spot if _marker == Vector3.INF or _marker.distance_to(spot) > 60.0 else _marker.lerp(spot, 0.12)
-			_mark(_marker, goal.name, goal.far)
+			_mark(_marker, goal.name if not goal.name.is_empty() else Text.label("goal_road_on"), goal.far)
 	if not sim.trial.is_empty() and sim.trial.kind == "heart" and sim.hero.pos.distance_to(sim.trial.heart.pos) > 4.0:
 		_mark(Vector3(sim.trial.heart.pos.x, 4.0, sim.trial.heart.pos.y), sim.trial.heart.name, sim.hero.pos.distance_to(sim.trial.heart.pos))
 	var open: Fighter = Openings.open_officer(sim)
@@ -354,13 +356,11 @@ func _draw_ward() -> void:
 func _mark(spot: Vector3, title: String, far: float) -> void:
 	var at: Vector2 = camera.unproject_position(spot)
 	var behind: bool = camera.is_position_behind(spot)
-	var area := Rect2(Vector2(120, 210), size - Vector2(560, 420))
+	# Clear of the list of goals and the keys, down the left side.
+	var area := Rect2(Vector2(690, 210), size - Vector2(1130, 420))
 	if behind:
 		at = Vector2(size.x - at.x, area.end.y)
 	at = at.clamp(area.position, area.end)
-	# Clear of the list of goals in the corner.
-	if at.x < 620.0:
-		at.y = maxf(at.y, _list_ends + 50.0)
 	var bob: float = sin(_clock * 4.0) * 5.0
 	draw_colored_polygon(PackedVector2Array([at + Vector2(0, 16 + bob), at + Vector2(-13, -4 + bob), at + Vector2(0, -12 + bob), at + Vector2(13, -4 + bob)]), Color("ffcf5a"))
 	_words(_plain, at + Vector2(-150, -24 + bob), "%s  %d m" % [title, roundi(far)], 21, Color("ffe9bd"), HORIZONTAL_ALIGNMENT_CENTER, 300)
