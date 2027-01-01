@@ -1,7 +1,7 @@
 {
   "slug": "immortal_petals",
   "display_name": "Immortal Petals",
-  "description": "Immortal Petals",
+  "description": "Lead a struggling sect of cultivators to immortality, one disciple and one battlefield at a time.",
   "godot_version": "4.7.2",
   "executable": "ImmortalPetals.exe",
   "targets": ["web", "windows"],

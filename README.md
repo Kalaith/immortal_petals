@@ -1,8 +1,23 @@
 # Immortal Petals
 
-*One line that says what the player does.*
+*Lead a struggling sect of cultivators to immortality, one disciple and one battlefield at a time.*
 
-A Godot 4.7 game.
+A cultivation action RPG in Godot 4.7. Walk a small mountain sanctuary, send a disciple to contested ground, fight through the crowd yourself, and bring home what the sect needs to grow. Three disciples, three territories, one campaign.
+
+## Controls
+
+| | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Move, look | WASD, mouse | Left stick, right stick |
+| Light, heavy attack | Left click or J, right click or K | X, Y |
+| Dodge | Space | A |
+| Technique, secret art | Q, R | Right bumper, left bumper |
+| Face an officer | Middle click or Tab | Right stick press |
+| Talk, use | E | A |
+| Close a page, pause | Esc | B |
+| Settings | F1 | Start |
+
+All but the sticks, Start and B can be rebound in Settings.
 
 ## Run
 

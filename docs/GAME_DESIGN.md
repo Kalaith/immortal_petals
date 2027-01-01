@@ -2,12 +2,52 @@
 
 ## Pitch
 
+You are the master of a sect everyone calls finished. Guide its disciples, all grown women with their own reasons for staying, from the first realm of cultivation towards immortality.
+
+The core fantasy: watch an insignificant sect become a powerful cultivation sisterhood, one disciple and one battlefield at a time.
+
 ## Pillars
+
+- **One disciple, in your hands.** Each has her own weapon, element, technique and secret art, and she leads from the front.
+- **Battles are about places and commanders.** Strongholds fall when their defenders are spent and their captain is beaten. The commander stays behind a barrier until they do.
+- **Growth you can see.** A breakthrough changes her clothes, her light and what she can do. Captured land fills the courtyard with trees, lanterns and banners.
+- **Her own path.** No shared skill tree: each disciple chooses one of two daos, once.
 
 ## Core loop
 
+1. Sanctuary: talk, build, brew, temper, break through.
+2. Map table: choose a land and who leads. The others fight beside her.
+3. Battle: take strongholds, beat the officers, find the optional treasure, meet whoever is there.
+4. Home with stones, herbs, iron, qi, a treasure and perhaps a new sister.
+
+Losing costs nothing but the spoils. A land already held can be fought again for half.
+
 ## Progression
+
+| Step | Opens |
+| --- | --- |
+| Willow Ford | Hong Yanmei yields and joins; the road to the vale |
+| Alchemy pavilion, one pill, 100 qi | Foundation Establishment: the dao, the secret art, a crown and shawl |
+| Mist Bamboo Vale | Su Qinglan is rescued; she joins once there is a lodge and herbs to heal her |
+| Crimson Gate Pass | Needs a Foundation leader; the ending |
+| Core Formation | After the third land, for those who stay: a halo and doubled strength |
+
+| Disciple | Weapon, element | Style |
+| --- | --- | --- |
+| Lian Ruoxue | Straight sword, frost | Quick; chills a crowd, then breaks it |
+| Hong Yanmei | Glaive, fire | Wide and heavy; leaves them burning |
+| Su Qinglan | Fans, wind | From a distance; draws them together, heals as she strikes |
 
 ## Decided
 
+- The master is never named or described beyond the hat, so the player can be anyone.
+- At most five soldiers on foot and two archers may strike at the played disciple at once. Without the cap on archers, arrows did most of the harm and no skill answered it.
+- Dodging through a blow gives spirit, so the good answer to danger is to stay close.
+- A battle in progress is not saved; the sect is saved as it sets out.
+- Battle numbers are judged by win rate over many seeds (`tools/battle_spread.gd`), never by one run. The bot stands for a middling player: it should win the ford and the vale most of the time, and the vale nearly always after a breakthrough.
+
 ## Open questions
+
+- Does a full campaign by hand take the intended 20 to 30 minutes? The bot needs about 100 seconds a battle; nobody has timed a person.
+- Sound is synthesised and has not been judged by ear.
+- Is there room for a second recruit condition that is not healing?
