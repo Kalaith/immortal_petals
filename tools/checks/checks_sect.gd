@@ -5,6 +5,7 @@ extends "res://addons/hatchery/testing/check_module.gd"
 const Run = preload("res://scripts/rules/run.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
+const Works = preload("res://scripts/presentation/world/sect_works.gd")
 
 
 func check_campaign_can_be_finished():
@@ -97,5 +98,39 @@ func check_nothing_built_stands_in_the_way():
 	for kind: String in SectView.SPOTS:
 		for at: Vector2 in SectView.SPOTS[kind]:
 			_check("room to %s at %s" % [kind, at], view._clear(at).distance_to(at) < 0.01, str(view._clear(at)))
+	view.queue_free()
+	return verdict()
+
+
+func check_the_pond_can_be_crossed():
+	var run: RefCounted = Run.new_game(1)
+	run.works.append("pond")
+	var view := SectView.new(run)
+	(Engine.get_main_loop() as SceneTree).root.add_child(view)
+	var islet: Vector2 = SectView.WORKS.pond.plot + Works.ISLET
+	view.master_at = islet.move_toward(Vector2(0, 1), 11.0)
+	var top: float = 0.0
+	for step in 180:
+		view.advance(1.0 / 60.0, view.master_at.direction_to(islet))
+		top = maxf(top, view._floor)
+	_check("the bridge leads from the court to the pavilion", view.master_at.distance_to(islet) < 1.0, str(view.master_at - islet))
+	_check("over its arch", top > 0.9, str(top))
+	_check("a chair is offered", view.within_reach().get("id") == "seat", str(view.within_reach()))
+	view.sit_down(0)
+	view.advance(0.1, Vector2(0, 1))
+	_check("still seated while the key is held", view.seat == 0)
+	view.advance(0.1, Vector2.ZERO)
+	view.advance(0.1, Vector2(0, 1))
+	_check("walking stands up", view.seat == -1)
+	# However it is walked at, nobody ends in the water.
+	var wet: int = 0
+	for turn in 24:
+		view.master_at = islet + Works.BRIDGE_WAY * (1.0 if turn % 2 else 3.5)
+		for step in 90:
+			view.advance(1.0 / 60.0, Vector2.from_angle(TAU * turn / 24.0))
+			var spot: Vector2 = view.master_at - SectView.WORKS.pond.plot
+			if not Works.on_deck(spot) and (spot / Works.POND).length() < 1.0:
+				wet += 1
+	_check("the railings hold", wet == 0, str(wet))
 	view.queue_free()
 	return verdict()

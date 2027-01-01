@@ -54,6 +54,9 @@ var _lean := Vector3.ZERO
 var _spin: float = 0.0
 var _seat: float = 0.0
 var _unarmed: bool = false
+## The robe over the knees, in place of the skirt while in a chair.
+var _lap: MeshInstance3D = null
+var _in_chair: bool = false
 var _stride: float = 0.0
 var _clock: float = 0.0
 var _drag := Vector3.ZERO
@@ -322,6 +325,7 @@ func hold(pose: Dictionary, rate: float = 12.0) -> void:
 	_lean = Vector3.ZERO
 	_spin = 0.0
 	_seat = 0.0
+	_in_chair = false
 
 
 ## Standing or running at `pace` metres a second.
@@ -346,6 +350,19 @@ func hold_walk(pace: float, delta: float, calm: bool = false) -> void:
 func hold_sit() -> void:
 	hold(Poses.SIT, 7.0)
 	_seat = 1.0
+
+
+## On a chair whose seat is half a metre up.
+func hold_chair() -> void:
+	if _lap == null:
+		var cloth := PartMesh.new()
+		cloth.tube([Vector3(0, 0.03, -0.08), Vector3(0, 0.0, 0.1), Vector3(0, -0.025, 0.36), Vector3(0, -0.09, 0.47), Vector3(0, -0.24, 0.5), Vector3(0, -0.41, 0.51)],
+			[Vector2(0.14, 0.1), Vector2(0.175, 0.105), Vector2(0.185, 0.09), Vector2(0.19, 0.085), Vector2(0.2, 0.08), Vector2(0.225, 0.085)], Color(look.robe))
+		_lap = _put("hips", cloth)
+	hold(Poses.CHAIR, 9.0)
+	_unarmed = true
+	_lift = -0.38
+	_in_chair = true
 
 
 func hold_kneel() -> void:
@@ -422,6 +439,9 @@ func advance(delta: float) -> void:
 	_body.rotation_degrees = Vector3(lerpf(_body.rotation_degrees.x, _lean.x, 1.0 - exp(-7.0 * delta)), _spin, 0)
 	var folded: Vector3 = Vector3(1.0 + _seat * 0.75, 1.0 - _seat * 0.72, 1.0 + _seat * 0.75)
 	bones.skirt.scale = bones.skirt.scale.lerp(folded, 1.0 - exp(-9.0 * delta))
+	bones.skirt.visible = not _in_chair
+	if _lap != null:
+		_lap.visible = _in_chair
 	if halo != null:
 		halo.rotation.z += delta * 0.4
 	for node in weapons:

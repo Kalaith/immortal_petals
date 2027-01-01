@@ -34,7 +34,7 @@ const WORKS: Dictionary = {
 	"avenue": {"plot": Vector2.ZERO, "clear": 0.0, "from": Vector3(0, 10.5, 20), "at": Vector3(0, 0, 1)},
 	"garden": {"plot": Vector2(-20, 17.8), "clear": 7.4, "from": Vector3(-10.5, 5.5, 24.5), "at": Vector3(-20, 0.4, 17)},
 	"lanterns": {"plot": Vector2.ZERO, "clear": 0.0, "from": Vector3(0, 3.6, 22.5), "at": Vector3(0, 5.2, 4)},
-	"pond": {"plot": Vector2(20, -18), "clear": 7.0, "from": Vector3(11, 5.5, -11.5), "at": Vector3(20, 0.6, -18.2)},
+	"pond": {"plot": Vector2(20, -18), "clear": 7.0, "from": Vector3(12.2, 5.2, -9.8), "at": Vector3(20, 0.8, -17.6)},
 	"quarters": {"plot": Vector2(17, 20), "clear": 0.0, "from": Vector3(-15, 19, 35), "at": Vector3(9, 0, 0)},
 	"pagoda": {"plot": Vector2(-20, -18), "clear": 5.5, "from": Vector3(-6.5, 5, 9), "at": Vector3(-18.5, 10.5, -18)},
 }
@@ -63,6 +63,14 @@ var yaw: float = 0.0
 var pitch: float = -0.3
 ## A fixed look at something: {from, at}, or empty to follow the master.
 var gaze: Dictionary = {}
+## The pavilion chair the master sits on, or -1.
+var seat: int = -1
+
+## Set once the keys are let go after sitting down, so that the walk which
+## brought the master here doesn't lift them out again.
+var _rested: bool = false
+## How high the ground under the master is.
+var _floor: float = 0.0
 
 var _halls: Dictionary = {}
 var _land: Node3D = null
@@ -72,6 +80,8 @@ var _blocks: Array[Vector3] = []
 var _hall_blocks: Dictionary = {}
 var _focus := Vector3(0, 1.5, 15)
 var _eye := Vector3.INF
+## The camera's distance behind the master.
+var _far: float = 8.0
 var _clock: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -345,12 +355,22 @@ func dismiss(id: String) -> void:
 
 func advance(delta: float, push: Vector2) -> void:
 	_clock += delta
+	if seat >= 0:
+		_rested = _rested or push.length() < 0.1
+		if _rested and push.length() > 0.3:
+			stand_up()
+		else:
+			push = Vector2.ZERO
 	if push.length() > 0.1:
 		master_dir = master_dir.slerp(push.normalized(), 1.0 - exp(-12.0 * delta)) if master_dir.dot(push) > -0.95 * push.length() else push.normalized()
-		master_at = _clear(master_at + push * MASTER_PACE * delta)
-	master.position = Vector3(master_at.x, 0, master_at.y)
+		master_at = _step(master_at, master_at + push * MASTER_PACE * delta)
+	_floor = lerpf(_floor, _height(master_at), 1.0 - exp(-18.0 * delta))
+	master.position = Vector3(master_at.x, _floor, master_at.y)
 	master.rotation.y = atan2(master_dir.x, master_dir.y)
-	master.hold_walk(push.length() * MASTER_PACE * 0.72, delta, true)
+	if seat >= 0:
+		master.hold_chair()
+	else:
+		master.hold_walk(push.length() * MASTER_PACE * 0.72, delta, true)
 	master.advance(delta)
 	for id: String in people:
 		_live(id, people[id], delta)
@@ -358,6 +378,33 @@ func advance(delta: float, push: Vector2) -> void:
 		Works.swim(_pond, _clock)
 	fx.advance(delta)
 	_look(delta)
+
+
+## A step by the master, who alone may cross the pond's bridge.
+func _step(from: Vector2, to: Vector2) -> Vector2:
+	if _pond != null:
+		var middle: Vector2 = WORKS.pond.plot
+		var found: Vector2 = Works.tread(from - middle, to - middle)
+		if found != Vector2.INF:
+			return found + middle
+	return _clear(to)
+
+
+func _height(at: Vector2) -> float:
+	var spot: Vector2 = at - WORKS.pond.plot
+	return Works.deck_height(spot) if _pond != null and Works.on_deck(spot) else 0.0
+
+
+func sit_down(index: int) -> void:
+	seat = index
+	_rested = false
+	master_at = WORKS.pond.plot + Works.seat(index)
+	master_dir = master_at.direction_to(WORKS.pond.plot + Works.ISLET)
+
+
+func stand_up() -> void:
+	seat = -1
+	master_at = WORKS.pond.plot + Works.rise_spot()
 
 
 func _clear(at: Vector2) -> Vector2:
@@ -447,8 +494,16 @@ func _plan(id: String, who: Dictionary) -> void:
 
 ## What the master can use from where they stand: {kind, id} or {}.
 func within_reach() -> Dictionary:
+	if seat >= 0:
+		return {"kind": "place", "id": "stand"}
 	var found: Dictionary = {}
 	var best: float = 2.6
+	if _pond != null:
+		for index in 2:
+			var far: float = master_at.distance_to(WORKS.pond.plot + Works.seat(index))
+			if far < minf(best, 1.7):
+				best = far
+				found = {"kind": "place", "id": "seat", "seat": index}
 	for id: String in people:
 		var far: float = master_at.distance_to(people[id].pos)
 		if far < best:
@@ -481,10 +536,19 @@ func look_at_person(id: String) -> void:
 
 
 func _look(delta: float) -> void:
-	var want := Vector3(master_at.x, 1.5, master_at.y)
+	var want := Vector3(master_at.x, _floor + 1.5, master_at.y)
+	if seat >= 0:
+		# Turns about the table, so that no post stands before the master.
+		var table: Vector2 = WORKS.pond.plot + Works.ISLET
+		want = Vector3(table.x, _floor + 1.0, table.y)
 	_focus = _focus.lerp(want, 1.0 - exp(-10.0 * delta))
+	_far = lerpf(_far, 8.0 if seat < 0 else 5.2, 1.0 - exp(-5.0 * delta))
+	if _pond != null:
+		# The roof would hide the master from a camera looking down on it.
+		var under: bool = gaze.is_empty() and master_at.distance_to(WORKS.pond.plot + Works.ISLET) < 2.4
+		_pond.get_node("Pavilion/Roof").visible = not (under and pitch < -0.42)
 	var turn := Basis.from_euler(Vector3(pitch, yaw, 0))
-	var from: Vector3 = _focus + turn.z * 8.0
+	var from: Vector3 = _focus + turn.z * _far
 	from.y = maxf(from.y, 0.6)
 	var at: Vector3 = _focus
 	if not gaze.is_empty():

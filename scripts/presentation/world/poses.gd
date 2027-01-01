@@ -42,6 +42,7 @@ const HURT: Dictionary = {"torso": Vector3(-22, 15, 0), "head": Vector3(-15, 0, 
 const STUNNED: Dictionary = {"torso": Vector3(34, 0, 0), "head": Vector3(24, 0, 0), "arm_r": Vector3(-30, 0, -6), "hand_r": Vector3(70, 0, 0), "arm_l": Vector3(-30, 0, 6), "leg_r": Vector3(-18, 0, 0), "shin_r": Vector3(40, 0, 0)}
 const KNEEL: Dictionary = {"torso": Vector3(18, 0, 0), "head": Vector3(22, 0, 0), "arm_r": Vector3(-35, 10, 0), "hand_r": Vector3(75, 0, 0), "arm_l": Vector3(-45, -10, 0), "fore_l": Vector3(-50, 0, 0), "leg_r": Vector3(-85, 0, 0), "shin_r": Vector3(90, 0, 0), "leg_l": Vector3(5, 0, 0), "shin_l": Vector3(85, 0, 0)}
 const SIT: Dictionary = {"arm_r": Vector3(-28, 0, -14), "fore_r": Vector3(-42, 20, 0), "hand_r": Vector3(90, 0, 0), "arm_l": Vector3(-28, 0, 14), "fore_l": Vector3(-42, -20, 0), "leg_r": Vector3(-82, -48, 0), "shin_r": Vector3(118, 0, 0), "leg_l": Vector3(-82, 48, 0), "shin_l": Vector3(118, 0, 0)}
+const CHAIR: Dictionary = {"arm_r": Vector3(-22, 0, -8), "fore_r": Vector3(-52, 22, 0), "arm_l": Vector3(-22, 0, 8), "fore_l": Vector3(-52, -22, 0), "leg_r": Vector3(-86, -5, 0), "shin_r": Vector3(86, 0, 0), "leg_l": Vector3(-86, 5, 0), "shin_l": Vector3(86, 0, 0)}
 const TALK: Dictionary = {"arm_r": Vector3(-25, 20, -6), "fore_r": Vector3(-95, 35, 0), "hand_r": Vector3(120, 0, 0), "arm_l": Vector3(-25, -20, 6), "fore_l": Vector3(-80, -45, 0)}
 
 

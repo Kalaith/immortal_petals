@@ -12,8 +12,19 @@ const ROCKS: Array[Vector3] = [Vector3(-3.6, -1.3, 1.1), Vector3(-2.7, -2.2, 0.6
 const ISLAND := Vector3(1.4, -1.9, 1.5)
 const GARDEN := Vector2(11.6, 8.0)
 const POND := Vector2(5.3, 3.7)
-## The pond's islet and its pavilion.
-const ISLET := Vector2(2.3, -0.9)
+## The pond's islet and its pavilion, and the way its bridge runs: from there
+## towards the old plum in the middle of the court.
+const ISLET := Vector2(1.5, -0.7)
+const ISLET_HIGH: float = 0.35
+const BRIDGE_WAY := Vector2(-0.737, 0.676)
+## The bridge's foot and its far end, in metres from the islet's middle.
+const BRIDGE_FOOT: float = 6.9
+const BRIDGE_END: float = 1.6
+## How far from the middle one may stand, on the bridge and under the roof.
+const BRIDGE_HALF: float = 0.5
+const ISLET_ROOM: float = 1.4
+## The chairs stand this far either side of the table.
+const SEAT_OUT: float = 0.85
 ## Poles of the lantern strings about the court, and the pairs on the avenue.
 const COURT := Vector2(0, 1)
 const COURT_FAR: float = 11.6
@@ -31,6 +42,9 @@ static func blocks(id: String) -> Array[Vector3]:
 			found.append(Vector3(-4.6, 2.7, 0.5))
 		"pond":
 			found.append_array([Vector3(-2.2, 0, 3.5), Vector3(0, 0, 3.9), Vector3(2.2, 0, 3.5)])
+			# The bridge's railings where they stand ashore.
+			var ashore: Vector2 = ISLET + BRIDGE_WAY * (BRIDGE_FOOT - 1.0)
+			found.append(Vector3(ashore.x, ashore.y, 0.35))
 		"pagoda":
 			found.append(Vector3(0, 0, 4.2))
 		"lanterns":
@@ -133,9 +147,9 @@ static func pond() -> Node3D:
 	for step in 30:
 		var angle: float = TAU * step / 30.0
 		var size: float = rng.randf_range(0.3, 0.58)
-		# Low stones where the bridge comes ashore.
-		if absf(angle - PI * 1.5) < 0.3:
-			size = 0.22
+		# A gap where the bridge comes ashore.
+		if absf(angle - 5.737) < 0.24:
+			continue
 		rocks.append(Plants.place(Vector3(sin(angle) * (POND.x + 0.15), 0, cos(angle) * (POND.y + 0.15)), size, rng))
 	root.add_child(Plants.plant("rock", rocks))
 	var parts := PartMesh.new()
@@ -144,26 +158,17 @@ static func pond() -> Node3D:
 		var angle: float = rng.randf() * TAU
 		var far: float = rng.randf_range(0.45, 0.88)
 		var at := Vector3(sin(angle) * POND.x * far, 0.13, cos(angle) * POND.y * far)
-		if Vector2(at.x, at.z).distance_to(ISLET) < 1.9 or (at.x < 1.0 and absf(at.z + 0.1) < 1.1):
+		var spot := Vector2(at.x, at.z)
+		if spot.distance_to(ISLET) < 2.6 or spot.distance_to(Geometry2D.get_closest_point_to_segment(spot, ISLET, ISLET + BRIDGE_WAY * BRIDGE_FOOT)) < 1.2:
 			continue
 		parts.ball(at, Vector3(0.42, 0.025, 0.4) * rng.randf_range(0.7, 1.25), leaf.lerp(Color("88b86a"), rng.randf()))
 		if step % 2 == 0:
 			_lotus(parts, at + Vector3(0.12, 0.06, 0.05), rng.randf_range(0.8, 1.3))
-	# The islet with its pavilion, and the bridge out to it from the west bank.
 	var islet := Vector3(ISLET.x, 0, ISLET.y)
-	parts.rod(islet, islet + Vector3(0, 0.35, 0), 1.9, Buildings.STONE, 0.0, 1.75)
-	for step in 6:
-		var post: Vector3 = islet + Halls._corner(step, 6, 1.4)
-		var next: Vector3 = islet + Halls._corner(step + 1, 6, 1.4)
-		parts.rod(post + Vector3(0, 0.3, 0), post + Vector3(0, 2.7, 0), 0.1, Halls.WOOD)
-		Halls._beam(parts, post + Vector3(0, 2.6, 0), next + Vector3(0, 2.6, 0), 0.2, Halls.TEAL)
-		if step != 5 and step != 4:
-			Halls._beam(parts, post + Vector3(0, 0.85, 0), next + Vector3(0, 0.85, 0), 0.1, Halls.WOOD)
-	Halls.spire(parts, islet + Vector3(0, 2.75, 0), 2.1, 1.5, 6, Color("b0524a"))
-	parts.ball(islet + Vector3(0, 4.35, 0), Vector3(0.16, 0.24, 0.16), Halls.GOLD, 0.2)
-	Halls.hanging_lamp(parts, islet + Vector3(0, 2.6, 0), Halls.GLOW)
-	_bridge(parts, Vector3(-POND.x - 0.9, 0, 0.5), islet + Vector3(-1.5, 0.3, 0.25))
+	parts.rod(islet, islet + Vector3(0, ISLET_HIGH, 0), 2.2, Buildings.STONE, 0.0, 2.0)
+	_bridge(parts)
 	root.add_child(Buildings.node(parts))
+	_pavilion(root)
 	for index in 5:
 		var fish := PartMesh.new()
 		var tint: Color = [Color("f0803c"), Color("fff1e0"), Color("e8503a"), Color("f5b04a"), Color("fff1e0")][index]
@@ -184,7 +189,7 @@ static func swim(root: Node3D, clock: float) -> void:
 			return
 		var way: float = -1.0 if index % 2 else 1.0
 		var angle: float = way * clock * (0.16 + index * 0.02) + index * 1.9
-		var share: float = 0.68 + 0.08 * sin(clock * 0.4 + index * 2.0)
+		var share: float = 0.88 + 0.03 * sin(clock * 0.4 + index * 2.0)
 		carp.position = Vector3(sin(angle) * POND.x * share, 0.125, cos(angle) * POND.y * share)
 		var ahead := Vector2(cos(angle) * POND.x, -sin(angle) * POND.y) * way
 		carp.rotation.y = atan2(ahead.x, ahead.y) + 0.16 * sin(clock * 5.0 + index)
@@ -201,17 +206,77 @@ static func _lotus(parts: PartMesh, at: Vector3, size: float) -> void:
 	parts.fine = 1.0
 
 
+## Six posts and a red roof over a tea table and two chairs. Its own +Z faces
+## the bridge. What is overhead is a child named "Roof", so that it can be
+## lifted away from a camera looking down.
+static func _pavilion(root: Node3D) -> void:
+	var base := Node3D.new()
+	base.name = "Pavilion"
+	base.position = Vector3(ISLET.x, ISLET_HIGH, ISLET.y)
+	base.rotation.y = atan2(BRIDGE_WAY.x, BRIDGE_WAY.y)
+	root.add_child(base)
+	var parts := PartMesh.new()
+	var above := PartMesh.new()
+	for step in 6:
+		var post: Vector3 = Halls._corner(step, 6, 1.75)
+		var next: Vector3 = Halls._corner(step + 1, 6, 1.75)
+		parts.rod(post, post + Vector3(0, 2.6, 0), 0.1, Halls.WOOD)
+		Halls._beam(above, post + Vector3(0, 2.5, 0), next + Vector3(0, 2.5, 0), 0.2, Halls.TEAL)
+		if step != 0:
+			for high: float in [0.3, 0.62]:
+				Halls._beam(parts, post + Vector3(0, high, 0), next + Vector3(0, high, 0), 0.08, Halls.WOOD)
+	Halls.spire(above, Vector3(0, 2.62, 0), 2.6, 1.7, 6, Color("b0524a"))
+	above.ball(Vector3(0, 4.42, 0), Vector3(0.17, 0.26, 0.17), Halls.GOLD, 0.2)
+	Halls.hanging_lamp(above, Vector3(0, 2.5, 0), Halls.GLOW, 0.8)
+	# The table, laid for tea.
+	parts.rod(Vector3.ZERO, Vector3(0, 0.06, 0), 0.24, Halls.DARK)
+	parts.rod(Vector3.ZERO, Vector3(0, 0.66, 0), 0.07, Halls.DARK)
+	parts.rod(Vector3(0, 0.66, 0), Vector3(0, 0.72, 0), 0.4, Color("a5734c"))
+	parts.fine = 0.7
+	var glaze := Color("5f9fb0")
+	parts.ball(Vector3(0.02, 0.8, -0.14), Vector3(0.1, 0.08, 0.1), glaze)
+	parts.ball(Vector3(0.02, 0.89, -0.14), Vector3(0.025, 0.02, 0.025), Halls.GOLD)
+	parts.rod(Vector3(0.1, 0.79, -0.14), Vector3(0.19, 0.86, -0.14), 0.018, glaze)
+	for side: float in [-1.0, 1.0]:
+		parts.rod(Vector3(side * 0.24, 0.72, 0.08), Vector3(side * 0.24, 0.78, 0.08), 0.03, Halls.PALE_STONE, 0.0, 0.045)
+		_chair(parts, Vector3(side * SEAT_OUT, 0, 0), -side)
+	base.add_child(Buildings.node(parts))
+	var roof: MeshInstance3D = Buildings.node(above)
+	roof.name = "Roof"
+	base.add_child(roof)
+
+
+## A round-backed chair facing along X, `way` being 1 or -1.
+static func _chair(parts: PartMesh, at: Vector3, way: float) -> void:
+	parts.block(at + Vector3(0, 0.43, 0), Vector3(0.46, 0.06, 0.5), Color("96653f"))
+	parts.block(at + Vector3(way * 0.01, 0.475, 0), Vector3(0.4, 0.04, 0.44), Color("b5485a"))
+	for x: float in [-0.2, 0.2]:
+		for z: float in [-0.22, 0.22]:
+			parts.rod(at + Vector3(x, 0, z), at + Vector3(x, 0.43 if x * way > 0.0 else 0.95, z), 0.022, Halls.DARK)
+	var back: float = -way * 0.24
+	parts.block(at + Vector3(back, 0.7, 0), Vector3(0.03, 0.46, 0.14), Color("96653f"))
+	# One bent rail makes the back and both arms.
+	var rail: Array[Vector3] = [Vector3(way * 0.2, 0.68, -0.27), Vector3(-way * 0.08, 0.72, -0.28), Vector3(back, 0.92, -0.17), Vector3(back * 1.1, 0.96, 0), Vector3(back, 0.92, 0.17), Vector3(-way * 0.08, 0.72, 0.28), Vector3(way * 0.2, 0.68, 0.27)]
+	for step in rail.size() - 1:
+		parts.rod(at + rail[step], at + rail[step + 1], 0.025, Halls.DARK)
+
+
+## The planks' height, `share` of the way from the foot to the islet.
+static func _arch(share: float) -> float:
+	return lerpf(0.0, 0.3, share) + 0.06 + sin(share * PI) * 0.85
+
+
 ## A humped red footbridge.
-static func _bridge(parts: PartMesh, from: Vector3, to: Vector3) -> void:
+static func _bridge(parts: PartMesh) -> void:
 	var red := Color("b8402f")
-	var along: Vector3 = (to - from) * Vector3(1, 0, 1)
-	var side: Vector3 = along.normalized().cross(Vector3.UP) * 0.7
+	var side := Vector3(-BRIDGE_WAY.y, 0, BRIDGE_WAY.x) * 0.7
 	var steps: int = 12
-	var turn: float = atan2(along.x, along.z)
+	var turn: float = atan2(-BRIDGE_WAY.x, -BRIDGE_WAY.y)
 	var last := Vector3.INF
 	for step in steps + 1:
 		var share: float = float(step) / steps
-		var at: Vector3 = from.lerp(to, share) + Vector3(0, 0.08 + sin(share * PI) * 0.85, 0)
+		var flat: Vector2 = ISLET + BRIDGE_WAY * lerpf(BRIDGE_FOOT, BRIDGE_END, share)
+		var at := Vector3(flat.x, _arch(share), flat.y)
 		if last != Vector3.INF:
 			var lean: float = -atan2(at.y - last.y, Vector2(at.x - last.x, at.z - last.z).length())
 			parts.block((at + last) * 0.5, Vector3(1.4, 0.1, at.distance_to(last) + 0.04), Color("a5734c") if step % 2 else Color("96653f"), 0.0, Vector3(lean, turn, 0))
@@ -223,6 +288,57 @@ static func _bridge(parts: PartMesh, from: Vector3, to: Vector3) -> void:
 				parts.rod(at + side * edge, at + side * edge + Vector3(0, 0.76, 0), 0.075, red)
 				parts.ball(at + side * edge + Vector3(0, 0.82, 0), Vector3(0.09, 0.11, 0.09), Halls.GOLD)
 		last = at
+
+
+# --- Walking over the pond (all in its own space) ------------------------------
+
+## A spot on the bridge: (metres on from its foot, metres to the side).
+static func _along(at: Vector2) -> Vector2:
+	var from: Vector2 = at - ISLET
+	return Vector2(BRIDGE_FOOT - from.dot(BRIDGE_WAY), from.dot(BRIDGE_WAY.orthogonal()))
+
+
+static func on_deck(at: Vector2) -> bool:
+	var spot: Vector2 = _along(at)
+	return at.distance_to(ISLET) <= ISLET_ROOM + 0.02 or (spot.x >= 0.0 and spot.x <= BRIDGE_FOOT and absf(spot.y) <= BRIDGE_HALF + 0.02)
+
+
+## Where a step from `from` to `to` ends while on the bridge or the islet, kept
+## inside the railings; Vector2.INF when it is a step on the ground. The only
+## way on or off is the bridge's foot.
+static func tread(from: Vector2, to: Vector2) -> Vector2:
+	var spot: Vector2 = _along(to)
+	if spot.x < 0.0:
+		return Vector2.INF
+	if not on_deck(from) and (spot.x > 0.5 or absf(spot.y) > BRIDGE_HALF + 0.2):
+		return Vector2.INF
+	var inside: Vector2 = ISLET + (to - ISLET).limit_length(ISLET_ROOM)
+	var bridge: Vector2 = ISLET + BRIDGE_WAY * (BRIDGE_FOOT - minf(spot.x, BRIDGE_FOOT - 1.0)) + BRIDGE_WAY.orthogonal() * clampf(spot.y, -BRIDGE_HALF, BRIDGE_HALF)
+	var found: Vector2 = inside if inside.distance_to(to) <= bridge.distance_to(to) else bridge
+	for thing: Vector3 in [Vector3(ISLET.x, ISLET.y, 0.62), _circle(seat(0), 0.5), _circle(seat(1), 0.5)]:
+		var middle := Vector2(thing.x, thing.y)
+		if found.distance_to(middle) < thing.z:
+			found = middle + middle.direction_to(found) * thing.z
+	return found
+
+
+static func _circle(at: Vector2, far: float) -> Vector3:
+	return Vector3(at.x, at.y, far)
+
+
+## The floor underfoot at a spot on the deck.
+static func deck_height(at: Vector2) -> float:
+	var share: float = _along(at).x / (BRIDGE_FOOT - BRIDGE_END)
+	return _arch(share) + 0.05 if share < 1.0 else ISLET_HIGH
+
+
+static func seat(index: int) -> Vector2:
+	return ISLET + BRIDGE_WAY.orthogonal() * SEAT_OUT * (1.0 if index == 0 else -1.0)
+
+
+## Where one stands on getting up: between the chairs and the bridge.
+static func rise_spot() -> Vector2:
+	return ISLET + BRIDGE_WAY * 1.0
 
 
 # --- Lantern strings ----------------------------------------------------------

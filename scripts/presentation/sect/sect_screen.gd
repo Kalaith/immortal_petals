@@ -421,5 +421,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			if near.kind == "person":
 				talk_to(near.id)
+			elif near.id == "seat":
+				view.sit_down(near.seat)
+			elif near.id == "stand":
+				view.stand_up()
 			else:
 				use_place(near.id)

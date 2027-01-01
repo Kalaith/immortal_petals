@@ -40,7 +40,7 @@ Losing costs nothing but the spoils. A land already held can be fought again for
 
 ## The grounds
 
-Six works are bought with spirit stones at the plans by the gate (`works` in `data/balance.json`). They change nothing but the look of the sect, and each is shown the moment it is done.
+Six works are bought with spirit stones at the plans by the gate (`works` in `data/balance.json`). They change nothing but the look of the sect, and each is shown the moment it is done. The pond's bridge can be crossed, and the master can sit at the tea table in its pavilion.
 
 | After | Works |
 | --- | --- |
