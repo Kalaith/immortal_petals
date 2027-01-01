@@ -237,9 +237,20 @@ func gesture(dt: float) -> void:
 		target = .23*(1-sin(phase*PI))
 	_curl = 0.0 if identity=="su" and _armed else lerpf(_curl,target,1-exp(-12*dt))
 	# The free palm lies down in bind space. Curl towards its pads.
+	var flow := 0.0
+	var wave := 0.0
+	if action == "dance" and identity != "su":
+		var duration := Motion.Dances.length(identity)
+		var time := phase * duration
+		flow = smoothstep(0, .32, time) * smoothstep(0, .48, duration - time)
+		wave = Motion.dance_wave(identity, time) - 1.85
+	var finger := 0
 	for digit: String in ["Index","Middle","Ring","Little"]:
 		var key := "Left"+digit
 		var amount := _curl*(.6 if digit=="Index" else 1.0)
+		var fold := .5 + .5 * sin(wave - finger * .27)
+		amount += flow * (.035 + .06 * finger + (.13 + .04 * finger) * fold)
+		finger += 1
 		turn_bone(key+"Proximal",Vector3(0,0,-amount))
 		turn_bone(key+"Intermediate",Vector3(0,0,-amount*.78))
 		turn_bone(key+"Distal",Vector3(0,0,-amount*.48))
