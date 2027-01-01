@@ -206,6 +206,8 @@ func _react(event: Dictionary) -> void:
 			if event.who.element == "frost":
 				sound.cue("frost_cast")
 			_stilled = 0.1
+		"turned":
+			sound.cue("clash", randf_range(1.5, 1.7), 2.0 if event.back else -3.0)
 		"arrow":
 			sound.cue("arrow")
 		"finish":

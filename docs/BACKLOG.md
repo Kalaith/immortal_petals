@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Ten improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Nine improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -48,16 +48,6 @@ timeout 55 "$GODOT" --path . --headless --audio-driver Dummy --script res://tool
 Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools/<tour>.gd` and looked at. Run `--only=limits` after adding files.
 
 ---
-
-## 4. Her blade turns arrows
-
-One milestone.
-
-- **Player sees:** a swing that meets an arrow knocks it away with a spark. One met just as the swing starts goes back to the archer who loosed it. Arrows take a quarter of her health in the vale, and until now the only answer was to run.
-- **Change:** in `shots.gd`, an arrow entering the arc of the hero's light or heavy attack is removed, or has its team, direction and owner turned round if it came within a short opening window. The archer has to be kept on the shot. Techniques clear arrows across their whole shape. **Balance:** if the vale gets much easier, raise `shooters` from 2 to 3 so there is more to answer.
-- **Depends on:** nothing.
-- **Done when:** an arrow from behind still hits. A returned arrow fells an ordinary archer and counts for the streak. Officers' bolts are not affected.
-- **Verify:** `check_arrows` for ahead, behind, early, late and returned. Vale and gate spread before and after.
 
 ## 5. Sisters fight with her, not near her
 
@@ -276,7 +266,7 @@ The fight itself keeps its density. No more soldiers are awake round her than no
 - **Player sees:** nothing yet, except in a test land.
 - **Change:** a field is an open rectangle with up to sixteen rocks. Add to a territory `roads` (a list of points and a width) and `clearings` (a place and a radius). With the rounds of its camps, these are the open ground and all else is shut. A new `scripts/rules/battle/ground.gd` lays them on a grid of 1 m squares holding the distance to the nearest edge, one shape at a time and only within its own box, so it is quick to build. `keep_clear` slides a body along the edge by that distance. Rocks and buildings stay as circles in `solids`. What is shut is `cliff`, `thicket` or `water`; arrows are stopped by the first two and fly over water. A land with neither `roads` nor `clearings` skips all of it.
 - **Detail:** roads are at least 12 m wide, since the camera stands 8 m behind her and up to 14 m in a crowd. A ring garrison is drawn up to 1.2 times its camp's radius, so its clearing must be that wide. `_place_obstacles` must keep rocks out of roads. `muster_allies` brings friends in at the field's edge, which will now be shut: use the nearest open road that is ours.
-- **Depends on:** 3.1, for room in `battle_sim.gd`.
+- **Depends on:** nothing.
 - **Done when:** nobody can leave the open ground by walking, dodging, being thrown or being pushed by a crowd. The three present lands play exactly as before.
 - **Verify:** `check_ground` pushes bodies at every kind of edge and corner. `Catalog.problems()` refuses a land with a place that no road reaches. `check_same_seed_same_battle`.
 
@@ -523,7 +513,7 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 - **Player sees:** snow falling on empty courts, one above another. No crowd: monks line the walls and watch. One duel in each court, harder each time, and no healing between except by asking for it, which costs her honour with them.
 - **Rival:** nobody's enemy. Abbot Kongming tests all who climb. At the top the Court's own guest waits, in a mask.
 - **Change:** a third job, `ladder`, which is 7.1's ring without the bow: officers one after another. Snow theme, pines bent white, and footprints if they are cheap. About thirty monks who never fight. Few fallen means little qi, so its reward in qi is higher.
-- **Depends on:** L7.0, 7.1, 3.2, L5.0, M3.
+- **Depends on:** L7.0, 7.1, L5.0, M3.
 - **Story:** the mask is Yulan. She loses on purpose, or says so. She comes home, and Lian does not speak to her for a day.
 
 ## Chapter Three: the weighing of the world
@@ -662,7 +652,7 @@ One milestone.
 
 - **Player does:** asks any disciple to spar, then plays either one against the other in the training yard, to a broken guard and not to a fall. It is the only place to try Su's fans or a new dao without going to war, and the quiet place to learn dodging.
 - **Change:** a small entry for `BattleSim` with no camps, no soldiers and one officer, made from the other disciple's own moves. Hong already fights this way at the mill (`hong_hired`); Lian and Su need the same kind of entry in `officers.json`. It is played on `BattleScreen` with a yard for a field, ending at the first broken guard, and goes straight back to the sect.
-- **Depends on:** nothing. Best after 3.2 and 4.
+- **Depends on:** nothing.
 - **Done when:** it costs and pays nothing, does not count as a battle, and does not touch the save. Spirit refills quickly, so techniques can be practised. Leaving early is one button.
 - **Verify:** `check_spar` for each pairing, the ending, and the run being unchanged by it. Capture Lian against Su.
 
@@ -682,7 +672,7 @@ One milestone.
 
 - **Player does:** the first two temperings stay as they are. The third asks what the blade should become, one of two for each weapon: Lian's sword reaches further or breaks guards faster; Hong's glaive fells more in a blow or throws them harder; Su's fans come back to strike again or draw the crowd closer. It can be seen on the weapon, at the forge and in battle.
 - **Change:** `edges` for each disciple in `disciples.json`, as effects read by `stats` the way a dao's are. `temper` takes the choice. `_weapon` in `workshop_panel.gd` shows both, with the weapon drawn each way. `edge` in the roster. A weapon already finished in an older save is offered the choice free. Unlike a dao it can be forged again, for iron. **Save. Balance.**
-- **Depends on:** nothing. Best after 3.2, so that breaking guards is worth something.
+- **Depends on:** nothing.
 - **Done when:** both choices can be felt in the first crowd, and neither is simply more damage.
 - **Verify:** `check_edges` for each effect, changing it, and an older save with three temperings. Spread at the gate for both of Lian's.
 

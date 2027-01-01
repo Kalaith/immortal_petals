@@ -228,7 +228,7 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 		if shot.arrow:
 			if arrows < 90:
 				_shots.set_instance_transform(arrows, Transform3D(turn, Vector3(at.x, 1.15, at.y)))
-				_shots.set_instance_color(arrows, Color.WHITE)
+				_shots.set_instance_color(arrows, Color.WHITE if shot.owner == null else Color(6.0, 4.6, 2.2))
 				arrows += 1
 		elif blades < 90:
 			var size: float = float(shot.width) * 0.62

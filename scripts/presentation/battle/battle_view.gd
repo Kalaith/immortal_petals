@@ -399,6 +399,8 @@ func react(event: Dictionary) -> void:
 			shake.add(0.6)
 		"riposte":
 			fx.ring(event.pos, 2.4, Fx.TONES[sim.hero.element], 0.3)
+		"turned":
+			fx.spark(event.pos, "none", event.back)
 		"perfect":
 			fx.ring(event.pos, 3.0, Color("fff3c9"), 0.4)
 		"burst":

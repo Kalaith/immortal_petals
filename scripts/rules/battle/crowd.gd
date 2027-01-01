@@ -278,7 +278,7 @@ static func _land(sim: RefCounted, one: Trooper, kind: Dictionary) -> void:
 		var aim: Vector2 = one.pos.direction_to(one.target.pos).rotated(sim.rng.randf_range(-stray, stray))
 		sim.shots.append({
 			"pos": one.pos + aim * 0.7, "prev": one.pos, "dir": aim, "speed": float(sim.rules.arrow_speed), "left": 20.0,
-			"width": 0.5, "hit": {}, "owner": null, "team": one.team, "arrow": true, "struck": [], "damage": float(kind.damage) * sqrt(sim.level),
+			"width": 0.5, "hit": {}, "owner": null, "archer": one, "team": one.team, "arrow": true, "struck": [], "damage": float(kind.damage) * sqrt(sim.level),
 		})
 		sim.emit("arrow", {"pos": one.pos})
 		return

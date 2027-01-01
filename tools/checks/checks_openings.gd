@@ -4,6 +4,7 @@ extends "res://addons/hatchery/testing/check_module.gd"
 const Run = preload("res://scripts/rules/run.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Openings = preload("res://scripts/rules/battle/openings.gd")
+const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 
 
@@ -98,5 +99,54 @@ func check_finish():
 	sim.press("heavy")
 	_ticks(sim, 50)
 	_check("Hong yields to it", hong.state == "yielded" and sim.recruit == "hong", hong.state)
+	sim.release()
+	return verdict()
+
+
+## Looses one arrow at her from `from` metres away along `way` once her light
+## attack is `into` ticks old (-1: no attack). Returns the battle 60 ticks on.
+func _arrow(way: Vector2, into: int, what: String = "light") -> RefCounted:
+	var run: RefCounted = Run.new_game(3)
+	run.captured.append("willow_ford")
+	var sim := BattleSim.new(run.battle_setup("mist_vale", "lian"))
+	var archer: RefCounted = sim.troops.filter(func(one: RefCounted) -> bool: return one.archer)[0]
+	sim.troops = [archer] as Array[Trooper]
+	sim.hero.pos = Vector2(0, 50)
+	sim.hero.dir = Vector2(0, -1)
+	sim.hero.spirit = 100.0
+	archer.pos = sim.hero.pos + way * 9.0
+	archer.rest = 99.0
+	sim.camps[archer.camp].awake = true
+	if into >= 0:
+		sim.press(what)
+		_ticks(sim, into + 1)
+	sim.hero.dir = Vector2(0, -1)
+	sim.shots.append({"pos": sim.hero.pos + way * 2.8, "prev": Vector2.ZERO, "dir": -way, "speed": 15.0, "left": 20.0, "width": 0.5, "hit": {},
+		"owner": null, "archer": archer, "team": 1, "arrow": true, "struck": [], "damage": 9.0})
+	sim.take_events()
+	_ticks(sim, 60)
+	return sim
+
+
+func check_arrows():
+	var ahead := Vector2(0, -1)
+	for shot: Array in [["unmet", ahead, -1, true, false], ["met early", ahead, 1, false, true], ["met late", ahead, 7, false, false],
+			["after the swing", ahead, 16, true, false], ["from behind", -ahead, 1, true, false]]:
+		var sim: RefCounted = _arrow(shot[1], shot[2])
+		_check("%s: %s" % [shot[0], "hits" if shot[3] else "does not hit"], (sim.hero.hp < sim.hero.max_hp) == shot[3])
+		_check("%s: archer %s" % [shot[0], "falls to it" if shot[4] else "stands"], (sim.kos == 1 and sim.streak == 1) == shot[4], str(sim.kos))
+		sim.release()
+	var sim: RefCounted = _arrow(-ahead, 6, "art")
+	_check("a technique clears them all round", sim.hero.hp == sim.hero.max_hp)
+	sim.release()
+	# An officer's volley is not so easily turned.
+	sim = _duel()
+	sim.commander.pos = sim.hero.pos + Vector2(0, -9)
+	sim.press("light")
+	_ticks(sim, 2)
+	sim.shots.append({"pos": sim.hero.pos + ahead * 2.5, "prev": Vector2.ZERO, "dir": -ahead, "speed": 14.0, "left": 20.0, "width": 1.3,
+		"hit": {"dmg": 1.0, "push": 1.0}, "owner": sim.commander, "team": 1, "arrow": false, "struck": [], "damage": 0.0})
+	_ticks(sim, 20)
+	_check("an officer's bolt still hits", sim.hero.hp < sim.hero.max_hp)
 	sim.release()
 	return verdict()

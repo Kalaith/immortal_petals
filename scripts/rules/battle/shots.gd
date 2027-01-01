@@ -1,7 +1,8 @@
 extends RefCounted
 ## Everything in flight: a volley thrown by a fighter, or a soldier's arrow.
 ## Shots are dictionaries {pos, prev, dir, speed, left, width, hit, owner, team,
-## arrow, struck, damage} in the simulation's `shots`.
+## arrow, struck, damage} in the simulation's `shots`; an arrow also has the
+## `archer` who loosed it, and a `mark` once she has sent it back.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
@@ -20,6 +21,46 @@ static func loose(sim: RefCounted, one: Fighter, hit: Dictionary) -> void:
 		})
 
 
+## Her swing meets an arrow: it is knocked away, or goes back where it came from
+## when the swing had only just begun. True when it is gone.
+static func _turned(sim: RefCounted, shot: Dictionary) -> bool:
+	var hero: Fighter = sim.hero
+	if int(shot.team) == Fighter.OURS or hero.state != "attack" or hero.move_kind not in sim.PLAIN_ATTACKS:
+		return false
+	var hits: Array = hero.move.hits
+	if hero.time > float(hits[hits.size() - 1].at) + float(sim.rules.turn_after):
+		return false
+	# Fans are thrown, but the sweep that throws them is an arm's length wide.
+	var sweep: Dictionary = sim.rules.turn_fans if hits[0].shape == "bolt" else hits[mini(hero.next_hit, hits.size() - 1)]
+	if not sim.covers(sweep, hero.pos, hero.dir, shot.pos, 0.3):
+		return false
+	# Only a spin guards her back, however near the arrow is.
+	if sweep.shape != "circle" and hero.dir.dot(shot.pos - hero.pos) < 0.0:
+		return false
+	var back: bool = hero.time <= float(sim.rules.turn_window)
+	sim.emit("turned", {"pos": shot.pos, "back": back})
+	if not back:
+		return true
+	shot.team = Fighter.OURS
+	shot.owner = hero
+	shot.mark = shot.archer if shot.archer != null and shot.archer.state != Trooper.DEAD else null
+	shot.dir = shot.pos.direction_to(shot.mark.pos) if shot.mark != null else -shot.dir
+	shot.left = 24.0
+	shot.damage = float(sim.rules.turn_damage) * sim.level
+	return false
+
+
+## A technique sweeps every arrow out of its shape.
+static func clear(sim: RefCounted, one: Fighter, hit: Dictionary, reach: float) -> void:
+	if hit.shape == "bolt":
+		return
+	sim.shots = sim.shots.filter(func(shot: Dictionary) -> bool:
+		if not shot.arrow or int(shot.team) == one.team or not sim.covers(hit, one.pos, one.dir, shot.pos, 0.3, reach):
+			return true
+		sim.emit("turned", {"pos": shot.pos, "back": false})
+		return false)
+
+
 static func tick(sim: RefCounted) -> void:
 	var flying: Array[Dictionary] = []
 	for shot in sim.shots:
@@ -27,6 +68,8 @@ static func tick(sim: RefCounted) -> void:
 		var travel: float = float(shot.speed) * sim.STEP
 		shot.pos += shot.dir * travel
 		shot.left -= travel
+		if shot.arrow and _turned(sim, shot):
+			continue
 		if _lands(sim, shot) or float(shot.left) <= 0.0:
 			continue
 		flying.append(shot)
@@ -59,7 +102,10 @@ static func _lands(sim: RefCounted, shot: Dictionary) -> bool:
 		if other.team == int(shot.team) or other.state == Trooper.DEAD or at.distance_to(other.pos) > wide + 0.4:
 			continue
 		if shot.arrow:
-			Crowd.wound(sim, other, float(shot.damage), shot.dir, 0.0, null)
+			# One sent back flies over the rest to the archer who loosed it.
+			if shot.get("mark") != null and shot.mark != other and shot.mark.state != Trooper.DEAD:
+				continue
+			Crowd.wound(sim, other, float(shot.damage), shot.dir, 0.0, shot.owner)
 			return true
 		if shot.struck.has(other):
 			continue

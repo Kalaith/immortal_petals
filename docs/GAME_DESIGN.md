@@ -71,6 +71,7 @@ It stands outside the wall, on the road below the gate, and is open from the sta
 - Nothing hides her: what stands between her and the camera sinks, to a low stump if it still stops her feet and out of sight if not (`clear_view.gd`). A building is judged by its footprint, never its centre. Soldiers by the lens are left undrawn, but never one in reach of her or striking at her. `tools/capture_clear_view.gd` shows it in each land.
 - Every hit of an officer's move is marked on the ground where it will land, the later ones fainter, each until it lands (`warnings.gd`). A blow from outside the picture shows as a red mark at the edge of the screen, four at most (`threats.gd`).
 - An attack at the end of a dodge is a move of its own (`dash`), stronger after a dodge through a blow. It never shortens the pause between two dodges. A heavy attack beside an officer whose guard is broken is her finishing blow (`finish`): once a break, it ends the stun, and it replaced a flat damage bonus nobody could see (`openings.gd`).
+- Her swing turns arrows that come from in front: knocked away, or sent back to the archer if the swing had only just begun. Techniques clear them from their whole shape. Officers' volleys are not turned, only dodged. Three archers may shoot at her at once, one more than before she could answer them.
 - A blow fells only the nearest few (`blow_bodies`), or one technique would clear the ring.
 - Arrows stray, so archers often miss.
 - The controls stay on screen in the first two battles until each has been used.

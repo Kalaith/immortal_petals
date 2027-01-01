@@ -404,6 +404,8 @@ func run_move(one: Fighter, rate: float) -> void:
 		if one.team == Fighter.OURS and one.move_kind in ["art", "secret"]:
 			reach = float(one.stats.art_reach)
 		emit("release", {"who": one, "hit": hit, "what": one.move_kind, "reach": reach, "pose": one.move.pose})
+		if one.team == Fighter.OURS and one.move_kind in UNBROKEN:
+			Shots.clear(self, one, hit, reach)
 		if hit.shape == "bolt":
 			Shots.loose(self, one, hit)
 		else:
