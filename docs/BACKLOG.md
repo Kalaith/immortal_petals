@@ -35,16 +35,10 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 The goal is a readable country of clearings, roads, loops and gates, not an open rectangle containing extra camps. Preserve the ready-to-play version of each land throughout. Existing strongholds, story, treasures, officer IDs and recruitment remain intact.
 
-### F10c — Balance and dress the Vale (20–30 min)
-- **Player improvement:** bamboo terraces, belfry and sunken archive read as distinct areas without obscuring combat or causing a long empty walk.
-- **Change:** polish existing scenery placement / archers / camp densities and tune only Vale rewards and troops. Aim at about 750 total enemies and roughly four minutes at the existing intended realm; reduce its fixed qi reward from 75 toward the original 45 only if added KO qi compensates.
-- **Depends / systems:** none; balance.json, territories.json, scenery.gd, wilds.gd, capture_frames.gd.
-- **Acceptance / verify:** compare three matched seed battles versus pre-change, most won, targeting 180–270 sec; total qi/first breakthrough pace not worse, peak awake troops/frame cost no meaningful regression. check_realm_pace, spread and capture_battle for mist_vale, inspect one route and combat still. Record measured tradeoffs rather than forcing a time target.
-
 ### F11a — Make Crimson Gate a layered fortress (20–30 min)
 - **Player improvement:** approach through either Watch, then War Drum Court and Golden Throne; feel the fortress unfold in layers.
 - **Change:** replace open rectangle with connected outer road, two branches to central court and final throne; reuse current captain, commander, vault, ring and troop data. Use existing closed ground/road systems; no optional gate required for victory.
-- **Depends / systems:** none (F10c before balance); territories.json, layout.gd, ways.gd, ground.gd.
+- **Depends / systems:** none; territories.json, layout.gd, ways.gd, ground.gd.
 - **Acceptance / verify:** both Watch routes are valid; throne barrier depends only on required holds, tribute vault accessible, War Drum Court retains its surrounding crowd. check_data_validates, check_crimson_gate_won, capture_land and capture_ring on relevant fixture.
 
 ### F11b — Add garrison outposts and fortress shortcuts (20–30 min)
@@ -56,7 +50,7 @@ The goal is a readable country of clearings, roads, loops and gates, not an open
 ### F11c — Balance and finish fortress presentation (20–30 min)
 - **Player improvement:** the harder first-chapter finale reads clearly as a military fortress; dangerous officers, not endless travel, provide challenge.
 - **Change:** tune its garrison toward 900 distributed enemies and about five minutes; use existing masonry/roof assets and collision-aligned cover. Reduce fixed qi 165 toward 120 only if KO reward compensates. Keep the current active crowd cap.
-- **Depends / systems:** F11b, F10c; territories.json, officers.json only where Crimson Gate requires it, scenery.gd, capture_frames.gd.
+- **Depends / systems:** F11b; territories.json, officers.json only where Crimson Gate requires it, scenery.gd, capture_frames.gd.
 - **Acceptance / verify:** three matching seeds per Lian/Hong/Su across individual processes; all can win, gate harder than Vale, target 240–330 sec without frame/awake regression. Run check_crimson_gate_won and check_crimson_gate_won_with_fans separately; capture troop ring, commander and one fortress vista. If tuning needs another session, record the remaining offending case rather than retuning the campaign.
 
 ## 2. Complete the campaign

@@ -20,6 +20,10 @@ static func parts(kind: String) -> PartMesh:
 			return Drowned.bookcase(1)
 		"wreck":
 			_wreck(made)
+		"bell":
+			_hung_bell(made)
+		"herbs":
+			_herb_rack(made)
 		"spring":
 			_spring(made)
 	return made
@@ -61,16 +65,46 @@ static func _stall(parts: PartMesh) -> void:
 	parts.ball(Vector3(1.15, 1.75, 0.85), Vector3(0.2, 0.25, 0.2), Color("ffc060"), 1.0)
 
 
-## A whole bell hanging from its crown, which is at nought.
-static func bell(parts: PartMesh, size: float) -> void:
+## A whole bell hanging from its crown, which is at nought unless told.
+static func bell(parts: PartMesh, size: float, crown := Vector3.ZERO) -> void:
 	var bronze := Color("7d6a4e")
 	var rows: Array = [[-2.5, 0.98], [-2.3, 0.9], [-1.7, 0.78], [-0.9, 0.7], [-0.45, 0.58], [-0.25, 0.25]]
 	for index in rows.size() - 1:
-		parts.rod(Vector3(0, rows[index][0], 0) * size, Vector3(0, rows[index + 1][0], 0) * size, rows[index][1] * size, bronze.lightened(0.05 * (index % 2)), 0.04, rows[index + 1][1] * size)
+		parts.rod(crown + Vector3(0, rows[index][0], 0) * size, crown + Vector3(0, rows[index + 1][0], 0) * size, rows[index][1] * size, bronze.lightened(0.05 * (index % 2)), 0.04, rows[index + 1][1] * size)
 	for high: Array in [[-2.45, 0.98, 0.06], [-1.75, 0.8, 0.035], [-0.8, 0.7, 0.03]]:
-		parts.ring(Vector3(0, high[0], 0) * size, high[1] * size, high[2] * size, Color("cdb2f0"), 0.5)
-	parts.ring(Vector3(0, -0.12, 0) * size, 0.14 * size, 0.05 * size, bronze, 0.0, Vector3(PI * 0.5, 0, 0))
-	parts.rod(Vector3(0, -2.3, 0) * size, Vector3(0, -2.75, 0) * size, 0.13 * size, Color("463a30"))
+		parts.ring(crown + Vector3(0, high[0], 0) * size, high[1] * size, high[2] * size, Color("cdb2f0"), 0.5)
+	parts.ring(crown + Vector3(0, -0.12, 0) * size, 0.14 * size, 0.05 * size, bronze, 0.0, Vector3(PI * 0.5, 0, 0))
+	parts.rod(crown + Vector3(0, -2.3, 0) * size, crown + Vector3(0, -2.75, 0) * size, 0.13 * size, Color("463a30"))
+
+
+## A bell in a frame of its own, with the beam that strikes it.
+static func _hung_bell(parts: PartMesh) -> void:
+	for side: float in [-1.0, 1.0]:
+		parts.rod(Vector3(side * 1.45, 0, 0), Vector3(side * 1.1, 3.5, 0), 0.13, Buildings.DARK_WOOD)
+		parts.block(Vector3(side * 1.45, 0.14, 0), Vector3(0.5, 0.28, 1.5), Buildings.STONE)
+		parts.rod(Vector3(side * 1.4, 0.3, 0.65), Vector3(side * 1.25, 1.9, 0), 0.07, Buildings.WOOD)
+	parts.block(Vector3(0, 3.45, 0), Vector3(3.1, 0.24, 0.26), Buildings.WOOD)
+	Buildings.roof(parts, Vector3(0, 3.6, 0), 3.5, 1.7, 0.7, Color("4f5a72"), 0.2)
+	parts.rod(Vector3(0, 3.35, 0), Vector3(0, 3.0, 0), 0.05, Color("463a30"))
+	bell(parts, 0.78, Vector3(0, 3.1, 0))
+	parts.rod(Vector3(0, 1.75, 1.0), Vector3(0, 1.75, 2.1), 0.12, Buildings.WOOD.darkened(0.15))
+
+
+## Trays of leaves drying one above another, and bundles hung from the top.
+static func _herb_rack(parts: PartMesh) -> void:
+	for side: float in [-1.0, 1.0]:
+		for z: float in [-0.5, 0.5]:
+			parts.rod(Vector3(side * 1.25, 0, z), Vector3(side * 1.25, 2.1, z), 0.06, Color("9bab62"))
+	for tray in 3:
+		var high: float = 0.5 + 0.55 * tray
+		parts.block(Vector3(0, high, 0), Vector3(2.6, 0.07, 1.15), Color("c2a66c").darkened(0.05 * tray))
+		for heap in 5:
+			parts.ball(Vector3(-1.0 + 0.5 * heap, high + 0.1, 0.16 * ((heap + tray) % 3 - 1)), Vector3(0.3, 0.13, 0.36), [Color("6fae5c"), Color("8c9f4a"), Color("b7895a")][(heap + tray) % 3])
+	parts.rod(Vector3(-1.35, 2.1, 0.5), Vector3(1.35, 2.1, 0.5), 0.05, Color("9bab62"))
+	for bundle in 4:
+		var x: float = -0.9 + 0.6 * bundle
+		parts.rod(Vector3(x, 2.08, 0.5), Vector3(x, 1.8, 0.5), 0.03, Color("b08d5a"))
+		parts.ball(Vector3(x, 1.68, 0.5), Vector3(0.14, 0.24, 0.14), Color("7fa657").darkened(0.08 * (bundle % 2)))
 
 
 ## A bell still half in its clay, as tall as `size` times a tall man.

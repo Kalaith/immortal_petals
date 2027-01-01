@@ -405,7 +405,7 @@ static func _check_roadside(at: RefCounted, entry: Dictionary) -> void:
 		_check_ranks(at, band)
 	for sight: Dictionary in entry.get("sights", []):
 		at.at("sights").vec2(sight, "pos")
-		at.at("sights").one_of(sight, "kind", ["cart", "shrine", "stall", "shelf", "casting"])
+		at.at("sights").one_of(sight, "kind", ["cart", "shrine", "stall", "shelf", "casting", "bell", "herbs"])
 	for find: Dictionary in entry.get("finds", []):
 		at.at("finds").vec2(find, "pos")
 		at.at("finds").one_of(find, "kind", Finds.KINDS)
