@@ -35,7 +35,7 @@ static func grow(root: Node3D, theme: String, trees: Array, grass: float, lie: L
 				continue
 			_bed(near if out < 15.0 else beds, trees[rng.randi() % trees.size()], at, lie.rise(at) - 0.1, rng.randf_range(0.85, 1.45), rng)
 	if lie.ground.shut != "street":
-		_edges(beds, lie, taken, rng)
+		_edges(beds, theme, lie, taken, rng)
 		_grass(beds, grass, lie, taken, rng)
 	var planted: Array[Array] = []
 	for bed: Array in near:
@@ -51,7 +51,7 @@ static func _bed(beds: Dictionary, kind: String, at: Vector2, high: float, size:
 
 
 ## Along every edge, close enough together that it reads as one.
-static func _edges(beds: Dictionary, lie: Lie, taken: Array[Vector3], rng: RandomNumberGenerator) -> void:
+static func _edges(beds: Dictionary, theme: String, lie: Lie, taken: Array[Vector3], rng: RandomNumberGenerator) -> void:
 	var cliff: bool = lie.ground.shut == "cliff"
 	for y in range(1, lie.ground.down - 1):
 		for x in range(1, lie.ground.across - 1):
@@ -61,8 +61,11 @@ static func _edges(beds: Dictionary, lie: Lie, taken: Array[Vector3], rng: Rando
 			var at := Vector2(x + lie.ground.corner.x, y + lie.ground.corner.y) + Vector2(rng.randf_range(-0.4, 0.4), rng.randf_range(-0.4, 0.4))
 			if lie.ground.shut == "lake":
 				# Lily pads, gathered in some places and none in others.
-				if deep < -1.3 and sin(at.x * 0.13) + sin(at.y * 0.11 + 1.0) > 0.5:
-					_bed(beds, "lotus", at, -0.5, rng.randf_range(0.7, 1.3), rng)
+				var thick: bool = theme == "marsh"
+				if deep < -1.3 and sin(at.x * 0.13) + sin(at.y * 0.11 + 1.0) > (-0.9 if thick else 0.5):
+					_bed(beds, "lotus", at, -0.5, rng.randf_range(0.8, 1.6) if thick else rng.randf_range(0.7, 1.3), rng)
+				elif thick and deep > -1.6:
+					_bed(beds, "reed", at, -0.55, rng.randf_range(0.8, 1.3), rng)
 				continue
 			var wet: float = lie.to_water(at)
 			if wet < 0.4 or not _clear(at, taken, 0.5):

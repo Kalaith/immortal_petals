@@ -113,7 +113,7 @@ func act(sim: RefCounted) -> void:
 			mark = one.pos
 	var shield: bool = false
 	for one: Trooper in sim.troops if sim.duel.is_empty() and sim.climb.is_empty() else []:
-		if one.team != Fighter.THEIRS or one.state == Trooper.DEAD:
+		if one.team != Fighter.THEIRS or one.state == Trooper.DEAD or one.kind == Trooper.VILLAGER:
 			continue
 		# A drum is worth crossing the crowd for.
 		var far: float = one.pos.distance_to(hero.pos) * (0.4 if one.kind == Trooper.DRUMMER or (sim.ward != null and one.target == sim.ward) else 1.0)
@@ -121,6 +121,12 @@ func act(sim: RefCounted) -> void:
 			best = far
 			mark = one.pos
 			shield = one.kind == Trooper.SHIELD
+	# The bell before its guards, unless they are close about her.
+	for bell: Dictionary in sim.bells:
+		var far: float = bell.pos.distance_to(hero.pos) - 1.3
+		if not bell.broken and far < 9.0 and (best > 3.0 or far < 2.0):
+			best = far
+			mark = bell.pos
 	if not sim.duel.is_empty():
 		mark = sim.duel.captain.pos
 		best = mark.distance_to(hero.pos)
@@ -208,7 +214,7 @@ func _goal(sim: RefCounted) -> Vector2:
 			found = camp.pos
 			if camp.captain != null and camp.captain.standing():
 				found = camp.captain.pos
-			elif sim.hero.pos.distance_to(camp.pos) < float(camp.radius):
+			elif camp.holds != "bell" and sim.hero.pos.distance_to(camp.pos) < float(camp.radius):
 				found = _straggler(sim, found)
 	return Ways.round_to_camp(sim, place, sim.hero.pos, found)
 
@@ -218,7 +224,7 @@ func _straggler(sim: RefCounted, otherwise: Vector2) -> Vector2:
 	var found: Vector2 = otherwise
 	var best: float = 30.0
 	for one: Trooper in sim.troops:
-		if one.team == Fighter.THEIRS and one.state != Trooper.DEAD and one.pos.distance_to(sim.hero.pos) < best:
+		if one.team == Fighter.THEIRS and one.state != Trooper.DEAD and one.kind != Trooper.VILLAGER and one.pos.distance_to(sim.hero.pos) < best:
 			best = one.pos.distance_to(sim.hero.pos)
 			found = one.pos
 	return found

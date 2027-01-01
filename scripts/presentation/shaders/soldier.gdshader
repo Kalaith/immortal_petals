@@ -26,10 +26,13 @@ void vertex() {
 	else if (part > 1.5 && part < 2.5) turn = -sin(stride) * 0.6;
 	else if (part > 2.5 && part < 3.5) turn = mix(-sin(stride) * 0.25 - 0.5, 0.0, step(0.001, swing)) + (swing < 0.7 ? -2.6 * smoothstep(0.0, 0.5, swing) : mix(-2.6, -0.5, smoothstep(0.7, 0.82, swing))) * step(0.001, swing);
 	else if (part > 3.5) turn = sin(stride) * 0.35 - 0.3;
+	// Past 1.5 they sit on the ground, legs out before them.
+	bool sits = swing > 1.5;
+	if (sits) turn = part > 0.5 && part < 2.5 ? -1.45 : part > 2.5 ? -0.5 : 0.0;
 	mat3 bend = pitch(turn);
 	VERTEX = bend * (VERTEX - joint) + joint;
 	NORMAL = bend * NORMAL;
-	VERTEX.y += abs(cos(stride)) * 0.05;
+	VERTEX.y += sits ? -0.68 : abs(cos(stride)) * 0.05;
 	struck = vec3(INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.w, 0.0);
 }
 

@@ -16,6 +16,8 @@ const Warnings = preload("res://scripts/presentation/battle/warnings.gd")
 const Drums = preload("res://scripts/presentation/battle/drums.gd")
 const WaveView = preload("res://scripts/presentation/battle/wave_view.gd")
 const Drowned = preload("res://scripts/presentation/world/drowned.gd")
+const BellView = preload("res://scripts/presentation/battle/bell_view.gd")
+const Marsh = preload("res://scripts/presentation/world/marsh.gd")
 const VentView = preload("res://scripts/presentation/battle/vent_view.gd")
 const PatchView = preload("res://scripts/presentation/battle/patch_view.gd")
 const PropView = preload("res://scripts/presentation/battle/prop_view.gd")
@@ -48,6 +50,7 @@ var drums := Drums.new()
 var waves := WaveView.new()
 var patches := PatchView.new()
 var vents := VentView.new()
+var bells := BellView.new()
 var props := PropView.new()
 var petals := PetalView.new()
 var posts := PostView.new()
@@ -114,6 +117,8 @@ func _ready() -> void:
 	add_child(patches)
 	add_child(vents)
 	vents.build(sim)
+	add_child(bells)
+	bells.build(sim, clear)
 	add_child(props)
 	props.build(sim)
 	add_child(petals)
@@ -170,6 +175,8 @@ func _build_land(theme: String) -> void:
 		taken.append_array(town.taken)
 	if theme == "lake" and _lie != null:
 		Drowned.build(self, _lie, _look("roof"), clear)
+	if theme == "marsh" and _lie != null:
+		Marsh.build(self, _lie, _look("roof"), clear)
 	if theme == "gorge" and _lie != null:
 		taken.append_array(Crags.build(self, _lie, Scenery.colour(theme, "peaks"), clear))
 	for patch: Array in Scenery.grow(self, theme, sim.half, taken, river, 110, _lie):
@@ -319,6 +326,7 @@ func draw_state(blend: float, delta: float) -> void:
 	waves.show_state(sim)
 	patches.show_state(sim, fx, delta)
 	vents.show_state(sim, delta)
+	bells.show_state(sim, delta)
 	props.show_state(sim, delta)
 	petals.show_state(sim, blend, delta)
 	posts.show_state(sim, delta)
@@ -546,6 +554,20 @@ func react(event: Dictionary) -> void:
 			if event.pos.distance_to(sim.hero.pos) < 24.0:
 				fx.burst(event.pos, event.radius, "fire")
 				shake.add(0.1)
+		"bell_struck":
+			bells.struck(event.pos, sim)
+			fx.spark(event.pos, "none", event.big)
+			if event.by.is_hero:
+				shake.add(0.08)
+		"toll":
+			for step in 3:
+				fx.ring(event.pos, 9.0 + step * 6.0, BellView.TONE, 0.7 + step * 0.4, 0.8)
+		"bell_broken":
+			bells.broken(event.pos, sim)
+			fx.pillar(event.pos, BellView.TONE, 2.0, 1.4)
+			shake.add(0.7)
+		"tithed":
+			fx.ring(event.who.pos, 2.4, BellView.TONE, 0.5)
 		"washed":
 			fx.ring(event.pos, 2.9, Fx.TONES[event.element], 0.4)
 		"thrown_down":

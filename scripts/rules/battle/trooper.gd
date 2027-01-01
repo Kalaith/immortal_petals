@@ -2,9 +2,9 @@ extends RefCounted
 ## One soldier of the crowd. Plain state; battle_sim.gd moves it.
 
 enum {WALK, WINDUP, STRIKE, TUMBLE, DEAD}
-enum {FOOT, ARCHER, SHIELD, DRUMMER}
+enum {FOOT, ARCHER, SHIELD, DRUMMER, VILLAGER}
 ## Each kind's numbers in balance.json `battle.troop`.
-const NAMES: Array[String] = ["foot", "archer", "shield", "drummer"]
+const NAMES: Array[String] = ["foot", "archer", "shield", "drummer", "villager"]
 
 var pos := Vector2.ZERO
 var prev := Vector2.ZERO

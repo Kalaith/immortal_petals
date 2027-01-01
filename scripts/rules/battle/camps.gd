@@ -4,6 +4,7 @@ extends RefCounted
 ## on the road is a camp of a kind that is never a goal and gives nothing.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
+const Bells = preload("res://scripts/rules/battle/bells.gd")
 const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Layout = preload("res://scripts/rules/battle/layout.gd")
@@ -42,7 +43,10 @@ static func tick(sim: RefCounted) -> void:
 					one.rest = sim.rng.randf_range(2.0, 4.5)
 			sim.emit("ringed", {"camp": index})
 		var captain: Fighter = camp.captain
-		if camp.kind != "seat" and int(camp.hold) <= 0 and (captain == null or not captain.standing()):
+		if camp.holds == "bell":
+			if Bells.of(sim, index).broken:
+				take(sim, index)
+		elif camp.kind != "seat" and int(camp.hold) <= 0 and (captain == null or not captain.standing()):
 			take(sim, index)
 
 
@@ -69,6 +73,7 @@ static func take(sim: RefCounted, index: int) -> void:
 		Ladder.won(sim, index)
 		return
 	Crowd.rout(sim, index)
+	Bells.let_go(sim, index)
 	if camp.kind == "band":
 		return
 	if camp.kind == "outpost":

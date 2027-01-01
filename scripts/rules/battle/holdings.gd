@@ -6,11 +6,12 @@ extends RefCounted
 ##   alarm    soldiers see her coming from further off
 ##   guard    officers' guards are harder to break
 ##   drive    soldiers strike again sooner
+##   bell     villagers who fall get up again (bells.gd)
 ##   captives those held there join the sect when it falls
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
-const EFFECTS: Array[String] = ["march", "sight", "alarm", "guard", "drive", "captives"]
+const EFFECTS: Array[String] = ["march", "sight", "alarm", "guard", "drive", "captives", "bell"]
 
 
 ## Whether the enemy still has the use of `effect`.

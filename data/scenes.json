@@ -101,6 +101,28 @@
 			["su", "The tenth is taken by a register, and the register is kept behind a door. I know which door, now."],
 			["yulan", "It isn't locked. It never was. It only opens for people who come together, and they only ever let us through one at a time."],
 			["lian", "Then we'll go together. Master, we'll be back for supper. Some supper."]]},
+		{"id": "after_lotus_marsh", "lines": [
+			["yulan", "I carried the scales there for two years, Master. I was good at it. Nobody ever had to be asked twice."],
+			["yulan", "I used to tell myself a tenth isn't much. You'd hardly notice. And nobody did notice. That's what it takes, first of all."],
+			["hong", "There was a fellow mending a net. He asked me what year it was. I told him. He said no, that can't be right, and went on mending."],
+			["su", "It is a tenth of what is left. I had the sum wrong. Each year a tenth of what is left, so there is always something to collect, and it is never quite nothing."],
+			["lian", "They sent lotus seed. Two sacks. They can hardly stand up, and they sent us two sacks."],
+			["yulan", "Then we eat every one of them. ...I'd like to take the sacks back myself. Full of something."]]},
+		{"id": "talk_lian_10", "lines": [
+			["lian", "I keep counting how many of us there are. At breakfast. I don't mean to."],
+			["lian", "It comes out right every morning. I thought I'd get used to that."]]},
+		{"id": "talk_hong_10", "lines": [
+			["hong", "We've broken their bells and their books and the place where they make them. If I were them, I'd have noticed by now."],
+			["hong", "I've put a good edge on everything. Including the garden things. Gardener's cross with me."]]},
+		{"id": "talk_su_10", "lines": [
+			["su", "I have begun a book of my own. People come up the road, and I write down their names and how old they really are."],
+			["su", "Nobody is charged for it. Several of them asked twice, to be certain."]]},
+		{"id": "talk_yulan_10", "lines": [
+			["yulan", "A woman from the marsh knew my face. From before. She brought me a bowl of soup."],
+			["yulan", "I asked her why. She said I looked as if I hadn't been paid back yet. I still don't know how she meant it."]]},
+		{"id": "talk_mei_10", "lines": [
+			["mei", "There were men at the tea house asking how steep the road is. Very polite. They measured the gate."],
+			["mei", "I told them it's steeper than it looks. I charged them double, as well."]]},
 		{"id": "after_ember_quarry", "lines": [
 			["hong", "I was hired there once, Master. One winter, on the fourth bell. I hauled bronze for somebody I'd never heard of and they kept my wages."],
 			["hong", "I thought they were temple bells."],

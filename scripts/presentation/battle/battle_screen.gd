@@ -223,7 +223,8 @@ func _react(event: Dictionary) -> void:
 				sound.cue(event.who.element, randf_range(0.9, 1.1), 0.0 if event.who.is_hero else -8.0)
 		"hit":
 			if event.by.is_hero:
-				hud.wound(event.pos, event.amount, event.big, event.who != null)
+				if event.amount > 0.0:
+					hud.wound(event.pos, event.amount, event.big, event.who != null)
 			if event.who != null:
 				sound.cue("clash", randf_range(0.9, 1.1))
 				if event.by.is_hero and event.big:
@@ -264,6 +265,24 @@ func _react(event: Dictionary) -> void:
 			if off < 30.0:
 				sound.cue("fire", 0.7, -off * 0.5)
 				_teach("vent")
+		"bell_struck":
+			sound.cue("clash", randf_range(0.5, 0.6), 2.0)
+			if event.by.is_hero:
+				hud.wound(event.pos, event.amount, event.big, true)
+		"toll":
+			sound.cue("bell", 0.5, 4.0 - event.pos.distance_to(sim.hero.pos) * 0.4)
+		"bell_broken":
+			sound.cue("gong", 0.5, 4.0)
+			sound.cue("clash", 0.4, 4.0)
+			_speak("bell_" + str(sim.camps[event.camp].id))
+		"villager_down":
+			_teach("villager_down")
+		"risen_folk":
+			if main.run.first_time("risen_folk"):
+				_speak("risen_folk")
+		"tithed":
+			sound.cue("bell", 1.7, -4.0)
+			_teach("tithed")
 		"washed":
 			sound.cue(event.element, 1.2, -2.0)
 		"thrown_down":

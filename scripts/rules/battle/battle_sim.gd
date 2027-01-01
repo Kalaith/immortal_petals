@@ -21,6 +21,7 @@ const Ranks = preload("res://scripts/rules/battle/ranks.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Waves = preload("res://scripts/rules/battle/waves.gd")
 const Vents = preload("res://scripts/rules/battle/vents.gd")
+const Bells = preload("res://scripts/rules/battle/bells.gd")
 const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Props = preload("res://scripts/rules/battle/props.gd")
@@ -71,6 +72,9 @@ var waves: Array[Dictionary] = []
 var patches: Array[Dictionary] = []
 ## Holes that breathe fire (vents.gd).
 var vents: Array[Dictionary] = []
+## Bells that hold a village, and its people who are out of the fight (bells.gd).
+var bells: Array[Dictionary] = []
+var folk: Array[Trooper] = []
 var used: Dictionary = {}
 ## What the strongholds still held do for the enemy (holdings.gd).
 var held: Dictionary = {}
@@ -184,6 +188,7 @@ func _init(setup: Dictionary) -> void:
 		Layout.add_buildings(self, camp)
 	Layout.add_sights(self)
 	Finds.stand(self)
+	Bells.stand(self)
 	_square_solids()
 	if ground != null:
 		Posts.shut_gates(self)
@@ -192,6 +197,7 @@ func _init(setup: Dictionary) -> void:
 		ways = Ways.new(ground, spots, start, camps.find_custom(func(camp: Dictionary) -> bool: return camp.kind == "band"))
 	for index in camps.size():
 		Crowd.garrison(self, index)
+	Bells.gather(self)
 	Jobs.set_out(self)
 	Holdings.set_out(self)
 	Props.stand(self)
@@ -287,6 +293,7 @@ func tick() -> void:
 	Jobs.tick(self)
 	Finds.tick(self)
 	Crowd.tick(self)
+	Bells.tick(self)
 	if locked != null and (not locked.standing() or locked.pos.distance_to(hero.pos) > 32.0):
 		locked = null
 
@@ -421,10 +428,14 @@ func _aim() -> Variant:
 		if score < best:
 			best = score
 			found = one.pos
+	for bell in bells:
+		if not bell.broken and _aim_score(bell.pos) - 3.0 < best:
+			best = _aim_score(bell.pos) - 3.0
+			found = bell.pos
 	for one in troops:
 		if one.team == Fighter.OURS or one.state == Trooper.DEAD:
 			continue
-		var score: float = _aim_score(one.pos)
+		var score: float = _aim_score(one.pos) + (4.0 if one.kind == Trooper.VILLAGER else 0.0)
 		if score < best:
 			best = score
 			found = one.pos
@@ -463,6 +474,7 @@ func run_move(one: Fighter, rate: float) -> void:
 			_strike(one, hit, reach)
 			Patches.sweep(self, one, hit, reach)
 			Props.sweep(self, one, hit, reach)
+			Bells.sweep(self, one, hit, reach)
 		Patches.leave(self, one, hit)
 		Vents.answer(self, one, hit)
 	if one.time >= float(one.move.t):
@@ -538,7 +550,10 @@ func hurt_fighter(other: Fighter, by: Fighter, hit: Dictionary, middle: Vector2)
 	if other.team == Fighter.OURS and not other.is_hero or Challenge.watches(self, other):
 		return false
 	if other.is_hero:
-		return hurt_hero(by.power * float(hit.dmg), other.pos - middle, float(hit.push), by.id)
+		var landed: bool = hurt_hero(by.power * float(hit.dmg), other.pos - middle, float(hit.push), by.id)
+		if landed:
+			Bells.tithe(self, by, hit)
+		return landed
 	if other.shielded:
 		emit("blocked", {"who": other})
 		return false
@@ -638,9 +653,10 @@ func hurt_trooper(other: Trooper, by: Fighter, hit: Dictionary, middle: Vector2,
 			shove = (middle - other.pos) * float(rules.wind.pull)
 		_afflict(other, by)
 	var big: bool = float(hit.dmg) >= 1.6
-	emit("hit", {"pos": other.pos, "amount": amount, "who": null, "by": by, "element": by.element if hit.get("element", false) else "none", "big": big})
+	emit("hit", {"pos": other.pos, "amount": amount if other.kind != Trooper.VILLAGER else 0.0, "who": null, "by": by, "element": by.element if hit.get("element", false) else "none", "big": big})
 	Crowd.wound(self, other, amount, shove, float(hit.get("lift", 0.0)), by)
-	return true
+	# There is nothing to be had from a villager.
+	return other.kind != Trooper.VILLAGER
 
 
 ## Leaves the attacker's element on `other` (a fighter or a trooper).
@@ -753,6 +769,7 @@ func release() -> void:
 		one.quarry = null
 	grid = {}
 	troops.clear()
+	folk.clear()
 	shots.clear()
 	reacting.clear()
 	waves.clear()

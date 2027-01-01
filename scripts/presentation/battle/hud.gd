@@ -203,6 +203,7 @@ func _draw() -> void:
 	_draw_foe()
 	_draw_marker()
 	_draw_ward()
+	_draw_bells()
 	if sim.outcome.is_empty():
 		Threats.draw(self, sim, camera)
 	numbers.draw(self)
@@ -250,7 +251,7 @@ func _draw_goals() -> void:
 	for goal: Dictionary in Jobs.goals(sim):
 		var camp: Dictionary = goal.camp
 		var words: String = Text.format(goal.key, {"name": goal.name, "place": goal.place})
-		if goal.tone == "todo" and camp.awake:
+		if goal.tone == "todo" and camp.awake and camp.holds != "bell":
 			var held: bool = camp.captain != null and camp.captain.standing()
 			words += "  " + (Text.format("goal_left", {"count": camp.hold}) if int(camp.hold) > 0 else Text.format("goal_captain", {"name": camp.captain.name}) if held else "")
 		_words(_plain, at, words, 22, {"todo": Color("fff3df"), "open": Color("ffe08a"), "shut": Color(1, 1, 1, 0.6), "ours": Color(OURS, 0.85)}[goal.tone])
@@ -342,6 +343,19 @@ func _draw_marker() -> void:
 		draw_arc(at, 46.0, _clock * 2.0, _clock * 2.0 + 4.6, 28, Color("ffe08a"), 3.0)
 
 
+## Over a bell she has come near: how much of it is left, and its next toll.
+func _draw_bells() -> void:
+	for bell: Dictionary in sim.bells:
+		var spot := Vector3(bell.pos.x, 5.6, bell.pos.y)
+		if bell.broken or bell.pos.distance_to(sim.hero.pos) > 32.0 or camera.is_position_behind(spot):
+			continue
+		var at: Vector2 = camera.unproject_position(spot)
+		at.y = maxf(at.y, 250.0)
+		_words(_plain, at + Vector2(-200, -14), Text.format("bell_name", {"name": sim.camps[bell.camp].name}), 22, Color("ffe9bd"), HORIZONTAL_ALIGNMENT_CENTER, 400)
+		_bar(Rect2(at.x - 110, at.y - 6, 220, 12), bell.hp / bell.max, 0.0, Color("cdb2f0"))
+		draw_rect(Rect2(at.x - 110, at.y + 9, 220.0 * bell.clock / float(sim.rules.bells.beat), 4), Color("fff3df"))
+
+
 ## Over the one she is bringing across: how they are, and the helping up.
 func _draw_ward() -> void:
 	if sim.ward == null or not sim.outcome.is_empty():
@@ -406,7 +420,7 @@ func _draw_hints() -> void:
 		return
 	var lines: PackedStringArray = Text.label("battle_controls_pad" if Text.on_pad else "battle_controls").split("\n")
 	var names: Array[String] = ["move", "light", "heavy", "launch", "dodge", "dash", "art", "lock", "call", "map"]
-	var at := Vector2(56, 414)
+	var at := Vector2(56, clampf(_list_ends + 8.0, 414.0, 428.0))
 	draw_rect(Rect2(at, Vector2(470, 32.0 * _to_learn.size() + 28.0)), Color(0.05, 0.05, 0.09, 0.62))
 	# The one to try now stands out; a technique waits until it can be cast.
 	var next: String = ""

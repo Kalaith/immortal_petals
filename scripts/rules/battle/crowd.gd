@@ -7,6 +7,7 @@ const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Ranks = preload("res://scripts/rules/battle/ranks.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Props = preload("res://scripts/rules/battle/props.gd")
+const Bells = preload("res://scripts/rules/battle/bells.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 
 const Escort = preload("res://scripts/rules/battle/escort.gd")
@@ -83,7 +84,7 @@ static func _count(sim: RefCounted, team: int) -> int:
 ## The garrison of a lost camp throws down its arms.
 static func rout(sim: RefCounted, camp_index: int) -> void:
 	for one: Trooper in sim.troops:
-		if one.camp == camp_index and one.state != Trooper.DEAD:
+		if one.camp == camp_index and one.state != Trooper.DEAD and one.kind != Trooper.VILLAGER:
 			_fall(one, (one.pos - sim.hero.pos).normalized() * 4.0, 3.0)
 
 
@@ -95,7 +96,9 @@ static func wound(sim: RefCounted, one: Trooper, amount: float, shove: Vector2, 
 	one.flash = 0.16
 	if one.hp <= 0.0:
 		_fall(one, shove if shove.length() > 5.0 else shove.normalized() * 5.0, maxf(lift, 4.0))
-		if one.team == Fighter.THEIRS:
+		if one.kind == Trooper.VILLAGER:
+			sim.emit("villager_down", {"pos": one.pos})
+		elif one.team == Fighter.THEIRS:
 			var camp: Dictionary = sim.camps[one.camp]
 			camp.hold = maxi(int(camp.hold) - 1, 0)
 			sim.count_ko(by, one.pos)
@@ -137,7 +140,9 @@ static func tick(sim: RefCounted) -> void:
 	for one: Trooper in sim.troops:
 		if one.state == Trooper.DEAD or _asleep(sim, one):
 			continue
-		sides[one.team].append(one)
+		# Nobody of ours lifts a hand against a villager.
+		if one.kind != Trooper.VILLAGER:
+			sides[one.team].append(one)
 		var cell := Vector2i(floori(one.pos.x / CELL), floori(one.pos.y / CELL))
 		if grid.has(cell):
 			grid[cell].append(one)
@@ -198,7 +203,10 @@ static func tick(sim: RefCounted) -> void:
 		if one.target != null or one.team == Fighter.OURS or one.velocity.length_squared() > 0.04:
 			_jostle(sim, one, grid, step)
 	if gone:
+		var still: Array = sim.troops.filter(func(one: Trooper) -> bool: return one.kind == Trooper.VILLAGER and one.state == Trooper.DEAD and one.time > 1.3)
 		sim.troops = sim.troops.filter(func(one: Trooper) -> bool: return one.state != Trooper.DEAD or one.time <= 1.3)
+		for one: Trooper in still:
+			Bells.lay(sim, one)
 
 
 ## A camp too far off to matter stands still until the disciple comes near.

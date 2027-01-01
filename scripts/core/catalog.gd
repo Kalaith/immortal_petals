@@ -321,6 +321,8 @@ static func _check_move(at: RefCounted, move: Dictionary) -> void:
 		at.number_between(hit, "dmg", 0.0, 100.0)
 		at.optional(hit, "ink", "boolean")
 		at.optional(hit, "vents", "boolean")
+		if hit.has("tithe"):
+			at.number_between(hit, "tithe", 0.01, 1.0)
 		if hit.has("bodies"):
 			at.integer_between(hit, "bodies", 1, 64)
 		at.number(hit, "push")
@@ -475,6 +477,8 @@ static func _check_territories(errors: Array[String]) -> void:
 		var names: Array = at.at("strongholds").unique_ids(entry.strongholds)
 		for hold: Dictionary in entry.strongholds:
 			at.integer_between(hold, "troops", 1, 220)
+			if hold.has("villagers"):
+				at.integer_between(hold, "villagers", 1, 80)
 			at.optional(hold, "ring", "boolean")
 			_check_ranks(at, hold)
 			if Jobs.of(entry) != "ladder":

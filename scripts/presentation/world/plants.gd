@@ -45,6 +45,8 @@ static func mesh(kind: String) -> ArrayMesh:
 				_rock(parts, rng, [Color("2f2a2e"), Color("463d40"), Color("5b4a48")])
 			"lotus":
 				_lotus(parts, rng)
+			"reed":
+				_reed(parts, rng)
 			"crust":
 				_crust(parts, rng)
 			"scrub":
@@ -256,6 +258,16 @@ static func _lotus(parts: PartMesh, rng: RandomNumberGenerator) -> void:
 		var turn: float = petal * TAU / 6.0
 		parts.ball(Vector3(sin(turn) * 0.13, 0.24, cos(turn) * 0.13), Vector3(0.06, 0.15, 0.06), Color("f2c6d2").lerp(Color("fff2f2"), rng.randf()), 0.05, Vector3(cos(turn) * 0.6, 0, -sin(turn) * 0.6))
 	parts.rod(Vector3(0, -0.1, 0), Vector3(0, 0.16, 0), 0.02, Color("6f9350"))
+
+
+## Reeds with brown heads, standing in the shallows.
+static func _reed(parts: PartMesh, rng: RandomNumberGenerator) -> void:
+	for blade in 8:
+		var from := Vector3(rng.randf_range(-0.4, 0.4), 0, rng.randf_range(-0.4, 0.4))
+		var tip: Vector3 = from * 1.5 + Vector3(0, rng.randf_range(1.1, 1.9), 0)
+		parts.rod(from, tip, 0.03, Color("8a9a62").lerp(Color("b3a873"), rng.randf()), 0.0, 0.006)
+		if blade % 3 == 0:
+			parts.rod(tip * Vector3(0.97, 0.9, 0.97), tip, 0.05, Color("6e4f38"))
 
 
 ## What the heat left of a pine.

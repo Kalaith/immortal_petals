@@ -13,6 +13,9 @@ extends RefCounted
 ## "escort": someone is brought across alive (escort.gd). There is no barrier
 ## either, and the commander stands on the road.
 ##
+## "bells": as strongholds, but each is held by a bell and not by a captain
+## (bells.gd).
+##
 ## "ladder": duels one after another, and nobody else to fight (ladder.gd).
 ##
 ## battle_sim's `chase` is empty but in a pursuit: {stops, running, left, leave}.
@@ -20,12 +23,13 @@ const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Ground = preload("res://scripts/rules/battle/ground.gd")
 const Escort = preload("res://scripts/rules/battle/escort.gd")
 const Ladder = preload("res://scripts/rules/battle/ladder.gd")
+const Bells = preload("res://scripts/rules/battle/bells.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 
-const ALL: Array = ["strongholds", "pursuit", "escort", "ladder"]
+const ALL: Array = ["strongholds", "pursuit", "escort", "ladder", "bells"]
 ## Where in a camp he stands, beside its captain.
 const BESIDE := Vector2(3.0, -2.0)
 
@@ -181,6 +185,8 @@ static func goals(sim: RefCounted) -> Array[Dictionary]:
 			line.merge({"name": sim.commander.name, "key": "goal_commander" if sim.commander.shielded else "goal_commander_open", "tone": "shut" if sim.commander.shielded else "open"}, true)
 		elif camp.taken:
 			line.merge({"key": "goal_taken", "tone": "ours"}, true)
+		elif camp.holds == "bell":
+			line.key = "goal_bell"
 		found.append(line)
 	return found
 
@@ -200,7 +206,7 @@ static func _climb_goals(sim: RefCounted) -> Array[Dictionary]:
 ## Every problem with a land's job. One who runs must be able to come to each of
 ## his places while every gate is still shut.
 static func problems(land: Dictionary) -> Array[String]:
-	var found: Array[String] = []
+	var found: Array[String] = Bells.problems(land)
 	var ground: Ground = Ground.of(land)
 	if of(land) == "escort":
 		var road: Array = land.get("escort", {}).get("road", [])

@@ -78,7 +78,7 @@ static func in_river(sim: RefCounted, at: Vector2) -> bool:
 static func stopped(sim: RefCounted, one: Trooper, wanted: Vector2, got: Vector2) -> bool:
 	# Off a causeway even a light shove is enough.
 	var lake: bool = sim.ground != null and sim.ground.shut == "lake"
-	if one.state != Trooper.TUMBLE or one.velocity.length() < float(sim.rules.props["shove" if lake else "hard"]):
+	if one.kind == Trooper.VILLAGER or one.state != Trooper.TUMBLE or one.velocity.length() < float(sim.rules.props["shove" if lake else "hard"]):
 		return false
 	var how: String = ""
 	if wanted.abs() < sim.half and (got - wanted).dot(one.velocity.normalized()) < -0.02:

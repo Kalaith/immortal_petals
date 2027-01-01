@@ -349,6 +349,53 @@
 				{"id": "pay", "holds": "captives", "name": "Pay Office", "pos": [-40, -84], "radius": 9, "troops": 70, "archers": 4, "optional": true, "treasure": "ninth_clapper"}
 			],
 			"commander": {"officer": "forewoman_shi", "pos": [44, -78], "name": "The Ninth Bell", "radius": 13, "troops": 120, "archers": 4, "shields": 8}
+		},
+		{
+			"id": "lotus_marsh", "chapter": "three", "name": "Lotus Marsh", "rival": "the Office of the Tenth", "map": [0.34, 0.3], "theme": "marsh", "job": "bells",
+			"look": {"cloth": "5b4b66", "trim": "e8d9b0", "roof": "6d6350", "storeys": 1},
+			"level": 3.8, "shut": "lake",
+			"blurb": "The great bell sank years ago, so the Court hung three small ones in the villages. The people there are very quiet now.",
+			"yields": "Herbs, and lotus seed nobody has had the strength to pick",
+			"needs": {"captured": ["drowned_library"], "realm": 2},
+			"rewards": {"stones": 200, "herbs": 28, "iron": 8, "qi": 340},
+			"half": [78, 104], "start": [40, 94],
+			"roads": [
+				{"width": 12, "points": [[40, 94], [34, 68]]},
+				{"width": 12, "points": [[34, 68], [4, 58], [-34, 58]]},
+				{"width": 12, "points": [[34, 68], [60, 50], [52, 20]]},
+				{"width": 12, "points": [[4, 58], [6, 30], [0, 4]]},
+				{"width": 12, "points": [[-34, 58], [-60, 34], [-50, 4]]},
+				{"width": 12, "points": [[-50, 4], [-22, 12], [0, 4], [26, 12], [52, 20]]},
+				{"width": 12, "points": [[52, 20], [62, -6], [50, -38]]},
+				{"width": 12, "points": [[-50, 4], [-60, -24], [-40, -50]]},
+				{"width": 12, "points": [[0, 4], [0, -26], [6, -52], [14, -80]]},
+				{"width": 12, "points": [[-40, -50], [-16, -62], [14, -80]]},
+				{"width": 12, "points": [[50, -38], [42, -64], [14, -80]]},
+				{"width": 12, "points": [[-34, 58], [-62, 78]]},
+				{"width": 12, "points": [[-40, -50], [-66, -72]]}
+			],
+			"clearings": [{"pos": [-62, 78], "radius": 8}, {"pos": [-66, -72], "radius": 8}, {"pos": [34, 68], "radius": 9}],
+			"outposts": [
+				{"id": "landing", "name": "Reed Landing", "pos": [34, 68], "radius": 6, "troops": 26, "gives": "allies"},
+				{"id": "weirs", "name": "Eel Weirs", "pos": [-60, 34], "radius": 6, "troops": 28, "gives": "gate"},
+				{"id": "shrine", "name": "Sunken Shrine", "pos": [6, 30], "radius": 6, "troops": 28, "archers": 2, "gives": "healing"},
+				{"id": "boats", "name": "Lamp Boats", "pos": [62, -6], "radius": 6, "troops": 28, "archers": 2, "gives": "gate"},
+				{"id": "physic", "name": "Physic Hut", "pos": [-60, -24], "radius": 6, "troops": 28, "gives": "healing"},
+				{"id": "ferry", "name": "Ferry Stage", "pos": [0, -26], "radius": 6, "troops": 30, "archers": 2, "gives": "allies"}
+			],
+			"gates": [{"at": [5, 44], "opens": "weirs"}, {"at": [5, -47], "opens": "boats"}],
+			"bands": [{"pos": [4, 58], "troops": 14}, {"pos": [58, 48], "troops": 14}, {"pos": [-22, 12], "troops": 14, "archers": 2}, {"pos": [26, 12], "troops": 14, "archers": 2}, {"pos": [42, -64], "troops": 14}, {"pos": [-16, -62], "troops": 16, "archers": 2}],
+			"finds": [{"kind": "herbs", "pos": [-62, 78], "amount": 5}, {"kind": "traveller", "pos": [-66, -72], "says": "find_lotus_marsh", "friends": 8}],
+			"sights": [{"kind": "shrine", "pos": [-67, 80], "turn": 1.2}, {"kind": "cart", "pos": [-71, -74], "turn": 0.8}],
+			"props": [{"kind": "jar", "pos": [-28, 64]}, {"kind": "brazier", "pos": [-41, 52]}, {"kind": "jar", "pos": [46, 15]}, {"kind": "brazier", "pos": [58, 26]}, {"kind": "jar", "pos": [-44, 10]}, {"kind": "brazier", "pos": [-56, -2]}, {"kind": "jar", "pos": [-34, -56]}, {"kind": "jar", "pos": [22, -76]}, {"kind": "brazier", "pos": [6, -86]}],
+			"strongholds": [
+				{"id": "low", "holds": "bell", "name": "Low Village", "pos": [-34, 58], "radius": 11, "troops": 56, "villagers": 40, "archers": 3},
+				{"id": "stilts", "holds": "bell", "name": "Stilt Village", "pos": [52, 20], "radius": 11, "troops": 58, "villagers": 42, "archers": 4, "shields": 6},
+				{"id": "far", "holds": "bell", "name": "Far Village", "pos": [-40, -50], "radius": 11, "troops": 62, "villagers": 46, "archers": 4, "drummers": 1},
+				{"id": "scales", "holds": "drive", "name": "Weighing House", "pos": [-50, 4], "radius": 10, "troops": 100, "archers": 4, "captain": "marsh_weigher"},
+				{"id": "barn", "holds": "captives", "name": "Tithe Barn", "pos": [50, -38], "radius": 9, "troops": 70, "archers": 4, "captain": "marsh_bailiff", "optional": true, "treasure": "tenth_basket"}
+			],
+			"commander": {"officer": "collector_meng", "pos": [14, -80], "name": "The Sunken Bell", "radius": 13, "troops": 120, "archers": 5, "shields": 8}
 		}
 	],
 	"trials": [
@@ -381,6 +428,7 @@
 		{"id": "salt_charm", "name": "White Scar Salt Charm", "text": "Every disciple has 10% more health.", "effects": {"hp": 1.1}},
 		{"id": "crane_feather", "name": "Snow Crane Feather", "text": "Every disciple gathers spirit 15% faster.", "effects": {"spirit_gain": 1.15}},
 		{"id": "index_inkstone", "name": "Inkstone of the Silent Index", "text": "Every disciple strikes 8% harder.", "effects": {"power": 1.08}},
-		{"id": "ninth_clapper", "name": "Clapper of the Ninth Bell", "text": "Every disciple's technique costs 6 less spirit.", "effects": {"art_cost": -6}}
+		{"id": "ninth_clapper", "name": "Clapper of the Ninth Bell", "text": "Every disciple's technique costs 6 less spirit.", "effects": {"art_cost": -6}},
+		{"id": "tenth_basket", "name": "Basket of the First Tenth", "text": "Every disciple heals a little with each blow that lands.", "effects": {"lifesteal": 0.002}}
 	]
 }

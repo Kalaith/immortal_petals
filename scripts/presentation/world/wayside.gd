@@ -61,6 +61,18 @@ static func _stall(parts: PartMesh) -> void:
 	parts.ball(Vector3(1.15, 1.75, 0.85), Vector3(0.2, 0.25, 0.2), Color("ffc060"), 1.0)
 
 
+## A whole bell hanging from its crown, which is at nought.
+static func bell(parts: PartMesh, size: float) -> void:
+	var bronze := Color("7d6a4e")
+	var rows: Array = [[-2.5, 0.98], [-2.3, 0.9], [-1.7, 0.78], [-0.9, 0.7], [-0.45, 0.58], [-0.25, 0.25]]
+	for index in rows.size() - 1:
+		parts.rod(Vector3(0, rows[index][0], 0) * size, Vector3(0, rows[index + 1][0], 0) * size, rows[index][1] * size, bronze.lightened(0.05 * (index % 2)), 0.04, rows[index + 1][1] * size)
+	for high: Array in [[-2.45, 0.98, 0.06], [-1.75, 0.8, 0.035], [-0.8, 0.7, 0.03]]:
+		parts.ring(Vector3(0, high[0], 0) * size, high[1] * size, high[2] * size, Color("cdb2f0"), 0.5)
+	parts.ring(Vector3(0, -0.12, 0) * size, 0.14 * size, 0.05 * size, bronze, 0.0, Vector3(PI * 0.5, 0, 0))
+	parts.rod(Vector3(0, -2.3, 0) * size, Vector3(0, -2.75, 0) * size, 0.13 * size, Color("463a30"))
+
+
 ## A bell still half in its clay, as tall as `size` times a tall man.
 static func casting(parts: PartMesh, size: float) -> void:
 	var bronze := Color("9a6a3c")

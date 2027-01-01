@@ -138,7 +138,7 @@ static func _sister(sim: RefCounted, one: Fighter) -> void:
 		one.quarry = null
 		var near: float = 11.0
 		for other: Trooper in sim.troops:
-			if other.team != Fighter.OURS and other.state != Trooper.DEAD and other.pos.distance_to(one.pos) < near and Ways.straight(sim, one.pos, other.pos):
+			if other.team != Fighter.OURS and other.state != Trooper.DEAD and other.kind != Trooper.VILLAGER and other.pos.distance_to(one.pos) < near and Ways.straight(sim, one.pos, other.pos):
 				near = other.pos.distance_to(one.pos)
 				one.quarry = other
 	if one.quarry != null and one.quarry.pos.distance_to(one.pos) < best:

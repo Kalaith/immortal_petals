@@ -137,8 +137,7 @@ The master stays nameless and undescribed. Others may say what they remember of 
 | L3 | Crimson Gate Pass | One | L2 | 1.75 | Strongholds | As now | The gate had two sides |
 | L4 | Lantern Market | Two | L3 | 2.0 | Strongholds | Night; each camp taken lights the streets | Who paid Duan |
 | L5 | Nine Bend Gorge | Two | L4 | 2.15 | Pursuit | Cliffs and switchbacks | Where the ledger went |
-| L10 | Lotus Marsh | Three | Drowned Library | 2.8 | Break the bells | The fallen rise while a bell rings | What a tenth costs |
-| L11 | Foot of the Mountain | Three | Ember Quarry and L10 | 3.0 | Hold the road | They come to her | The sect is worth defending |
+| L11 | Foot of the Mountain | Three | Ember Quarry and Lotus Marsh | 3.0 | Hold the road | They come to her | The sect is worth defending |
 | L12 | Moonlit Tombs | Four | L11 | 3.15 | Two fronts | The field is split in two | Every sect that paid |
 | L13 | Cloud Stair | Four | L12 | 3.3 | Strongholds | Gusts, narrow bridges | The collectors were people too |
 | L14 | Mirror Lake | Four | L12 | 3.3 | Duels | She fights herself and her sisters | What each of them fears |
@@ -164,15 +163,6 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 ## Chapter Two: the ten-year road
 
 ## Chapter Three: the weighing of the world
-
-### L10. Lotus Marsh
-
-- **Player sees:** pale people in the mist who fall and get up again. They are villagers with the qi drawn out of them, not soldiers. While a bell rings they rise. When it breaks they sit down, and look about them.
-- **Rival:** Collector Meng, who is very polite about it.
-- **Change:** a fourth job: bells in place of captains, each a thing to be struck and guarded by real soldiers. Villagers who fall rise after some seconds while their bell rings, and count for nothing: no kills, no qi, no streak. When the bell breaks they become allies who only stand and watch.
-- **Depends on:** nothing.
-- **Done when:** it is quite plain that fighting villagers is pointless and the bells are the way. No villager dies: the word "defeated" is not counted for them.
-- **Story:** what a tenth means to those who pay it. Yulan carried the scales here for two years.
 
 ### L11.0 Hold the road: a job
 

@@ -36,6 +36,8 @@ static func spots(theme: String, half: Vector2) -> Array[Vector3]:
 			return [Vector3(0, -half.y - 30.0, 0), Vector3(-half.x - 22.0, half.y * 0.1, 0.3), Vector3(half.x + 24.0, -half.y * 0.4, -0.4)]
 		"ember":
 			return [Vector3(half.x * 0.2, -half.y - 24.0, 0.5), Vector3(-half.x - 18.0, half.y * 0.2, 0.3), Vector3(half.x + 20.0, -half.y * 0.1, -0.4)]
+		"marsh":
+			return [Vector3(half.x * 0.18, -half.y - 20.0, 0.3), Vector3(-half.x - 24.0, -half.y * 0.1, 0.5), Vector3(half.x + 22.0, half.y * 0.2, -0.5)]
 		"sect":
 			return [Vector3(-half.x - 14.0, -half.y - 20.0, 0.4)]
 	return []
@@ -92,6 +94,16 @@ static func build(root: Node3D, theme: String, half: Vector2, river := Vector2.Z
 			_stand(root, bell.commit(), places[0], half, river, lie)
 			for index in [1, 2]:
 				_stand(root, _furnace(), places[index], half, river, lie)
+		"marsh":
+			# The great bell, where it went down.
+			var sunk := PartMesh.new()
+			Wayside.bell(sunk, 8.0)
+			_stand(root, sunk.commit(), places[0], half, river, lie)
+			var node: Node3D = root.get_child(root.get_child_count() - 1)
+			node.position.y = 15.0
+			node.rotation = Vector3(0.3, places[0].z, 0.42)
+			for index in [1, 2]:
+				_stand(root, _pagoda(4, 6.0, Color("6d6350")), places[index], half, river, lie)
 		"sect":
 			_stand(root, _pagoda(6, 6.5, Color("3f7a78")), places[0], half, river)
 

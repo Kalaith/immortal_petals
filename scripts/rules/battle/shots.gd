@@ -9,6 +9,7 @@ const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Props = preload("res://scripts/rules/battle/props.gd")
+const Bells = preload("res://scripts/rules/battle/bells.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 
 
@@ -101,6 +102,7 @@ static func _home(shot: Dictionary) -> bool:
 ## Strikes whoever the shot touches; true when that stops it.
 static func _lands(sim: RefCounted, shot: Dictionary) -> bool:
 	var at: Vector2 = shot.pos
+	Bells.touch(sim, shot)
 	for rock: Vector3 in sim._solid_squares.get(Vector2i((at / sim.SQUARE).floor()), []):
 		if at.distance_to(Vector2(rock.x, rock.y)) < rock.z:
 			return true
