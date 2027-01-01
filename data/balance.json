@@ -25,7 +25,7 @@
 	"pill_herbs": 4,
 	"heal_herbs": 3,
 	"temper": {"max": 3, "power": 0.12, "iron": [3, 5, 8], "stones": [20, 35, 50]},
-	"qi": {"per_ko": 0.33, "per_officer": 14, "sister_share": 0.6},
+	"qi": {"per_ko": 0.26, "per_officer": 14, "sister_share": 0.6},
 	"replay_share": 0.5,
 	"vows": {"alone": 0.25, "unhealed": 0.3, "second": 0.2, "archers": 0.2, "wounded": 0.2},
 	"returns": {"cache": {"herbs": 6, "iron": 6}},

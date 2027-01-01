@@ -77,3 +77,22 @@ static func _spring(parts: PartMesh) -> void:
 	parts.ball(Vector3(0, 0.12, 0), Vector3(0.85, 0.06, 0.85), Color("8fd6ea"), 0.45)
 	parts.ball(Vector3(0, 0.5, -0.95), Vector3(0.5, 0.75, 0.35), Buildings.STONE.darkened(0.1))
 	parts.rod(Vector3(0, 0.72, -0.72), Vector3(0, 0.16, -0.38), 0.05, Color("c9f0fa"), 0.5, 0.09)
+
+
+## A plank bridge level with the road, its rails along the edge of what can be
+## walked. It lies along z.
+static func bridge(long: float, wide: float) -> PartMesh:
+	var made := PartMesh.new()
+	var count: int = int(long / 0.6)
+	for step in count:
+		var z: float = ((step + 0.5) / count - 0.5) * long
+		made.block(Vector3(0.06 * (step % 3 - 1), 0.0, z), Vector3(wide + 0.9, 0.12, long / count - 0.05), Color("a8865c").darkened(0.06 * ((step * 7) % 4)))
+	for side: float in [-1.0, 1.0]:
+		var x: float = side * (wide * 0.5 + 0.25)
+		for step in 5:
+			var z: float = (step / 4.0 - 0.5) * (long - 0.4)
+			made.rod(Vector3(x, -1.0, z), Vector3(x, 1.2, z), 0.13, Buildings.DARK_WOOD)
+			made.ball(Vector3(x, 1.28, z), Vector3(0.17, 0.15, 0.17), Buildings.WOOD)
+		for high: float in [0.55, 1.05]:
+			made.block(Vector3(x, high, 0), Vector3(0.1, 0.12, long), Buildings.WOOD.darkened(0.1))
+	return made

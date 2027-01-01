@@ -1,5 +1,7 @@
 extends "res://addons/hatchery/testing/check_module.gd"
 ## Crossing a wide land: the light-footed run, and being carried back once.
+const Catalog = preload("res://scripts/core/catalog.gd")
+const Ground = preload("res://scripts/rules/battle/ground.gd")
 const Grounds = preload("res://tools/checks/checks_ground.gd")
 const Posts = preload("res://tools/checks/checks_posts.gd")
 const Sects = preload("res://tools/checks/checks_battle.gd")
@@ -157,4 +159,31 @@ func check_finds():
 	gains = run.finish_battle(sim.result())
 	_check("a land already held half of it", gains.found.stones == 10, str(gains.found))
 	sim.release()
+	return verdict()
+
+
+## Nobody walks long with nothing to see: along every road that leads to a
+## place, something stands within a few seconds' run.
+func check_roads_are_lived_in():
+	for land: Dictionary in Catalog.territories():
+		if not land.has("roads"):
+			continue
+		var things: Array = [Vector2(land.start[0], land.start[1])]
+		for thing: Dictionary in Ground.places(land) + land.get("bands", []) + land.get("sights", []) + land.get("finds", []):
+			things.append(Vector2(thing.pos[0], thing.pos[1]))
+		for gate: Dictionary in land.get("gates", []):
+			things.append(Vector2(gate.at[0], gate.at[1]))
+		var worst: float = 0.0
+		var where := Vector2.ZERO
+		for road: Dictionary in land.roads:
+			for index in road.points.size() - 1:
+				var a := Vector2(road.points[index][0], road.points[index][1])
+				var b := Vector2(road.points[index + 1][0], road.points[index + 1][1])
+				for step in 5:
+					var at: Vector2 = a.lerp(b, step / 4.0)
+					var near: float = things.map(func(thing: Vector2) -> float: return thing.distance_to(at)).min()
+					if near > worst:
+						worst = near
+						where = at
+		_check("%s: no long road with nothing on it" % land.name, worst < 30.0, "%.0f m at %s" % [worst, where])
 	return verdict()

@@ -49,7 +49,8 @@ func check_holdings():
 	_check("nobody is added to march", all == int(sim.camps[0].troops), str(all))
 	sim.hero.hp = 99999.0
 	sim.hero.max_hp = 99999.0
-	sim.camps[0].pos = Vector2(-20, -50)
+	# Past the Toll House: until its gate opens they wait where they are.
+	sim.hero.pos = Vector2(0, 36)
 	sim.camps[0].awake = false
 	var marchers: Array = sim.troops.filter(func(one: Trooper) -> bool: return one.marching)
 	var far: float = marchers[0].pos.distance_to(sim.hero.pos)
@@ -102,10 +103,11 @@ func check_props():
 		one.hp = 500.0
 		sim.props.clear()
 		var rock: Vector3 = sim.solids[0]
-		var start: Dictionary = {"wall": Vector2(rock.x, rock.y + rock.z + 1.2), "river": Vector2(0, 8), "open": Vector2(0, 30)}
+		var start: Dictionary = {"wall": Vector2(rock.x, rock.y + rock.z + 1.2), "river": Vector2(-10.5, 3), "open": Vector2(0, 36)}
 		one.pos = start[how]
 		sim.hero.pos = Vector2(40, 55)
-		Crowd.wound(sim, one, 1.0, Vector2(0, -11), 3.0, sim.hero)
+		# Off the side of the middle ford, into deep water.
+		Crowd.wound(sim, one, 1.0, Vector2(-11, 0) if how == "river" else Vector2(0, -11), 3.0, sim.hero)
 		for step in 50:
 			sim.tick()
 		_check("thrown %s" % {"wall": "against a rock is for good", "river": "into the river is for good", "open": "on open ground is not"}[how], (one.state == Trooper.DEAD) == (how != "open"))

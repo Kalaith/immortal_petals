@@ -26,11 +26,11 @@ What the code and the history show today:
 
 | Land | Won | Seconds | Health lost to foot / arrows / officers |
 | --- | --- | --- | --- |
-| Willow Ford | 8 of 8 | 71 to 86 | 0.04 / 0.01 / 0.69 |
+| Willow Ford, redrawn | 8 of 8 | 113 to 149 | 0.04 / 0.02 / 0.48 |
 | Mist Bamboo Vale | 8 of 8 | 83 to 99 | 0.13 / 0.03 / 0.62 |
 | Crimson Gate Pass | 7 of 8 | 77 to 89 | 0.03 / 0.04 / 0.81 |
 
-These are small samples, on the fields as they are before F9 to F11. Measure before and after each milestone marked **Balance**. The ford and the vale should still be won most of the time, and the gate should stay the hardest. Put a new effect right by its own number, not by changing every officer.
+These are small samples; the vale and the pass are on their old fields, before F10 and F11. Measure before and after each milestone marked **Balance**. The ford and the vale should still be won most of the time, and the gate should stay the hardest. Put a new effect right by its own number, not by changing every officer.
 
 ### Verifying
 
@@ -64,7 +64,7 @@ Three maps were the models: a parchment dungeon, an open-world map, and a castle
 | | Now | Large (a place to start) |
 | --- | --- | --- |
 | Field | 88 by 120 to 104 by 144 m | 140 by 190 m for the ford, 180 by 240 m for the rest |
-| Places | 4 or 5 | Ford 8, vale 10, gate 12 |
+| Places | 4 or 5 | Ford 8 (done), vale 10, gate 12 |
 | of which outposts | none | 4, 6, 7 |
 | Dead ends with a find | none | 2, 3, 4 |
 | Enemy soldiers | 415, 455, 655 | 560, 750, 900 |
@@ -72,40 +72,40 @@ Three maps were the models: a parchment dungeon, an open-world map, and a castle
 
 The fight itself keeps its density. No more soldiers are awake round her than now: the rest are further along the road. Her run is 6.6 to 7.9 m a second, so the longest land is about half a minute from end to end with nobody in the way.
 
-**Order:** F8 makes it pleasant, F9 to F11 redraw the lands. The old fields keep working until each is redrawn, so the game can be played after every one.
+**Order:** F10 and F11 redraw the two lands left, once the ford has been played. The old fields keep working until each is redrawn, so the game can be played after every one.
 
-### F9. Willow Ford, redrawn
+### F9. Willow Ford: a playtest
 
-- **Player sees:** the river cuts the land in two, with two fords and a bridge. Old Jetty and Broken Mill lie on either bank, the Smugglers' Barge up a creek, and Fang Camp beyond the far reeds.
-- **The plan:** the first outpost is on the road ahead and teaches the gate. After it the road parts: the jetty by the west ford, or the mill by the bridge, whose gate is held by an outpost. The river becomes real `water` here, as a barrier with crossings; now it is only painted. Mill stays a ring, and Hong still yields there.
-- **Balance:** it is the first battle anybody plays: keep it the shortest and the most open. Qi comes with every soldier felled (`qi.per_ko`) and officer, so lower `per_ko` until a land pays about what it does now, or a breakthrough comes a land early.
-- **Depends on:** F1 to F7, with two finds (`finds.gd`).
-- **Done when:** the bot wins most of the time in about three minutes. A new player is never more than one turn from knowing where to go.
-- **Verify:** `check_willow_ford_won`, the spread, `capture_ring.gd`, `capture_battle.gd`, and a whole-land picture. Ask for a playtest before going on: this is the one to learn from.
+The ford is redrawn and waits for somebody to play it. F10 and F11 wait for what that teaches. To find out:
+
+- Does a new player always know where to go next, with the marker, the goals and the map (hold M)?
+- Is two to three minutes, where the bot takes two and a quarter, short enough for a first battle?
+- Is the Toll House, straight ahead with its gate behind it, enough to teach what an outpost is for?
+- Is the walk between fights too long anywhere, or too crowded? Are the two finds found?
 
 ### F10. Mist Bamboo Vale, redrawn
 
 - **Player sees:** narrow paths through bamboo, opening suddenly on terraces. Three parts: the terraces, the belfry's hill, and the sunken archive behind a hidden path.
 - **The plan:** thicket for walls, so a fight is heard before it is seen. Two loops joined at the Lower Belfry. The archive, where Su is held, is reached by either of two dead ends that are not. Archers stand on the outer bends, never where there is no way to come at them.
-- **Balance:** arrows and officers already do most of the harm here, and a narrow path gives arrows better aim. Count archers by what is awake, not by the land.
+- **Balance:** its `rewards.qi` was raised from 45 to 75 when `per_ko` fell to 0.26 for the ford: put it back once it has more soldiers. Arrows and officers already do most of the harm here, and a narrow path gives arrows better aim. Count archers by what is awake, not by the land.
 - **Depends on:** F9 and what its playtest taught.
-- **Done when:** as F9, in about four minutes. Su can still be found by somebody who is not looking for her.
-- **Verify:** as F9, with `check_mist_vale_won`.
+- **Done when:** the bot wins most of the time, in about four minutes. Su can still be found by somebody who is not looking for her.
+- **Verify:** `check_mist_vale_won`, the spread, `capture_battle.gd`, `capture_land.gd` and `capture_frames.gd`. Afterwards nothing uses a painted `river` any more, and it can go.
 
 ### F11. Crimson Gate Pass, redrawn
 
 - **Player sees:** a fortress in layers: the outer road, two Watches on either side, War Drum Court in the middle where every road meets, and the Golden Throne behind the last gate. The Tribute Vault is at the end of the east wall.
 - **The plan:** the closest to the castle map: short roads between courts, a gate at each, and loops which open from the inside. Either Watch opens a way into the court. Walls of masonry in place of slopes, which need a look of their own in F3's edge.
-- **Balance:** the hardest stays the hardest, by the officers and not by its length. Healing from the outposts must not make up for it.
+- **Balance:** put its `rewards.qi` back from 165 to 120, as in F10. The hardest stays the hardest, by the officers and not by its length. Healing from the outposts must not make up for it.
 - **Depends on:** F10.
-- **Done when:** as F9, in about five minutes and won less often than the vale. All three leaders can win.
-- **Verify:** as F9, with `check_crimson_gate_won`, and the spread for each leader.
+- **Done when:** as F10, in about five minutes and won less often than the vale. All three leaders can win.
+- **Verify:** as F10, with `check_crimson_gate_won`, and the spread for each leader.
 
 ### Checks when battles are long
 
 At 1.2 to 1.3 ms a tick a battle of five minutes takes the bot over 20 seconds, where the gate now takes 7.
 
-- `battle_spread.gd` stops after 45 seconds and would see two battles, which proves nothing. Before F9, give it `--from=` and `--battles=` so that several runs with different seeds go side by side, each within the limit, and add their lines up.
+- `battle_spread.gd` stops after 45 seconds. Give each run its own `--first=` and `--count=1`, run several side by side, and add their lines up.
 - One `check_<land>_won` a call. Both Crimson Gate checks together would pass 60 seconds, so give the second leader to the spread.
 - Checks of a rule use a small test land, never a whole one.
 - The balance table above is for the old fields. Measure it again as each land is redrawn, and replace its row.
@@ -191,7 +191,7 @@ There is no M4: walls, water and the way round them are `ground.gd` and `ways.gd
 
 One session each, unless it says otherwise. What is always needed, so the entries below need not repeat it:
 
-- A large land, as F1 to F8 have it: roads, clearings, gates, six to eight outposts, bands, and a find in every dead end. The `Change` below says what is different about its ground. Duels (L7, L14) are the exception and stay small.
+- A large land, as F1 to F8 made them: roads, clearings, gates, six to eight outposts, bands, and a find in every dead end. `capture_land.gd` shows one whole. The `Change` below says what is different about its ground. Duels (L7, L14) are the exception and stay small.
 - An entry in `territories.json` with `map`, `needs`, `look`, rewards and one treasure in an optional camp. Two new officers and a commander in `officers.json`, each with one move that no other has. The strongholds' `holds`, `props` in the camps, and a `bow` for each captain.
 - Lines in `text_battle.json`: start, each officer, shield down. After it, a `talk_<id>_<lands held>` for each disciple and for Mei Yun, and a scene at the sect where the story moves. Short and dry, as they are now.
 - **Settled, and still holds:** the whole garrison stands on the field from the start, and the ground is flat. "Stairs" and "cliffs" are walls and scenery.

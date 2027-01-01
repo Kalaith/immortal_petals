@@ -410,6 +410,11 @@ static func _check_territories(errors: Array[String]) -> void:
 		for clearing: Dictionary in entry.get("clearings", []):
 			at.at("clearings").vec2(clearing, "pos")
 			at.at("clearings").number_between(clearing, "radius", 4.0, 80.0)
+		for bridge: Dictionary in entry.get("bridges", []):
+			for key in ["at", "along"]:
+				at.at("bridges").vec2(bridge, key)
+			for key in ["length", "width"]:
+				at.at("bridges").number_between(bridge, key, 4.0, 40.0)
 		if entry.has("shut"):
 			at.one_of(entry, "shut", ["cliff", "thicket"])
 		for problem: String in Posts.problems(entry):

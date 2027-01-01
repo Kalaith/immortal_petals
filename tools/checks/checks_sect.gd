@@ -11,7 +11,8 @@ const Works = preload("res://scripts/presentation/world/sect_works.gd")
 func check_campaign_can_be_finished():
 	var run: RefCounted = Run.new_game(1)
 	_check("the vale is shut at first", run.territory_block("mist_vale") == "land")
-	var gains: Dictionary = run.finish_battle(_won("willow_ford", "lian", "hong", 90, 3))
+	# A modest win: about a fifth of the garrison by her own side's hands.
+	var gains: Dictionary = run.finish_battle(_won("willow_ford", "lian", "hong", 115, 3))
 	_check("Hong joins at once", gains.recruit == "hong" and run.roster.has("hong"))
 	_check("the ford is enough for the alchemy pavilion", run.build("alchemy"))
 	_check("and a pill", run.brew_pill())

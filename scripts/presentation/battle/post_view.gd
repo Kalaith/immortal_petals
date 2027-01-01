@@ -63,6 +63,11 @@ func build_sights(sim: RefCounted, clear: ClearView) -> void:
 		node.rotation.y = float(sight.get("turn", 0.0))
 		add_child(node)
 		clear.add(node, Vector2(1.0, 0.8), node.get_aabb().end.y, true)
+	for bridge: Dictionary in sim.land.get("bridges", []):
+		var deck: MeshInstance3D = Buildings.node(Wayside.bridge(float(bridge.length), float(bridge.width)))
+		deck.position = Vector3(bridge.at[0], 0, bridge.at[1])
+		deck.rotation.y = atan2(float(bridge.along[0]), float(bridge.along[1]))
+		add_child(deck)
 
 
 ## Stakes bound by two beams, hung from its outer end.

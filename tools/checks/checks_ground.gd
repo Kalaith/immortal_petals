@@ -14,7 +14,9 @@ const Catalog = preload("res://scripts/core/catalog.gd")
 ## bottom, and the fort in the north past a bend.
 static func land() -> Dictionary:
 	var made: Dictionary = Catalog.territory("willow_ford").duplicate(true)
-	made.erase("river")
+	# Only its people and its looks are borrowed.
+	for key in ["outposts", "gates", "bands", "finds", "sights", "bridges", "clearings"]:
+		made.erase(key)
 	made.half = [70, 95]
 	made.start = [0, 80]
 	made.props = []
