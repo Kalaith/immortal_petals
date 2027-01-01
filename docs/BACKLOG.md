@@ -52,14 +52,6 @@ Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools
 
 At present an officer picks any move in reach at random, from full health to none. Each commander gets a second half, with its own look, line and one new thing to answer. Captains stay simple.
 
-### 8.1 Iron Fang Duan throws away his guard
-
-- **Player sees:** at half health Duan roars, pushes everyone back and fights faster, in chains of two, with a long rest after each chain: wait, then punish.
-- **Change:** the system. An optional `second` in `officers.json` (`at`, `moves`, `speed`, `rest`, a line) read by `duelists.gd`. The change cannot be interrupted, and happens once. A mark on the health bar shows where. Moves are chosen by distance and never the same three times running. **Balance.**
-- **Depends on:** nothing.
-- **Done when:** one huge blow past the mark still lets the change happen, or beats him outright if it takes all he has. Officers without `second` behave as before.
-- **Verify:** `check_second_half` for once only, a skipped mark, and no `second`. Ford spread.
-
 ### 8.2 Elder Mo rings the Great Bell
 
 - **Player sees:** the Elder goes to the bell and rings it. Rings run out across the whole ground with gaps to stand in, or can be dodged through for spirit. Breaking Mo's guard stops the ringing.
@@ -444,8 +436,8 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 
 - **Player sees:** snow falling on empty courts, one above another. No crowd: monks line the walls and watch. One duel in each court, harder each time, and no healing between except by asking for it, which costs her honour with them.
 - **Rival:** nobody's enemy. Abbot Kongming tests all who climb. At the top the Court's own guest waits, in a mask.
-- **Change:** a third job, `ladder`, which is 7.1's ring without the bow: officers one after another. Snow theme, pines bent white, and footprints if they are cheap. About thirty monks who never fight. Few fallen means little qi, so its reward in qi is higher.
-- **Depends on:** L7.0, 7.1, L5.0, M3.
+- **Change:** a third job, `ladder`, which is the ring of `challenge.gd` without the bow: officers one after another. Snow theme, pines bent white, and footprints if they are cheap. About thirty monks who never fight. Few fallen means little qi, so its reward in qi is higher.
+- **Depends on:** L7.0, L5.0, M3.
 - **Story:** the mask is Yulan. She loses on purpose, or says so. She comes home, and Lian does not speak to her for a day.
 
 ## Chapter Three: the weighing of the world
@@ -486,9 +478,9 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 ### L11. Foot of the Mountain
 
 - **Player sees:** the road below the sect at dusk, with the tea house's lanterns behind her and the mountain above. Everyone she has beaten and let go turns up, on one side or the other.
-- **Rival:** the Court's levy under Marshal Huo. Peng and Warden Gui march with it and would rather not. If they were beaten in a bow (7.1), they change sides here.
+- **Rival:** the Court's levy under Marshal Huo. Peng and Warden Gui march with it and would rather not. If they were beaten in a duel (`challenge.gd`), they change sides here.
 - **Change:** a field of its own, with the tea house and the gate as landmarks. Nobody fights in the sect itself: that is settled, and this line is why. Attendants who live at the sect stand among the allies, more for every hall raised, which is the first time the sect is seen to fight for itself. They cannot be lost.
-- **Depends on:** L11.0. Better with 7.2.
+- **Depends on:** L11.0.
 - **Story:** the sect was left alone ten years ago. This time it is not alone. Mei Yun does not close the tea house.
 
 ## Chapter Four: the door with no lock

@@ -5,6 +5,7 @@ extends RefCounted
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
+const Second = preload("res://scripts/rules/battle/second.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 const SIGHT: float = 17.0
@@ -35,7 +36,14 @@ static func _officer(sim: RefCounted, one: Fighter) -> void:
 			sim.emit("challenge", {"who": one})
 		return
 	one.poise = minf(one.poise + float(sim.rules.poise_recover) * sim.STEP, one.max_poise)
+	if Second.due(sim, one):
+		return
 	match one.state:
+		"turning":
+			one.velocity = Vector2.ZERO
+			if one.time >= float(sim.rules.second.seconds):
+				one.rest = 0.3
+				one.enter("free")
 		"bow":
 			if one.time >= float(sim.rules.duel.bow):
 				one.enter("free")
@@ -57,6 +65,7 @@ static func _officer(sim: RefCounted, one: Fighter) -> void:
 				sim.begin_move(one, one.move, "officer")
 		"attack":
 			sim.run_move(one, 1.0)
+			Second.settle(one)
 		_:
 			_stalk(sim, one, far)
 
@@ -81,14 +90,11 @@ static func _stalk(sim: RefCounted, one: Fighter, far: float) -> void:
 		var drift: Vector2 = towards.orthogonal() * (1.0 if one.swings % 2 else -1.0) * 0.45
 		one.velocity = (drift + towards * clampf((far - gap) * 0.5, -0.6, 1.0)) * one.speed
 		return
-	var ready: Array = []
-	for move: Dictionary in one.info.moves:
-		if far <= float(move.reach):
-			ready.append(move)
-	if ready.is_empty():
+	var move: Dictionary = Second.choose(sim, one, far)
+	if move.is_empty():
 		one.velocity = towards * one.speed
 		return
-	one.move = ready[sim.rng.randi() % ready.size()]
+	one.move = move
 	one.enter("windup")
 	sim.emit("windup", {"who": one, "move": one.move})
 

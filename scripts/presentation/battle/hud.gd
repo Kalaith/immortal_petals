@@ -268,6 +268,10 @@ func _draw_foe() -> void:
 	if _foe.shielded:
 		_words(_plain, Vector2(at.position.x, 134), Text.format("foe_shielded", {"count": sim.camps_left()}), 21, Color("ffcf8a"), HORIZONTAL_ALIGNMENT_CENTER, wide)
 		return
+	# Where a commander changes, until he has.
+	if _foe.info.has("second") and not _foe.turned:
+		var mark: float = at.position.x + wide * float(_foe.info.second.at)
+		draw_line(Vector2(mark, at.position.y - 5), Vector2(mark, at.end.y + 5), Color("fff3df"), 3.0)
 	var guard: float = 0.0 if _foe.state == "stunned" else _foe.poise / _foe.max_poise
 	draw_rect(Rect2(at.position + Vector2(0, 28), Vector2(wide, 6)), GROUND)
 	draw_rect(Rect2(at.position + Vector2(0, 28), Vector2(wide * guard, 6)), Color("ffe08a"))

@@ -35,7 +35,7 @@ var poise: float = 100.0
 var max_poise: float = 100.0
 
 ## "free", "windup", "attack", "dodge", "hurt", "stunned", "thrown" (by a
-## finishing blow), "bow", "down", "yielded".
+## finishing blow), "bow", "turning" (second.gd), "down", "yielded".
 var state: String = "free"
 ## Seconds in this state.
 var time: float = 0.0
@@ -50,6 +50,11 @@ var swings: int = 0
 var camp: int = -1
 var awake: bool = false
 var shielded: bool = false
+# A commander only (second.gd): whether the second half has begun, moves made of
+# the chain under way, and the last two picked.
+var turned: bool = false
+var chain: int = 0
+var picked: Array[Dictionary] = []
 
 # A sister only: seconds until she can be called again, seconds she has left to
 # run in once called, and where and which way she casts.

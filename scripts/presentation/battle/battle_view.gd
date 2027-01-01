@@ -269,6 +269,12 @@ func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
 			body.position.y = sin(clampf(one.time / 0.5, 0.0, 1.0) * PI) * 1.1
 		"yielded":
 			body.hold_kneel()
+		"turning":
+			# Drawn in, then thrown wide open.
+			if one.time < 0.45:
+				body.hold(body.Poses.STUNNED, 12.0)
+			else:
+				body.hold(body.Poses.STRIKE.cast, 16.0)
 		"bow":
 			body.hold(body.Poses.BOW, 7.0)
 		"down":
@@ -279,6 +285,8 @@ func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
 		body.tint(Color(0.55, 0.85, 1.0, 0.4))
 	elif one.burn > 0.0:
 		body.tint(Color(1.0, 0.45, 0.15, 0.3))
+	elif one.turned and one.standing():
+		body.tint(Color(Color(one.info.second.tint), 0.2 + 0.1 * sin(sim.clock * 6.0)))
 	else:
 		body.tint(Color(0, 0, 0, 0))
 	body.advance(delta)
@@ -428,6 +436,12 @@ func react(event: Dictionary) -> void:
 			fx.ring(event.pos, 2.4, Fx.TONES[sim.hero.element], 0.3)
 		"reaction":
 			_show_reaction(event)
+		"second":
+			var tone := Color(event.who.info.second.tint)
+			fx.pillar(event.who.pos, tone, 2.2, 1.6)
+			for step in 3:
+				fx.ring(event.who.pos, float(sim.rules.second.radius) * (0.6 + step * 0.35), tone, 0.5 + step * 0.25)
+			shake.add(0.8)
 		"bowed":
 			fx.ring(sim.duel.middle, sim.duel.radius, RING_TONE, 0.9)
 		"called":

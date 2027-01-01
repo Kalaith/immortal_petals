@@ -228,6 +228,8 @@ static func _check_officers(errors: Array[String]) -> void:
 		for key in ["hp", "power", "speed", "poise", "scale"]:
 			at.number_between(entry, key, 0.1, 100000.0)
 		at.one_of(entry, "weapon", WEAPONS)
+		if entry.has("second") and at.object(entry, "second"):
+			_check_second(at.at("second"), entry.second)
 		if entry.has("bow") and at.object(entry, "bow"):
 			at.at("bow").boolean(entry.bow, "bows")
 			at.at("bow").number_between(entry.bow, "wait", 0.0, 5.0)
@@ -236,11 +238,27 @@ static func _check_officers(errors: Array[String]) -> void:
 				at.fail("unknown disciple " + str(entry.disciple))
 		else:
 			at.object(entry, "look")
-		if at.list(entry, "moves", false):
-			for move: Dictionary in entry.moves:
-				for key in ["windup", "rest", "reach"]:
-					at.number_between(move, key, 0.0, 100.0)
-				_check_move(at, move)
+		_check_officer_moves(at, entry)
+
+
+static func _check_second(at: RefCounted, plan: Dictionary) -> void:
+	at.number_between(plan, "at", 0.05, 0.95)
+	for key in ["speed", "guard"]:
+		at.number_between(plan, key, 0.1, 5.0)
+	at.integer_between(plan, "chain", 1, 6)
+	for key in ["pause", "breath"]:
+		at.number_between(plan, key, 0.0, 10.0)
+	at.text(plan, "tint")
+	if plan.has("moves"):
+		_check_officer_moves(at, plan)
+
+
+static func _check_officer_moves(at: RefCounted, entry: Dictionary) -> void:
+	if at.list(entry, "moves", false):
+		for move: Dictionary in entry.moves:
+			for key in ["windup", "rest", "reach"]:
+				at.number_between(move, key, 0.0, 100.0)
+			_check_move(at, move)
 
 
 static func _check_move(at: RefCounted, move: Dictionary) -> void:

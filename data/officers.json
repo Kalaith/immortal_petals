@@ -11,7 +11,7 @@
 				{"pose": "slash_r", "windup": 0.6, "t": 0.55, "rest": 1.0, "reach": 4.0, "step": 1.0, "hits": [{"at": 0.1, "shape": "arc", "range": 4.6, "angle": 160, "dmg": 1.6, "push": 5.0}]},
 				{"pose": "overhead", "windup": 0.85, "t": 0.7, "rest": 1.3, "reach": 6.5, "step": 3.0, "hits": [{"at": 0.15, "shape": "line", "range": 6.5, "width": 2.4, "dmg": 2.2, "push": 6.0, "element": true}]},
 				{"pose": "spin", "windup": 1.0, "t": 0.9, "rest": 1.8, "reach": 4.0, "step": 0.5, "hits": [{"at": 0.1, "shape": "circle", "radius": 5.0, "ahead": 0.0, "dmg": 2.4, "push": 10.0, "element": true}]}]},
-		{"id": "ford_lord", "name": "Iron Fang Duan", "hp": 1100, "power": 12, "speed": 4.8, "poise": 120, "scale": 1.28, "element": "none", "weapon": "glaive",
+		{"id": "ford_lord", "second": {"at": 0.5, "speed": 1.3, "guard": 0.6, "chain": 2, "pause": 0.15, "breath": 2.3, "tint": "ff5a30"}, "name": "Iron Fang Duan", "hp": 1100, "power": 12, "speed": 4.8, "poise": 120, "scale": 1.28, "element": "none", "weapon": "glaive",
 			"look": {"model": "ford_lord", "build": "armour", "robe": "4a4038", "trim": "b98d4c", "under": "2a2522", "sash": "8b2f25", "hair": "3b3430", "hair_style": "topknot", "glow": "ffb070", "eyes": "772211"},
 			"moves": [
 				{"pose": "slash_l", "windup": 0.65, "t": 0.6, "rest": 1.0, "reach": 4.2, "step": 1.2, "hits": [{"at": 0.1, "shape": "arc", "range": 5.0, "angle": 170, "dmg": 1.6, "push": 6.0}]},

@@ -509,7 +509,7 @@ func hurt_fighter(other: Fighter, by: Fighter, hit: Dictionary, middle: Vector2)
 		_afflict(other, by)
 	other.awake = true
 	other.push += (other.pos - middle).normalized() * float(hit.push) * 0.35
-	if other.state not in ["stunned", "thrown"] and by.is_hero:
+	if other.state not in ["stunned", "thrown", "turning"] and by.is_hero:
 		other.poise -= float(hit.dmg) * 14.0
 		if other.poise <= 0.0:
 			other.poise = other.max_poise
