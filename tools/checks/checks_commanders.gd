@@ -2,7 +2,7 @@ extends "res://addons/hatchery/testing/check_module.gd"
 ## The second half of each commander.
 const Sects = preload("res://tools/checks/checks_battle.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
-const Second = preload("res://scripts/rules/battle/second.gd")
+const Waves = preload("res://scripts/rules/battle/waves.gd")
 const Text = preload("res://scripts/core/text.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 
@@ -84,5 +84,71 @@ func check_second_half():
 	sim._wound_officer(peng, peng.max_hp * 0.7)
 	_ticks(sim, 5)
 	_check("one without it goes on as before", not peng.turned and peng.state != "turning")
+	sim.release()
+	return verdict()
+
+
+## One ring of the bell passing her `far` from it; `way` is how she meets it.
+## Returns [health lost, spirit won].
+func _ringed(far: float, way: String) -> Array:
+	var sim: RefCounted = _before("mist_vale")
+	var mo: RefCounted = sim.commander
+	mo.rest = 999.0
+	var hit: Dictionary = mo.info.second.special.hits[0]
+	Waves.ring(sim, mo, hit)
+	var wave: Dictionary = sim.waves[0]
+	var angle: float = float(wave.gaps[0]) + (0.0 if way == "gap" else PI * 0.5)
+	sim.solids.clear()
+	sim._solid_squares.clear()
+	sim.half = Vector2(200, 200)
+	sim.hero.pos = mo.pos + Vector2.from_angle(angle) * far
+	for step in int(float(hit.range) / float(hit.speed) * 60.0) + 30:
+		mo.rest = 999.0
+		if way == "dodge" and not sim.waves.is_empty() and sim.hero.state == "free" and sim.hero.pos.distance_to(wave.middle) - float(wave.radius) < 1.2 and not wave.struck:
+			sim.steer(sim.hero.pos.direction_to(wave.middle))
+			sim.press("dodge")
+		sim.tick()
+		sim.steer(Vector2.ZERO)
+	var out: Array = [99999.0 - sim.hero.hp, sim.hero.spirit, sim.take_events().filter(func(event: Dictionary) -> bool: return event.kind == "hurt").size()]
+	sim.release()
+	return out
+
+
+func check_wave():
+	for far: float in [1.5, 6.0, 14.0, 24.0]:
+		var stood: Array = _ringed(far, "stand")
+		_check("%.0f m off it strikes her once" % far, stood[2] == 1, str(stood))
+		_check("%.0f m off a gap is safe" % far, _ringed(far, "gap")[2] == 0)
+		var dodged: Array = _ringed(far, "dodge")
+		_check("%.0f m off it can be dodged through, for spirit" % far, dodged[2] == 0 and dodged[1] > 0.0, str(dodged))
+	_check("beyond its reach it is gone", _ringed(30.0, "stand")[2] == 0)
+	# His own soldiers stand in it unhurt; he goes home to ring, and a broken
+	# guard stops the ringing.
+	var sim := BattleSim.new(Sects.sect_for("mist_vale", 3).battle_setup("mist_vale", "lian"))
+	var mo: RefCounted = sim.commander
+	mo.shielded = false
+	mo.awake = true
+	mo.pos = mo.home + Vector2(0, 7)
+	sim.hero.max_hp = 99999.0
+	sim.hero.hp = 99999.0
+	sim.hero.pos = mo.home + Vector2(0, 11)
+	sim.camps[sim.camps.size() - 1].awake = true
+	sim.troops = sim.troops.filter(func(one: RefCounted) -> bool: return one.team == 1)
+	var health: float = sim.troops.reduce(func(sum: float, one: RefCounted) -> float: return sum + one.hp, 0.0)
+	mo.hp = mo.max_hp * 0.4
+	for step in 600:
+		sim.tick()
+		if not sim.waves.is_empty():
+			break
+	_check("he rings it from his own place", not sim.waves.is_empty() and mo.pos.distance_to(mo.home) < 1.6)
+	for step in 30:
+		sim.tick()
+	_check("his own side is untouched", is_equal_approx(health, sim.troops.reduce(func(sum: float, one: RefCounted) -> float: return sum + one.hp, 0.0)))
+	mo.poise = 1.0
+	sim.hurt_fighter(mo, sim.hero, {"dmg": 1.0, "push": 0.0}, sim.hero.pos)
+	sim.take_events()
+	for step in 150:
+		sim.tick()
+	_check("a broken guard stops the ringing", sim.take_events().all(func(event: Dictionary) -> bool: return event.kind != "wave"))
 	sim.release()
 	return verdict()

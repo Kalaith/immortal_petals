@@ -19,6 +19,7 @@ const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Reactions = preload("res://scripts/rules/battle/reactions.gd")
 const Ranks = preload("res://scripts/rules/battle/ranks.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
+const Waves = preload("res://scripts/rules/battle/waves.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
 const STEP: float = 1.0 / 60.0
@@ -42,6 +43,8 @@ var commander: Fighter
 var fighters: Array[Fighter] = []
 var troops: Array[Trooper] = []
 var shots: Array[Dictionary] = []
+## Rings running out from a great bell (waves.gd).
+var waves: Array[Dictionary] = []
 ## Elements that met on one body this tick (reactions.gd).
 var reacting: Array[Dictionary] = []
 var camps: Array[Dictionary] = []
@@ -264,6 +267,7 @@ func tick() -> void:
 	for one in fighters:
 		_move_fighter(one)
 	Shots.tick(self)
+	Waves.tick(self)
 	Reactions.tick(self)
 	Challenge.tick(self)
 	_hold_camps()
@@ -430,6 +434,8 @@ func run_move(one: Fighter, rate: float) -> void:
 			Shots.clear(self, one, hit, reach)
 		if hit.shape == "bolt":
 			Shots.loose(self, one, hit)
+		elif hit.shape == "wave":
+			Waves.ring(self, one, hit)
 		else:
 			_strike(one, hit, reach)
 	if one.time >= float(one.move.t):
@@ -739,6 +745,7 @@ func release() -> void:
 	troops.clear()
 	shots.clear()
 	reacting.clear()
+	waves.clear()
 	duel = {}
 	for camp in camps:
 		camp.captain = null

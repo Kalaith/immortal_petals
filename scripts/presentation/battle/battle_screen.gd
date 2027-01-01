@@ -237,6 +237,9 @@ func _react(event: Dictionary) -> void:
 		"drum_silenced":
 			sound.cue("drum", 0.7, 8.0)
 			hud.announce(Text.label("drum_silenced"))
+		"wave":
+			sound.cue("bell", 0.62, 5.0)
+			_teach("wave")
 		"second":
 			sound.cue("gong", 0.6, 2.0)
 			sound.cue("fire", 0.6)

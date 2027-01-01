@@ -52,19 +52,11 @@ Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools
 
 At present an officer picks any move in reach at random, from full health to none. Each commander gets a second half, with its own look, line and one new thing to answer. Captains stay simple.
 
-### 8.2 Elder Mo rings the Great Bell
-
-- **Player sees:** the Elder goes to the bell and rings it. Rings run out across the whole ground with gaps to stand in, or can be dodged through for spirit. Breaking Mo's guard stops the ringing.
-- **Change:** a hit shape `wave`: a thin ring which grows and strikes once as it passes. Use the existing dodge rule. Draw it with `fx.ring`'s look on the ground. **Balance:** officers already take most of her health here.
-- **Depends on:** 8.1.
-- **Done when:** the wave can be seen and dodged at every distance, strikes once, and does not touch Mo's own side.
-- **Verify:** `check_wave` for near, far, dodged and struck once. Vale spread. Capture a ring halfway out.
-
 ### 8.3 The Sovereign borrows her strength
 
 - **Player sees:** in the second half the Sovereign takes on the element she uses least, leaving burning or frozen ground where blows land. It can be answered with the right sister's call.
 - **Change:** ground patches as plain data in the simulation (`pos`, `radius`, `element`, `left`), drawn as decals, at most six. They slow or burn her while she stands in them, and a reaction (`reactions.gd`) clears them. **Balance:** the gate is already the hardest.
-- **Depends on:** 8.1.
+- **Depends on:** nothing.
 - **Done when:** there is always open ground to fight on. Patches are gone when the Sovereign is beaten. A leader without the matching sister can still win.
 - **Verify:** `check_patches` for cap, effect, clearing and end. Gate spread for all three leaders, run side by side.
 
@@ -105,7 +97,7 @@ One milestone.
 
 - **Player does:** on the map table, for a land already held, takes up to three vows: no sisters, no healing, officers in their second half from the start, twice the archers, a wound carried in. Each raises the spoils from today's half towards the whole and beyond.
 - **Change:** `vows` in `balance.json`, chosen in `map_panel.gd` and passed through `battle_setup`. They are read where the numbers are already used. They replace `replay_share` as the reason to return. The best set kept in each land is saved. **Save.**
-- **Depends on:** 8.1 for one vow. The others stand alone.
+- **Depends on:** nothing.
 - **Done when:** the spoils change on the page as vows are taken. Keyboard, mouse and pad can all choose. A first battle for a land never offers them.
 - **Verify:** `check_vows` for each effect, spoils and the version 2 save. Capture the page with two taken.
 
@@ -133,7 +125,7 @@ The last page of the story, after the fifteenth land: a disciple strong enough i
 
 - **Player sees:** between storms, the shades of Peng, Elder Mo and the Sovereign, and later the Registrar, rise one at a time, pale, fighting as they did. Her sisters stand at the edge, each called once.
 - **Change:** officers from `officers.json` at reduced health with a tint, put into the order of `tribulation.gd`. Calls are limited to one for each sister.
-- **Depends on:** 12.1. Better with 8.1 and 8.2.
+- **Depends on:** 12.1.
 - **Done when:** shades have their own names and give no qi or treasure. The whole stays under three minutes.
 - **Verify:** `check_shades` for order, one call each and no rewards. Spread for each leader at the highest realm: won more often than lost.
 
@@ -519,8 +511,8 @@ Two sessions: **L15a** the field, **L15b** the Registrar.
 
 - **Player sees:** a white hall without end, with a shelf for every land. Four strongholds may be taken in any order, and each is the memory of a chapter: its soldiers, its kind of ground. Banners of the lands she freed come in with her.
 - **L15a:** every land held with its optional camp taken sends a band of its own colours, up to the limit on allies. The strongholds reuse the jobs in small: hold one, break a bell in one, bow in one.
-- **L15b:** Registrar Wuyou, in three parts by 8.1: writes names in the air that become blows; strikes a sister from the register, who sits out until the leader reaches her; and at last puts the brush down and fights.
-- **Depends on:** all the jobs, 8.1. Better with 9.1.
+- **L15b:** Registrar Wuyou, in three parts (`second.gd`): writes names in the air that become blows; strikes a sister from the register, who sits out until the leader reaches her; and at last puts the brush down and fights.
+- **Depends on:** all the jobs. Better with 9.1.
 - **Done when:** it takes six to seven minutes and can be won with any leader. Nothing in it is new to the player except the Registrar.
 - **Story:** the register is closed, and not burned. Su would not allow it. The last shelf is empty, and has the mountain's name on it. Then the peak, and 12 in the battle list.
 

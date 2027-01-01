@@ -1,7 +1,8 @@
 extends RefCounted
 ## The second half of a commander: below a share of health he changes, once,
 ## and fights another way from then on. `second` in officers.json holds {at,
-## speed, guard, chain, pause, breath} and may hold `moves` of its own.
+## speed, guard, chain, pause, breath} and may hold `moves` of its own, and a
+## `special`: a move made from his own place every so many seconds (`every`).
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
@@ -72,6 +73,28 @@ static func _quicker(move: Dictionary, speed: float) -> Dictionary:
 	var made: Dictionary = move.duplicate()
 	made.windup = float(move.windup) / speed
 	return made
+
+
+## When the special move is due he goes back to his own place to make it. True
+## while he is about it.
+static func special(sim: RefCounted, one: Fighter) -> bool:
+	if not one.turned or not one.info.second.has("special"):
+		return false
+	one.special_in -= sim.STEP
+	if one.special_in > 0.0 or one.rest > 0.0:
+		return false
+	var apart: Vector2 = one.home - one.pos
+	if apart.length() > 1.0:
+		one.velocity = apart.normalized() * one.speed * 1.7
+		one.dir = apart.normalized()
+		return true
+	var plan: Dictionary = one.info.second.special
+	one.special_in = float(plan.every)
+	one.velocity = Vector2.ZERO
+	one.move = plan
+	one.enter("windup")
+	sim.emit("windup", {"who": one, "move": plan})
+	return true
 
 
 ## After each move of the second half: on at once to the next of the chain, then

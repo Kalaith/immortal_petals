@@ -6,6 +6,7 @@ const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Openings = preload("res://scripts/rules/battle/openings.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
+const Waves = preload("res://scripts/rules/battle/waves.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 var rng := RandomNumberGenerator.new()
@@ -40,6 +41,14 @@ func act(sim: RefCounted) -> void:
 					sim.steer(one.pos.direction_to(hero.pos).orthogonal())
 					sim.press("dodge")
 					return
+	for wave: Dictionary in sim.waves:
+		var gap: float = hero.pos.distance_to(wave.middle) - float(wave.radius)
+		if not wave.struck and gap < float(wave.speed) * 0.14 and not wave.has("read"):
+			wave["read"] = true
+			if rng.randf() < care and not Waves.in_gap(wave, hero.pos):
+				sim.steer(hero.pos.direction_to(wave.middle))
+				sim.press("dodge")
+				return
 	if bows and Challenge.bow(sim):
 		return
 	# Hemmed in, or face to face with an officer, she calls for help.

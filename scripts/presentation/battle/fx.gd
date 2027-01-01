@@ -258,6 +258,8 @@ func warning(hit: Dictionary) -> MeshInstance3D:
 			node.mesh = strip(float(hit.range), float(hit.width))
 		"circle":
 			node.mesh = sector(0.01, float(hit.radius), 360.0)
+		"wave":
+			node.mesh = sector(0.01, 2.4, 360.0)
 		"bolt":
 			node.mesh = sector(0.8, 9.0, maxf(float(hit.spread) * (int(hit.count) - 1), 12.0))
 	node.material_override = _paint(DECAL, {"tone": Color("ff4a2e"), "alpha": 0.75})

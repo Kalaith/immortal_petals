@@ -84,6 +84,8 @@ static func _stalk(sim: RefCounted, one: Fighter, far: float) -> void:
 		return
 	var towards: Vector2 = one.pos.direction_to(hero.pos)
 	one.dir = sim._turn(one.dir, towards, 6.0 * sim.STEP)
+	if Second.special(sim, one):
+		return
 	if one.rest > 0.0:
 		# Circles at arm's length while it gathers itself.
 		var gap: float = 4.5

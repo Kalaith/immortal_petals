@@ -27,7 +27,11 @@
 			"moves": [
 				{"pose": "overhead", "windup": 0.9, "t": 0.8, "rest": 1.4, "reach": 5.5, "step": 2.6, "hits": [{"at": 0.12, "shape": "circle", "radius": 3.8, "ahead": 2.2, "dmg": 2.3, "push": 9.0}]},
 				{"pose": "slash_r", "windup": 0.65, "t": 0.6, "rest": 1.0, "reach": 3.6, "step": 1.0, "hits": [{"at": 0.1, "shape": "arc", "range": 4.4, "angle": 160, "dmg": 1.6, "push": 5.0}]}]},
-		{"id": "bell_elder", "name": "Elder Mo of the Ashen Bell", "hp": 1650, "power": 13.5, "speed": 5.0, "poise": 150, "scale": 1.15, "element": "none", "weapon": "bell",
+		{"id": "bell_elder", "second": {"at": 0.5, "speed": 1.1, "guard": 0.7, "chain": 2, "pause": 0.3, "breath": 1.9, "tint": "b98cff",
+			"special": {"pose": "cast", "every": 13.0, "windup": 1.2, "t": 4.6, "rest": 1.5, "reach": 40.0, "step": 0.0, "hits": [
+				{"at": 0.1, "shape": "wave", "range": 26.0, "speed": 8.5, "gaps": 2, "gap": 56, "dmg": 1.5, "push": 5.0},
+				{"at": 1.6, "shape": "wave", "range": 26.0, "speed": 8.5, "gaps": 2, "gap": 56, "dmg": 1.5, "push": 5.0},
+				{"at": 3.1, "shape": "wave", "range": 26.0, "speed": 8.5, "gaps": 2, "gap": 56, "dmg": 1.5, "push": 5.0}]}}, "name": "Elder Mo of the Ashen Bell", "hp": 1650, "power": 13.5, "speed": 5.0, "poise": 150, "scale": 1.15, "element": "none", "weapon": "bell",
 			"look": {"model": "bell_elder", "build": "robe", "robe": "3a3644", "trim": "c9b6e8", "under": "77708a", "sash": "9a6fd0", "hair": "c9c4d2", "hair_style": "topknot", "glow": "c8a8ff", "eyes": "9a6fd0"},
 			"moves": [
 				{"pose": "cast", "windup": 0.8, "t": 0.6, "rest": 1.2, "reach": 15.0, "step": 0.0, "hits": [{"at": 0.1, "shape": "bolt", "count": 5, "spread": 20, "speed": 13, "range": 20.0, "width": 1.3, "dmg": 1.3, "push": 4.0}]},

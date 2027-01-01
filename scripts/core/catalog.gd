@@ -249,6 +249,9 @@ static func _check_second(at: RefCounted, plan: Dictionary) -> void:
 	for key in ["pause", "breath"]:
 		at.number_between(plan, key, 0.0, 10.0)
 	at.text(plan, "tint")
+	if plan.has("special"):
+		at.number_between(plan.special, "every", 1.0, 60.0)
+		_check_officer_moves(at, {"moves": [plan.special]})
 	if plan.has("moves"):
 		_check_officer_moves(at, plan)
 
@@ -281,6 +284,11 @@ static func _check_move(at: RefCounted, move: Dictionary) -> void:
 			"circle":
 				at.number_between(hit, "radius", 0.5, 40.0)
 				at.number(hit, "ahead")
+			"wave":
+				at.integer_between(hit, "gaps", 1, 6)
+				at.number_between(hit, "gap", 15.0, 120.0)
+				at.number_between(hit, "speed", 1.0, 40.0)
+				at.number_between(hit, "range", 1.0, 60.0)
 			"bolt":
 				at.integer_between(hit, "count", 1, 30)
 				at.number(hit, "spread")
