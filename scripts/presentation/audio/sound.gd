@@ -93,6 +93,7 @@ func _make_cues() -> void:
 	cues.add("click", Synth.tone(_rng, [[880.0, 0.4], [1320.0, 0.2]], 0.1, 0.0, 30.0), -17.0, 0.04)
 	cues.add("build", Synth.tone(_rng, [[130.0, 0.6], [392.0, 0.25]], 0.7, 0.2, 7.0), -7.0, 0.2)
 	cues.add("refuse", Synth.tone(_rng, [[175.0, 0.6], [165.0, 0.4]], 0.2, 0.0, 14.0), -12.0, 0.2)
+	cues.add("danger", Synth.tone(_rng, [[466.0, 0.4], [494.0, 0.35]], 0.35, 0.05, 9.0), -15.0, 0.15)
 	cues.add("arrow", Synth.tone(_rng, [[950.0, 0.1]], 0.12, 0.85, 26.0), -24.0, 0.08)
 
 

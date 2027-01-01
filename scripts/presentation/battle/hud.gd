@@ -5,6 +5,7 @@ extends Control
 const Text = preload("res://scripts/core/text.gd")
 const Style = preload("res://scripts/presentation/ui/style.gd")
 const DamageNumbers = preload("res://scripts/presentation/battle/damage_numbers.gd")
+const Threats = preload("res://scripts/presentation/battle/threats.gd")
 const Fx = preload("res://scripts/presentation/battle/fx.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
@@ -145,6 +146,8 @@ func _draw() -> void:
 	_draw_count()
 	_draw_foe()
 	_draw_marker()
+	if sim.outcome.is_empty():
+		Threats.draw(self, sim, camera)
 	numbers.draw(self)
 	_draw_banner()
 	_draw_line_of_speech()

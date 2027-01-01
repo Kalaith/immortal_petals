@@ -5,6 +5,7 @@ extends Control
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const BattleView = preload("res://scripts/presentation/battle/battle_view.gd")
 const Hud = preload("res://scripts/presentation/battle/hud.gd")
+const Threats = preload("res://scripts/presentation/battle/threats.gd")
 const Text = preload("res://scripts/core/text.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Display = preload("res://addons/hatchery/settings/display.gd")
@@ -171,6 +172,10 @@ func _react(event: Dictionary) -> void:
 					hud.learned("launch")
 				sound.swing(event.who.info.weapon, event.what != "light")
 				sound.shout(event.who.info.id, event.what)
+		"windup":
+			var at: Vector2 = event.who.pos
+			if Threats.covers_her(sim, event.who) and not view.camera.is_position_in_frustum(Vector3(at.x, 1.0, at.y)):
+				sound.cue("danger")
 		"release":
 			if event.who.team == Fighter.OURS and event.hit.get("element", false) and (event.who.is_hero or randf() < 0.3):
 				sound.cue(event.who.element, randf_range(0.9, 1.1), 0.0 if event.who.is_hero else -8.0)

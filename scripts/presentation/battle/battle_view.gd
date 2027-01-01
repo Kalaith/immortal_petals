@@ -8,6 +8,7 @@ const Plants = preload("res://scripts/presentation/world/plants.gd")
 const Figure = preload("res://scripts/presentation/world/figure.gd")
 const CrowdView = preload("res://scripts/presentation/battle/crowd_view.gd")
 const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
+const Warnings = preload("res://scripts/presentation/battle/warnings.gd")
 const Fx = preload("res://scripts/presentation/battle/fx.gd")
 const Shake = preload("res://addons/hatchery/fx/shake.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
@@ -44,6 +45,7 @@ var dancers: Dictionary = {}
 
 ## Fighter -> Figure.
 var _figures: Dictionary = {}
+## Officer -> {hit index: {node, hit}}, the marks on the ground.
 var _warnings: Dictionary = {}
 var _camps: Array[Dictionary] = []
 var _barrier: MeshInstance3D
@@ -310,21 +312,24 @@ func _draw_dancer(one: Fighter, body: Figure, delta: float) -> void:
 	body.advance(delta)
 
 
+## A mark for every hit of an officer's move still to come.
 func _draw_warning(one: Fighter, body: Figure) -> void:
-	if one.state != "windup":
-		if _warnings.has(one):
-			_warnings[one].queue_free()
-			_warnings.erase(one)
-		return
-	var hit: Dictionary = one.move.hits[0]
-	if not _warnings.has(one):
-		_warnings[one] = fx.warning(hit)
-	var node: MeshInstance3D = _warnings[one]
-	# A lunging blow lands where the step carries it.
-	var lunge: float = maxf(float(one.move.step), 0.0) * 0.8 + float(hit.get("ahead", 0.0))
-	node.position = body.position + Vector3(one.dir.x, 0, one.dir.y) * lunge + Vector3(0, 0.07, 0)
-	node.rotation.y = atan2(one.dir.x, one.dir.y)
-	(node.material_override as ShaderMaterial).set_shader_parameter("fill", one.time / float(one.move.windup))
+	var shown: Dictionary = _warnings.get_or_add(one, {})
+	var coming: Array[Dictionary] = Warnings.marks(one)
+	for index: int in shown.keys():
+		if not coming.any(func(mark: Dictionary) -> bool: return mark.index == index and shown[index].hit == mark.hit):
+			shown[index].node.queue_free()
+			shown.erase(index)
+	for mark in coming:
+		if not shown.has(mark.index):
+			shown[mark.index] = {"node": fx.warning(mark.hit), "hit": mark.hit}
+		var node: MeshInstance3D = shown[mark.index].node
+		var at: Vector2 = mark.pos - one.pos
+		node.position = body.position + Vector3(at.x, 0.07 + 0.01 * int(mark.index), at.y)
+		node.rotation.y = atan2(one.dir.x, one.dir.y)
+		var paint: ShaderMaterial = node.material_override
+		paint.set_shader_parameter("fill", mark.fill)
+		paint.set_shader_parameter("alpha", mark.alpha)
 
 
 func _aim_camera(blend: float, delta: float) -> void:

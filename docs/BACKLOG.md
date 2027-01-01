@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Twelve improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Eleven improvements to the battle, five smaller ones to the sect (S1 to S5), larger maps with many outposts (F1 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M1 to M6). Lands are L1 to L15; a plain number is always an item in the battle list. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -8,7 +8,6 @@ When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and del
 
 What the code and the history show today:
 
-- **Officers do the harm, and some of it is not announced.** A wind-up draws only the first hit of a move. The second, wider ring of Duan, Elder Mo and the Sovereign (up to 9.5 m) has no warning, and nothing warns of an officer out of the picture.
 - **Good play pays little.** Breaking a guard gives 50% more damage for 2.6 seconds and no move of its own. Nothing follows from a dodge. A streak is only a number.
 - **Sisters cannot be directed.** They follow, strike at 35% strength and never use a technique.
 - **Every camp is the same job:** fell three quarters, beat the captain. There are two kinds of soldier in the whole game.
@@ -49,24 +48,6 @@ timeout 55 "$GODOT" --path . --headless --audio-driver Dummy --script res://tool
 Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools/<tour>.gd` and looked at. Run `--only=limits` after adding files.
 
 ---
-
-## 2. Every heavy blow can be read
-
-### 2.1 Second hits are shown before they land
-
-- **Player sees:** Duan's double spin and the Sovereign's double slam show both rings, the second filling after the first, so staying out of the first is no longer punished by the second.
-- **Change:** `_draw_warning` draws `move.hits[0]` and frees it when the attack begins. Draw every hit of the move, later ones fainter, each filling up to its own moment, and keep them until that hit lands. Put the "where will it land" sum in one helper.
-- **Depends on:** nothing. View only: no damage or timing changes.
-- **Done when:** every officer move with two hits shows two marks, each gone within a frame or two of its hit, and none is left when an officer is stunned or beaten in mid-move.
-- **Verify:** `check_warnings` walks `officers.json` and expects one mark for each hit at the right time. Capture the Sovereign's overhead during wind-up and between hits.
-
-### 2.2 Danger outside the picture is pointed at
-
-- **Player sees:** a red mark at the edge of the screen on the side an officer is winding up, and a thinner one for an archer drawing on her. Both grow as the blow comes.
-- **Change:** a new `scripts/presentation/battle/threats.gd`, drawn by the HUD, reads officers in `windup` whose reach covers her, and archers in `WINDUP` with her as target, when they are off screen. Keep clear of the goal marker, and give it a sound no louder than the swing.
-- **Depends on:** nothing. Best after 2.1.
-- **Done when:** a blow from behind always shows a mark before it lands. Officers on screen never do. Four marks at most.
-- **Verify:** `check_threats` with an officer placed ahead, behind and out of reach. One capture with Oracle Bai behind her.
 
 ## 3. A dodge opens an attack, and a broken guard opens an ending
 
@@ -329,8 +310,8 @@ The fight itself keeps its density. No more soldiers are awake round her than no
 
 - **Player sees:** a road that winds between slopes, with the next banner showing over the trees.
 - **Change:** `Terrain.rise` lifts the land only beyond the outer rectangle: lift it by F1's distance from open ground instead. Its mesh is 65 by 65 points over 520 m, 8 m apart, which is too coarse for a road's edge: use a finer one over the field. `Scenery.grow` plants the belt along every edge, more trees but in the same patches. Grass is 2,600 tufts over the whole field, so four times the land looks bare: plant by patch and near the open ground. `ground.gdshader` and `Scenery.ground` hold ten paths and ten camps; give the shader F1's grid as a texture instead of longer lists.
-- **Detail:** a slope stays below the camera: no more than 3 m high within 10 m of the edge, trees further back than that. Otherwise every road is a fight with 1.1. Also look at `camera.far` (260) and the crowd's `custom_aabb` (120 m each way, just enough for 240 m).
-- **Depends on:** F1. Best after 1.1 and 1.2.
+- **Detail:** a slope stays below the camera: no more than 3 m high within 10 m of the edge, trees further back than that. Otherwise `clear_view.gd` is at work on every road. Also look at `camera.far` (260) and the crowd's `custom_aabb` (120 m each way, just enough for 240 m).
+- **Depends on:** F1. 
 - **Done when:** where she can walk is plain without touching the edge. She is in view from every yaw in a 12 m road. The old lands and the sanctuary look as before.
 - **Verify:** capture the test land from the road, a bend and above. `capture_frames.gd -- --still` at a crowded clearing: no worse than Crimson Gate now.
 

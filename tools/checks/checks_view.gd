@@ -1,6 +1,12 @@
 extends "res://addons/hatchery/testing/check_module.gd"
 ## What the player must always be able to see in a battle.
 const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
+const Warnings = preload("res://scripts/presentation/battle/warnings.gd")
+const Threats = preload("res://scripts/presentation/battle/threats.gd")
+const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
+const Trooper = preload("res://scripts/rules/battle/trooper.gd")
+const Run = preload("res://scripts/rules/run.gd")
+const Catalog = preload("res://scripts/core/catalog.gd")
 const Plants = preload("res://scripts/presentation/world/plants.gd")
 
 
@@ -36,4 +42,71 @@ func check_clear_view_gives_back():
 		clear.update(Vector2.ZERO, Vector3(0, 4.7, -8), 1.0 / 60.0)
 	_check("back exactly as it was", clear._blockers[0].now == 1.0 and ClearView.sunk_to(place, 1.0, false) == place)
 	planted.free()
+	return verdict()
+
+
+## Every hit of every officer's move is marked until it lands, where it lands.
+func check_warnings():
+	var sim := BattleSim.new(Run.new_game(3).battle_setup("willow_ford", "lian"))
+	var one: RefCounted = sim.commander
+	sim.hero.pos = one.pos + Vector2(0, 40)
+	for info: Dictionary in Catalog.data.entries("officers", "officers"):
+		for move: Dictionary in info.moves:
+			var what: String = "%s %s" % [info.id, move.pose]
+			one.move = move
+			one.next_hit = 0
+			one.enter("windup")
+			_check("%s: one mark a hit" % what, Warnings.marks(one).size() == move.hits.size())
+			one.time = float(move.windup)
+			var said: Array = Warnings.marks(one).map(func(mark: Dictionary) -> Vector2: return mark.pos)
+			sim.begin_move(one, move, "officer")
+			sim.take_events()
+			while one.state == "attack":
+				var next: int = one.next_hit
+				if next < move.hits.size() and one.time + 0.0001 >= float(move.hits[next].at):
+					_check("%s: hit %d marked full" % [what, next], Warnings.marks(one)[0].fill >= 0.99)
+				one.time += sim.STEP
+				sim.run_move(one, 1.0)
+				if one.next_hit > next:
+					var landed: Vector2 = one.pos + one.dir * float(move.hits[next].get("ahead", 0.0))
+					_check("%s: hit %d lands where it was marked" % [what, next], landed.distance_to(said[next]) < absf(float(move.step)) * 0.2 + 0.05, "%s, said %s" % [landed, said[next]])
+					_check("%s: its mark is gone" % what, Warnings.marks(one).all(func(mark: Dictionary) -> bool: return mark.index > next))
+				one.pos += one.velocity * sim.STEP
+	one.move = sim.commander.info.moves[2]
+	one.enter("windup")
+	one.enter("stunned")
+	_check("none once stunned", Warnings.marks(one).is_empty())
+	sim.release()
+	return verdict()
+
+
+func check_threats():
+	var sim := BattleSim.new(Run.new_game(3).battle_setup("willow_ford", "lian"))
+	var one: RefCounted = sim.commander
+	one.move = one.info.moves[2]
+	one.enter("windup")
+	var ahead := func(at: Vector2) -> bool: return at.y < sim.hero.pos.y
+	sim.hero.pos = one.pos + Vector2(0, 4)
+	_check("in the picture: no mark", Threats.find(sim, ahead).is_empty())
+	sim.hero.pos = one.pos + Vector2(0, -4)
+	_check("behind her: a mark", Threats.find(sim, ahead).size() == 1)
+	sim.hero.pos = one.pos + Vector2(0, -14)
+	_check("out of reach: no mark", Threats.find(sim, ahead).is_empty())
+	sim.hero.pos = one.pos + Vector2(0, -4)
+	var bows: int = 0
+	for soldier: Trooper in sim.troops:
+		if bows < 6 and soldier.team == 1:
+			bows += 1
+			soldier.archer = true
+			soldier.state = Trooper.WINDUP
+			soldier.target = sim.hero
+			soldier.pos = sim.hero.pos + Vector2(bows, 8)
+	var found: Array = Threats.find(sim, ahead)
+	_check("four at most, the officer first", found.size() == 4 and found[0].officer and not found[1].officer)
+	# The camera looks north: behind her is the foot of the screen, east the right edge.
+	var size := Vector2(1920, 1080)
+	_check("behind is below", Threats.edge_point(Vector2(0, 5), Vector2.ZERO, Basis.IDENTITY, size).y > 1000.0)
+	_check("east is right", Threats.edge_point(Vector2(5, 0), Vector2.ZERO, Basis.IDENTITY, size).x > 1850.0)
+	_check("turned west, north is right", Threats.edge_point(Vector2(0, -5), Vector2.ZERO, Basis(Vector3.UP, PI * 0.5), size).x > 1850.0)
+	sim.release()
 	return verdict()
