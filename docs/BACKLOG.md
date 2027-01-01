@@ -338,7 +338,7 @@ Two sessions: **L15a** the field, **L15b** the Registrar.
 
 - **Player does:** in the scripture pagoda, or from the map table until it is built, turns the pages Su is writing: each land with a picture, what was learned there, and who was met.
 - **Change:** one page for each land held, from a short text in `territories.json`. Fifteen lands over many evenings need a place that says what has happened. It changes nothing in play, like the pagoda itself.
-- **Depends on:** M1. Any time from Chapter Two on.
+- **Depends on:** nothing. Any time from Chapter Two on.
 - **Done when:** nothing not yet learned is hinted at. Someone who comes back after a month can read the whole of it in three minutes.
 - **Verify:** `check_annals` for only lands held, and a text for every land. Capture a spread.
 

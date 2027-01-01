@@ -19,7 +19,7 @@ static func stand_in() -> Array:
 		for index in row[1]:
 			var land: Dictionary = Catalog.territory("crimson_gate").duplicate(true)
 			land.merge({"id": "%s_%d" % [row[0], index + 1], "name": "Land %s %d" % [row[0], index + 1], "chapter": row[0], "map": [0.2 + 0.2 * index, 0.7 - 0.4 * (index % 2)]}, true)
-			land.needs = {"captured": before if index == 0 else [made[-1].id], "realm": 1}
+			land.needs = {"captured": before if made.is_empty() else [made[-1].id], "realm": 1}
 			made.append(land)
 	Catalog.territories().append_array(made)
 	_learn_anew()
