@@ -1,6 +1,6 @@
 # Character production briefs
 
-Each brief contains the full production template, filled with project-specific direction and links to existing references. Read both parts of each brief in order. These are instructions for future asset production. No models or game assets are created by these documents.
+Each brief contains the full production template, filled with project-specific direction and links to existing references. Read both parts of each brief in order. See the [Lian production guide](../../studio/lian_ruoxue/PRODUCTION.md) and [cast source and rebuild guide](../../studio/cast/README.md) for the playable rigs. The briefs also cover promotional work beyond the playable models.
 
 - [Lian Ruoxue](lian_ruoxue.md) · [Part 2](lian_ruoxue_part_2.md) — Founding disciple of Plum Mountain Sect; playable swordswoman
 - [Hong Yanmei](hong_yanmei.md) · [Part 2](hong_yanmei_part_2.md) — Hired glaive fighter at Willow Ford; recruitable playable disciple

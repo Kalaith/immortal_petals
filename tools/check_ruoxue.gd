@@ -32,10 +32,25 @@ func exercise() -> void:
 	if body.actor!=null:
 		test_rig(body,info)
 	body.free()
-	var other := Figure.new(Catalog.disciple("hong").look,"glaive")
-	check(other.actor==null,"Hong changed")
-	other.free()
-	print("Lian failures ",failures)
+	for id: String in ["hong","su"]:
+		var fighter := Catalog.disciple(id)
+		var other := Figure.new(fighter.look,fighter.weapon,2)
+		root.add_child(other)
+		check(other.actor!=null and other.actor.identity==id,id+" rig missing")
+		test_rig(other,fighter)
+		other.free()
+	var view := preload("res://scripts/presentation/sect/sect_view.gd")
+	for look: Dictionary in [Catalog.host("mei").look,view.MASTER_LOOK]:
+		var host := Figure.new(look)
+		root.add_child(host)
+		host.hold_walk(2,.016)
+		host.advance(.016)
+		check(host.actor.action=="stroll" and host.weapons.is_empty(),look.model+" walk")
+		host.hold_chair()
+		host.advance(.016)
+		check(host.actor.action=="CHAIR" and host.actor.skeleton.get_node("Open").visible,look.model+" chair")
+		host.free()
+	print("Cast failures ",failures)
 	quit(1 if failures else 0)
 
 func test_rig(body: Node3D,info: Dictionary) -> void:
@@ -63,14 +78,14 @@ func test_rig(body: Node3D,info: Dictionary) -> void:
 	check(sk.get_bone_parent(sword)==hand,"sword parent")
 	body.hold_walk(0,.016,true)
 	body.advance(.016)
-	check(not sk.get_node("Jian").visible and sk.get_node("Open").visible,"open hand")
+	check(not actor.equipment.visible and sk.get_node("Open").visible,"open hand")
 	for move: Dictionary in info.lights+info.heavies+[info.art,info.secret]:
 		for i in 61:
 			body.strike(move.pose,move.t*i/60,move.hits[0].at,move.t,move==info.secret)
 			body.advance(move.t/60)
 			var actual := sk.get_bone_global_pose(hand).affine_inverse()*sk.get_bone_global_pose(sword)
 			check(actual.is_equal_approx(bind),"sword drift "+move.pose)
-			check(sk.get_node("Grip").visible and sk.get_node("Jian").visible,"unarmed attack")
+			check(sk.get_node("Grip").visible and actor.equipment.visible,"unarmed attack")
 		body.strike(move.pose,move.hits[0].at,move.hits[0].at,move.t,move==info.secret)
 		body.advance(1.0/60)
 		if move!=info.secret and move!=info.art:
@@ -90,9 +105,9 @@ func test_rig(body: Node3D,info: Dictionary) -> void:
 		body.advance(.016)
 	check(actor._sway.length()<.001,"secondary motion must settle")
 	for i in 300:
-		body.hold_dance("lian",i*.016)
+		body.hold_dance(info.id,i*.016)
 		body.advance(.016)
-		check(actor.action=="dance" and sk.get_node("Jian").visible,"victory dance")
+		check(actor.action=="dance" and actor.equipment.visible,"victory dance")
 	actor.celebrate("breakthrough")
 	body.advance(.016)
 	check(actor.action=="breakthrough","celebration")

@@ -1,12 +1,15 @@
 """Export an edited v09 without saving any runtime reductions into the file."""
 import bpy
+import sys
 import numpy as np
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
-out = here.parents[1]/"assets/characters/lian_ruoxue"
+character = sys.argv[sys.argv.index("--")+1] if "--" in sys.argv else "lian_ruoxue"
+out = here.parents[1]/"assets/characters"/character
+source = here/"Lian_Ruoxue_v09.blend" if character=="lian_ruoxue" else here.parent/"cast"/(character+".blend")
 out.mkdir(exist_ok=True,parents=True)
-bpy.ops.wm.open_mainfile(filepath=str(here/"Lian_Ruoxue_v09.blend"))
+bpy.ops.wm.open_mainfile(filepath=str(source))
 scene = bpy.context.scene
 rig = bpy.data.objects["Ruoxue"]
 bpy.context.view_layer.objects.active = rig
@@ -92,7 +95,7 @@ for group in sets.values():
     group[0].select_set(True)
 rig.select_set(True)
 bpy.context.view_layer.objects.active = rig
-bpy.ops.export_scene.gltf(filepath=str(out/"ruoxue.glb"),use_selection=True,
+bpy.ops.export_scene.gltf(filepath=str(out/("ruoxue.glb" if character=="lian_ruoxue" else character+".glb")),use_selection=True,
     export_format="GLB",export_materials="NONE",export_animations=False,
     export_vertex_color="ACTIVE",export_active_vertex_color_when_no_material=True,
     export_tangents=False,export_yup=True)

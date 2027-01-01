@@ -10,7 +10,11 @@ const MOODS := {
 	"determined":Vector4(-0.42,-0.18,0,0.15), "angry":Vector4(-0.78,-0.6,0.34,0.22),
 	"surprised":Vector4(1,0,1,-0.15)
 }
-static var library: AnimationLibrary
+@export var identity := "lian"
+@export var cloth: Texture2D = CLOTH
+static var libraries := {}
+var library: AnimationLibrary
+var equipment: MeshInstance3D
 var skeleton: Skeleton3D
 var tree: AnimationTree
 var channel := AnimationNodeAnimation.new()
@@ -56,8 +60,8 @@ func _ready() -> void:
 	# The scene can also stand on its own in a preview or retargeting stage.
 	if skeleton == null:
 		setup(0)
-		skeleton.get_node("Open").hide()
-		sample("guard",0,0)
+		skeleton.get_node("Open").visible = equipment == null
+		sample("guard" if equipment else "relax",0,0)
 
 func setup(realm: int) -> void:
 	skeleton = $Model/Ruoxue/Skeleton3D
@@ -67,7 +71,7 @@ func setup(realm: int) -> void:
 		_bones[key] = i
 		_base[key] = skeleton.get_bone_rest(i)
 	silk.shader = SILK
-	silk.set_shader_parameter("cloth",CLOTH)
+	silk.set_shader_parameter("cloth",cloth)
 	silk.set_shader_parameter("realm",float(realm))
 	for mesh: MeshInstance3D in skeleton.find_children("*","MeshInstance3D",false,false):
 		mesh.material_override = silk
@@ -77,8 +81,11 @@ func setup(realm: int) -> void:
 	socket.name = "SwordSocket"
 	skeleton.add_child(socket)
 	socket.bone_name = "Sword"
-	if library == null:
-		library = Motion.new().build(skeleton)
+	equipment = skeleton.get_node_or_null("Jian" if identity == "lian" else "Weapon")
+	var style := identity if equipment else "civilian"
+	if not libraries.has(style):
+		libraries[style] = Motion.new().build(skeleton,style)
+	library = libraries[style]
 	$Player.add_animation_library("",library)
 	var graph := AnimationNodeBlendTree.new()
 	channel.animation = "guard"
@@ -94,9 +101,9 @@ func strike(label: String, seconds: float, contact: float, total: float, floats:
 	hit = label
 	if label=="thrust" and total>.55:
 		hit = "lunge"
-	elif label=="cast" and floats:
+	elif identity=="lian" and label=="cast" and floats:
 		hit = "lotus"
-	elif label=="spin" and total>0.85:
+	elif identity=="lian" and label=="spin" and total>0.85:
 		hit = "snow"
 	if hit in ["lotus","snow"]:
 		hit_phase = seconds/total
@@ -133,9 +140,12 @@ func animate(body: Node3D, dt: float) -> void:
 			_near = near
 			for mesh in _meshes:
 				mesh.lod_bias = 1.0 if near else 0.16
-	_armed = body.weapon=="jian" and not body._unarmed and body._seat<1.0
-	for name_tag: String in ["Grip","Jian","Open","Legs"]:
-		skeleton.get_node(name_tag).visible = (body._seat<1.0 if name_tag=="Legs" else (_armed != (name_tag=="Open")))
+	_armed = equipment != null and body.weapon != "none" and not body._unarmed and body._seat<1.0
+	if equipment:
+		equipment.visible = _armed
+		skeleton.get_node("Grip").visible = _armed
+	skeleton.get_node("Open").visible = not _armed
+	skeleton.get_node("Legs").visible = body._seat<1.0
 	var yaw: float = body.rotation.y+deg_to_rad(body._spin)
 	var rate := clampf(angle_difference(_last_yaw,yaw)/maxf(dt,0.001),-9,9)
 	_last_yaw = yaw
@@ -225,7 +235,7 @@ func gesture(dt: float) -> void:
 		target += .14*sin(phase*TAU)
 	if hit!="":
 		target = .23*(1-sin(phase*PI))
-	_curl = lerpf(_curl,target,1-exp(-12*dt))
+	_curl = 0.0 if identity=="su" and _armed else lerpf(_curl,target,1-exp(-12*dt))
 	# The free palm lies down in bind space. Curl towards its pads.
 	for digit: String in ["Index","Middle","Ring","Little"]:
 		var key := "Left"+digit

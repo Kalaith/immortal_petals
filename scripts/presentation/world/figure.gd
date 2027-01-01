@@ -31,7 +31,13 @@ const BONES: Dictionary = {
 	"skirt": ["hips", Vector3(0, 0.05, 0)],
 }
 
-const LIAN_SCENE := "res://assets/characters/lian_ruoxue/lian.tscn"
+const RIGS := {
+	"lian": "res://assets/characters/lian_ruoxue/lian.tscn",
+	"hong": "res://assets/characters/hong/hong.tscn",
+	"su": "res://assets/characters/su/su.tscn",
+	"mei": "res://assets/characters/mei/mei.tscn",
+	"master": "res://assets/characters/master/master.tscn"
+}
 var actor: Node3D
 
 var weapon: String = "none"
@@ -140,14 +146,15 @@ func _dress() -> void:
 	var armoured: bool = look.get("build", "") == "armour"
 	var male: bool = look.has("build")
 	var lit: float = 0.35 * realm
-	if look.get("model", "") == "lian":
-		if "--classic-lian" in OS.get_cmdline_user_args():
+	if RIGS.has(look.get("model", "")):
+		if look.model == "lian" and "--classic-lian" in OS.get_cmdline_user_args():
 			LianModel.dress(self)
 		else:
-			actor = (load(LIAN_SCENE) as PackedScene).instantiate()
+			actor = (load(RIGS[look.model]) as PackedScene).instantiate()
 			_body.add_child(actor)
 			actor.setup(realm)
-			weapons.append(actor.skeleton.get_node("Jian"))
+			if actor.equipment != null:
+				weapons.append(actor.equipment)
 			if realm > 0:
 				var crown := PartMesh.new()
 				for step in 5:

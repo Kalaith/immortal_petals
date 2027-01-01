@@ -9,7 +9,7 @@ const CHANNELS := {
 	"leg_l":"LeftUpperLeg","leg_r":"RightUpperLeg","shin_l":"LeftLowerLeg","shin_r":"RightLowerLeg",
 	"foot_l":"LeftFoot","foot_r":"RightFoot"
 }
-const GUARD := {"arm_r":Vector3(26,0,-24),"fore_r":Vector3(-8,0,0),"hand_r":Vector3(28,0,-8),
+const JIAN := {"arm_r":Vector3(26,0,-24),"fore_r":Vector3(-8,0,0),"hand_r":Vector3(28,0,-8),
 	"arm_l":Vector3(-23,-18,21),"fore_l":Vector3(-65,-24,0),"torso":Vector3(2,-9,0)}
 const REST := {"arm_r":Vector3(-4,0,-28),"arm_l":Vector3(-7,0,28),
 	"fore_l":Vector3(-14,0,0),"fore_r":Vector3(-17,0,0)}
@@ -17,14 +17,25 @@ const REST := {"arm_r":Vector3(-4,0,-28),"arm_l":Vector3(-7,0,28),
 var library := AnimationLibrary.new()
 var skeleton: Skeleton3D
 
-func build(s: Skeleton3D) -> AnimationLibrary:
+var guard: Dictionary = JIAN
+var polearm := false
+
+func build(s: Skeleton3D, style: String = "lian") -> AnimationLibrary:
+	if style=="hong":
+		guard = P.idle("glaive")
+		polearm = true
+	elif style=="su":
+		guard = P.idle("fans")
+	elif style=="civilian":
+		guard = REST
 	skeleton = s
 	clip("RESET",[0.0],[REST])
-	clip("guard",[0.0,0.5,1.0],[GUARD,change(GUARD,{"head":Vector3(-2,8,0),"arm_l":Vector3(-26,-20,21)}),GUARD])
+	clip("guard",[0.0,0.5,1.0],[guard,change(guard,{"head":Vector3(-2,8,0),"arm_l":Vector3(-26,-20,21)}),guard])
 	clip("relax",[0.0,0.4,0.7,1.0],[REST,change(REST,{"head":Vector3(-4,14,1)}),
 		change(REST,{"head":Vector3(3,-6,-3),"torso":Vector3(1,-6,1)}),REST])
 	clip("talk",[0.0,0.35,0.72,1.0],[REST,P.TALK,change(P.TALK,{"head":Vector3(9,8,0),"fore_l":Vector3(-50,0,10)}),REST])
-	dance()
+	if style!="civilian":
+		dance(style)
 	clip("breakthrough",[0.0,0.44,0.8,1.0],[REST,P.WINDUP.cast,P.STRIKE.cast,REST])
 	for label: String in ["walk","run","back","left","right","turn","stroll"]:
 		gait(label)
@@ -40,25 +51,25 @@ func build(s: Skeleton3D) -> AnimationLibrary:
 		var follow: Dictionary = P.STRIKE[label].duplicate()
 		for pose: Dictionary in [ready,hit,follow]:
 			pose.hand_r = Vector3.ZERO
-		clip(label,[0.0,0.19,0.36,0.53,0.73,1.0],[GUARD,ready,hit,follow,follow,GUARD])
+		clip(label,[0.0,0.19,0.36,0.53,0.73,1.0],[guard,ready,hit,follow,follow,guard])
 		clip("ready_"+label,[0.0],[ready])
 		if label=="thrust":
 			var coil := change(ready,{"torso":Vector3(12,-55,0),"leg_l":Vector3(-40,0,0),"shin_l":Vector3(50,0,0)})
 			var reach := change(hit,{"torso":Vector3(23,34,0),"arm_r":Vector3(-114,-31,0),"leg_r":Vector3(-51,0,0)})
-			clip("lunge",[0.0,0.21,0.36,0.58,0.76,1.0],[GUARD,coil,reach,reach,hit,GUARD])
+			clip("lunge",[0.0,0.21,0.36,0.58,0.76,1.0],[guard,coil,reach,reach,hit,guard])
 	clip("lotus",[0.0,0.16,0.29,0.39,0.474,0.61,0.737,1.0],
-		[GUARD,P.WINDUP.cast,P.STRIKE.cast,P.WINDUP.cast,P.STRIKE.cast,
-		change(P.WINDUP.cast,{"head":Vector3(22,0,0)}),P.STRIKE.cast,GUARD])
-	clip("snow",[0.0,0.11,0.167,0.389,0.667,0.84,1.0],[GUARD,P.WINDUP.spin,
-		P.STRIKE.spin,change(P.STRIKE.spin,{"arm_r":Vector3(-112,-58,0)}),P.STRIKE.spin,P.WINDUP.cast,GUARD])
+		[guard,P.WINDUP.cast,P.STRIKE.cast,P.WINDUP.cast,P.STRIKE.cast,
+		change(P.WINDUP.cast,{"head":Vector3(22,0,0)}),P.STRIKE.cast,guard])
+	clip("snow",[0.0,0.11,0.167,0.389,0.667,0.84,1.0],[guard,P.WINDUP.spin,
+		P.STRIKE.spin,change(P.STRIKE.spin,{"arm_r":Vector3(-112,-58,0)}),P.STRIKE.spin,P.WINDUP.cast,guard])
 	for key: String in ["HURT","STUNNED","DODGE","BOW","PARRY","KNEEL","SIT","CHAIR"]:
 		var pose: Dictionary = (P as Script).get_script_constant_map()[key]
 		match key:
 			"DODGE":
 				var dip := change(pose,{"torso":Vector3(50,0,-12),"head":Vector3(-30,14,0)})
-				clip(key,[0.0,.18,.58,.85,1.0],[GUARD,dip,pose,change(pose,{"torso":Vector3(24,0,0)}),GUARD])
+				clip(key,[0.0,.18,.58,.85,1.0],[guard,dip,pose,change(pose,{"torso":Vector3(24,0,0)}),guard])
 			"HURT":
-				clip(key,[0.0,.22,.59,1.0],[GUARD,pose,change(pose,{"head":Vector3(12,-10,0)}),GUARD])
+				clip(key,[0.0,.22,.59,1.0],[guard,pose,change(pose,{"head":Vector3(12,-10,0)}),guard])
 			"STUNNED":
 				pose = change(pose,{"arm_r":Vector3(-42,0,-39),"fore_r":Vector3(-12,0,0),"hand_r":Vector3(0,0,-9)})
 				clip(key,[0.0,.5,1.0],[pose,change(pose,{"torso":Vector3(29,-6,6),"head":Vector3(17,0,-8)}),pose])
@@ -76,12 +87,12 @@ func change(base: Dictionary, values: Dictionary) -> Dictionary:
 	return result
 
 ## Her turns and hops are the figure's; the clip holds only the limbs.
-func dance() -> void:
+func dance(style: String) -> void:
 	var times: Array[float] = []
 	var poses: Array[Dictionary] = []
 	for i in 49:
 		times.append(i/48.0)
-		poses.append(Dances.at("lian",Dances.length("lian")*i/48.0).pose)
+		poses.append(Dances.at(style,Dances.length(style)*i/48.0).pose)
 	clip("dance",times,poses)
 
 func gait(label: String) -> void:
@@ -91,12 +102,14 @@ func gait(label: String) -> void:
 	for i in 17:
 		var t := i/16.0
 		var swing := sin(t*TAU)
-		var pose := REST.duplicate() if label=="stroll" else GUARD.duplicate()
+		var pose := REST.duplicate() if label=="stroll" else guard.duplicate()
 		pose.torso = Vector3(13 if run else 4,swing*7,cos(t*TAU)*2)
 		pose.arm_l = Vector3((33 if run else 22)*swing-8,0,27)
 		pose.fore_l = Vector3(-48 if run else -22,0,0)
 		if label=="stroll":
 			pose.arm_r = Vector3(-22*swing-7,0,-27)
+		elif polearm:
+			pose.arm_r = Vector3(-14+5*swing,-20,-24)
 		elif run:
 			pose.arm_r = Vector3(43+7*swing,0,-25)
 		for side: String in ["l","r"]:
