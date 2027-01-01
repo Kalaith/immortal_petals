@@ -1,7 +1,8 @@
 extends Control
-## The lands below the mountain as an ink painting: three territories joined by
-## a road, coloured by who holds them. Each is a button of its own, so a pad
-## can move between them.
+## The lands below the mountain as ink paintings, a page for each chapter: its
+## territories joined by the roads that open them, coloured by who holds them.
+## Each is a button of its own, so a pad can move between them.
+const Chapters = preload("res://scripts/rules/chapters.gd")
 const Text = preload("res://scripts/core/text.gd")
 const Style = preload("res://scripts/presentation/ui/style.gd")
 const LandSheet = preload("res://scripts/presentation/ui/land_sheet.gd")
@@ -10,6 +11,8 @@ const Catalog = preload("res://scripts/core/catalog.gd")
 signal chosen(id: String)
 ## Pressed rather than only passed over: on to who leads.
 signal settled
+## Another chapter's page lies open; `picked` is a land on it, or "".
+signal turned
 
 const PAPER := Color("eadcbc")
 const INK := Color("4a3a3c")
@@ -19,20 +22,62 @@ var run: RefCounted
 ## The land picked, unrolled in the corner.
 var _sheet: LandSheet
 var picked: String = ""
+## The chapter whose page is open.
+var page: String = ""
+## To the page before and after.
+var leaves: Array[Button] = []
 
 
 func _init(campaign: RefCounted, start: String) -> void:
 	run = campaign
 	picked = start
+	page = _page_of(start)
 	custom_minimum_size = Vector2(880, 620)
+	clip_contents = true
 
 
-## The lands, and the summit above the sect once there is no land left to take.
+func _page_of(land: String) -> String:
+	for chapter: Dictionary in Chapters.all():
+		if Chapters.on_page(run, chapter.id).any(func(one: Dictionary) -> bool: return one.id == land):
+			return chapter.id
+	return Chapters.now(run).id
+
+
 func _places() -> Array:
-	return Catalog.territories() + ([Catalog.trial()] if run.finished() else [])
+	return Chapters.on_page(run, page)
+
+
+## Turns to the next page, or the one before; nothing past the ends.
+func turn(by: int) -> void:
+	var ids: Array = Chapters.all().map(func(chapter: Dictionary) -> String: return chapter.id)
+	var to: int = ids.find(page) + by
+	if to < 0 or to >= ids.size():
+		return
+	page = ids[to]
+	picked = ""
+	# The first land there still to be won, or the last that was.
+	for land: Dictionary in _places():
+		if picked.is_empty() or run.captured.has(picked):
+			picked = land.id
+	_lay_places()
+	turned.emit()
 
 
 func _ready() -> void:
+	for by: int in [-1, 1]:
+		var leaf: Button = Style.ui.button("<" if by < 0 else ">", turn.bind(by), false, 26)
+		leaf.custom_minimum_size = Vector2(54, 48)
+		leaf.tooltip_text = Text.label("map_before" if by < 0 else "map_after")
+		add_child(leaf)
+		leaves.append(leaf)
+	_lay_places()
+	resized.connect(_lay_out)
+
+
+func _lay_places() -> void:
+	for old: Node in _buttons():
+		remove_child(old)
+		old.queue_free()
 	for land: Dictionary in _places():
 		var button := Button.new()
 		button.flat = true
@@ -49,7 +94,6 @@ func _ready() -> void:
 		add_child(button)
 		button.set_meta("land", land.id)
 	_unroll()
-	resized.connect(_lay_out)
 	_lay_out()
 
 
@@ -57,11 +101,15 @@ func _lay_out() -> void:
 	for button: Node in _buttons():
 		var land: Dictionary = Catalog.territory(button.get_meta("land"))
 		button.position = _spot(land) - button.size * 0.5
+	for index in leaves.size():
+		leaves[index].position = Vector2(size.x - 78.0 - (1 - index) * 64.0, 24)
+		leaves[index].size = leaves[index].custom_minimum_size
+		leaves[index].disabled = Chapters.all()[0 if index == 0 else -1].id == page
 	queue_redraw()
 
 
 func _buttons() -> Array[Node]:
-	return get_children().filter(func(child: Node) -> bool: return child is Button)
+	return get_children().filter(func(child: Node) -> bool: return child.has_meta("land"))
 
 
 func _unroll() -> void:
@@ -69,7 +117,7 @@ func _unroll() -> void:
 		_sheet.queue_free()
 		_sheet = null
 	var land: Dictionary = Catalog.territory(picked)
-	if land.has("trial"):
+	if land.is_empty() or land.has("trial"):
 		return
 	_sheet = LandSheet.new(land, null, false)
 	_sheet.fit(Vector2(230, 290))
@@ -97,7 +145,7 @@ func button_for(id: String) -> Button:
 func lead_to(next: Control) -> void:
 	for button: Button in _buttons():
 		button.focus_neighbor_right = button.get_path_to(next)
-	next.focus_neighbor_left = next.get_path_to(button_for(picked))
+	next.focus_neighbor_left = next.get_path_to(button_for(picked) if not picked.is_empty() else leaves[0])
 
 
 func _spot(land: Dictionary) -> Vector2:
@@ -108,7 +156,8 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), PAPER)
 	draw_rect(Rect2(Vector2.ZERO, size).grow(-10), Color(INK, 0.35), false, 2.0)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 12
+	var chapter: int = Chapters.all().find_custom(func(one: Dictionary) -> bool: return one.id == page)
+	rng.seed = 12 + chapter
 	for step in 17:
 		var foot := Vector2(rng.randf_range(0.04, 0.96), rng.randf_range(0.22, 0.95)) * size
 		var clear: bool = foot.distance_to(HOME * size) > 90.0
@@ -119,16 +168,21 @@ func _draw() -> void:
 	var river := PackedVector2Array()
 	for step in 30:
 		var share: float = step / 29.0
-		river.append(Vector2(lerpf(0.0, 1.0, share), 0.8 - 0.28 * share + sin(share * 9.0) * 0.045) * size)
+		river.append(Vector2(lerpf(0.0, 1.0, share), 0.8 - 0.28 * share + sin(share * 9.0 + chapter * 1.7) * 0.045) * size)
 	draw_polyline(river, Color("7fa9b8"), 13.0, true)
 	draw_polyline(river, Color("a9cbd3"), 6.0, true)
-	var last: Vector2 = HOME * size
-	for land: Dictionary in Catalog.territories():
-		_road(last, _spot(land))
-		last = _spot(land)
-	if _places().size() > Catalog.territories().size():
-		_road(HOME * size, _spot(Catalog.trial()))
+	for land: Dictionary in _places():
+		var from: Array = [] if land.has("trial") else Chapters.roads_to(land)
+		if from.is_empty():
+			_road(HOME * size, _spot(land))
+		for before: Dictionary in from:
+			_road(_spot(before), _spot(land))
 	var font: Font = Style.palette.display_font
+	var about: Dictionary = Chapters.all()[chapter]
+	draw_string(font, Vector2(290, 60), about.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, INK)
+	draw_string(font, Vector2(290, 92), about.title, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color(INK, 0.75))
+	if _places().is_empty():
+		draw_string(font, Vector2(60, size.y * 0.44), Text.label("map_to_come" if Chapters.reached(run, page) else "map_not_reached"), HORIZONTAL_ALIGNMENT_CENTER, size.x - 120, 27, Color(INK, 0.6))
 	_tree(HOME * size)
 	draw_string(font, HOME * size + Vector2(-70, 48), Text.label("sect_name"), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, INK)
 	for land: Dictionary in _places():

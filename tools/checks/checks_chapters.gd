@@ -5,6 +5,7 @@ const Run = preload("res://scripts/rules/run.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Chapters = preload("res://scripts/rules/chapters.gd")
 const SectScreen = preload("res://scripts/presentation/sect/sect_screen.gd")
+const MapPanel = preload("res://scripts/presentation/sect/map_panel.gd")
 const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
 
 
@@ -20,6 +21,7 @@ static func stand_in() -> Array:
 			var land: Dictionary = Catalog.territory("crimson_gate").duplicate(true)
 			land.merge({"id": "%s_%d" % [row[0], index + 1], "name": "Land %s %d" % [row[0], index + 1], "chapter": row[0], "map": [0.2 + 0.2 * index, 0.7 - 0.4 * (index % 2)]}, true)
 			land.needs = {"captured": before if made.is_empty() else [made[-1].id], "realm": 1}
+			land.strongholds = []
 			made.append(land)
 	Catalog.territories().append_array(made)
 	_learn_anew()
@@ -76,4 +78,47 @@ func check_chapters():
 	view.queue_free()
 	take_away(made)
 	_check("nothing is left standing in", Catalog.territories().size() == 3 or not Chapters.lands("two").is_empty())
+	return verdict()
+
+
+func check_map_pages():
+	var root: Window = (Engine.get_main_loop() as SceneTree).root
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	main.new_game()
+	var run: RefCounted = main.run
+	run.captured.append_array(["willow_ford", "mist_vale", "crimson_gate"])
+	run.roster.lian.realm = 1
+	_check("the road goes by the land before, not past it", Chapters.roads_to(Catalog.territory("crimson_gate")).map(func(land: Dictionary) -> String: return land.id) == ["mist_vale"] and Chapters.roads_to(Catalog.territory("willow_ford")).is_empty())
+	var made: Array = stand_in()
+	var panel: Control = MapPanel.new(main)
+	main.screens.current.open(panel)
+	var map: Control = panel._map
+	_check("it opens on the newest chapter", map.page == "two" and panel.land == made[0].id, str([map.page, panel.land]))
+	_check("with that chapter's lands on it", map._buttons().size() == Chapters.lands("two").size())
+	map.size = Vector2(880, 766)
+	for one: Button in map._buttons():
+		for other: Button in map._buttons():
+			_check("no two lands touch", one == other or not one.get_rect().intersects(other.get_rect()))
+		for leaf: Button in map.leaves:
+			_check("nor a land and a page's corner", not one.get_rect().intersects(leaf.get_rect()))
+		_check("each can be chosen", one.focus_mode == Control.FOCUS_ALL and not one.focus_neighbor_right.is_empty())
+	map.leaves[0].pressed.emit()
+	_check("back to the first, whose lands can be fought again", map.page == "one" and map._buttons().size() == 3 and run.captured.has(panel.land) and not panel._go.disabled)
+	_check("nothing before it", map.leaves[0].disabled and not map.leaves[1].disabled)
+	var turn := InputEventJoypadButton.new()
+	turn.button_index = JOY_BUTTON_RIGHT_SHOULDER
+	turn.pressed = true
+	for step in 2:
+		panel._unhandled_input(turn)
+	_check("a chapter not reached is a blank sheet", map.page == "three" and map._buttons().is_empty() and panel.land.is_empty())
+	panel._unhandled_input(turn)
+	panel._unhandled_input(turn)
+	_check("the last page is the last", map.page == "four" and map.leaves[1].disabled)
+	for land: Dictionary in made:
+		run.captured.append(land.id)
+	_check("the summit is on the last page", Chapters.on_page(run, "four").size() == 5 and Chapters.on_page(run, "one").size() == 3)
+	take_away(made)
+	_check("with three lands it is on the first", Chapters.on_page(run, "one").size() == 4 or not Chapters.lands("two").is_empty())
+	main.queue_free()
 	return verdict()

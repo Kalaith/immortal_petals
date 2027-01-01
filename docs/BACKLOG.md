@@ -1,6 +1,6 @@
 # Immortal Petals backlog
 
-Five improvements to the sect (S1 to S5), larger maps with many outposts (F9 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M2 to M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
+Five improvements to the sect (S1 to S5), larger maps with many outposts (F9 to F11), and twelve new lands that carry the story to its end, with the groundwork for them (M3 to M6). Lands are L1 to L15. Each numbered milestone is one Luna session of 20 to 30 minutes and leaves the game playable. Work from the top: the order is player impact first, then what depends on what. Lian's model and hands are separate work (`LIAN_HANDS_MILESTONE.md`) and nothing here touches them.
 
 When a milestone ships, move its lasting decisions into `GAME_DESIGN.md` and delete it here.
 
@@ -116,7 +116,7 @@ At 1.2 to 1.3 ms a tick a battle of five minutes takes the bot over 20 seconds, 
 
 Playtests went well and the three lands read clearly, so the campaign grows from three to fifteen in four chapters, with the tribulation (Heaven's Step, already in the game) as its last page. The three that exist are Chapter One: F9 to F11 redraw their ground, and their story does not change.
 
-**When:** the larger lands first, F9 to F11. Then M2 and M3, then the lands in order. Each land names what it needs.
+**When:** the larger lands first, F9 to F11. Then M3, then the lands in order. Each land names what it needs.
 
 ## What happened ten years ago
 
@@ -151,14 +151,6 @@ The master stays nameless and undescribed. Others may say what they remember of 
 Two lands are open at once in the middle of each later chapter, so the player chooses the order. Levels are a place to start: set them by `battle_spread.gd`.
 
 ## Groundwork
-
-### M2. A map table with a page for each chapter
-
-- **Player sees:** an ink map for each chapter, turned with two buttons or the shoulder buttons. Roads follow what opens what.
-- **Change:** `region_map.gd` draws every land on one sheet, with 150-pixel buttons and 320-pixel names, and joins them in the order of the data. Draw only the chosen chapter's lands, each with roads from its `needs.captured`. `map_panel.gd` opens on the newest chapter and can go back. A chapter not reached yet is a blank sheet with its name.
-- **Depends on:** nothing. Chapters are in `chapters.gd`.
-- **Done when:** four lands sit on a page without touching. Keyboard, mouse and pad reach every land and both page buttons. Held lands in old chapters can still be fought.
-- **Verify:** `check_map_pages` for what each page holds and for focus. Capture Chapter One and a page of four.
 
 ### M3. A land's look is data
 
@@ -196,7 +188,7 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 - **Player sees:** a town at night, stalls and narrow streets, with the sect's own stolen things for sale. It is dark beyond the nearest lamps. Each camp taken lights its quarter, and its archers can no longer hide.
 - **Rival:** the Jade Abacus Guild. Madam Jin fights with an abacus of throwing beads and would rather settle.
 - **Change:** streets are roads of F1 with houses for walls. Darkness is a view matter: fog drawn in close, lamps as light, and the HUD's map showing only soldiers in lit quarters. 2.2's marks still show every danger, so the dark is never unfair.
-- **Depends on:** F1 to F8, M2 and M3. Better with 2.2.
+- **Depends on:** F1 to F8, M3. Better with 2.2.
 - **Story:** the guild's books show who was paid to burn Plum Mountain. The page with the payer's name has been sent away.
 
 ### L5.0 Pursuit: a job

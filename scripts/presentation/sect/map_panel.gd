@@ -1,5 +1,6 @@
 extends "res://scripts/presentation/sect/panel.gd"
 ## The map table: choose a land, choose who leads, set out.
+const Chapters = preload("res://scripts/rules/chapters.gd")
 const RegionMap = preload("res://scripts/presentation/sect/region_map.gd")
 const Returns = preload("res://scripts/rules/returns.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
@@ -20,8 +21,9 @@ func _init(owner_main: Node) -> void:
 	title = Text.label("map_title")
 	wide = Vector2(1560, 880)
 	land = Catalog.territories()[0].id
+	# The newest road; one still to be won before one already held.
 	for entry: Dictionary in Catalog.territories():
-		if run.territory_block(entry.id) != "land":
+		if run.territory_block(entry.id) != "land" and (not run.captured.has(entry.id) or run.captured.has(land)):
 			land = entry.id
 	if run.territory_block(Catalog.trial().id).is_empty():
 		land = Catalog.trial().id
@@ -41,6 +43,10 @@ func fill() -> void:
 		land = id
 		vows = []
 		_tell())
+	_map.turned.connect(func() -> void:
+		land = _map.picked
+		vows = []
+		_tell())
 	row.add_child(_map)
 	_side = Style.ui.vbox(12)
 	_side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -52,6 +58,9 @@ func _tell() -> void:
 	for child in _side.get_children():
 		_side.remove_child(child)
 		child.queue_free()
+	if land.is_empty():
+		_tell_nothing()
+		return
 	var info: Dictionary = Catalog.territory(land)
 	var held: bool = run.captured.has(land)
 	var climb: bool = info.has("trial")
@@ -113,6 +122,33 @@ func _tell() -> void:
 	go.focus_neighbor_left = go.get_path_to(_map.button_for(land))
 
 
+## Beside a page with no land on it yet.
+func _tell_nothing() -> void:
+	var chapter: Dictionary = Chapters.all().filter(func(one: Dictionary) -> bool: return one.id == _map.page)[0]
+	_side.add_child(Style.ui.heading(chapter.title, 36))
+	_side.add_child(note(Text.label("map_to_come" if Chapters.reached(run, chapter.id) else "map_not_reached"), Style.palette.muted))
+	_side.add_child(Style.ui.spacer())
+	_leaders.clear()
+	_go = Style.ui.button(Text.label("close"), close)
+	_side.add_child(_go)
+	_map.lead_to(_go)
+
+
+## The shoulder buttons and the page keys turn the pages.
+func _unhandled_input(event: InputEvent) -> void:
+	var by: int = 0
+	if event is InputEventJoypadButton and event.pressed:
+		by = int(event.button_index == JOY_BUTTON_RIGHT_SHOULDER) - int(event.button_index == JOY_BUTTON_LEFT_SHOULDER)
+	elif event is InputEventKey and event.pressed and not event.echo:
+		by = int(event.keycode == KEY_PAGEDOWN) - int(event.keycode == KEY_PAGEUP)
+	if by == 0:
+		super(event)
+		return
+	get_viewport().set_input_as_handled()
+	_map.turn(by)
+	_refocus(0)
+
+
 ## The vows, each a button that stays down, and what the one
 ## under the hand means.
 func _offer_vows() -> void:
@@ -157,7 +193,7 @@ func _offer_vows() -> void:
 
 ## The page opens on the land it suggests, not on the first one.
 func _refocus(_at: int) -> void:
-	_map.button_for(land).grab_focus()
+	(_go if land.is_empty() else _map.button_for(land)).grab_focus()
 
 
 func _leader_button() -> Button:
