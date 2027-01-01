@@ -15,7 +15,7 @@ const SaveGame = preload("res://scripts/core/save_game.gd")
 const CREDITS: Array[String] = [
 	"Immortal Petals", "A WebHatchery game.", "Made with the Godot Engine.",
 	"Fonts: Kaushan Script, Ma Shan Zheng,",
-	"Shippori Mincho B1 and Zen Kaku Gothic New, SIL Open Font License 1.1.",
+	"Courgette and Philosopher, SIL Open Font License 1.1.",
 ]
 
 var main: Node
@@ -62,6 +62,7 @@ func _ready() -> void:
 	var version: Label = Style.ui.utility(Text.format("title_version", {"version": str(ProjectSettings.get_setting("application/config/version"))}))
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	version.add_theme_color_override("font_color", Art.INK)
+	version.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
 	version.position = Vector2(49, 985)
 	version.size.x = 700
 	art.add_child(version)
@@ -72,8 +73,8 @@ func _button(column: VBoxContainer, key: String, action: Callable) -> Button:
 	var button: Button = Style.ui.button(Text.label(key), action)
 	button.custom_minimum_size.x = 510.0
 	if errors.is_empty():
-		button.add_theme_font_override("font", Art.SERIF)
-		button.add_theme_font_size_override("font_size", 32)
+		button.add_theme_font_override("font", Art.SCRIPT)
+		button.add_theme_font_size_override("font_size", 38)
 		for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
 			button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 		button.add_theme_color_override("font_color", Art.INK)
@@ -83,7 +84,7 @@ func _button(column: VBoxContainer, key: String, action: Callable) -> Button:
 		button.draw.connect(func() -> void:
 			if button.has_focus():
 				for side: int in [-1, 1]:
-					var span: float = Art.SERIF.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+					var span: float = Art.SCRIPT.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x
 					var center: Vector2 = button.size * 0.5 + Vector2(side * (span * 0.5 + 31), 0)
 					for petal: int in 5:
 						var offset := Vector2.UP.rotated(TAU * petal / 5) * 6

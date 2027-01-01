@@ -31,8 +31,8 @@ static func _palette() -> Palette:
 	result.body_size = 24
 	result.heading_size = 64
 	result.control_height = 56
-	result.display_font = preload("res://assets/fonts/ShipporiMinchoB1-Bold.ttf")
-	result.body_font = preload("res://assets/fonts/ZenKakuGothicNew-Medium.ttf")
+	result.display_font = preload("res://assets/fonts/Courgette-Regular.ttf")
+	result.body_font = preload("res://assets/fonts/Philosopher-Bold.ttf")
 	result.utility_font = result.body_font
 	return result
 
@@ -42,4 +42,7 @@ static func apply(_node: Node) -> void:
 	if _applied:
 		return
 	_applied = true
-	ThemeDB.get_default_theme().merge_with(ui.theme())
+	var theme: Theme = ui.theme()
+	# Buttons are brushed like the headings; running text keeps the plainer face.
+	theme.set_font("font", "Button", palette.display_font)
+	ThemeDB.get_default_theme().merge_with(theme)

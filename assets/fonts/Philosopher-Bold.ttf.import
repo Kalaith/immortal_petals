@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://coakfpwsbdh41"
-path="res://.godot/imported/ShipporiMinchoB1-Bold.ttf-f2b61133fed579439934ccc2aec293ee.fontdata"
+uid="uid://ybg2p0lfgda4"
+path="res://.godot/imported/Philosopher-Bold.ttf-1afebd4ad464203d65143584cf4431fb.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/ShipporiMinchoB1-Bold.ttf"
-dest_files=["res://.godot/imported/ShipporiMinchoB1-Bold.ttf-f2b61133fed579439934ccc2aec293ee.fontdata"]
+source_file="res://assets/fonts/Philosopher-Bold.ttf"
+dest_files=["res://.godot/imported/Philosopher-Bold.ttf-1afebd4ad464203d65143584cf4431fb.fontdata"]
 
 [params]
 

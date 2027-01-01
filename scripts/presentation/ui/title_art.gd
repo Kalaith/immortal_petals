@@ -4,7 +4,7 @@ enum Page { MENU, LOADING, TRAILER }
 const PAINTING := preload("res://assets/title/frost.png")
 const BRUSH := preload("res://assets/fonts/KaushanScript-Regular.ttf")
 const HANZI := preload("res://assets/fonts/MaShanZheng-Regular.ttf")
-const SERIF := preload("res://assets/fonts/ShipporiMinchoB1-Bold.ttf")
+const SCRIPT := preload("res://assets/fonts/Courgette-Regular.ttf")
 const INK := Color("172638")
 const RED := Color("ad2136")
 var page: Page = Page.MENU
@@ -29,8 +29,8 @@ func _draw() -> void:
 		draw_line(Vector2(side * 135, -191), Vector2(side * 240, -191), RED, 2, true)
 	draw_set_transform(Vector2.ZERO)
 	if page == Page.LOADING:
-		_line(SERIF, "Loading…", 36, Vector2(center.x, 746), INK)
-	_line(SERIF, "WebHatchery", 32 if menu else 48, Vector2(center.x, 971 if menu else 890), INK)
+		_line(SCRIPT, "Loading…", 36, Vector2(center.x, 746), INK)
+	_line(SCRIPT, "WebHatchery", 32 if menu else 48, Vector2(center.x, 971 if menu else 890), INK)
 
 
 func _line(font: Font, value: String, pixels: int, at: Vector2, color: Color) -> void:
