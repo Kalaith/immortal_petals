@@ -34,7 +34,8 @@ static func call_sister(sim: RefCounted) -> bool:
 	var side: float = 1.0 if one.call_dir.cross(one.pos - hero.pos) >= 0.0 else -1.0
 	one.call_spot = hero.pos + one.call_dir * 2.0 + one.call_dir.orthogonal() * side * 1.3
 	one.call_left = float(sim.rules.call_run)
-	one.call_rest = float(sim.rules.call_rest)
+	# Under heaven's eye each may answer once.
+	one.call_rest = float(sim.rules.call_rest) if sim.trial.is_empty() else 9999.0
 	one.enter("free")
 	sim.emit("called", {"who": one})
 	return true
@@ -75,7 +76,7 @@ static func change_block(sim: RefCounted) -> String:
 		return "busy"
 	if sisters(sim).is_empty():
 		return "alone"
-	if not sim.duel.is_empty():
+	if not sim.duel.is_empty() or not sim.trial.is_empty():
 		return "duel"
 	return "" if _next(sim) != null else "realm"
 

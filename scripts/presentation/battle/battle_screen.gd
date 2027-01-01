@@ -51,11 +51,11 @@ func _ready() -> void:
 	add_child(hud)
 	_follow_settings()
 	main.settings.changed.connect(_follow_settings)
-	hud.announce(sim.land.name, Text.format("battle_goal", {"rival": sim.land.rival}))
+	hud.announce(sim.land.name, Text.format("battle_goal", {"rival": sim.land.rival}) if sim.trial.is_empty() else Text.label("trial_goal"))
 	if not Calls.sisters(sim).is_empty() and main.run.first_time("call_sister"):
 		hud.teach("call")
 	_speak("start")
-	main.sound.set_mood("battle")
+	main.sound.set_mood("battle" if sim.trial.is_empty() else "duel")
 	main.sound.cue("gong")
 	_take_mouse()
 
@@ -253,6 +253,21 @@ func _react(event: Dictionary) -> void:
 				sound.cue("drum", 0.6, 9.0)
 		"thrown_down":
 			sound.cue("hit" if event.how == "wall" else "wind", 0.6, 3.0)
+		"bolt":
+			sound.cue("drum", randf_range(1.1, 1.5), 2.0)
+			sound.cue("frost", 1.5, -8.0)
+		"storm":
+			sound.cue("gong", 0.5)
+			hud.announce(Text.label("trial_storm"), Text.label("trial_storm_note"))
+		"heart_down":
+			sound.cue("bell", 0.6, 3.0)
+			hud.announce(Text.label("trial_heart"), Text.label("trial_heart_note"))
+		"heart_up":
+			sound.cue("wind", 0.6)
+		"shade":
+			sound.cue("bell", 0.5, 2.0)
+			hud.announce(event.who.name, Text.label("trial_shade_note"))
+			_speak("shade_" + event.who.id)
 		"bloom":
 			sound.cue("perfect", 0.75, 3.0)
 			_teach("bloom")
@@ -325,6 +340,9 @@ func _react(event: Dictionary) -> void:
 			_after = 0.0
 			sound.set_mood("")
 			sound.cue("bell" if event.kind == "won" else "gong", 0.75)
+			if not sim.trial.is_empty():
+				hud.announce(Text.label("trial_" + event.kind), Text.format("trial_%s_note" % event.kind, {"name": sim.hero.name}))
+				return
 			hud.announce(Text.label("battle_" + event.kind), Text.format("battle_%s_note" % event.kind, {"land": sim.land.name}))
 
 

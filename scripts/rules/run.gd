@@ -251,6 +251,11 @@ func roll_dice(call: String, stake: int) -> Dictionary:
 
 ## Why an expedition cannot leave: "", "land" or "realm".
 func territory_block(id: String, leader: String = "") -> String:
+	if id == Catalog.trial().id:
+		if not finished():
+			return "land"
+		var reached: int = best_realm() if leader.is_empty() else realm_of(leader)
+		return "" if reached >= Catalog.realms().size() - 1 else "realm"
 	var needs: Dictionary = Catalog.territory(id).needs
 	for land: String in needs.captured:
 		if not captured.has(land):
@@ -296,6 +301,9 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 ## {won, first, stones, herbs, iron, qi, treasures, recruit, guest}. A lost
 ## battle brings back a share of the cultivation and nothing else.
 func finish_battle(result: Dictionary) -> Dictionary:
+	if result.territory == Catalog.trial().id:
+		# Nothing is won there that a store could hold, and nothing lost.
+		return {"won": result.won, "trial": true, "first": false, "honour": 0, "stones": 0, "herbs": 0, "iron": 0, "qi": 0, "treasures": [], "recruit": "", "guest": ""}
 	battles += 1
 	var land: Dictionary = Catalog.territory(result.territory)
 	var won: bool = result.won

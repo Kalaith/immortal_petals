@@ -23,6 +23,8 @@ func _init(owner_main: Node) -> void:
 	for entry: Dictionary in Catalog.territories():
 		if run.territory_block(entry.id) != "land":
 			land = entry.id
+	if run.territory_block(Catalog.trial().id).is_empty():
+		land = Catalog.trial().id
 	# The strongest disciple, as a start.
 	for id: String in run.roster:
 		if leader.is_empty() or run.stats(id).power * run.stats(id).hp > run.stats(leader).power * run.stats(leader).hp:
@@ -52,14 +54,15 @@ func _tell() -> void:
 		child.queue_free()
 	var info: Dictionary = Catalog.territory(land)
 	var held: bool = run.captured.has(land)
+	var climb: bool = info.has("trial")
 	_side.add_child(Style.ui.heading(info.name, 36))
-	_side.add_child(note(Text.label("map_held") if held else Text.format("map_rival", {"rival": info.rival}), Color("8fb8ff") if held else Style.palette.warn, 22))
+	_side.add_child(note(Text.label("map_trial") if climb else Text.label("map_held") if held else Text.format("map_rival", {"rival": info.rival}), Color("8fb8ff") if held else Style.palette.warn, 22))
 	if not held:
 		_side.add_child(note(info.blurb))
 	var spoils: Dictionary = {}
 	for key in ["stones", "herbs", "iron"]:
 		spoils[key] = roundi(float(info.rewards[key]) * Returns.share(held, vows))
-	_side.add_child(note(Text.format("map_spoils", {"cost": cost_words(spoils)}), Style.palette.muted, 22))
+	_side.add_child(note(Text.label("map_trial_note") if climb else Text.format("map_spoils", {"cost": cost_words(spoils)}), Style.palette.muted, 22))
 	if held and run.has_unfinished_business(land):
 		_side.add_child(note(Text.label("map_business"), Style.palette.accent, 22))
 	var returns: String = Returns.waiting(run, land)
@@ -93,13 +96,13 @@ func _tell() -> void:
 		names.add_child(button)
 		_leaders.append(button)
 	_side.add_child(note(Catalog.disciple(leader).style, Style.palette.muted, 21))
-	if run.roster.size() > 1 and not held:
+	if run.roster.size() > 1 and not held and not climb:
 		_side.add_child(note(Text.label("map_companions"), Style.palette.muted, 21))
 	var block: String = run.territory_block(land, leader)
 	if not block.is_empty():
-		_side.add_child(note(Text.format("map_need_" + block, {"name": Catalog.disciple(leader).name}), Style.palette.bad, 22))
+		_side.add_child(note(Text.format("map_need_" + ("peak" if climb else block), {"name": Catalog.disciple(leader).name}), Style.palette.bad, 22))
 	var row: HBoxContainer = Style.ui.hbox(14)
-	var go: Button = Style.ui.button(Text.format("map_again" if held else "map_depart", {"share": roundi(Returns.share(held, vows) * 100.0)}), _depart, true)
+	var go: Button = Style.ui.button(Text.format("map_again" if held else "map_climb" if climb else "map_depart", {"share": roundi(Returns.share(held, vows) * 100.0)}), _depart, true)
 	go.disabled = not block.is_empty()
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(go)

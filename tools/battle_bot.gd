@@ -8,6 +8,7 @@ const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Waves = preload("res://scripts/rules/battle/waves.gd")
 const Patches = preload("res://scripts/rules/battle/patches.gd")
+const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 var rng := RandomNumberGenerator.new()
@@ -60,6 +61,8 @@ func act(sim: RefCounted) -> void:
 	if not ground.is_empty() and hero.state == "free" and rng.randf() < care:
 		sim.steer(ground.pos.direction_to(hero.pos) if hero.pos != ground.pos else Vector2.DOWN)
 		return
+	if not sim.trial.is_empty() and _heed_the_sky(sim):
+		return
 	if bows and Challenge.bow(sim):
 		return
 	# Hemmed in, or face to face with an officer, she calls for help.
@@ -107,6 +110,33 @@ func act(sim: RefCounted) -> void:
 		sim.press("art")
 	else:
 		sim.press("heavy" if (shield and rng.randf() < 0.7) or hero.combo >= 3 and rng.randf() < 0.6 else "light")
+
+
+## Under lightning: walks out of the marks, or dodges through one it saw late.
+func _heed_the_sky(sim: RefCounted) -> bool:
+	var hero: Fighter = sim.hero
+	if hero.state != "free" and hero.state != "attack":
+		return false
+	for strike: Dictionary in sim.strikes:
+		if strike.left < 0.14 and not strike.has("read") and hero.pos.distance_to(strike.pos) < float(strike.radius) + 0.3:
+			strike["read"] = true
+			if rng.randf() < care:
+				sim.steer(strike.pos.direction_to(hero.pos))
+				sim.press("dodge")
+				return true
+	var here: float = Tribulation.danger(sim, hero.pos)
+	if here <= 0.0:
+		return false
+	var best: float = here + 0.01
+	var way := Vector2.ZERO
+	for step in 12:
+		var turn := Vector2.from_angle(TAU * step / 12.0)
+		var worst: float = Tribulation.danger(sim, sim.keep_clear(hero.pos + turn * 3.4, 0.6))
+		if worst < best:
+			best = worst
+			way = turn
+	sim.steer(way)
+	return way != Vector2.ZERO and hero.state == "free"
 
 
 func _officer_near(sim: RefCounted) -> bool:

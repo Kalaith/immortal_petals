@@ -71,7 +71,7 @@ func _draw_rings() -> void:
 	for one in Calls.sisters(sim):
 		var middle := Vector2(place * (ACROSS + GAP) + ACROSS * 0.5, ACROSS * 0.5)
 		var tone: Color = Fx.TONES[one.element]
-		var rested: float = 1.0 - one.call_rest / float(sim.rules.call_rest)
+		var rested: float = clampf(1.0 - one.call_rest / float(sim.rules.call_rest), 0.0, 1.0)
 		_over.draw_arc(middle, ACROSS * 0.5 + 3.0, 0.0, TAU, 40, Color(0.05, 0.05, 0.09, 0.7), 8.0, true)
 		_over.draw_arc(middle, ACROSS * 0.5 + 3.0, -PI * 0.5, -PI * 0.5 + TAU * rested, 40, tone if rested >= 1.0 else Color(tone, 0.55), 4.0, true)
 		place += 1

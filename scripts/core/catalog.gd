@@ -70,7 +70,13 @@ static func officer(id: String) -> Dictionary:
 
 
 static func territory(id: String) -> Dictionary:
-	return data.find("territories", "territories", id)
+	return data.find("territories", "territories" if trial().get("id", "") != id else "trials", id)
+
+
+## What is set out to but never held: the tribulation (`trials`), or {}.
+static func trial() -> Dictionary:
+	var found: Array = data.entries("territories", "trials")
+	return {} if found.is_empty() else found[0]
 
 
 static func territories() -> Array:
@@ -314,8 +320,21 @@ static func _check_ranks(at: RefCounted, hold: Dictionary) -> void:
 		at.fail("too many shields for the camp to break")
 
 
+static func _check_trial(rules: RefCounted) -> void:
+	var at: RefCounted = rules.at("trials")
+	for key in ["name", "rival", "blurb", "theme"]:
+		at.text(trial(), key)
+	var plan: Dictionary = trial().trial
+	for step: String in plan.order:
+		if step not in ["storm", "heart"] and (officer(step).is_empty() or not plan.shades.has(step)):
+			at.fail("order names unknown " + step)
+	if plan.order.is_empty() or plan.order.back() != "heart":
+		at.fail("the heart must come last")
+
+
 static func _check_territories(errors: Array[String]) -> void:
 	var rules := DataRules.new(errors, "territories.json")
+	_check_trial(rules)
 	var ids: Array = rules.unique_ids(territories())
 	rules.at("treasures").unique_ids(data.entries("territories", "treasures"))
 	for entry: Dictionary in territories():

@@ -13,6 +13,8 @@ func _init(owner_main: Node, result: Dictionary, last: bool = false) -> void:
 	wide = Vector2(1000, 700)
 	if ending:
 		title = Text.label("ending_title")
+	elif gains.has("trial"):
+		title = Text.label("gains_trial_won" if gains.won else "gains_trial_lost")
 	else:
 		title = Text.format("gains_won" if gains.won else "gains_lost", {"land": Catalog.territory(gains.territory).name})
 
@@ -28,6 +30,10 @@ func fill() -> void:
 	var facts: VBoxContainer = Style.ui.vbox(14)
 	facts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(facts)
+	if gains.has("trial"):
+		facts.add_child(note(Text.format("gains_trial_%s_note" % ("won" if gains.won else "lost"), {"name": Catalog.disciple(gains.leader).name}), null, 27))
+		close_button(Text.label("gains_go_on"))
+		return
 	facts.add_child(note(Text.format("gains_kos", {"kos": gains.kos, "streak": gains.best_streak, "minutes": int(gains.seconds) / 60, "seconds": int(gains.seconds) % 60})))
 	facts.add_child(note(Text.format("gains_qi", {"name": Catalog.disciple(gains.leader).name, "qi": gains.qi, "share": roundi(gains.qi * Balance.number("qi.sister_share"))})))
 	if not gains.won:

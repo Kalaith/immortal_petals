@@ -14,6 +14,7 @@ const WaveView = preload("res://scripts/presentation/battle/wave_view.gd")
 const PatchView = preload("res://scripts/presentation/battle/patch_view.gd")
 const PropView = preload("res://scripts/presentation/battle/prop_view.gd")
 const PetalView = preload("res://scripts/presentation/battle/petal_view.gd")
+const StormView = preload("res://scripts/presentation/battle/storm_view.gd")
 const Fx = preload("res://scripts/presentation/battle/fx.gd")
 const RING_TONE := Color("fff0c0")
 const Shake = preload("res://addons/hatchery/fx/shake.gd")
@@ -42,6 +43,7 @@ var waves := WaveView.new()
 var patches := PatchView.new()
 var props := PropView.new()
 var petals := PetalView.new()
+var storm: StormView
 var shake := Shake.new(4)
 ## What sinks when it comes between her and the eye.
 var clear := ClearView.new()
@@ -76,10 +78,16 @@ func _init(battle: RefCounted) -> void:
 func _ready() -> void:
 	var theme: String = sim.land.theme
 	_sun = Scenery.light(self, theme)
-	_build_land(theme)
+	if sim.trial.is_empty():
+		_build_land(theme)
+	else:
+		storm = StormView.new()
+		add_child(storm)
+		storm.build(sim, _sun)
 	for index in sim.camps.size():
 		_build_camp(index)
-	crowd = CrowdView.new(ENEMY[sim.land.id][0], ENEMY[sim.land.id][1])
+	var coats: Array = ENEMY.get(sim.land.id, ENEMY.willow_ford)
+	crowd = CrowdView.new(coats[0], coats[1])
 	add_child(crowd)
 	add_child(fx)
 	add_child(drums)
@@ -242,7 +250,12 @@ func figure_of(one: Fighter) -> Figure:
 
 func draw_state(blend: float, delta: float) -> void:
 	for one: Fighter in sim.fighters:
-		_draw_fighter(one, blend, delta)
+		if not one.info.has("heart"):
+			_draw_fighter(one, blend, delta)
+	if storm != null:
+		storm.show_state(sim, fx, delta)
+		for one: Fighter in _figures:
+			_figures[one].visible = sim.fighters.has(one)
 	if _barrier != null:
 		_barrier.visible = sim.commander.shielded
 		_barrier.global_position = figure_of(sim.commander).global_position + Vector3(0, 1.2, 0)
@@ -298,7 +311,9 @@ func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
 			body.hold_down()
 		_:
 			body.hold_walk(one.velocity.length(), delta)
-	if one.chill > 0.0:
+	if one.info.has("shade"):
+		body.tint(Color(0.72, 0.74, 1.0, 0.72 + 0.1 * sin(sim.clock * 3.0)))
+	elif one.chill > 0.0:
 		body.tint(Color(0.55, 0.85, 1.0, 0.4))
 	elif one.burn > 0.0:
 		body.tint(Color(1.0, 0.45, 0.15, 0.3))
@@ -441,7 +456,8 @@ func react(event: Dictionary) -> void:
 			_show_hit(event)
 		"hit":
 			if event.who != null:
-				figure_of(event.who).flash()
+				if not event.who.info.has("heart"):
+					figure_of(event.who).flash()
 				fx.spark(event.pos, event.element, true)
 			elif event.big or randf() < 0.5:
 				fx.spark(event.pos, event.element, event.big)
@@ -469,6 +485,19 @@ func react(event: Dictionary) -> void:
 			fx.burst(event.pos, 1.0, "steam" if event.how == "river" else "none")
 		"bloom", "bloom_lost":
 			fx.ring(sim.hero.pos, 3.4, Fx.TONES[sim.hero.element] if event.kind == "bloom" else Color("9a8f9a"), 0.5)
+		"bolt":
+			storm.bolt(fx, event.pos, event.radius)
+			shake.add(0.12)
+		"storm":
+			fx.ring(Vector2.ZERO, sim.summit, StormView.TONE, 1.2)
+		"heart_down", "heart_up":
+			var spot: Vector2 = event.who.pos if event.has("who") else event.pos
+			fx.pillar(spot, StormView.TONE, 2.2, 1.2)
+			fx.ring(spot, 6.0, StormView.TONE, 0.6)
+			shake.add(0.5)
+		"shade":
+			fx.pillar(event.who.pos, Color("dfe4ff"), 1.8, 1.4)
+			fx.ring(event.who.pos, 3.6, Color("dfe4ff"), 0.7)
 		"wave":
 			shake.add(0.25)
 		"second":

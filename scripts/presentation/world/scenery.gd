@@ -15,6 +15,8 @@ const THEMES: Dictionary = {
 		"grass_a": "769a66", "grass_b": "5f8760", "earth": "b8a982", "trees": ["bamboo", "bamboo", "bamboo", "pine"], "peaks": "5f807c", "petals": "b9dc8c", "grass": 2600},
 	"maple": {"high": "d77f58", "low": "f6d9ab", "mist": "efcba3", "sun": "ffdca8", "shade": "c3aec6", "sun_turn": Vector3(-30, 52, 0),
 		"grass_a": "a3915c", "grass_b": "8a7b50", "earth": "c99f74", "trees": ["maple", "maple", "pine"], "peaks": "8a5f70", "petals": "ef7a3e", "grass": 1900},
+	"summit": {"light": 0.8, "high": "2b2f52", "low": "8d86b4", "mist": "a9a4c9", "sun": "e6dcff", "shade": "8f96c8", "sun_turn": Vector3(-50, 30, 0),
+		"grass_a": "8d8a9c", "grass_b": "7d7a90", "earth": "9c98a8", "trees": ["plum"], "peaks": "565a82", "petals": "f9b6cd", "grass": 0},
 	"sect": {"light": 0.84, "high": "6aa5d8", "low": "fbe6e4", "mist": "f2dde0", "sun": "fff0d6", "shade": "bfc7e6", "sun_turn": Vector3(-44, 34, 0),
 		"grass_a": "93b878", "grass_b": "7ba86d", "earth": "d9c6a4", "trees": ["plum", "plum", "pine"], "peaks": "7c8cb0", "petals": "f9b6cd", "grass": 900},
 }
@@ -69,6 +71,16 @@ static func light(root: Node3D, theme: String, shadow_reach: float = 48.0) -> Di
 ## The painted ground. `camps` are (x, z, radius); `paths` join points; the land
 ## rises beyond `half`. Returns its material.
 static func ground(root: Node3D, theme: String, camps: Array[Vector3], paths: Array[Vector4], half: Vector2, river := Vector2.ZERO) -> ShaderMaterial:
+	var paint: ShaderMaterial = ground_paint(theme, camps, paths, river)
+	var node := MeshInstance3D.new()
+	node.mesh = Terrain.mesh(half, river)
+	node.material_override = paint
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(node)
+	return paint
+
+
+static func ground_paint(theme: String, camps: Array[Vector3], paths: Array[Vector4], river := Vector2.ZERO) -> ShaderMaterial:
 	var paint := ShaderMaterial.new()
 	paint.shader = GROUND
 	for key in ["grass_a", "grass_b", "earth"]:
@@ -82,11 +94,6 @@ static func ground(root: Node3D, theme: String, camps: Array[Vector3], paths: Ar
 	paint.set_shader_parameter("camps", rounds)
 	paint.set_shader_parameter("camp_count", mini(camps.size(), 10))
 	paint.set_shader_parameter("river", river)
-	var node := MeshInstance3D.new()
-	node.mesh = Terrain.mesh(half, river)
-	node.material_override = paint
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(node)
 	return paint
 
 

@@ -208,6 +208,11 @@ func _draw_map() -> void:
 	var middle: Vector2 = corner + Vector2(wide, tall) * 0.5
 	draw_rect(Rect2(corner, Vector2(wide, tall)).grow(6), GROUND)
 	draw_rect(Rect2(corner, Vector2(wide, tall)).grow(6), Color(1, 0.9, 0.7, 0.35), false, 2.0)
+	for strike: Dictionary in sim.strikes:
+		if strike.left <= strike.full:
+			draw_circle(middle + strike.pos * scale_by, float(strike.radius) * scale_by, Color(1.0, 0.82, 0.3, 0.4))
+	if sim.summit > 0.0:
+		draw_arc(middle, sim.summit * scale_by, 0, TAU, 48, Color(1, 0.9, 0.7, 0.6), 2.0)
 	for camp: Dictionary in sim.camps:
 		var at: Vector2 = middle + camp.pos * scale_by
 		var tone: Color = OURS if camp.taken else (Color("ffcf5a") if camp.optional else THEIRS)
@@ -234,6 +239,10 @@ func _draw_goals() -> void:
 	var at := Vector2(56, 74)
 	_words(_display, at, sim.land.name, 30, Color("ffe9bd"))
 	at.y += 36
+	if not sim.trial.is_empty():
+		var order: Array = sim.trial.plan.order
+		_words(_plain, at, Text.format("trial_step", {"step": maxi(sim.trial.step + 1, 1), "all": order.size()}), 22, Color("fff3df"))
+		return
 	for camp: Dictionary in sim.camps:
 		var words: String
 		var tone := Color("fff3df")
@@ -259,6 +268,8 @@ func _draw_goals() -> void:
 
 
 func _draw_count() -> void:
+	if not sim.trial.is_empty():
+		return
 	var right: float = size.x - 60
 	_words(_display, Vector2(right - 300, size.y - 64), str(sim.kos), 54, Color("fff3df"), HORIZONTAL_ALIGNMENT_RIGHT, 300)
 	_words(_plain, Vector2(right - 300, size.y - 34), Text.label("battle_kos"), 20, Color(1, 1, 1, 0.75), HORIZONTAL_ALIGNMENT_RIGHT, 300)
@@ -280,6 +291,8 @@ func _draw_foe() -> void:
 	if _foe.info.has("second") and not _foe.turned:
 		var mark: float = at.position.x + wide * float(_foe.info.second.at)
 		draw_line(Vector2(mark, at.position.y - 5), Vector2(mark, at.end.y + 5), Color("fff3df"), 3.0)
+	if _foe.info.has("heart"):
+		return
 	var guard: float = 0.0 if _foe.state == "stunned" else _foe.poise / _foe.max_poise
 	draw_rect(Rect2(at.position + Vector2(0, 28), Vector2(wide, 6)), GROUND)
 	draw_rect(Rect2(at.position + Vector2(0, 28), Vector2(wide * guard, 6)), Color("ffe08a"))
@@ -302,6 +315,8 @@ func _draw_marker() -> void:
 			title = camp.name
 	if goal != null and sim.duel.is_empty() and best > float(goal.radius) + 4.0:
 		_mark(Vector3(goal.pos.x, 6.5, goal.pos.y), title, best)
+	if not sim.trial.is_empty() and sim.trial.kind == "heart" and sim.hero.pos.distance_to(sim.trial.heart.pos) > 4.0:
+		_mark(Vector3(sim.trial.heart.pos.x, 4.0, sim.trial.heart.pos.y), sim.trial.heart.name, sim.hero.pos.distance_to(sim.trial.heart.pos))
 	var open: Fighter = Openings.open_officer(sim)
 	if open != null and sim.hero.victim == null:
 		var over: Vector2 = camera.unproject_position(Vector3(open.pos.x, 2.9 * float(open.info.scale), open.pos.y))

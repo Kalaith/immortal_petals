@@ -57,6 +57,27 @@
 			"commander": {"officer": "sovereign", "pos": [0, -54], "name": "The Golden Throne", "radius": 15, "troops": 140, "archers": 5}
 		}
 	],
+	"trials": [
+		{
+			"id": "heaven_step", "name": "Heaven's Step", "rival": "heaven itself", "map": [0.11, 0.52], "theme": "summit", "level": 2.0,
+			"blurb": "The bare stone above the sect, where the old masters went to be answered. There is no army here. There is only the sky.",
+			"yields": "",
+			"needs": {"captured": [], "realm": 2},
+			"rewards": {"stones": 0, "herbs": 0, "iron": 0, "qi": 0},
+			"half": [16, 16], "start": [0, 7], "strongholds": [],
+			"trial": {
+				"order": ["storm", "ford_captain", "storm", "heart", "bell_elder", "storm", "heart", "sovereign", "storm", "heart"],
+				"pause": 1.6, "heal": 0.2,
+				"storm": {"seconds": 12.0, "every": 0.8, "pattern": 4, "warn": 1.15, "follow": 0.55, "radius": 2.5, "hurt": 0.17, "spirit": 20},
+				"heart": {"name": "The Storm's Heart", "hp": 4200, "seconds": 10.0, "calm": 0.34},
+				"shades": {
+					"ford_captain": {"name": "Shade of Scarred Peng", "hp": 3.4, "power": 3.0},
+					"bell_elder": {"name": "Shade of Elder Mo", "hp": 1.7, "power": 2.3},
+					"sovereign": {"name": "Shade of Sovereign Tianque", "hp": 1.1, "power": 1.7}
+				}
+			}
+		}
+	],
 	"treasures": [
 		{"id": "willow_pendant", "name": "Willow Jade Pendant", "text": "Every disciple has 10% more health.", "effects": {"hp": 1.1}},
 		{"id": "heron_scroll", "name": "Scroll of the White Heron", "text": "Every disciple gathers spirit 20% faster.", "effects": {"spirit_gain": 1.2}},

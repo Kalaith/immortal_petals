@@ -50,27 +50,11 @@ Anything seen is captured at 1920x1080 with `tools/Capture.ps1 -Tour res://tools
 
 The last page of the story, after the fifteenth land: a disciple strong enough is tested by heaven on the sect's own peak. It is the game's one promise not yet kept, the road to immortality. It can be built before the lands are finished, opening after whichever land is then the last.
 
-### 12.1 Lightning on the peak
-
-- **Player does:** sets out from the map table with a disciple at the highest realm there is to a small round summit. There are no camps and no soldiers. Lightning is announced on the ground in patterns, and a strike dodged through pays spirit. She must last, and spend that spirit on the storm's heart when it comes down.
-- **Change:** an entry in `territories.json` with a flag for its own kind, and `tribulation.gd`, run by `battle_sim.gd` in place of the camps. Strikes are timed circles drawn by the existing warnings. It must not count as a land held, or the chapters and `finished()` go wrong (see M1).
-- **Depends on:** nothing.
-- **Done when:** it needs the highest realm and every other land. It lasts 60 to 90 seconds. Losing costs nothing but the try. No pattern covers the whole ground.
-- **Verify:** `check_tribulation` for the gate, patterns always leaving room, won and lost. It also confirms that the chapters end where they did. Capture the storm.
-
-### 12.2 Shades of those she beat
-
-- **Player sees:** between storms, the shades of Peng, Elder Mo and the Sovereign, and later the Registrar, rise one at a time, pale, fighting as they did. Her sisters stand at the edge, each called once.
-- **Change:** officers from `officers.json` at reduced health with a tint, put into the order of `tribulation.gd`. Calls are limited to one for each sister.
-- **Depends on:** 12.1.
-- **Done when:** shades have their own names and give no qi or treasure. The whole stays under three minutes.
-- **Verify:** `check_shades` for order, one call each and no rewards. Spread for each leader at the highest realm: won more often than lost.
-
 ### 12.3 She ascends, or stays
 
 - **Player does:** after the storm, chooses for her: ascend, or turn back and stay. One who ascends leaves a light over the sect and a lasting gift to all who remain. One who stays keeps fighting and has new words at the sect.
 - **Change:** `ascended` in the run. She leaves the roster for battles, and her gift is an effect like a treasure's. Words for each disciple in `scenes.json`, and the closing page names them. The last disciple able to lead cannot ascend. **Save.**
-- **Depends on:** 12.1.
+- **Depends on:** nothing.
 - **Done when:** both choices can be made for all three, the page says what each means before it is made, and no save can be left with nobody to lead.
 - **Verify:** `check_ascension` for both choices, the gift in `stats`, the last disciple, and the version 3 save. Capture the sect after one has gone.
 

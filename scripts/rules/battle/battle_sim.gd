@@ -24,6 +24,7 @@ const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Props = preload("res://scripts/rules/battle/props.gd")
 const Layout = preload("res://scripts/rules/battle/layout.gd")
+const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
 const Bloom = preload("res://scripts/rules/battle/bloom.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
@@ -63,6 +64,11 @@ var used: Dictionary = {}
 var held: Dictionary = {}
 ## Jars and braziers in the camps (props.gd).
 var props: Array[Dictionary] = []
+## The tribulation under way, or empty in a battle, the lightning still to fall,
+## and how wide the summit is (tribulation.gd).
+var trial: Dictionary = {}
+var strikes: Array[Dictionary] = []
+var summit: float = 0.0
 ## Elements that met on one body this tick (reactions.gd).
 var reacting: Array[Dictionary] = []
 var camps: Array[Dictionary] = []
@@ -125,6 +131,10 @@ func _init(setup: Dictionary) -> void:
 	for sister: Dictionary in setup.sisters:
 		place += 1
 		add_disciple(sister.id, sister.stats, start + Vector2(-3.0 if place % 2 else 3.0, 2.0))
+	if land.has("trial"):
+		summit = half.x
+		Tribulation.set_out(self)
+		return
 	for entry: Dictionary in land.strongholds:
 		Layout.add_camp(self, entry, false)
 	var seat: Dictionary = land.commander.duplicate()
@@ -221,6 +231,7 @@ func tick() -> void:
 	Patches.tick(self)
 	Reactions.tick(self)
 	Challenge.tick(self)
+	Tribulation.tick(self)
 	_hold_camps()
 	Crowd.tick(self)
 	if locked != null and (not locked.standing() or locked.pos.distance_to(hero.pos) > 32.0):
@@ -493,7 +504,7 @@ func hurt_fighter(other: Fighter, by: Fighter, hit: Dictionary, middle: Vector2)
 
 
 func _wound_officer(other: Fighter, amount: float) -> void:
-	other.hp -= amount
+	other.hp -= Tribulation.most(self, other, amount)
 	if other.hp > 0.0 or not other.standing():
 		return
 	other.hp = 0.0
@@ -611,7 +622,7 @@ func keep_clear(at: Vector2, body: float) -> Vector2:
 		var gap: float = rock.z + body
 		if absf(at.x - rock.x) < gap and at.distance_squared_to(middle) < gap * gap:
 			at = middle + (at - middle).normalized() * gap if at != middle else middle + Vector2(gap, 0)
-	return at.clamp(-half, half)
+	return at.limit_length(summit) if summit > 0.0 else at.clamp(-half, half)
 
 
 func _square_solids() -> void:
@@ -723,6 +734,8 @@ func release() -> void:
 	waves.clear()
 	patches.clear()
 	props.clear()
+	strikes.clear()
+	trial = {}
 	duel = {}
 	for camp in camps:
 		camp.captain = null

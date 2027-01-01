@@ -29,6 +29,24 @@ static func add_camp(sim: RefCounted, entry: Dictionary, seat: bool) -> void:
 	var info: Dictionary = Catalog.officer(entry.captain)
 	if info.has("disciple") and info.disciple != sim._meet:
 		return
+	var one: Fighter = officer(info, at)
+	if not returns.is_empty():
+		# One from a harder land, or an easier, is made a match for this one.
+		var match_here: float = sim.level / Returns.home_level(one.id)
+		one.max_hp *= match_here
+		one.hp = one.max_hp
+		one.power *= match_here
+	one.camp = index
+	one.is_commander = seat
+	one.shielded = seat
+	sim.camps[index].captain = one
+	sim.fighters.append(one)
+	if seat:
+		sim.commander = one
+
+
+## An officer of theirs as the data has him, standing at a spot.
+static func officer(info: Dictionary, at: Vector2) -> Fighter:
 	var one := Fighter.new()
 	one.id = info.id
 	one.name = info.name
@@ -39,12 +57,6 @@ static func add_camp(sim: RefCounted, entry: Dictionary, seat: bool) -> void:
 	one.speed = float(info.speed)
 	one.max_hp = float(info.hp)
 	one.hp = one.max_hp
-	if not returns.is_empty():
-		# One from a harder land, or an easier, is made a match for this one.
-		var match_here: float = sim.level / Returns.home_level(one.id)
-		one.max_hp *= match_here
-		one.hp = one.max_hp
-		one.power *= match_here
 	one.poise = float(info.poise)
 	one.max_poise = one.poise
 	one.radius = 0.6 * float(info.scale)
@@ -52,13 +64,7 @@ static func add_camp(sim: RefCounted, entry: Dictionary, seat: bool) -> void:
 	one.prev = at
 	one.home = at
 	one.dir = Vector2(0, 1)
-	one.camp = index
-	one.is_commander = seat
-	one.shielded = seat
-	sim.camps[index].captain = one
-	sim.fighters.append(one)
-	if seat:
-		sim.commander = one
+	return one
 
 
 ## The optional camp on a return: no treasure a second time, captives only when

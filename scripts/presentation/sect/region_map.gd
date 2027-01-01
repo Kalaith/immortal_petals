@@ -24,8 +24,13 @@ func _init(campaign: RefCounted, start: String) -> void:
 	custom_minimum_size = Vector2(880, 620)
 
 
+## The lands, and the summit above the sect once there is no land left to take.
+func _places() -> Array:
+	return Catalog.territories() + ([Catalog.trial()] if run.finished() else [])
+
+
 func _ready() -> void:
-	for land: Dictionary in Catalog.territories():
+	for land: Dictionary in _places():
 		var button := Button.new()
 		button.flat = true
 		button.custom_minimum_size = Vector2(150, 130)
@@ -85,7 +90,7 @@ func _draw() -> void:
 	for step in 17:
 		var foot := Vector2(rng.randf_range(0.04, 0.96), rng.randf_range(0.22, 0.95)) * size
 		var clear: bool = foot.distance_to(HOME * size) > 90.0
-		for land: Dictionary in Catalog.territories():
+		for land: Dictionary in _places():
 			clear = clear and foot.distance_to(_spot(land) + Vector2(0, 20)) > 125.0
 		if clear:
 			_peak(foot, rng.randf_range(50, 120), rng)
@@ -99,10 +104,12 @@ func _draw() -> void:
 	for land: Dictionary in Catalog.territories():
 		_road(last, _spot(land))
 		last = _spot(land)
+	if _places().size() > Catalog.territories().size():
+		_road(HOME * size, _spot(Catalog.trial()))
 	var font: Font = Style.palette.display_font
 	_tree(HOME * size)
 	draw_string(font, HOME * size + Vector2(-70, 48), Text.label("sect_name"), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, INK)
-	for land: Dictionary in Catalog.territories():
+	for land: Dictionary in _places():
 		var at: Vector2 = _spot(land)
 		var held: bool = run.captured.has(land.id)
 		var open: bool = run.territory_block(land.id) != "land"

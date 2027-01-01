@@ -171,6 +171,8 @@ static func next_aim(campaign: RefCounted) -> String:
 	if campaign.captured.is_empty():
 		return "ford"
 	if campaign.finished():
+		if campaign.best_realm() >= Catalog.realms().size() - 1:
+			return "heaven"
 		return "done" if campaign.works.size() == Catalog.works().size() else "grounds"
 	for id: String in campaign.roster:
 		if campaign.realm_of(id) == 0 and campaign.breakthrough_block(id).is_empty():
