@@ -1,7 +1,7 @@
 extends RefCounted
 ## Which ground of a land is open. A land with `roads` ({points, width}) or
 ## `clearings` ({pos, radius}) is open there, about its start and in the rounds
-## of its camps, and shut everywhere else: by `shut` ("cliff", "thicket" or "street"), or
+## of its camps, and shut everywhere else: by `shut` ("cliff", "thicket", "street" or "lake"), or
 ## by water where one of its `waters` ({points, width}) runs. Arrows fly over
 ## water and are stopped by the rest.
 ##
@@ -187,7 +187,7 @@ func kind_at(at: Vector2) -> String:
 		for index in water.points.size() - 1:
 			if to_line(at, Balance.vec(water.points[index]), Balance.vec(water.points[index + 1])) <= float(water.width) * 0.5:
 				return "water"
-	return shut
+	return "water" if shut == "lake" else shut
 
 
 ## Every whole metre that can be walked to from a spot, as a set.

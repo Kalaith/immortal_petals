@@ -25,6 +25,8 @@ static func piece(weapon: String, glow: Color, trim: Color, lit: float) -> PartM
 			return _glaive(glow, trim, lit)
 		"fans":
 			return _fan(glow, trim, lit)
+		"brush":
+			return _brush(glow, trim)
 		"staff":
 			return _staff(trim)
 		"greatsabre":
@@ -107,6 +109,18 @@ static func _sabre(trim: Color) -> PartMesh:
 	for step in 6:
 		var share: float = step / 5.0
 		parts.block(at + Vector3(0, share * share * 0.09, 0.18 + share * 0.66), Vector3(0.014, 0.065 + share * 0.045, 0.16), STEEL, 0.05, Vector3(-share * 0.25, 0, 0))
+	return parts
+
+
+## A writing brush as long as a spear, its hair wet to the root.
+static func _brush(glow: Color, trim: Color) -> PartMesh:
+	var parts := PartMesh.new()
+	var at := Vector3(0, -0.05, 0)
+	parts.rod(at + Vector3(0, 0, -0.9), at + Vector3(0, 0, 0.95), 0.018, Color("5a2f2a"))
+	parts.ring(at + Vector3(0, 0, -0.94), 0.04, 0.008, trim, 0.1)
+	parts.rod(at + Vector3(0, 0, 0.9), at + Vector3(0, 0, 1.08), 0.05, trim, 0.1)
+	parts.rod(at + Vector3(0, 0, 1.08), at + Vector3(0, 0, 1.2), 0.055, Color("e9dfc9"), 0.0, 0.085)
+	parts.rod(at + Vector3(0, 0, 1.2), at + Vector3(0, 0, 1.52), 0.085, Color("1f1a2a").lerp(glow, 0.06), 0.05, 0.004)
 	return parts
 
 

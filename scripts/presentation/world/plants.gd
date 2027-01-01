@@ -39,6 +39,8 @@ static func mesh(kind: String) -> ArrayMesh:
 			"bush":
 				for clump in 3:
 					_leaves(parts, rng, Vector3(sin(clump * 2.1) * 0.5, 0.45 + 0.18 * (clump % 2), cos(clump * 2.1) * 0.5), 0.95, [Color("6f8f52"), Color("7f9c58"), Color("5d7f4e")][clump], 1.5)
+			"lotus":
+				_lotus(parts, rng)
 			"crust":
 				_crust(parts, rng)
 			"scrub":
@@ -239,6 +241,17 @@ static func _crust(parts: PartMesh, rng: RandomNumberGenerator) -> void:
 		var size := Vector3(rng.randf_range(0.8, 1.3), rng.randf_range(0.25, 0.45), rng.randf_range(0.7, 1.1)) * (1.1 - plate * 0.08)
 		parts.block(Vector3(sin(angle) * out, 0.55 - plate * 0.05, cos(angle) * out), size, Color("b9b4bd").lerp(Color("e4e0da"), rng.randf()), 0.0,
 			Vector3(rng.randf_range(-0.7, 0.7), angle, rng.randf_range(-0.5, 0.5)))
+
+
+## Three pads on the water, and a flower over one of them.
+static func _lotus(parts: PartMesh, rng: RandomNumberGenerator) -> void:
+	for pad in 3:
+		var at := Vector3(sin(pad * 2.3) * 0.62, 0.0, cos(pad * 2.3) * 0.62)
+		parts.ball(at, Vector3(0.46, 0.025, 0.42), Color("5f8f62").lerp(Color("86ab6a"), rng.randf()), 0.0, Vector3(0, pad * 1.3, 0))
+	for petal in 6:
+		var turn: float = petal * TAU / 6.0
+		parts.ball(Vector3(sin(turn) * 0.13, 0.24, cos(turn) * 0.13), Vector3(0.06, 0.15, 0.06), Color("f2c6d2").lerp(Color("fff2f2"), rng.randf()), 0.05, Vector3(cos(turn) * 0.6, 0, -sin(turn) * 0.6))
+	parts.rod(Vector3(0, -0.1, 0), Vector3(0, 0.16, 0), 0.02, Color("6f9350"))
 
 
 ## Dry stalks that grow where the salt lets them.

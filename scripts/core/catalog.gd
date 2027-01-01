@@ -14,7 +14,7 @@ const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
 const ELEMENTS: Array = ["none", "frost", "fire", "wind", "thunder"]
 const POSES: Array = ["slash_r", "slash_l", "thrust", "spin", "rise", "overhead", "cast", "fans"]
-const WEAPONS: Array = ["jian", "glaive", "fans", "greatsabre", "staff", "sabre", "bell", "abacus"]
+const WEAPONS: Array = ["jian", "glaive", "fans", "greatsabre", "staff", "brush", "sabre", "bell", "abacus"]
 const JOINS: Array = ["founder", "yield", "heal"]
 const BUILDINGS: Array[String] = ["meditation", "alchemy", "forge", "lodge"]
 
@@ -319,6 +319,7 @@ static func _check_move(at: RefCounted, move: Dictionary) -> void:
 	for hit: Dictionary in move.hits:
 		at.number_between(hit, "at", 0.0, float(move.t))
 		at.number_between(hit, "dmg", 0.0, 100.0)
+		at.optional(hit, "ink", "boolean")
 		if hit.has("bodies"):
 			at.integer_between(hit, "bodies", 1, 64)
 		at.number(hit, "push")
@@ -398,7 +399,7 @@ static func _check_roadside(at: RefCounted, entry: Dictionary) -> void:
 		_check_ranks(at, band)
 	for sight: Dictionary in entry.get("sights", []):
 		at.at("sights").vec2(sight, "pos")
-		at.at("sights").one_of(sight, "kind", ["cart", "shrine", "stall"])
+		at.at("sights").one_of(sight, "kind", ["cart", "shrine", "stall", "shelf"])
 	for find: Dictionary in entry.get("finds", []):
 		at.at("finds").vec2(find, "pos")
 		at.at("finds").one_of(find, "kind", Finds.KINDS)
@@ -406,6 +407,8 @@ static func _check_roadside(at: RefCounted, entry: Dictionary) -> void:
 			at.at("finds").integer_between(find, "amount", 1, 200)
 		if find.has("says") and not Text.has(find.says):
 			at.fail("no words for " + str(find.says))
+		elif find.has("says") and Array(Text.label(find.says).split("\n")).any(func(line: String) -> bool: return line.split("|").size() != 2):
+			at.fail("nobody is named as saying " + str(find.says))
 	for problem: String in Finds.problems(entry):
 		at.fail(problem)
 
@@ -458,7 +461,7 @@ static func _check_territories(errors: Array[String]) -> void:
 				at.at("bridges").number_between(bridge, key, 4.0, 40.0)
 		at.optional(entry, "dark", "boolean")
 		if entry.has("shut"):
-			at.one_of(entry, "shut", ["cliff", "thicket", "street"])
+			at.one_of(entry, "shut", ["cliff", "thicket", "street", "lake"])
 		at.one_of({"job": Jobs.of(entry)}, "job", Jobs.ALL)
 		if Jobs.of(entry) == "escort" and ward(entry.escort.who).is_empty():
 			at.fail("unknown " + str(entry.escort.who) + " to bring across")

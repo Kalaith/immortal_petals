@@ -495,7 +495,8 @@ func _reward(one: Fighter, gained: float) -> void:
 	if gained <= 0.0 or not one.is_hero:
 		return
 	if one.move_kind in PLAIN_ATTACKS:
-		add_spirit(minf(gained, float(rules.spirit_strike_cap)))
+		if Patches.under(self, hero.pos).get("element") != "ink":
+			add_spirit(minf(gained, float(rules.spirit_strike_cap)))
 	if duel.is_empty():
 		heal(float(one.stats.lifesteal))
 

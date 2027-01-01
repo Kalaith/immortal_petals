@@ -77,6 +77,9 @@ func rise(at: Vector2) -> float:
 	if ground.shut == "street":
 		# A town is flat as far as its houses go.
 		return 0.06 * smoothstep(0.0, 0.4, off) + smoothstep(34.0, 90.0, off) * (4.0 + 15.0 * swell)
+	if ground.shut == "lake":
+		# A stone kerb, still water, and a shore a long way off.
+		return -0.55 * smoothstep(0.0, 1.0, off) + smoothstep(36.0, 100.0, off) * (5.0 + 15.0 * swell)
 	var step: float = 2.1 if ground.shut == "cliff" else 0.5
 	var high: float = step * smoothstep(0.0, 1.9, off) + 0.8 * smoothstep(2.0, 10.0, off) + smoothstep(10.0, 62.0, off) * (4.0 + 15.0 * swell)
 	return high if waters.is_empty() else high * smoothstep(0.5, 9.0, to_water(at))
@@ -135,7 +138,7 @@ static func _lines(reach: float) -> PackedFloat32Array:
 ## Tells the ground's paint where is open, where the carts go and where is wet.
 func paint(onto: ShaderMaterial) -> void:
 	var size := Vector2(ground.across, ground.down)
-	onto.set_shader_parameter("shut", {"cliff": 1.0, "thicket": 2.0, "street": 3.0}[ground.shut])
+	onto.set_shader_parameter("shut", {"cliff": 1.0, "thicket": 2.0, "street": 3.0, "lake": 4.0}[ground.shut])
 	onto.set_shader_parameter("lie_corner", Vector2(ground.corner) - Vector2.ONE * 0.5)
 	onto.set_shader_parameter("lie_size", size)
 	onto.set_shader_parameter("open_map", _map(ground.depth))

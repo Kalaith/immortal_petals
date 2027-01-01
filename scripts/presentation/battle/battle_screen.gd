@@ -253,12 +253,14 @@ func _react(event: Dictionary) -> void:
 			sound.cue("drum", 0.7, 8.0)
 			hud.announce(Text.label("drum_silenced"))
 		"patch":
-			sound.cue(event.element, 0.7, -3.0)
+			sound.cue("wind" if event.element == "ink" else event.element, 0.5 if event.element == "ink" else 0.7, -3.0)
 			_teach("patch_" + event.element)
 		"prop":
 			sound.cue("fire", 0.8 if event.what == "jar" else 1.2, 3.0)
 			if event.what == "jar":
 				sound.cue("drum", 0.6, 9.0)
+		"washed":
+			sound.cue(event.element, 1.2, -2.0)
 		"thrown_down":
 			sound.cue("hit" if event.how == "wall" else "wind", 0.6, 3.0)
 		"bolt":

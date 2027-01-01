@@ -18,7 +18,7 @@ uniform vec2 river = vec2(0.0);
 // 1 when the paths are cut stone and the first round has a blossom laid in it.
 uniform float paved = 0.0;
 
-// A land whose ground is partly shut (lie.gd): 1 by cliffs, 2 by thickets, 3 by houses. The
+// A land whose ground is partly shut (lie.gd): 1 by cliffs, 2 by thickets, 3 by houses, 4 by a lake. The
 // maps hold metres inside the open, from the middle of a road and from water.
 uniform float shut = 0.0;
 uniform vec2 lie_corner = vec2(0.0);
@@ -129,7 +129,12 @@ void fragment() {
 		float open = texture(open_map, lie).r + wander * 0.16;
 		float wet = texture(water_map, lie).r + wander * 0.25;
 		float dry = smoothstep(0.5, 2.5, wet);
-		if (shut > 2.5) {
+		if (shut > 3.5) {
+			// Causeways of worn slabs, moss on the islands, and a pale kerb at the water.
+			base = mix(paving * mix(0.9, 1.02, fine), base, smoothstep(5.4, 6.8, path + wander * 0.4) * smoothstep(-0.4, 0.4, camp));
+			base = mix(base, stone * (1.08 + 0.1 * hash(floor(at * 0.8))), smoothstep(0.75, 0.68, open));
+			base *= 1.0 - 0.3 * smoothstep(0.06, 0.0, abs(open - 0.74));
+		} else if (shut > 2.5) {
 			// A town is paved from wall to wall, worn pale where the carts go.
 			vec3 street = paving * mix(0.8, 1.04, smoothstep(4.5, 1.5, path + wander * 0.4));
 			base = mix(earth * (0.62 + 0.1 * fine), mix(street, base, smoothstep(0.6, 0.0, camp)), smoothstep(-0.5, -0.2, open));
@@ -141,6 +146,11 @@ void fragment() {
 		float face = smoothstep(0.1, -0.35, open) * smoothstep(-2.9, -1.9, open + (strata - 0.5)) * dry;
 		base = mix(base, rock, face * (shut < 1.5 ? 0.92 : 0.0));
 		base = mix(base, grass_b * 0.66, smoothstep(0.1, -1.0, open) * (shut < 1.5 ? 0.3 : shut < 2.5 ? 0.85 : 0.0) * (1.0 - face) * dry);
+		if (shut > 3.5) {
+			float bank = open > -3.0 ? open + 0.1 : (world.y + 0.3) * 5.0;
+			// Deeper water is darker, and far off it takes the colour of the sky.
+			base = mix(base, mix(flood(base, at, bank, 0.0, TIME * 0.35), water * 0.72, 0.45 * smoothstep(-0.4, -3.5, bank)), step(bank, 0.0));
+		}
 		base = flood(base, at, wet, 0.55 * smoothstep(-0.2, 0.5, open), TIME);
 	}
 	base = mix(base, grass_b * vec3(0.72, 0.8, 0.76) * (0.9 + 0.2 * broad), smoothstep(1.0, 12.0, world.y));

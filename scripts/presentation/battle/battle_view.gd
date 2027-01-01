@@ -15,6 +15,7 @@ const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
 const Warnings = preload("res://scripts/presentation/battle/warnings.gd")
 const Drums = preload("res://scripts/presentation/battle/drums.gd")
 const WaveView = preload("res://scripts/presentation/battle/wave_view.gd")
+const Drowned = preload("res://scripts/presentation/world/drowned.gd")
 const PatchView = preload("res://scripts/presentation/battle/patch_view.gd")
 const PropView = preload("res://scripts/presentation/battle/prop_view.gd")
 const PostView = preload("res://scripts/presentation/battle/post_view.gd")
@@ -163,6 +164,8 @@ func _build_land(theme: String) -> void:
 		var town := Town.new()
 		town.build(self, _lie, sim.solids, clear)
 		taken.append_array(town.taken)
+	if theme == "lake" and _lie != null:
+		Drowned.build(self, _lie, _look("roof"), clear)
 	if theme == "gorge" and _lie != null:
 		taken.append_array(Crags.build(self, _lie, Scenery.colour(theme, "peaks"), clear))
 	for patch: Array in Scenery.grow(self, theme, sim.half, taken, river, 110, _lie):
@@ -533,6 +536,8 @@ func react(event: Dictionary) -> void:
 				fx.burst(event.pos, event.radius * 0.5, "fire")
 				fx.pillar(event.pos, Fx.TONES.fire, 1.4, 0.7)
 				shake.add(0.5)
+		"washed":
+			fx.ring(event.pos, 2.9, Fx.TONES[event.element], 0.4)
 		"thrown_down":
 			fx.burst(event.pos, 1.0, "steam" if event.how == "river" else "none")
 		"bloom", "bloom_lost":

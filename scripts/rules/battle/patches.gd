@@ -2,7 +2,8 @@ extends RefCounted
 ## Burning or frozen ground left where a commander's blows land once he has
 ## borrowed an element. Plain data in the simulation's `patches`: {pos, radius,
 ## element, left, age}. Another element of ours on it sets off a reaction there
-## and clears it. Fire from a jar or a brazier (`both`) burns either side.
+## and clears it. Ink, from a hit with `ink`, holds her feet and lets her gather
+## no spirit; any element of ours washes it off and pays for it. Fire from a jar or a brazier (`both`) burns either side.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Reactions = preload("res://scripts/rules/battle/reactions.gd")
 
@@ -14,6 +15,9 @@ static func borrowed(sim: RefCounted) -> String:
 
 ## A blow of one who has borrowed: one patch for each move, where it falls.
 static func leave(sim: RefCounted, one: Fighter, hit: Dictionary) -> void:
+	if hit.get("ink", false):
+		_blot(sim, one, hit)
+		return
 	if not one.turned or not one.info.second.get("borrows", false) or one.next_hit != 1 or hit.shape in ["bolt", "wave"]:
 		return
 	var rule: Dictionary = sim.rules.patches
@@ -23,6 +27,20 @@ static func leave(sim: RefCounted, one: Fighter, hit: Dictionary) -> void:
 	var patch: Dictionary = {"pos": sim.keep_clear(one.pos + one.dir * far, 0.5), "radius": float(rule.radius), "element": one.element, "left": float(rule.seconds), "age": 0.0}
 	sim.patches.append(patch)
 	sim.emit("patch", {"pos": patch.pos, "element": one.element})
+
+
+## Ink wherever the brush came down: along a line, or in the middle of a round.
+static func _blot(sim: RefCounted, one: Fighter, hit: Dictionary) -> void:
+	var rule: Dictionary = sim.rules.patches
+	var spots: Array = [float(hit.get("ahead", 0.0))]
+	if hit.shape == "line":
+		spots = [float(hit.range) * 0.35, float(hit.range) * 0.85]
+	for far: float in spots:
+		if sim.patches.size() >= int(rule.most):
+			sim.patches.remove_at(0)
+		var at: Vector2 = sim.keep_clear(one.pos + one.dir * far, 0.5)
+		sim.patches.append({"pos": at, "radius": float(rule.radius), "element": "ink", "left": float(rule.seconds), "age": 0.0})
+		sim.emit("patch", {"pos": at, "element": "ink"})
 
 
 ## An elemental blow of ours over the ground it covers.
@@ -43,6 +61,10 @@ static func _answer(sim: RefCounted, one: Fighter, covered: Callable) -> void:
 	sim.patches = sim.patches.filter(func(patch: Dictionary) -> bool:
 		if patch.element == one.element or not covered.call(patch):
 			return true
+		if patch.element == "ink":
+			sim.emit("washed", {"pos": patch.pos, "element": one.element})
+			sim.add_spirit(float(sim.rules.patches.wash))
+			return false
 		Reactions.set_off(sim, str(patch.element), one, patch.pos)
 		return false)
 
@@ -58,7 +80,7 @@ static func under(sim: RefCounted, at: Vector2) -> Dictionary:
 static func pace(sim: RefCounted) -> float:
 	if sim.patches.is_empty():
 		return 1.0
-	return float(sim.rules.patches.slow) if under(sim, sim.hero.pos).get("element") == "frost" else 1.0
+	return float(sim.rules.patches.slow) if under(sim, sim.hero.pos).get("element") in ["frost", "ink"] else 1.0
 
 
 static func tick(sim: RefCounted) -> void:

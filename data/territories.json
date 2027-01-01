@@ -243,6 +243,55 @@
 			],
 			"commander": {"officer": "masked_guest", "again": "crane_cook", "pos": [0, -56], "name": "Court of First Snow", "radius": 11, "troops": 10},
 			"recruit": {"id": "yulan", "how": "yield", "stronghold": "commander", "qi": 450}
+		},
+		{
+			"id": "drowned_library", "chapter": "three", "name": "Drowned Library", "rival": "the Silent Index", "map": [0.27, 0.68], "theme": "lake", "look": {"cloth": "2f4256", "trim": "e9dfc2", "roof": "4c5f5e", "storeys": 3}, "level": 3.75, "shut": "lake",
+			"blurb": "The lake came up to the second floor, and the librarians moved upstairs. They keep the Court's own account of itself, and they do not lend.",
+			"yields": "Books that are not supposed to exist",
+			"needs": {"captured": ["snow_crane"], "realm": 2},
+			"rewards": {"stones": 260, "herbs": 16, "iron": 12, "qi": 330},
+			"half": [76, 104], "start": [0, 94],
+			"roads": [
+				{"width": 12, "points": [[0, 94], [0, 66]]},
+				{"width": 12, "points": [[0, 66], [-24, 64], [-46, 50]]},
+				{"width": 12, "points": [[0, 66], [24, 64], [46, 50]]},
+				{"width": 12, "points": [[0, 66], [0, 14]]},
+				{"width": 12, "points": [[-46, 50], [-56, 30], [-50, 8]]},
+				{"width": 12, "points": [[46, 50], [56, 30], [50, 8]]},
+				{"width": 12, "points": [[-50, 8], [-24, 16], [0, 14]]},
+				{"width": 12, "points": [[50, 8], [24, 16], [0, 14]]},
+				{"width": 12, "points": [[-50, 8], [-56, -14], [-46, -34]]},
+				{"width": 12, "points": [[50, 8], [56, -14], [46, -34]]},
+				{"width": 12, "points": [[-46, -34], [-22, -42], [0, -34]]},
+				{"width": 12, "points": [[46, -34], [22, -42], [0, -34]]},
+				{"width": 12, "points": [[0, -34], [0, -82]]},
+				{"width": 12, "points": [[-46, -34], [-50, -74], [0, -82]]},
+				{"width": 12, "points": [[46, -34], [42, -64], [0, -82]]},
+				{"width": 12, "points": [[-50, 8], [-68, 2]]},
+				{"width": 12, "points": [[42, -64], [64, -78]]},
+				{"width": 12, "points": [[46, 50], [64, 72]]}
+			],
+			"clearings": [{"pos": [0, 66], "radius": 11}, {"pos": [-68, 2], "radius": 7}, {"pos": [64, -78], "radius": 8}, {"pos": [64, 72], "radius": 8}, {"pos": [42, -64], "radius": 10}],
+			"outposts": [
+				{"id": "landing", "name": "Landing Stage", "pos": [-24, 64], "radius": 6, "troops": 26, "gives": "allies"},
+				{"id": "sluice", "name": "Sluice House", "pos": [-50, 8], "radius": 6, "troops": 28, "archers": 2, "gives": "gate"},
+				{"id": "drying", "name": "Drying Lines", "pos": [50, 8], "radius": 6, "troops": 28, "gives": "healing"},
+				{"id": "glue", "name": "Glue Kitchen", "pos": [-46, -34], "radius": 6, "troops": 28, "gives": "allies"},
+				{"id": "lamp", "name": "Reading Lamp", "pos": [0, -34], "radius": 6, "troops": 30, "archers": 3, "gives": "healing"},
+				{"id": "keys", "name": "Key Room", "pos": [46, -34], "radius": 6, "troops": 30, "archers": 2, "gives": "gate"}
+			],
+			"gates": [{"at": [0, 42], "opens": "sluice"}, {"at": [0, -56], "opens": "keys"}],
+			"bands": [{"pos": [0, 68], "troops": 12}, {"pos": [24, 64], "troops": 14}, {"pos": [-24, 15], "troops": 14, "archers": 2}, {"pos": [26, 15], "troops": 14, "archers": 2}, {"pos": [-56, -14], "troops": 14}, {"pos": [22, -41], "troops": 14}, {"pos": [41, -62], "troops": 16, "archers": 2}],
+			"finds": [{"kind": "stones", "pos": [64, 72], "amount": 50}, {"kind": "traveller", "pos": [-68, 2], "says": "find_drowned_library", "friends": 8}, {"kind": "herbs", "pos": [64, -78], "amount": 2}],
+			"sights": [{"kind": "shelf", "pos": [-73, 2], "turn": 1.57}, {"kind": "shelf", "pos": [67, -81], "turn": -0.8}, {"kind": "shelf", "pos": [67, 75], "turn": -2.4}],
+			"props": [{"kind": "jar", "pos": [-40, 55]}, {"kind": "brazier", "pos": [-51, 44]}, {"kind": "jar", "pos": [41, 45]}, {"kind": "brazier", "pos": [52, 54]}, {"kind": "jar", "pos": [7, 8]}, {"kind": "brazier", "pos": [-7, 8]}, {"kind": "jar", "pos": [-45, -71]}, {"kind": "jar", "pos": [8, -77]}, {"kind": "brazier", "pos": [-8, -88]}],
+			"strongholds": [
+				{"id": "bindery", "holds": "alarm", "name": "The Bindery", "pos": [-46, 50], "radius": 11, "troops": 110, "archers": 4, "shields": 8, "captain": "index_binder"},
+				{"id": "stacks", "holds": "sight", "name": "Upper Stacks", "pos": [46, 50], "radius": 11, "troops": 110, "archers": 6, "captain": "index_reader"},
+				{"id": "catalogue", "holds": "drive", "name": "Catalogue Court", "pos": [0, 14], "radius": 12, "troops": 130, "ring": true, "drummers": 2},
+				{"id": "closed", "holds": "captives", "name": "Closed Shelves", "pos": [-50, -74], "radius": 9, "troops": 70, "archers": 4, "optional": true, "treasure": "index_inkstone"}
+			],
+			"commander": {"officer": "archivist_yao", "pos": [0, -82], "name": "The Reading Room", "radius": 13, "troops": 120, "archers": 5, "shields": 8}
 		}
 	],
 	"trials": [
@@ -273,6 +322,7 @@
 		{"id": "jade_abacus", "name": "Abacus of Small Debts", "text": "Every disciple's technique costs 8 less spirit.", "effects": {"art_cost": -8}},
 		{"id": "red_bridle", "name": "Bridle of the Red Mare", "text": "Every disciple runs 6% faster.", "effects": {"speed": 1.06}},
 		{"id": "salt_charm", "name": "White Scar Salt Charm", "text": "Every disciple has 10% more health.", "effects": {"hp": 1.1}},
-		{"id": "crane_feather", "name": "Snow Crane Feather", "text": "Every disciple gathers spirit 15% faster.", "effects": {"spirit_gain": 1.15}}
+		{"id": "crane_feather", "name": "Snow Crane Feather", "text": "Every disciple gathers spirit 15% faster.", "effects": {"spirit_gain": 1.15}},
+		{"id": "index_inkstone", "name": "Inkstone of the Silent Index", "text": "Every disciple strikes 8% harder.", "effects": {"power": 1.08}}
 	]
 }

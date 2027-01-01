@@ -21,13 +21,13 @@ static func ready_sect() -> RefCounted:
 	run.treasures = Catalog.treasure_ids()
 	run.join("yulan")
 	for id: String in run.roster:
-		run.roster[id].realm = 2
+		run.roster[id].realm = Catalog.highest_realm()
 	return run
 
 
 func check_tribulation():
 	var run: RefCounted = Sects.sect_for("crimson_gate", 3)
-	run.roster.lian.realm = 2
+	run.roster.lian.realm = Catalog.highest_realm()
 	_check("every land comes first", run.territory_block(PEAK, "lian") == "land")
 	Chapters.hold_all(run)
 	_check("with the last land held nothing is left to take", run.finished())

@@ -9,11 +9,11 @@ const Instances = preload("res://addons/hatchery/draw/instances.gd")
 
 const TONES: Dictionary = {
 	"none": Color("fff1d0"), "frost": Color("86d2ff"), "fire": Color("ff7a2a"), "wind": Color("7df0b4"), "thunder": Color("a882ff"),
-	"steam": Color("dfeef2"),
+	"steam": Color("dfeef2"), "ink": Color("2a2138"),
 }
 const CORES: Dictionary = {
 	"none": Color("ffffff"), "frost": Color("f2fbff"), "fire": Color("ffe27a"), "wind": Color("f1ffe6"), "thunder": Color("f8f2ff"),
-	"steam": Color("ffffff"),
+	"steam": Color("ffffff"), "ink": Color("6a5f8c"),
 }
 ## Never more than this many at once; the oldest give way.
 const MOST: int = 46

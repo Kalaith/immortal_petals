@@ -35,7 +35,7 @@ static func picture(land: Dictionary) -> Texture2D:
 static func beyond(ground: Ground) -> Color:
 	if ground == null:
 		return PAPER.darkened(0.3)
-	return {"cliff": CLIFF, "thicket": THICKET, "street": HOUSES}[ground.shut]
+	return {"cliff": CLIFF, "thicket": THICKET, "street": HOUSES, "lake": WATER}[ground.shut]
 
 
 static func _paint(land: Dictionary) -> Texture2D:

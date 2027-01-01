@@ -137,9 +137,8 @@ The master stays nameless and undescribed. Others may say what they remember of 
 | L3 | Crimson Gate Pass | One | L2 | 1.75 | Strongholds | As now | The gate had two sides |
 | L4 | Lantern Market | Two | L3 | 2.0 | Strongholds | Night; each camp taken lights the streets | Who paid Duan |
 | L5 | Nine Bend Gorge | Two | L4 | 2.15 | Pursuit | Cliffs and switchbacks | Where the ledger went |
-| L8 | Drowned Library | Three | - | 2.6 | Strongholds | Causeways over a lake | What the Court is |
 | L9 | Ember Quarry | Three | - | 2.6 | Strongholds | Vents that burn both sides | Where the bells are cast |
-| L10 | Lotus Marsh | Three | L8 | 2.8 | Break the bells | The fallen rise while a bell rings | What a tenth costs |
+| L10 | Lotus Marsh | Three | L9 | 2.8 | Break the bells | The fallen rise while a bell rings | What a tenth costs |
 | L11 | Foot of the Mountain | Three | L9 and L10 | 3.0 | Hold the road | They come to her | The sect is worth defending |
 | L12 | Moonlit Tombs | Four | L11 | 3.15 | Two fronts | The field is split in two | Every sect that paid |
 | L13 | Cloud Stair | Four | L12 | 3.3 | Strongholds | Gusts, narrow bridges | The collectors were people too |
@@ -166,14 +165,6 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 ## Chapter Two: the ten-year road
 
 ## Chapter Three: the weighing of the world
-
-### L8. Drowned Library
-
-- **Player sees:** a library sunk to its second floor in a still lake. Causeways join the islands, and a soldier knocked off one is gone.
-- **Rival:** the Silent Index, librarians of the Court. Archivist Yao blots out the ground with ink where her brush lands.
-- **Change:** F1's `water`, with one rule added: soldiers thrown in are out. She cannot fall in. Narrow causeways make wide arcs worth less and lines worth more, so Su and Lian do well.
-- **Depends on:** nothing. Use `patches.gd` for the ink.
-- **Story:** the Court's own account of itself. Su finds that her archive was one of its branches, and that she was guarding its books for eleven years.
 
 ### L9. Ember Quarry
 
@@ -225,8 +216,8 @@ Two sessions: **L12a** the job, **L12b** the land.
 
 - **Player sees:** white bridges between towers over a sea of cloud. Before each gust the banners lift, and then everyone on a bridge slides.
 - **Rival:** the Collectors, led by Meng again, who has begun to doubt it. Falling from a bridge is the end for a soldier, and costs her some health and her place.
-- **Change:** a gust as an even push on all fighters and soldiers, always announced two seconds before. Water's rule from L8 serves for the drop.
-- **Depends on:** L8.
+- **Change:** a gust as an even push on all fighters and soldiers, always announced two seconds before. The rule for a `lake` (`props.gd`) serves for the drop.
+- **Depends on:** nothing.
 - **Done when:** a gust can always be answered by standing still behind a pillar or dodging into it. Arrows drift with it too.
 - **Story:** the collectors were disciples once, each given up by a sect as the price. Meng opens the last gate for her.
 

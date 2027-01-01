@@ -26,6 +26,8 @@ static func grow(root: Node3D, theme: String, trees: Array, grass: float, lie: L
 		for column in int(edge.x * 2.0 / gap):
 			var at: Vector2 = (Vector2(column, row) + Vector2(rng.randf(), rng.randf())) * gap - edge
 			var out: float = lie.out(at)
+			if lie.ground.shut == "lake":
+				break
 			# A town has a tree here and there, in a yard.
 			if lie.ground.shut == "street" and (rng.randf() < 0.55 or not _clear(at, taken, 0.8)):
 				continue
@@ -57,6 +59,11 @@ static func _edges(beds: Dictionary, lie: Lie, taken: Array[Vector3], rng: Rando
 			if deep > -0.5 or deep < (-1.5 if cliff else -3.6) or rng.randf() > (0.42 if cliff else 0.34):
 				continue
 			var at := Vector2(x + lie.ground.corner.x, y + lie.ground.corner.y) + Vector2(rng.randf_range(-0.4, 0.4), rng.randf_range(-0.4, 0.4))
+			if lie.ground.shut == "lake":
+				# Lily pads, gathered in some places and none in others.
+				if deep < -1.3 and sin(at.x * 0.13) + sin(at.y * 0.11 + 1.0) > 0.5:
+					_bed(beds, "lotus", at, -0.5, rng.randf_range(0.7, 1.3), rng)
+				continue
 			var wet: float = lie.to_water(at)
 			if wet < 0.4 or not _clear(at, taken, 0.5):
 				continue
@@ -67,10 +74,11 @@ static func _edges(beds: Dictionary, lie: Lie, taken: Array[Vector3], rng: Rando
 
 
 static func _grass(beds: Dictionary, share: float, lie: Lie, taken: Array[Vector3], rng: RandomNumberGenerator) -> void:
+	var least: float = 0.6 if lie.ground.shut == "lake" else -3.0
 	var ruts: PackedFloat32Array = lie.strips(lie.roads, false)
 	for y in lie.ground.down:
 		for x in lie.ground.across:
-			if ruts[y * lie.ground.across + x] < 3.0 or lie.ground.depth[y * lie.ground.across + x] < -3.0 or rng.randf() > GRASS * share:
+			if ruts[y * lie.ground.across + x] < 3.0 or lie.ground.depth[y * lie.ground.across + x] < least or rng.randf() > GRASS * share:
 				continue
 			var at := Vector2(x + lie.ground.corner.x, y + lie.ground.corner.y) + Vector2(rng.randf_range(-0.5, 0.5), rng.randf_range(-0.5, 0.5))
 			if lie.to_water(at) > 0.6 and _clear(at, taken, -0.5):

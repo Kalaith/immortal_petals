@@ -85,9 +85,9 @@
 		"wind": {"pull": 3.2, "seconds": 2.2},
 		"duel": {"reach": 11.0, "radius": 8.5, "margin": 1.2, "health": 0.6, "bow": 1.1, "power": 1.25, "speed": 1.1, "haste": 1.4, "fury": 4.0},
 		"second": {"seconds": 1.5, "radius": 7.5, "push": 15.0},
-		"patches": {"most": 6, "radius": 2.7, "seconds": 13.0, "wait": 0.5, "slow": 0.5, "burn": 0.08, "soldier": 14},
+		"patches": {"most": 6, "radius": 2.7, "seconds": 13.0, "wait": 0.5, "slow": 0.5, "burn": 0.08, "soldier": 14, "wash": 10},
 		"props": {
-			"hard": 6.0,
+			"hard": 6.0, "shove": 3.0,
 			"jar": {"radius": 4.6, "soldier": 60, "officer": 0.09, "hero": 0.13, "push": 10.0, "lift": 7.0, "fire": 2.8, "seconds": 6.0},
 			"brazier": {"radius": 2.6, "soldier": 30, "officer": 0.04, "hero": 0.06, "push": 4.0, "lift": 2.0, "fire": 2.6, "seconds": 8.0}
 		},

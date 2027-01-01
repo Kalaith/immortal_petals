@@ -1,6 +1,7 @@
 extends RefCounted
 ## Small things by the road: a villager's cart, a wayside shrine, a spring.
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
+const Drowned = preload("res://scripts/presentation/world/drowned.gd")
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 
 
@@ -13,6 +14,8 @@ static func parts(kind: String) -> PartMesh:
 			_shrine(made)
 		"stall":
 			_stall(made)
+		"shelf":
+			return Drowned.bookcase(1)
 		"wreck":
 			_wreck(made)
 		"spring":
