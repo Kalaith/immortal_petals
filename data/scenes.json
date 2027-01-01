@@ -101,6 +101,28 @@
 			["su", "The tenth is taken by a register, and the register is kept behind a door. I know which door, now."],
 			["yulan", "It isn't locked. It never was. It only opens for people who come together, and they only ever let us through one at a time."],
 			["lian", "Then we'll go together. Master, we'll be back for supper. Some supper."]]},
+		{"id": "after_cloud_stair", "lines": [
+			["hong", "He just sat down. On the top step. I had my sabre up and everything, and he sat down and took his shoes off."],
+			["su", "Every Collector on that stair was sent up by a sect. The best pupil each of them had. They were told they had been chosen, and then they were told to wait."],
+			["su", "After a few years somebody gave them a bell, and a list, and said it would only be until a place came free."],
+			["yulan", "I did two years of it. I thought I was the only one who'd been sent. We never said. We used to pass each other on that stair, and none of us ever said."],
+			["lian", "He had the key to the last gate on a string round his neck. He got up, in his socks, and went and opened it. Then he held it for us, in case of the wind."],
+			["yulan", "He asked if Reed Hall still has a pond. Ning wants to know as well. I said we'd go and look."]]},
+		{"id": "talk_lian_13", "lines": [
+			["lian", "I looked down. Everyone said not to."],
+			["lian", "It's only weather, you know. It's the same cloud we get at home. I felt better after that."]]},
+		{"id": "talk_hong_13", "lines": [
+			["hong", "I got blown off a bridge, Master. Right off. I said a word on the way down that I won't repeat."],
+			["hong", "Su says the cloud was four feet deep just there. She could have mentioned it."]]},
+		{"id": "talk_su_13", "lines": [
+			["su", "There is a room on that stair with benches, and slips of paper with numbers. The last number called was nought."],
+			["su", "I have written all their names down. They are asleep in the east hall. I did not think they should have to wait for beds."]]},
+		{"id": "talk_yulan_13", "lines": [
+			["yulan", "I knew which plank creaks. Ten years, and I still stepped over it."],
+			["yulan", "Lian saw me do it. So she stepped over it too. Then everybody did, the whole line, and nobody asked why."]]},
+		{"id": "talk_mei_13", "lines": [
+			["mei", "I've eleven Collectors in my front room, and not one will sit until he's asked."],
+			["mei", "I ask them, and they look at me as if it might be a trick. So I ask again. I've plenty of tea."]]},
 		{"id": "after_moonlit_tombs", "lines": [
 			["su", "Two hundred and eleven sects. I copied every name. My hand hurts, and I don't want it to stop."],
 			["yulan", "Each of them sent one. Their best. And the door was opened for one, every time, and shut again behind her."],

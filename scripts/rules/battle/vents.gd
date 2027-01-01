@@ -9,6 +9,7 @@ extends RefCounted
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
+const Gust = preload("res://scripts/rules/battle/gust.gd")
 
 
 static func stand(sim: RefCounted) -> void:
@@ -44,6 +45,7 @@ static func tick(sim: RefCounted) -> void:
 
 ## The ground is struck hard: those near skip to their mark.
 static func answer(sim: RefCounted, one: Fighter, hit: Dictionary) -> void:
+	Gust.answer(sim, one, hit)
 	if not hit.get("vents", false):
 		return
 	var rule: Dictionary = sim.rules.vents

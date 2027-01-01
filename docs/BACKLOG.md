@@ -137,9 +137,8 @@ The master stays nameless and undescribed. Others may say what they remember of 
 | L3 | Crimson Gate Pass | One | L2 | 1.75 | Strongholds | As now | The gate had two sides |
 | L4 | Lantern Market | Two | L3 | 2.0 | Strongholds | Night; each camp taken lights the streets | Who paid Duan |
 | L5 | Nine Bend Gorge | Two | L4 | 2.15 | Pursuit | Cliffs and switchbacks | Where the ledger went |
-| L13 | Cloud Stair | Four | Moonlit Tombs | 3.3 | Strongholds | Gusts, narrow bridges | The collectors were people too |
 | L14 | Mirror Lake | Four | Moonlit Tombs | 3.3 | Duels | She fights herself and her sisters | What each of them fears |
-| L15 | White Jade Registry | Four | L13 and L14 | 3.6 | All of it | Lands she freed send help | The register is closed |
+| L15 | White Jade Registry | Four | Cloud Stair and L14 | 3.6 | All of it | Lands she freed send help | The register is closed |
 
 Two lands are open at once in the middle of each later chapter, so the player chooses the order. Levels are a place to start: set them by `battle_spread.gd`.
 
@@ -161,15 +160,6 @@ One session each, unless it says otherwise. What is always needed, so the entrie
 ## Chapter Two: the ten-year road
 
 ## Chapter Four: the door with no lock
-
-### L13. Cloud Stair
-
-- **Player sees:** white bridges between towers over a sea of cloud. Before each gust the banners lift, and then everyone on a bridge slides.
-- **Rival:** the Collectors, led by Meng again, who has begun to doubt it. Falling from a bridge is the end for a soldier, and costs her some health and her place.
-- **Change:** a gust as an even push on all fighters and soldiers, always announced two seconds before. The rule for a `lake` (`props.gd`) serves for the drop.
-- **Depends on:** nothing.
-- **Done when:** a gust can always be answered by standing still behind a pillar or dodging into it. Arrows drift with it too.
-- **Story:** the collectors were disciples once, each given up by a sect as the price. Meng opens the last gate for her.
 
 ### L14. Mirror Lake
 

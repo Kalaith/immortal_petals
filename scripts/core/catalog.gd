@@ -10,6 +10,7 @@ const Text = preload("res://scripts/core/text.gd")
 const Finds = preload("res://scripts/rules/battle/finds.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
+const Gust = preload("res://scripts/rules/battle/gust.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
 const ELEMENTS: Array = ["none", "frost", "fire", "wind", "thunder"]
@@ -321,6 +322,7 @@ static func _check_move(at: RefCounted, move: Dictionary) -> void:
 		at.number_between(hit, "dmg", 0.0, 100.0)
 		at.optional(hit, "ink", "boolean")
 		at.optional(hit, "vents", "boolean")
+		at.optional(hit, "gust", "boolean")
 		if hit.has("tithe"):
 			at.number_between(hit, "tithe", 0.01, 1.0)
 		if hit.has("bodies"):
@@ -469,11 +471,11 @@ static func _check_territories(errors: Array[String]) -> void:
 			if vent.get("of") != "commander" and not entry.strongholds.any(func(hold: Dictionary) -> bool: return hold.id == vent.get("of")):
 				at.fail("a vent is fed by unknown " + str(vent.get("of")))
 		if entry.has("shut"):
-			at.one_of(entry, "shut", ["cliff", "thicket", "street", "lake"])
+			at.one_of(entry, "shut", ["cliff", "thicket", "street", "lake", "cloud"])
 		at.one_of({"job": Jobs.of(entry)}, "job", Jobs.ALL)
 		if Jobs.of(entry) == "escort" and ward(entry.escort.who).is_empty():
 			at.fail("unknown " + str(entry.escort.who) + " to bring across")
-		for problem: String in Posts.problems(entry) + Jobs.problems(entry):
+		for problem: String in Posts.problems(entry) + Jobs.problems(entry) + Gust.problems(entry):
 			at.fail(problem)
 		var names: Array = at.at("strongholds").unique_ids(entry.strongholds)
 		for hold: Dictionary in entry.strongholds:

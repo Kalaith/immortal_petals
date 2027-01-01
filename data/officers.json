@@ -310,6 +310,34 @@
 				{"pose": "cast", "windup": 1.0, "t": 1.0, "rest": 1.5, "reach": 18.0, "step": 0.0, "hits": [{"at": 0.1, "shape": "wave", "gaps": 4, "gap": 48, "speed": 8.0, "range": 22.0, "dmg": 1.3, "push": 5.0}]},
 				{"pose": "slash_r", "windup": 0.7, "t": 0.9, "rest": 1.2, "reach": 4.8, "step": 2.0, "hits": [{"at": 0.14, "shape": "arc", "range": 5.2, "angle": 180, "dmg": 1.2, "push": 3.0}, {"at": 0.55, "shape": "arc", "range": 5.6, "angle": 180, "dmg": 1.4, "push": 7.0}]},
 				{"pose": "thrust", "windup": 0.8, "t": 0.8, "rest": 1.3, "reach": 9.0, "step": 6.0, "hits": [{"at": 0.3, "shape": "line", "range": 6.0, "width": 2.2, "dmg": 1.6, "push": 7.0}]}
+			]},
+		{"id": "stair_broom", "bow": {"bows": true, "wait": 0.8},
+			"name": "Collector Fen", "hp": 5400, "power": 37, "speed": 5.4, "poise": 130, "scale": 1.06, "element": "none", "weapon": "staff",
+			"look": {"model": "stair_broom", "build": "robe", "robe": "e6e0d2", "trim": "8a6bb0", "under": "4f4660", "sash": "7d6aa0", "hair": "6a5340", "hair_style": "topknot", "glow": "dcccf6", "eyes": "54486a"},
+			"moves": [
+				{"pose": "slash_l", "windup": 0.9, "t": 1.9, "rest": 1.5, "reach": 7.0, "step": 5.0, "hits": [{"at": 0.15, "shape": "arc", "range": 5.6, "angle": 150, "dmg": 0.7, "push": 11.0}, {"at": 0.75, "shape": "arc", "range": 6.2, "angle": 150, "dmg": 0.7, "push": 11.0}, {"at": 1.4, "shape": "line", "range": 9.0, "width": 2.6, "dmg": 1.4, "push": 15.0}]},
+				{"pose": "overhead", "windup": 0.8, "t": 0.7, "rest": 1.2, "reach": 5.0, "step": 1.5, "hits": [{"at": 0.15, "shape": "circle", "radius": 3.2, "ahead": 2.6, "dmg": 1.5, "push": 6.0}]}
+			]},
+		{"id": "stair_plates", "bow": {"bows": true, "wait": 0.6},
+			"name": "Collector Ning", "hp": 5600, "power": 37, "speed": 5.8, "poise": 130, "scale": 1.02, "element": "none", "weapon": "fans",
+			"look": {"model": "stair_plates", "build": "robe", "robe": "efe9dc", "trim": "b48a4a", "under": "4f4660", "sash": "8a6bb0", "hair": "241f2c", "hair_style": "loops", "glow": "dcccf6", "eyes": "54486a"},
+			"moves": [
+				{"pose": "cast", "windup": 0.9, "t": 1.0, "rest": 1.8, "reach": 13.0, "step": 0.0, "hits": [{"at": 0.15, "shape": "bolt", "count": 3, "spread": 24, "speed": 11, "range": 13.0, "width": 1.4, "dmg": 0.9, "push": 3.0, "returns": true}]},
+				{"pose": "spin", "windup": 0.7, "t": 0.9, "rest": 1.1, "reach": 4.6, "step": 2.5, "hits": [{"at": 0.15, "shape": "circle", "radius": 3.6, "ahead": 0.0, "dmg": 0.9, "push": 3.0}, {"at": 0.55, "shape": "circle", "radius": 4.0, "ahead": 0.0, "dmg": 1.1, "push": 7.0}]}
+			]},
+		{"id": "stair_meng",
+			"second": {"at": 0.5, "speed": 1.1, "guard": 0.9, "chain": 2, "pause": 0.35, "breath": 2.2, "tint": "b99adf",
+				"moves": [
+					{"pose": "cast", "windup": 1.0, "t": 1.0, "rest": 1.4, "reach": 20.0, "step": 0.0, "hits": [{"at": 0.15, "shape": "wave", "gaps": 3, "gap": 48, "speed": 7.5, "range": 24.0, "dmg": 1.3, "push": 6.0, "gust": true}]},
+					{"pose": "slash_r", "windup": 0.7, "t": 1.0, "rest": 1.2, "reach": 5.0, "step": 2.2, "hits": [{"at": 0.14, "shape": "arc", "range": 5.2, "angle": 180, "dmg": 1.2, "push": 3.0, "tithe": 0.5}, {"at": 0.6, "shape": "arc", "range": 5.6, "angle": 180, "dmg": 1.4, "push": 8.0}]},
+					{"pose": "overhead", "windup": 0.9, "t": 0.9, "rest": 1.3, "reach": 7.0, "step": 3.0, "hits": [{"at": 0.2, "shape": "circle", "radius": 4.4, "ahead": 2.8, "dmg": 1.7, "push": 9.0}]}
+				]},
+			"name": "Collector Meng", "hp": 11000, "power": 38, "speed": 5.5, "poise": 190, "scale": 1.12, "element": "none", "weapon": "bell",
+			"look": {"model": "collector_meng", "build": "robe", "robe": "e6e0d2", "trim": "8a6bb0", "under": "5b4b66", "sash": "c9a45a", "hair": "3a3440", "hair_style": "bun", "glow": "cdb2f0", "eyes": "5a4a70"},
+			"moves": [
+				{"pose": "cast", "windup": 1.0, "t": 1.2, "rest": 1.6, "reach": 20.0, "step": 0.0, "hits": [{"at": 0.15, "shape": "bolt", "count": 5, "spread": 15, "speed": 13, "range": 17.0, "width": 1.0, "dmg": 0.9, "push": 3.0, "gust": true}]},
+				{"pose": "slash_l", "windup": 0.8, "t": 0.6, "rest": 1.3, "reach": 4.8, "step": 1.8, "hits": [{"at": 0.14, "shape": "arc", "range": 5.2, "angle": 170, "dmg": 1.3, "push": 6.0, "tithe": 0.5}]},
+				{"pose": "overhead", "windup": 1.0, "t": 0.9, "rest": 1.4, "reach": 7.0, "step": 2.4, "hits": [{"at": 0.2, "shape": "circle", "radius": 4.0, "ahead": 2.8, "dmg": 1.7, "push": 9.0}]}
 			]}
 	]
 }

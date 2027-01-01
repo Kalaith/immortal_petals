@@ -77,13 +77,13 @@ static func in_river(sim: RefCounted, at: Vector2) -> bool:
 ## A thrown soldier has come from `wanted` to `got`: true when it is for good.
 static func stopped(sim: RefCounted, one: Trooper, wanted: Vector2, got: Vector2) -> bool:
 	# Off a causeway even a light shove is enough.
-	var lake: bool = sim.ground != null and sim.ground.shut == "lake"
+	var lake: bool = sim.ground != null and sim.ground.shut in ["lake", "cloud"]
 	if one.kind == Trooper.VILLAGER or one.state != Trooper.TUMBLE or one.velocity.length() < float(sim.rules.props["shove" if lake else "hard"]):
 		return false
 	var how: String = ""
 	if wanted.abs() < sim.half and (got - wanted).dot(one.velocity.normalized()) < -0.02:
 		# A body is stopped a little before the edge itself: what lies beyond it counts.
-		how = "river" if sim.ground != null and sim.ground.kind_at(wanted + one.velocity.normalized() * 0.6) == "water" else "wall"
+		how = ("cloud" if sim.ground != null and sim.ground.shut == "cloud" else "river") if sim.ground != null and sim.ground.kind_at(wanted + one.velocity.normalized() * 0.6) == "water" else "wall"
 	elif one.height <= 0.0 and one.time > 0.1 and in_river(sim, got):
 		how = "river"
 	if how.is_empty():

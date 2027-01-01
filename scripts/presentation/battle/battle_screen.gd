@@ -266,6 +266,15 @@ func _react(event: Dictionary) -> void:
 			if off < 30.0:
 				sound.cue("fire", 0.7, -off * 0.5)
 				_teach("vent")
+		"gust_coming":
+			sound.cue("wind", 0.5, 2.0)
+			_teach("gust")
+		"gust":
+			sound.cue("wind", 0.35, 9.0)
+			sound.cue("wind", 0.6, 5.0)
+		"blown_off":
+			sound.cue("hurt", 0.7)
+			hud.announce(Text.label("blown_off"), Text.label("blown_off_note"))
 		"bell_struck":
 			sound.cue("clash", randf_range(0.5, 0.6), 2.0)
 			if event.by.is_hero:

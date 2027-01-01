@@ -9,6 +9,7 @@ const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Waves = preload("res://scripts/rules/battle/waves.gd")
 const Vents = preload("res://scripts/rules/battle/vents.gd")
+const Gust = preload("res://scripts/rules/battle/gust.gd")
 const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
@@ -79,6 +80,8 @@ func act(sim: RefCounted) -> void:
 			if hero.state == "free":
 				sim.steer(vent.pos.direction_to(hero.pos) if hero.pos != vent.pos else Vector2.DOWN)
 				return
+	if _heed_the_wind(sim):
+		return
 	# Off bad ground, most of the time she notices it.
 	var ground: Dictionary = Patches.under(sim, hero.pos)
 	if not ground.is_empty() and hero.state == "free" and rng.randf() < care:
@@ -184,6 +187,34 @@ func _heed_the_sky(sim: RefCounted) -> bool:
 			way = turn
 	sim.steer(way)
 	return way != Vector2.ZERO and hero.state == "free"
+
+
+## Before a gust: behind a pillar if one is near, or else well upwind of the
+## edge. At the edge itself, back through it with a dodge.
+func _heed_the_wind(sim: RefCounted) -> bool:
+	var hero: Fighter = sim.hero
+	if Gust.lifted(sim) <= 0.0 or hero.state not in ["free", "attack"] or not Gust.open_to(sim, hero.pos):
+		return false
+	var key: String = "wind:%d" % sim.air.blown
+	if not _read.has(key):
+		_read[key] = rng.randf() < care + 0.2
+	if not _read[key]:
+		return false
+	var left: float = Gust.room(sim, hero.pos)
+	if Gust.blowing(sim) and left < 1.0:
+		sim.steer(-sim.air.way)
+		sim.press("dodge")
+		return true
+	if hero.state != "free":
+		return false
+	var lee: Vector2 = Gust.lee(sim, hero.pos)
+	if lee.distance_to(hero.pos) < 7.0 and not Gust.blowing(sim):
+		sim.steer(_around(sim, hero.pos.direction_to(lee)))
+		return true
+	if left < 6.5:
+		sim.steer(-sim.air.way)
+		return true
+	return false
 
 
 func _officer_near(sim: RefCounted) -> bool:

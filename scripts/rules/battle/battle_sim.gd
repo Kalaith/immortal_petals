@@ -73,6 +73,8 @@ var waves: Array[Dictionary] = []
 var patches: Array[Dictionary] = []
 ## Holes that breathe fire (vents.gd).
 var vents: Array[Dictionary] = []
+## The wind over a land of bridges (gust.gd).
+var air: Dictionary = {}
 ## Bells that hold a village, and its people who are out of the fight (bells.gd).
 var bells: Array[Dictionary] = []
 var folk: Array[Trooper] = []
@@ -197,6 +199,7 @@ func _init(setup: Dictionary) -> void:
 	Layout.add_sights(self)
 	Finds.stand(self)
 	Bells.stand(self)
+	Vents.Gust.stand(self)
 	_square_solids()
 	if ground != null:
 		Posts.shut_gates(self)
@@ -296,6 +299,7 @@ func tick() -> void:
 	Props.tick(self)
 	Patches.tick(self)
 	Vents.tick(self)
+	Vents.Gust.tick(self)
 	Reactions.tick(self)
 	Challenge.tick(self)
 	Tribulation.tick(self)

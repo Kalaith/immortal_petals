@@ -110,7 +110,7 @@
 		"map_to_come": "The road goes on from here. To come.",
 		"map_not_reached": "No road leads here yet.",
 		"map_title": "The lands below the mountain",
-		"map_rival": "Held by the {rival}",
+		"map_rival": "Held by {rival}",
 		"map_held": "Held by the sect",
 		"map_need_land": "The road there runs through land we do not hold.",
 		"map_need_realm": "The gate crushes anyone below Foundation Establishment. {name} cannot lead here yet.",

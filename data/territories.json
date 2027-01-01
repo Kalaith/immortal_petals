@@ -8,7 +8,7 @@
 	],
 	"territories": [
 		{
-			"id": "willow_ford", "chapter": "one", "name": "Willow Ford", "rival": "Iron Fang Band", "map": [0.3, 0.68], "theme": "willow", "look": {"cloth": "7d5a3c", "trim": "3f3128", "roof": "5b6f6a", "storeys": 1}, "level": 1.0,
+			"id": "willow_ford", "chapter": "one", "name": "Willow Ford", "rival": "the Iron Fang Band", "map": [0.3, 0.68], "theme": "willow", "look": {"cloth": "7d5a3c", "trim": "3f3128", "roof": "5b6f6a", "storeys": 1}, "level": 1.0,
 			"blurb": "River bandits tax every cart that crosses. The ford used to belong to us.",
 			"yields": "Trade road: spirit stones",
 			"needs": {"captured": [], "realm": 0},
@@ -53,7 +53,7 @@
 			"recruit": {"id": "hong", "how": "yield", "stronghold": "mill"}
 		},
 		{
-			"id": "mist_vale", "chapter": "one", "name": "Mist Bamboo Vale", "rival": "Ashen Bell Temple", "map": [0.52, 0.42], "theme": "bamboo", "look": {"cloth": "5d5670", "trim": "b7a6d6", "roof": "4f5a72", "storeys": 2}, "level": 1.3,
+			"id": "mist_vale", "chapter": "one", "name": "Mist Bamboo Vale", "rival": "the Ashen Bell Temple", "map": [0.52, 0.42], "theme": "bamboo", "look": {"cloth": "5d5670", "trim": "b7a6d6", "roof": "4f5a72", "storeys": 2}, "level": 1.3,
 			"blurb": "The Ashen Bell rings at night and nobody in the vale can say why. Their archivist is missing.",
 			"yields": "Herb terraces: spirit herbs",
 			"needs": {"captured": ["willow_ford"], "realm": 0},
@@ -71,7 +71,7 @@
 			"recruit": {"id": "su", "how": "rescue", "stronghold": "archive"}
 		},
 		{
-			"id": "crimson_gate", "chapter": "one", "name": "Crimson Gate Pass", "rival": "Hall of the Golden Throne", "map": [0.74, 0.22], "theme": "maple", "look": {"cloth": "a8323a", "trim": "e3b653", "roof": "c28a2e", "storeys": 2}, "level": 1.75,
+			"id": "crimson_gate", "chapter": "one", "name": "Crimson Gate Pass", "rival": "the Hall of the Golden Throne", "map": [0.74, 0.22], "theme": "maple", "look": {"cloth": "a8323a", "trim": "e3b653", "roof": "c28a2e", "storeys": 2}, "level": 1.75,
 			"blurb": "Whoever holds the pass decides which sects may ascend. The Sovereign has never let one through.",
 			"yields": "The road to heaven",
 			"needs": {"captured": ["willow_ford", "mist_vale"], "realm": 1},
@@ -90,7 +90,7 @@
 			"commander": {"officer": "sovereign", "pos": [0, -54], "name": "The Golden Throne", "radius": 15, "troops": 140, "archers": 5}
 		},
 		{
-			"id": "lantern_market", "chapter": "two", "name": "Lantern Market", "rival": "Jade Abacus Guild", "map": [0.26, 0.7], "theme": "night", "look": {"cloth": "3f9478", "trim": "ecd07a", "roof": "3c5a5c", "storeys": 2}, "level": 2.7,
+			"id": "lantern_market", "chapter": "two", "name": "Lantern Market", "rival": "the Jade Abacus Guild", "map": [0.26, 0.7], "theme": "night", "look": {"cloth": "3f9478", "trim": "ecd07a", "roof": "3c5a5c", "storeys": 2}, "level": 2.7,
 			"shut": "street", "dark": true,
 			"blurb": "A town that trades after dark. Half of what it sells came down our own stairs, ten years ago.",
 			"yields": "Trade by lamplight: spirit stones",
@@ -138,7 +138,7 @@
 			"commander": {"officer": "madam_jin", "pos": [0, -74], "name": "The Counting House", "radius": 13, "troops": 120, "archers": 5, "shields": 10}
 		},
 		{
-			"id": "nine_bend", "chapter": "two", "name": "Nine Bend Gorge", "rival": "Swift Hoof Riders", "map": [0.62, 0.74], "theme": "gorge", "look": {"cloth": "b23a2e", "trim": "f0d9a4", "roof": "8a5a3c", "storeys": 1}, "level": 3.1,
+			"id": "nine_bend", "chapter": "two", "name": "Nine Bend Gorge", "rival": "the Swift Hoof Riders", "map": [0.62, 0.74], "theme": "gorge", "look": {"cloth": "b23a2e", "trim": "f0d9a4", "roof": "8a5a3c", "storeys": 1}, "level": 3.1,
 			"job": "pursuit", "shut": "cliff",
 			"blurb": "One road, folded nine times between cliffs. Whoever rides it can always see where they will be in a minute.",
 			"yields": "Fast horses, and news before anyone else has it",
@@ -188,7 +188,7 @@
 			"commander": {"officer": "lu_ferret", "pos": [16, -84], "name": "The Ninth Bend", "radius": 13, "troops": 120, "archers": 5}
 		},
 		{
-			"id": "salt_flats", "chapter": "two", "name": "Salt Pan Flats", "rival": "White Scar Clan", "map": [0.3, 0.3], "theme": "salt", "look": {"cloth": "8c4630", "trim": "f0e4c8", "roof": "9c8458", "storeys": 1}, "level": 3.0,
+			"id": "salt_flats", "chapter": "two", "name": "Salt Pan Flats", "rival": "the White Scar Clan", "map": [0.3, 0.3], "theme": "salt", "look": {"cloth": "8c4630", "trim": "f0e4c8", "roof": "9c8458", "storeys": 1}, "level": 3.0,
 			"job": "escort", "shut": "cliff",
 			"blurb": "White ground to the horizon and nowhere to stand but in plain sight. An old man on the far shore road has something to say, if he lives to say it.",
 			"yields": "Salt, which every town needs",
@@ -294,7 +294,7 @@
 			"commander": {"officer": "archivist_yao", "pos": [0, -82], "name": "The Reading Room", "radius": 13, "troops": 120, "archers": 5, "shields": 8}
 		},
 		{
-			"id": "ember_quarry", "chapter": "three", "name": "Ember Quarry", "rival": "Foundry of the Ninth Bell", "map": [0.73, 0.7], "theme": "ember", "look": {"cloth": "566070", "trim": "e6d3ae", "roof": "4a3f46", "storeys": 2}, "level": 3.75, "shut": "cliff",
+			"id": "ember_quarry", "chapter": "three", "name": "Ember Quarry", "rival": "the Foundry of the Ninth Bell", "map": [0.73, 0.7], "theme": "ember", "look": {"cloth": "566070", "trim": "e6d3ae", "roof": "4a3f46", "storeys": 2}, "level": 3.75, "shut": "cliff",
 			"blurb": "Black rock with the fire still under it. They cast the great bells here, one for each land, and the ninth is cooling.",
 			"yields": "Iron, and bronze that has not been spoken for",
 			"needs": {"captured": ["snow_crane"], "realm": 2},
@@ -485,6 +485,55 @@
 				{"id": "unpaid", "holds": "captives", "name": "The Unpaid Row", "pos": [-66, -46], "radius": 8, "troops": 60, "archers": 3, "optional": true, "treasure": "brass_earring"}
 			],
 			"commander": {"officer": "lady_hua", "pos": [0, -80], "name": "The Open Tomb", "radius": 13, "troops": 120, "archers": 6, "shields": 8}
+		},
+		{
+			"id": "cloud_stair", "chapter": "four", "name": "Cloud Stair", "rival": "the Collectors", "map": [0.55, 0.34], "theme": "cloud", "gift": "stair_rope",
+			"look": {"cloth": "8a6bb0", "trim": "efe6d2", "roof": "5d7aa0", "storeys": 2},
+			"level": 4.1, "shut": "cloud",
+			"blurb": "The only way up to the Court, and not one rail on it. The Collectors live on the landings. All of them came up it once, and were told to wait.",
+			"yields": "The way up, and the people who were left on it",
+			"needs": {"captured": ["moonlit_tombs"], "realm": 2},
+			"rewards": {"stones": 270, "herbs": 18, "iron": 14, "qi": 480},
+			"half": [76, 106], "start": [0, 96],
+			"wind": {"ways": [[1, 0], [-1, 0], [0.8, -0.6], [-0.8, -0.6]]},
+			"roads": [
+				{"width": 12, "points": [[0, 96], [0, 70]]},
+				{"width": 12, "points": [[0, 70], [-32, 58], [-46, 30]]},
+				{"width": 12, "points": [[0, 70], [32, 60], [48, 32]]},
+				{"width": 12, "points": [[0, 70], [0, 12]]},
+				{"width": 12, "points": [[-46, 30], [-24, 10], [0, 12]]},
+				{"width": 12, "points": [[48, 32], [26, 10], [0, 12]]},
+				{"width": 12, "points": [[-46, 30], [-58, 4], [-44, -24]]},
+				{"width": 12, "points": [[48, 32], [60, 6], [46, -22]]},
+				{"width": 12, "points": [[0, 12], [0, -32]]},
+				{"width": 12, "points": [[-44, -24], [-22, -40], [0, -32]]},
+				{"width": 12, "points": [[46, -22], [24, -40], [0, -32]]},
+				{"width": 12, "points": [[0, -32], [0, -84]]},
+				{"width": 12, "points": [[-44, -24], [-56, -58]]},
+				{"width": 12, "points": [[46, -22], [62, -48]]}
+			],
+			"clearings": [{"pos": [0, 70], "radius": 10}, {"pos": [62, -48], "radius": 8}],
+			"gates": [{"at": [0, 44], "opens": "winch"}, {"at": [0, -56], "opens": "porch"}],
+			"outposts": [
+				{"id": "winch", "name": "Winch House", "pos": [-32, 58], "radius": 6, "troops": 26, "gives": "gate"},
+				{"id": "kettle", "name": "Kettle Landing", "pos": [32, 60], "radius": 6, "troops": 26, "archers": 2, "gives": "healing"},
+				{"id": "ledgers", "name": "Ledger Porch", "pos": [-44, -24], "radius": 6, "troops": 28, "archers": 2, "gives": "allies"},
+				{"id": "cots", "name": "Row of Cots", "pos": [60, 6], "radius": 6, "troops": 28, "gives": "allies"},
+				{"id": "basin", "name": "Washing Basin", "pos": [23, -39], "radius": 6, "troops": 28, "gives": "healing"},
+				{"id": "porch", "name": "Last Porch", "pos": [0, -32], "radius": 7, "troops": 34, "archers": 3, "gives": "gate"}
+			],
+			"bands": [{"pos": [0, 78], "troops": 12}, {"pos": [-24, 11], "troops": 14, "archers": 2}, {"pos": [26, 11], "troops": 14, "archers": 2}, {"pos": [-58, 4], "troops": 14}, {"pos": [-22, -39], "troops": 14, "archers": 2}, {"pos": [0, -12], "troops": 16}],
+			"finds": [{"kind": "stones", "pos": [62, -48], "amount": 50}, {"kind": "traveller", "pos": [6, 73], "says": "find_cloud_stair", "friends": 8}],
+			"sights": [{"kind": "shrine", "pos": [67, -52], "turn": -1.0}, {"kind": "cart", "pos": [-7, 73], "turn": 0.9}],
+			"props": [{"kind": "jar", "pos": [-52, 35]}, {"kind": "brazier", "pos": [-39, 26]}, {"kind": "jar", "pos": [54, 37]}, {"kind": "brazier", "pos": [41, 28]}, {"kind": "jar", "pos": [8, 7]}, {"kind": "brazier", "pos": [-8, 7]}, {"kind": "jar", "pos": [52, -27]}, {"kind": "brazier", "pos": [40, -18]}, {"kind": "jar", "pos": [-61, -62]}],
+			"strongholds": [
+				{"id": "tollhouse", "holds": "alarm", "name": "Lower Tollhouse", "pos": [-46, 30], "radius": 11, "troops": 120, "archers": 4, "shields": 6, "captain": "stair_broom"},
+				{"id": "ropes", "holds": "march", "name": "Rope House", "pos": [48, 32], "radius": 11, "troops": 120, "archers": 6},
+				{"id": "landing", "holds": "drive", "name": "Middle Landing", "pos": [0, 12], "radius": 12, "troops": 130, "ring": true, "drummers": 2},
+				{"id": "scales", "holds": "guard", "name": "Hall of Scales", "pos": [46, -22], "radius": 11, "troops": 120, "archers": 4, "shields": 8, "captain": "stair_plates"},
+				{"id": "waiting", "holds": "captives", "name": "The Waiting Room", "pos": [-56, -58], "radius": 9, "troops": 70, "archers": 4, "optional": true, "treasure": "waiting_slip"}
+			],
+			"commander": {"officer": "stair_meng", "pos": [0, -84], "name": "The Top Step", "radius": 13, "troops": 110, "archers": 5, "shields": 8}
 		}
 	],
 	"trials": [
@@ -522,6 +571,8 @@
 		{"id": "gate_lantern", "name": "Lantern from the Lower Gate", "text": "Every disciple has 8% more health.", "effects": {"hp": 1.08}},
 		{"id": "levy_drumskin", "name": "Split Skin of the Levy Drum", "text": "Every disciple strikes 6% harder.", "effects": {"power": 1.06}},
 		{"id": "unpaid_seal", "name": "Seal of a Sect Nobody Collected", "text": "Every disciple has 6% more health and strikes 4% harder.", "effects": {"hp": 1.06, "power": 1.04}},
-		{"id": "brass_earring", "name": "One Brass Earring", "text": "Every disciple strikes 6% harder.", "effects": {"power": 1.06}}
+		{"id": "brass_earring", "name": "One Brass Earring", "text": "Every disciple strikes 6% harder.", "effects": {"power": 1.06}},
+		{"id": "stair_rope", "name": "Rope from the Cloud Stair", "text": "Every disciple runs 4% faster and has 4% more health.", "effects": {"speed": 1.04, "hp": 1.04}},
+		{"id": "waiting_slip", "name": "A Waiting Slip, Number One", "text": "Every disciple gathers spirit 10% faster.", "effects": {"spirit_gain": 1.1}}
 	]
 }

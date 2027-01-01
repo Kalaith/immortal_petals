@@ -17,6 +17,7 @@ const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Fronts = preload("res://scripts/rules/battle/fronts.gd")
+const Gust = preload("res://scripts/rules/battle/gust.gd")
 const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const CornerMap = preload("res://scripts/presentation/battle/corner_map.gd")
@@ -208,6 +209,7 @@ func _draw() -> void:
 	_draw_bells()
 	_draw_line_held()
 	_draw_sides()
+	_draw_wind()
 	if sim.outcome.is_empty():
 		Threats.draw(self, sim, camera)
 	numbers.draw(self)
@@ -395,6 +397,25 @@ func _draw_sides() -> void:
 		at.y += 48
 	if sim.duel.is_empty():
 		_words(_plain, at, Text.label("side_change"), 20, Color("ffe08a") if sim.sides[1 - here].steady < 0.5 else Color("f3d9ae"))
+
+
+## Which way the wind is about to blow, as she looks at it, and how soon.
+func _draw_wind() -> void:
+	var lifted: float = Gust.lifted(sim) if sim.outcome.is_empty() else 0.0
+	if lifted <= 0.0:
+		return
+	var blows: bool = lifted >= 1.0
+	var tone := Color("fff3df") if blows else Color("ffe08a")
+	var at := Vector2(size.x * 0.5 - 130, 172)
+	var seen: Vector3 = camera.global_basis.inverse() * Vector3(sim.air.way.x, 0, sim.air.way.y)
+	var way: Vector2 = Vector2(seen.x, seen.z).normalized()
+	var side: Vector2 = way.orthogonal()
+	draw_circle(at, 44, Color(0.05, 0.04, 0.08, 0.45))
+	draw_arc(at, 40, -PI * 0.5, -PI * 0.5 + TAU * lifted, 48, tone, 5.0, true)
+	draw_line(at - way * 21, at + way * 6, tone, 8.0, true)
+	draw_colored_polygon(PackedVector2Array([at + way * 27, at + way * 3 + side * 15, at + way * 3 - side * 15]), tone)
+	var safe: bool = not Gust.open_to(sim, sim.hero.pos)
+	_words(_plain, at + Vector2(60, 9), Text.label("wind_sheltered" if safe else "wind_blows" if blows else "wind_coming"), 24, Color("bfe8c4") if safe else tone)
 
 
 ## Over the one she is bringing across: how they are, and the helping up.

@@ -31,6 +31,8 @@ const THEMES: Dictionary = {
 		"grass_a": "77906a", "grass_b": "647d62", "earth": "b39a80", "trees": ["plum", "plum", "pine"], "peaks": "5d6390", "petals": "f9b6cd", "grass": 2200},
 	"moon": {"light": 0.82, "high": "0d1733", "low": "6b86b4", "mist": "46597c", "sun": "dbe8ff", "shade": "8296c8", "sun_turn": Vector3(-40, 24, 0), "stone": "8e98a8", "fog": 0.0085,
 		"grass_a": "6d8087", "grass_b": "5b6e78", "earth": "a9aebb", "trees": ["pine", "charred", "pine"], "peaks": "33456b", "petals": "e6eeff", "grass": 1500},
+	"cloud": {"light": 0.88, "high": "4f86c8", "low": "f8e6dc", "mist": "e6e6f0", "sun": "fff0d8", "shade": "bcc6e6", "sun_turn": Vector3(-44, -32, 0), "stone": "d3d2d6", "water": "7f97c8", "fog": 0.0062,
+		"grass_a": "9db48c", "grass_b": "86a37c", "earth": "cfc8bd", "trees": ["pine", "plum"], "peaks": "93a4c6", "petals": "ffffff", "grass": 900},
 	"ember": {"light": 0.72, "high": "2c2430", "low": "b5533a", "mist": "5e4145", "sun": "ffdcc0", "shade": "b3a0ae", "sun_turn": Vector3(-42, -36, 0), "stone": "6f6468", "water": "ff6a1e", "glow": 1.0, "fog": 0.009,
 		"grass_a": "4c484e", "grass_b": "403b43", "earth": "6f6462", "trees": ["charred"], "peaks": "3f343c", "petals": "ff9a4a", "grass": 200, "edges": {"rock": "slag", "bush": "slag", "grass": "scrub", "flower": "scrub"}},
 	"gorge": {"light": 0.95, "high": "4f8fc0", "low": "f6e2c2", "mist": "e9cfa9", "sun": "fff0cc", "shade": "c3b6cc", "sun_turn": Vector3(-40, -46, 0), "stone": "b5845f",

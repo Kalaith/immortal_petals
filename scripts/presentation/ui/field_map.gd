@@ -18,6 +18,7 @@ const HOUSES := Color("9a94a0")
 const WATER := Color("86b0bd")
 const MOLTEN := Color("d9683a")
 const ROAD := Color("a9825a")
+const CLOUD := Color("c9d3e4")
 ## Pixels to a metre of the finished picture.
 const FINE: int = 3
 
@@ -36,7 +37,7 @@ static func picture(land: Dictionary) -> Texture2D:
 static func beyond(ground: Ground) -> Color:
 	if ground == null:
 		return PAPER.darkened(0.3)
-	return {"cliff": CLIFF, "thicket": THICKET, "street": HOUSES, "lake": WATER}[ground.shut]
+	return {"cliff": CLIFF, "thicket": THICKET, "street": HOUSES, "lake": WATER, "cloud": CLOUD}[ground.shut]
 
 
 static func _paint(land: Dictionary) -> Texture2D:

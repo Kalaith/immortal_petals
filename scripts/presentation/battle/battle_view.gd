@@ -20,6 +20,8 @@ const BellView = preload("res://scripts/presentation/battle/bell_view.gd")
 const HoldView = preload("res://scripts/presentation/battle/hold_view.gd")
 const Marsh = preload("res://scripts/presentation/world/marsh.gd")
 const Tombs = preload("res://scripts/presentation/world/tombs.gd")
+const Clouds = preload("res://scripts/presentation/world/clouds.gd")
+const GustView = preload("res://scripts/presentation/battle/gust_view.gd")
 const VentView = preload("res://scripts/presentation/battle/vent_view.gd")
 const PatchView = preload("res://scripts/presentation/battle/patch_view.gd")
 const PropView = preload("res://scripts/presentation/battle/prop_view.gd")
@@ -32,6 +34,7 @@ const RING_TONE := Color("fff0c0")
 const Shake = preload("res://addons/hatchery/fx/shake.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Layout = preload("res://scripts/rules/battle/layout.gd")
+const Gust = preload("res://scripts/rules/battle/gust.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 
 const OURS := Color("7fb6ff")
@@ -52,6 +55,7 @@ var drums := Drums.new()
 var waves := WaveView.new()
 var patches := PatchView.new()
 var vents := VentView.new()
+var wind := GustView.new()
 var bells := BellView.new()
 var hold := HoldView.new()
 var props := PropView.new()
@@ -120,6 +124,8 @@ func _ready() -> void:
 	add_child(patches)
 	add_child(vents)
 	vents.build(sim)
+	add_child(wind)
+	wind.build(sim, _all_cloths(), _silk(_look("trim")), clear)
 	add_child(bells)
 	bells.build(sim, clear)
 	add_child(hold)
@@ -184,6 +190,8 @@ func _build_land(theme: String) -> void:
 		taken.append_array(HoldView.taken(sim.land))
 	if theme == "marsh" and _lie != null:
 		Marsh.build(self, _lie, _look("roof"), clear)
+	if theme == "cloud" and _lie != null:
+		Clouds.build(self, _lie, _look("roof"), clear)
 	if theme == "moon" and _lie != null:
 		Tombs.build(self, _lie, clear)
 	if theme == "gorge" and _lie != null:
@@ -275,6 +283,13 @@ func _look(key: String) -> Color:
 	return Color(sim.land.get("look", {}).get(key, "808080"))
 
 
+func _all_cloths() -> Array:
+	var found: Array = []
+	for camp: Dictionary in _camps:
+		found.append_array(camp.get("cloths", []))
+	return found
+
+
 static func _silk(colour: Color) -> ShaderMaterial:
 	var made: ShaderMaterial = ShaderMaterial.new()
 	made.shader = preload("res://scripts/presentation/shaders/banner.gdshader")
@@ -335,6 +350,7 @@ func draw_state(blend: float, delta: float) -> void:
 	waves.show_state(sim)
 	patches.show_state(sim, fx, delta)
 	vents.show_state(sim, delta)
+	wind.show_state(sim, delta)
 	bells.show_state(sim, delta)
 	hold.show_state(sim, delta)
 	props.show_state(sim, delta)
@@ -564,6 +580,13 @@ func react(event: Dictionary) -> void:
 			if event.pos.distance_to(sim.hero.pos) < 24.0:
 				fx.burst(event.pos, event.radius, "fire")
 				shake.add(0.1)
+		"gust":
+			if Gust.open_to(sim, sim.hero.pos):
+				shake.add(0.25)
+		"blown_off":
+			fx.burst(event.from, 2.0, "wind")
+			fx.ring(event.pos, 3.0, Fx.TONES.wind, 0.6)
+			shake.add(0.5)
 		"bell_struck":
 			bells.struck(event.pos, sim)
 			fx.spark(event.pos, "none", event.big)
@@ -581,7 +604,7 @@ func react(event: Dictionary) -> void:
 		"washed":
 			fx.ring(event.pos, 2.9, Fx.TONES[event.element], 0.4)
 		"thrown_down":
-			fx.burst(event.pos, 1.0, "steam" if event.how == "river" else "none")
+			fx.burst(event.pos, 1.0, "steam" if event.how == "river" else "wind" if event.how == "cloud" else "none")
 		"bloom", "bloom_lost":
 			fx.ring(sim.hero.pos, 3.4, Fx.TONES[sim.hero.element] if event.kind == "bloom" else Color("9a8f9a"), 0.5)
 		"bolt":

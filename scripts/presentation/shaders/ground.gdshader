@@ -18,7 +18,7 @@ uniform vec2 river = vec2(0.0);
 // 1 when the paths are cut stone and the first round has a blossom laid in it.
 uniform float paved = 0.0;
 
-// A land whose ground is partly shut (lie.gd): 1 by cliffs, 2 by thickets, 3 by houses, 4 by a lake. The
+// A land whose ground is partly shut (lie.gd): 1 by cliffs, 2 by thickets, 3 by houses, 4 by a lake, 5 by cloud. The
 // maps hold metres inside the open, from the middle of a road and from water.
 uniform float shut = 0.0;
 // 1 where the water is molten metal, and the rock about it cracked and red.
@@ -151,11 +151,19 @@ void fragment() {
 		if (shut > 3.5) {
 			float bank = open > -3.0 ? open + 0.1 : (world.y + 0.3) * 5.0;
 			// Deeper water is darker, and far off it takes the colour of the sky.
-			base = mix(base, mix(flood(base, at, bank, 0.0, TIME * 0.35), water * 0.72, 0.45 * smoothstep(-0.4, -3.5, bank)), step(bank, 0.0));
+			if (shut > 4.5) {
+				// Slow white heaps, blue in their hollows, and the bridge's shadow on them.
+				vec2 drift = at * 0.11 + vec2(TIME * 0.035, TIME * 0.012);
+				float heap = noise(drift) * 0.6 + noise(drift * 2.7 + 4.0) * 0.28 + fine * 0.12;
+				vec3 cloud = mix(water, vec3(0.83, 0.85, 0.93), smoothstep(0.3, 0.66, heap));
+				base = mix(base, cloud * mix(0.62, 1.0, smoothstep(0.0, -3.2, open)), step(bank, 0.0));
+			} else {
+				base = mix(base, mix(flood(base, at, bank, 0.0, TIME * 0.35), water * 0.72, 0.45 * smoothstep(-0.4, -3.5, bank)), step(bank, 0.0));
+			}
 		}
 		base = flood(base, at, wet, 0.55 * smoothstep(-0.2, 0.5, open), TIME);
 	}
-	base = mix(base, grass_b * vec3(0.72, 0.8, 0.76) * (0.9 + 0.2 * broad), smoothstep(1.0, 12.0, world.y));
+	base = mix(base, grass_b * vec3(0.72, 0.8, 0.76) * (0.9 + 0.2 * broad), smoothstep(1.0, 12.0, world.y) * step(shut, 4.5));
 	if (molten > 0.5 && shut > 0.5) {
 		float away = texture(water_map, lie).r + wander * 0.25;
 		float ground_open = texture(open_map, lie).r;

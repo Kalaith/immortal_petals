@@ -32,6 +32,10 @@ func check_nine_bend_won():
 	return _play_through("nine_bend", "lian", 25)
 
 
+func check_cloud_stair_won():
+	return _play_through("cloud_stair", "su", 27)
+
+
 func check_moonlit_tombs_won():
 	return _play_through("moonlit_tombs", "lian", 27)
 
