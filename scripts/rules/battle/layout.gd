@@ -1,0 +1,82 @@
+extends RefCounted
+## Lays a battle out before it begins: the camps with their captains, the rocks,
+## and the circles over buildings that nobody can walk through.
+const Balance = preload("res://addons/hatchery/core/balance.gd")
+const Catalog = preload("res://scripts/core/catalog.gd")
+const Fighter = preload("res://scripts/rules/battle/fighter.gd")
+
+
+static func add_camp(sim: RefCounted, entry: Dictionary, seat: bool) -> void:
+	var index: int = sim.camps.size()
+	var at: Vector2 = Balance.vec(entry.pos)
+	sim.camps.append({
+		"id": entry.id, "name": entry.name, "pos": at, "radius": float(entry.radius), "troops": int(entry.troops),
+		# How many must fall before the rest throw down their arms.
+		"hold": ceili(int(entry.troops) * float(sim.rules.break_share)), "archers": int(entry.get("archers", 0)),
+		"shields": int(entry.get("shields", 0)), "drummers": int(entry.get("drummers", 0)), "taken": false, "awake": false,
+		"optional": bool(entry.get("optional", false)), "commander": seat, "captain": null,
+		"treasure": entry.get("treasure", ""), "holds": entry.get("holds", ""),
+		# A ring garrison waits round its court, then closes on her from all sides.
+		"ring": bool(entry.get("ring", false)), "sprung": false, "spurned": false, "honour": false, "full": ceili(int(entry.troops) * float(sim.rules.break_share)),
+	})
+	if not entry.has("captain"):
+		return
+	# A disciple already won over does not stand against you a second time.
+	var info: Dictionary = Catalog.officer(entry.captain)
+	if info.has("disciple") and info.disciple != sim._meet:
+		return
+	var one := Fighter.new()
+	one.id = info.id
+	one.name = info.name
+	one.disciple = info.get("disciple", "")
+	one.info = info
+	one.element = info.element
+	one.power = float(info.power)
+	one.speed = float(info.speed)
+	one.max_hp = float(info.hp)
+	one.hp = one.max_hp
+	one.poise = float(info.poise)
+	one.max_poise = one.poise
+	one.radius = 0.6 * float(info.scale)
+	one.pos = at
+	one.prev = at
+	one.home = at
+	one.dir = Vector2(0, 1)
+	one.camp = index
+	one.is_commander = seat
+	one.shielded = seat
+	sim.camps[index].captain = one
+	sim.fighters.append(one)
+	if seat:
+		sim.commander = one
+
+
+## The same land always has the same rocks, whatever the battle's seed.
+static func place_obstacles(sim: RefCounted, start: Vector2) -> void:
+	var ground := RandomNumberGenerator.new()
+	ground.seed = hash(sim.land.id)
+	for attempt in 90:
+		if sim.obstacles.size() >= 16:
+			return
+		var size: float = ground.randf_range(1.2, 2.8)
+		var at := Vector2(ground.randf_range(-sim.half.x + 4.0, sim.half.x - 4.0), ground.randf_range(-sim.half.y + 4.0, sim.half.y - 4.0))
+		var clear: bool = at.distance_to(start) > 12.0
+		for camp in sim.camps:
+			clear = clear and at.distance_to(camp.pos) > float(camp.radius) + size + 2.0
+		for other in sim.obstacles:
+			clear = clear and at.distance_to(Vector2(other.x, other.y)) > other.z + size + 5.0
+		if clear:
+			sim.obstacles.append(Vector3(at.x, at.y, size))
+
+
+## Circles over a camp's buildings, where battle_view's `_build_camp` stands them.
+static func add_buildings(sim: RefCounted, camp: Dictionary) -> void:
+	var wide: float = camp.radius
+	var back: Vector2 = camp.pos + Vector2(0, -wide - 3.5)
+	if camp.commander:
+		for step: float in [-4.2, 0.0, 4.2]:
+			sim.solids.append(Vector3(back.x + step, back.y - 3.0, 3.3))
+	elif camp.optional:
+		sim.solids.append(Vector3(back.x, back.y, 2.5))
+	for side: float in [-1.0, 1.0]:
+		sim.solids.append(Vector3(camp.pos.x + side * (wide + 3.0), camp.pos.y - wide * 0.35, 2.0))

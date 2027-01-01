@@ -23,6 +23,7 @@ const Waves = preload("res://scripts/rules/battle/waves.gd")
 const Patches = preload("res://scripts/rules/battle/patches.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Props = preload("res://scripts/rules/battle/props.gd")
+const Layout = preload("res://scripts/rules/battle/layout.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 
 const STEP: float = 1.0 / 60.0
@@ -111,14 +112,14 @@ func _init(setup: Dictionary) -> void:
 		place += 1
 		add_disciple(sister.id, sister.stats, start + Vector2(-3.0 if place % 2 else 3.0, 2.0))
 	for entry: Dictionary in land.strongholds:
-		_add_camp(entry, false)
+		Layout.add_camp(self, entry, false)
 	var seat: Dictionary = land.commander.duplicate()
 	seat.merge({"id": "commander", "captain": seat.officer})
-	_add_camp(seat, true)
-	_place_obstacles(start)
+	Layout.add_camp(self, seat, true)
+	Layout.place_obstacles(self, start)
 	solids = obstacles.duplicate()
 	for camp in camps:
-		_add_buildings(camp)
+		Layout.add_buildings(self, camp)
 	_square_solids()
 	for index in camps.size():
 		Crowd.garrison(self, index)
@@ -148,82 +149,6 @@ func add_disciple(id: String, stats: Dictionary, at: Vector2) -> Fighter:
 	one.awake = true
 	fighters.append(one)
 	return one
-
-
-func _add_camp(entry: Dictionary, seat: bool) -> void:
-	var index: int = camps.size()
-	var at: Vector2 = Balance.vec(entry.pos)
-	camps.append({
-		"id": entry.id, "name": entry.name, "pos": at, "radius": float(entry.radius), "troops": int(entry.troops),
-		# How many must fall before the rest throw down their arms.
-		"hold": ceili(int(entry.troops) * float(rules.break_share)), "archers": int(entry.get("archers", 0)),
-		"shields": int(entry.get("shields", 0)), "drummers": int(entry.get("drummers", 0)), "taken": false, "awake": false,
-		"optional": bool(entry.get("optional", false)), "commander": seat, "captain": null,
-		"treasure": entry.get("treasure", ""), "holds": entry.get("holds", ""),
-		# A ring garrison waits round its court, then closes on her from all sides.
-		"ring": bool(entry.get("ring", false)), "sprung": false, "spurned": false, "honour": false, "full": ceili(int(entry.troops) * float(rules.break_share)),
-	})
-	if not entry.has("captain"):
-		return
-	# A disciple already won over does not stand against you a second time.
-	var info: Dictionary = Catalog.officer(entry.captain)
-	if info.has("disciple") and info.disciple != _meet:
-		return
-	var one := Fighter.new()
-	one.id = info.id
-	one.name = info.name
-	one.disciple = info.get("disciple", "")
-	one.info = info
-	one.element = info.element
-	one.power = float(info.power)
-	one.speed = float(info.speed)
-	one.max_hp = float(info.hp)
-	one.hp = one.max_hp
-	one.poise = float(info.poise)
-	one.max_poise = one.poise
-	one.radius = 0.6 * float(info.scale)
-	one.pos = at
-	one.prev = at
-	one.home = at
-	one.dir = Vector2(0, 1)
-	one.camp = index
-	one.is_commander = seat
-	one.shielded = seat
-	camps[index].captain = one
-	fighters.append(one)
-	if seat:
-		commander = one
-
-
-## The same land always has the same rocks, whatever the battle's seed.
-func _place_obstacles(start: Vector2) -> void:
-	var ground := RandomNumberGenerator.new()
-	ground.seed = hash(land.id)
-	for attempt in 90:
-		if obstacles.size() >= 16:
-			return
-		var size: float = ground.randf_range(1.2, 2.8)
-		var at := Vector2(ground.randf_range(-half.x + 4.0, half.x - 4.0), ground.randf_range(-half.y + 4.0, half.y - 4.0))
-		var clear: bool = at.distance_to(start) > 12.0
-		for camp in camps:
-			clear = clear and at.distance_to(camp.pos) > float(camp.radius) + size + 2.0
-		for other in obstacles:
-			clear = clear and at.distance_to(Vector2(other.x, other.y)) > other.z + size + 5.0
-		if clear:
-			obstacles.append(Vector3(at.x, at.y, size))
-
-
-## Circles over a camp's buildings, where battle_view's `_build_camp` stands them.
-func _add_buildings(camp: Dictionary) -> void:
-	var wide: float = camp.radius
-	var back: Vector2 = camp.pos + Vector2(0, -wide - 3.5)
-	if camp.commander:
-		for step: float in [-4.2, 0.0, 4.2]:
-			solids.append(Vector3(back.x + step, back.y - 3.0, 3.3))
-	elif camp.optional:
-		solids.append(Vector3(back.x, back.y, 2.5))
-	for side: float in [-1.0, 1.0]:
-		solids.append(Vector3(camp.pos.x + side * (wide + 3.0), camp.pos.y - wide * 0.35, 2.0))
 
 
 # --- Steering -----------------------------------------------------------------

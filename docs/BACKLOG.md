@@ -412,8 +412,8 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 
 - **Player sees:** black rock, red light from below, and a half-cast bell as big as a house. Vents breathe out in a rhythm that can be learned, and do not care who stands on them.
 - **Rival:** the Foundry of the Ninth Bell. Forewoman Shi swings a casting hammer.
-- **Change:** vents as props of 9.2 on a clock: a mark, then fire, then quiet. Luring a crowd over one is the best blow in the land. Each camp taken stops its vents, and with them the chance to use them, so the order matters.
-- **Depends on:** M3, 9.2.
+- **Change:** vents as props (`props.gd`) on a clock: a mark, then fire, then quiet. Luring a crowd over one is the best blow in the land. Each camp taken stops its vents, and with them the chance to use them, so the order matters.
+- **Depends on:** M3.
 - **Story:** Hong was hired here once and left without her pay. She knows the way in. Every bell is stamped with the land it will weigh, and the next has a plum blossom on it.
 
 ### L10. Lotus Marsh
@@ -429,7 +429,7 @@ Two sessions: **L7.0a** her fighting, **L7.0b** her person.
 
 - **Player does:** keeps a line while they come to her. Between bands there is a breath to move allies, set a brazier or an oil jar, and choose where to stand.
 - **Change:** a fifth job. Every enemy camp stands in sight at the far side from the start, and sets out in turn with a horn, so nobody appears from nowhere. Too many past the line loses it. They cannot be ignored, and do not chase her.
-- **Depends on:** L5.0, F2. Better with 9.2.
+- **Depends on:** L5.0, F2.
 - **Done when:** the next band and its road are shown before it sets out. Three bands and then their leader, in about four minutes. Losing ground is seen on a meter, not guessed.
 - **Verify:** `check_hold` for each band, the line, won and lost. Teach the bot to go back to the line.
 
