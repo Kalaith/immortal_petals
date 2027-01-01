@@ -25,7 +25,8 @@ func tour() -> void:
 			await frames(1)
 		screen.view.yaw = atan2(-screen.sim.hero.dir.x, -screen.sim.hero.dir.y) + 0.2
 		await seconds(1.0)
-		print("%s: %d soldiers, frame work %.1f ms, battle %.1f ms, %d fps, %d k triangles" % [land, screen.sim.troops.size(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_FPS), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
+		# No frame rate here: the engine's counter still holds the run forward (see capture_frames.gd).
+		print("%s: %d soldiers, %d k triangles" % [land, screen.sim.troops.size(), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
 		await shot("battle_%s_%d" % [land, index + 1])
 	screen.sim.hero.spirit = 100.0
 	screen.sim.press("secret" if screen.sim.can_cast("secret") else "art")

@@ -127,7 +127,10 @@ func skirt(rows: Array, folds: int, depth: float, colour: Color, hem: Color, loo
 	add(tool.commit(), Transform3D.IDENTITY, colour, 0.0, loose, hem, float(rows[0].y), float(rows[last].y))
 
 
-func commit() -> ArrayMesh:
+## `plainer` also works out coarser versions, which the renderer takes by itself
+## once the difference is under a pixel. A MultiMesh is judged by its nearest
+## edge as one body, so copies that stand all about the camera gain nothing.
+func commit(plainer: bool = true) -> ArrayMesh:
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = _vertices
@@ -135,6 +138,11 @@ func commit() -> ArrayMesh:
 	arrays[Mesh.ARRAY_COLOR] = _colours
 	arrays[Mesh.ARRAY_TEX_UV] = _uvs
 	arrays[Mesh.ARRAY_INDEX] = _indices
+	if plainer:
+		var made := ImporterMesh.new()
+		made.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		made.generate_lods(60.0, 25.0, [])
+		return made.get_mesh()
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh

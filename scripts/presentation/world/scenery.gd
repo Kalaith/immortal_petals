@@ -17,6 +17,9 @@ const THEMES: Dictionary = {
 		"grass_a": "93b878", "grass_b": "7ba86d", "earth": "d9c6a4", "trees": ["plum", "plum", "pine"], "peaks": "7c8cb0", "petals": "f9b6cd", "grass": 900},
 }
 
+## Metres across a patch of trees drawn together.
+const PATCH: float = 24.0
+
 
 static func colour(theme: String, key: String) -> Color:
 	return Color(THEMES[theme][key])
@@ -116,7 +119,12 @@ static func grow(root: Node3D, theme: String, half: Vector2, taken: Array[Vector
 			groves[kind] = []
 		groves[kind].append(Plants.place(at, rng.randf_range(0.85, 1.45), rng))
 	for kind: String in groves:
-		root.add_child(Plants.plant(kind, groves[kind]))
+		# By patches, so those out of view are skipped and far ones drawn plainer.
+		var patches: Dictionary = {}
+		for spot: Transform3D in groves[kind]:
+			patches.get_or_add(Vector2i((Vector2(spot.origin.x, spot.origin.z) / PATCH).floor()), []).append(spot)
+		for patch: Vector2i in patches:
+			root.add_child(Plants.plant(kind, patches[patch]))
 	var tufts: Array = []
 	for step in int(THEMES[theme].grass):
 		var at := Vector3(rng.randf_range(-half.x - 8, half.x + 8), 0, rng.randf_range(-half.y - 8, half.y + 8))

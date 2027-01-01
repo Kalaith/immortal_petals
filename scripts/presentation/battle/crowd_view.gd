@@ -1,13 +1,19 @@
 extends Node3D
 ## The soldiers of both sides: enemy foot, enemy archers and the sect's own,
-## each as a near model and a plainer far one without a shadow. The shader walks
-## them and swings their weapons from each copy's numbers.
+## each as a near model, a plainer one further off and the same without a shadow
+## beyond that. The shader walks them and swings their weapons from each copy's
+## numbers.
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const SOLDIER: Shader = preload("res://scripts/presentation/shaders/soldier.gdshader")
 const MOST: int = 640
-## Metres from the eye at which the far model takes over.
+## Metres from the eye at which the plainer model takes over, and at which its
+## shadow goes too.
+const PLAIN: float = 17.0
 const FAR: float = 30.0
+## Metres outside the picture within which a soldier is still drawn, for the
+## shadow or spear that reaches into it.
+const SPARE: float = 4.0
 
 const CLOTH := Color(1, 0, 0)
 const TRIM := Color(0, 1, 0)
@@ -19,15 +25,17 @@ var _blades: MultiMesh
 
 ## `cloth` and `trim` are the enemy's colours.
 func _init(cloth: Color, trim: Color) -> void:
-	for far: bool in [false, true]:
-		_add(_soldier(false, false, far), cloth, trim, far)
-		_add(_soldier(true, false, far), cloth.lightened(0.12), trim, far)
-		_add(_soldier(false, true, far), Color("dbe7f3"), Color("5f8fc9"), far)
+	for tier in 3:
+		var plain: bool = tier > 0
+		var shadow: bool = tier < 2
+		_add(_soldier(false, false, plain), cloth, trim, shadow)
+		_add(_soldier(true, false, plain), cloth.lightened(0.12), trim, shadow)
+		_add(_soldier(false, true, plain), Color("dbe7f3"), Color("5f8fc9"), shadow)
 	_shots = _shot_mesh(_arrow(), Color("3a2b22"))
 	_blades = _shot_mesh(preload("res://scripts/presentation/battle/fx.gd").sector(0.55, 1.0, 130.0), Color("ffffff"))
 
 
-func _add(mesh: ArrayMesh, cloth: Color, trim: Color, far: bool) -> void:
+func _add(mesh: ArrayMesh, cloth: Color, trim: Color, shadow: bool) -> void:
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_custom_data = true
@@ -47,7 +55,7 @@ func _add(mesh: ArrayMesh, cloth: Color, trim: Color, far: bool) -> void:
 	paint.set_shader_parameter("cloth", cloth)
 	paint.set_shader_parameter("trim", trim)
 	node.material_override = paint
-	if far:
+	if not shadow:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 	_many.append(many)
@@ -123,7 +131,7 @@ static func _soldier(archer: bool, ours: bool, far: bool) -> ArrayMesh:
 				var a: float = lerpf(-1.1, 1.1, step / 6.0)
 				var b: float = lerpf(-1.1, 1.1, (step + 1) / 6.0)
 				parts.rod(Vector3(x, 0.88 - cos(a) * 0.5 + 0.35, sin(a) * 0.6 + 0.05), Vector3(x, 0.88 - cos(b) * 0.5 + 0.35, sin(b) * 0.6 + 0.05), 0.02, Color("7a4a2a"))
-	return parts.commit()
+	return parts.commit(false)
 
 
 static func _arrow() -> Mesh:
@@ -131,12 +139,16 @@ static func _arrow() -> Mesh:
 	parts.rod(Vector3(0, 0, -0.5), Vector3(0, 0, 0.4), 0.025, Color.WHITE)
 	parts.rod(Vector3(0, 0, 0.4), Vector3(0, 0, 0.6), 0.06, Color.WHITE, 0.0, 0.0)
 	parts.block(Vector3(0, 0, -0.45), Vector3(0.14, 0.01, 0.18), Color.WHITE)
-	return parts.commit()
+	return parts.commit(false)
 
 
 ## Draws every soldier and shot, `blend` of the way from the last tick.
 func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera3D) -> void:
-	var counts: Array[int] = [0, 0, 0, 0, 0, 0]
+	var counts: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+	# Left and right edges of the picture, facing outwards.
+	var sides: Array[Plane] = camera.get_frustum()
+	var left: Plane = sides[2]
+	var right: Plane = sides[4]
 	var eye := Vector2(camera.position.x, camera.position.z)
 	var ahead := -Vector2(camera.basis.z.x, camera.basis.z.z).normalized()
 	for one: Trooper in sim.troops:
@@ -146,7 +158,13 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 		# Nobody is drawn who stands well behind the camera.
 		if out.dot(ahead) < -4.0:
 			continue
-		if out.length_squared() > FAR * FAR:
+		var body := Vector3(at.x, 1.0, at.y)
+		if left.distance_to(body) > SPARE or right.distance_to(body) > SPARE:
+			continue
+		var far: float = out.length_squared()
+		if far > FAR * FAR:
+			group += 6
+		elif far > PLAIN * PLAIN:
 			group += 3
 		if counts[group] >= MOST:
 			continue

@@ -15,6 +15,9 @@ const Armoury = preload("res://scripts/presentation/world/armoury.gd")
 const FIGURE_SHADER: Shader = preload("res://scripts/presentation/shaders/figure.gdshader")
 const INK_SHADER: Shader = preload("res://scripts/presentation/shaders/figure_ink.gdshader")
 
+## Metres from the eye beyond which the ink line is a fraction of a pixel.
+const INK_REACH: float = 32.0
+
 const SKIN := Color("f6d9c6")
 const BONES: Dictionary = {
 	"hips": ["body", Vector3(0, 0.92, 0)], "torso": ["hips", Vector3(0, 0.03, 0)], "head": ["torso", Vector3(0, 0.47, 0.0)],
@@ -39,6 +42,9 @@ var hand_pairs: Array = []
 ## The weapon's nodes, put away while she sits.
 var weapons: Array[Node3D] = []
 
+## The ink lines of body and hands, taken off when far away.
+var _ink: ShaderMaterial
+var _hand_ink: Material = null
 var _turns: Dictionary = {}
 var _wanted: Dictionary = {}
 var _rate: float = 14.0
@@ -66,6 +72,7 @@ func _init(with_look: Dictionary, with_weapon: String = "none", at_realm: int = 
 	var line := ShaderMaterial.new()
 	line.shader = INK_SHADER
 	surface.next_pass = line
+	_ink = line
 	_body = Node3D.new()
 	add_child(_body)
 	bones["body"] = _body
@@ -76,6 +83,8 @@ func _init(with_look: Dictionary, with_weapon: String = "none", at_realm: int = 
 		bones[bone] = node
 		_turns[bone] = Vector3.ZERO
 	_dress()
+	if hand_surface != null:
+		_hand_ink = hand_surface.next_pass
 	hold(Poses.idle(weapon))
 	for bone: String in _turns:
 		_turns[bone] = _wanted.get(bone, Vector3.ZERO)
@@ -387,6 +396,16 @@ func tint(colour: Color) -> void:
 		hand_surface.set_shader_parameter("tint", colour)
 
 
+func _draw_ink(here: Vector3) -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var near: bool = camera == null or camera.global_position.distance_squared_to(here) < INK_REACH * INK_REACH
+	if near == (surface.next_pass != null):
+		return
+	surface.next_pass = _ink if near else null
+	if hand_surface != null:
+		hand_surface.next_pass = _hand_ink if near else null
+
+
 ## Eases every bone towards the pose held and streams the cloth.
 func advance(delta: float) -> void:
 	_clock += delta
@@ -425,7 +444,8 @@ func advance(delta: float) -> void:
 		_drag = _drag.lerp(pull.limit_length(0.42), 1.0 - exp(-8.0 * delta))
 	_last = here
 	surface.set_shader_parameter("drag", _drag)
-	(surface.next_pass as ShaderMaterial).set_shader_parameter("drag", _drag)
+	_ink.set_shader_parameter("drag", _drag)
+	_draw_ink(here)
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta * 7.0, 0.0)
 		surface.set_shader_parameter("flash", _flash * 0.7)

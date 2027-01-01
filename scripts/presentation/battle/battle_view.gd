@@ -193,13 +193,14 @@ func figure_of(one: Fighter) -> Figure:
 func draw_state(blend: float, delta: float) -> void:
 	for one: Fighter in sim.fighters:
 		_draw_fighter(one, blend, delta)
-	crowd.show_state(sim, blend, Fx.TONES, camera)
 	if _barrier != null:
 		_barrier.visible = sim.commander.shielded
 		_barrier.global_position = figure_of(sim.commander).global_position + Vector3(0, 1.2, 0)
 		_barrier.rotation.y += delta
 	fx.advance(delta)
 	_aim_camera(blend, delta)
+	# After the camera has moved: only those it sees are drawn.
+	crowd.show_state(sim, blend, Fx.TONES, camera)
 
 
 func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
