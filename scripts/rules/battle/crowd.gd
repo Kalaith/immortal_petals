@@ -6,33 +6,39 @@ const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 const CELL: float = 1.7
-const BODY: float = 1.05
+const BODY: float = 1.15
+## The open circle the crowd leaves about the disciple: only those whose turn
+## it is step inside CIRCLE, the rest stand round it with their spears levelled.
+const CIRCLE: float = 3.5
+const STAND_OFF: float = 4.3
 const THINK_TICKS: int = 24
 
 
 # --- Coming and going ---------------------------------------------------------
 
-static func garrison(sim: RefCounted, camp_index: int, count: int) -> void:
+## Stands a camp's whole garrison in its place before the battle begins. Nobody
+## joins it later: every soldier the player meets was there to be seen.
+static func garrison(sim: RefCounted, camp_index: int) -> void:
 	var camp: Dictionary = sim.camps[camp_index]
+	var count: int = camp.troops
+	var every: int = maxi(int(count / float(maxi(int(camp.archers), 1))), 1)
 	for i in count:
-		if _count(sim, Fighter.THEIRS) >= int(sim.rules.enemy_limit):
-			return
-		var archer: bool = int(camp.archers) > 0 and i % maxi(int(int(camp.cap) / float(camp.archers)), 1) == 0
-		var at: Vector2 = camp.pos + Vector2.from_angle(sim.rng.randf() * TAU) * float(camp.radius) * sqrt(sim.rng.randf_range(0.08, 1.0))
-		# Reinforcements step in from the far side, never on top of the player.
-		if at.distance_to(sim.hero.pos) < 6.0:
-			at = camp.pos + sim.hero.pos.direction_to(camp.pos) * float(camp.radius)
+		var archer: bool = int(camp.archers) > 0 and i % every == every - 1
+		# Spread like the seeds of a sunflower, leaving the captain some room.
+		var out: float = float(camp.radius) * 1.08 * sqrt((i + 4.0) / (count + 4.0))
+		if camp.ring:
+			# Drawn up round an open court, waiting for her to step into it.
+			out = float(camp.radius) * sqrt(lerpf(0.4, 1.45, (i + 0.5) / count))
+		var at: Vector2 = camp.pos + Vector2.from_angle(i * 2.39996 + sim.rng.randf_range(-0.12, 0.12)) * out
 		var one: Trooper = _enlist(sim, Fighter.THEIRS, at, archer)
 		one.camp = camp_index
 		one.hp *= sim.level
-		camp.alive += 1
 
 
 static func muster_allies(sim: RefCounted, count: int, at: Vector2) -> void:
-	for i in count:
-		if _count(sim, Fighter.OURS) >= int(sim.rules.ally_limit):
-			return
-		_enlist(sim, Fighter.OURS, at + Vector2(sim.rng.randf_range(-5, 5), sim.rng.randf_range(0, 5)), false)
+	var room: int = int(sim.rules.ally_limit) - _count(sim, Fighter.OURS)
+	for i in mini(count, room):
+		_enlist(sim, Fighter.OURS, at + Vector2(sim.rng.randf_range(-7, 7), sim.rng.randf_range(0, 7)), false)
 
 
 static func _enlist(sim: RefCounted, team: int, at: Vector2, archer: bool) -> Trooper:
@@ -42,6 +48,7 @@ static func _enlist(sim: RefCounted, team: int, at: Vector2, archer: bool) -> Tr
 	one.hp = float(sim.rules.troop["archer" if archer else "foot"].hp)
 	one.pos = sim.keep_clear(at, 0.4)
 	one.prev = one.pos
+	one.home = one.pos
 	one.dir = Vector2(0, 1) if team == Fighter.THEIRS else Vector2(0, -1)
 	one.slot = sim.rng.randi() % THINK_TICKS
 	one.rest = sim.rng.randf() * 1.5
@@ -71,7 +78,6 @@ static func wound(sim: RefCounted, one: Trooper, amount: float, shove: Vector2, 
 		_fall(one, shove if shove.length() > 5.0 else shove.normalized() * 5.0, maxf(lift, 4.0))
 		if one.team == Fighter.THEIRS:
 			var camp: Dictionary = sim.camps[one.camp]
-			camp.alive -= 1
 			camp.hold = maxi(int(camp.hold) - 1, 0)
 			sim.count_ko(by, one.pos)
 		return
@@ -99,11 +105,16 @@ static func _fall(one: Trooper, shove: Vector2, lift: float) -> void:
 static func tick(sim: RefCounted) -> void:
 	var step: float = sim.STEP
 	var grid: Dictionary = {}
+	sim.grid = grid
+	# The living by side, for choosing whom to fight.
+	var sides: Array = [[], []]
 	# How many are striking at the hero now: [on foot, with bows].
 	var busy: Array[int] = [0, 0]
+	var inside: int = 0
 	for one: Trooper in sim.troops:
-		if one.state == Trooper.DEAD:
+		if one.state == Trooper.DEAD or _asleep(sim, one):
 			continue
+		sides[one.team].append(one)
 		var cell := Vector2i(floori(one.pos.x / CELL), floori(one.pos.y / CELL))
 		if grid.has(cell):
 			grid[cell].append(one)
@@ -111,6 +122,9 @@ static func tick(sim: RefCounted) -> void:
 			grid[cell] = [one]
 		if one.state == Trooper.WINDUP and one.target == sim.hero:
 			busy[int(one.archer)] += 1
+		if one.team == Fighter.THEIRS and not one.archer and one.pos.distance_squared_to(sim.hero.pos) < CIRCLE * CIRCLE:
+			inside += 1
+	sim.inside = inside
 	var gone: bool = false
 	for one: Trooper in sim.troops:
 		one.prev = one.pos
@@ -135,13 +149,22 @@ static func tick(sim: RefCounted) -> void:
 		if one.chill > 0.0:
 			one.chill -= step
 			continue
+		if _asleep(sim, one):
+			continue
 		if (sim.ticks + one.slot) % THINK_TICKS == 0 or (one.target != null and not _alive(one.target)):
-			one.target = _choose(sim, one)
+			one.target = _choose(sim, one, sides[1 - one.team])
 		if _act(sim, one, step, busy[int(one.archer)]):
 			busy[int(one.archer)] += 1
-		_jostle(sim, one, grid, step)
+		# One who stands at ease in place needs no elbow room worked out.
+		if one.target != null or one.team == Fighter.OURS or one.velocity.length_squared() > 0.04:
+			_jostle(sim, one, grid, step)
 	if gone:
 		sim.troops = sim.troops.filter(func(one: Trooper) -> bool: return one.state != Trooper.DEAD or one.time <= 1.3)
+
+
+## A camp too far off to matter stands still until the disciple comes near.
+static func _asleep(sim: RefCounted, one: Trooper) -> bool:
+	return one.camp >= 0 and not sim.camps[one.camp].awake
 
 
 static func _alive(target: RefCounted) -> bool:
@@ -158,7 +181,12 @@ static func _tumble(sim: RefCounted, one: Trooper, step: float) -> void:
 	one.pos = sim.keep_clear(one.pos + one.velocity * step, 0.4)
 
 
-static func _choose(sim: RefCounted, one: Trooper) -> RefCounted:
+static func _choose(sim: RefCounted, one: Trooper, foes: Array) -> RefCounted:
+	if one.camp >= 0 and sim.camps[one.camp].ring:
+		if not sim.camps[one.camp].sprung:
+			return null
+		if sim.hero.standing():
+			return sim.hero
 	var found: RefCounted = null
 	var best: float = 16.0
 	if one.team == Fighter.THEIRS:
@@ -168,9 +196,10 @@ static func _choose(sim: RefCounted, one: Trooper) -> RefCounted:
 			# The disciple is the one worth fighting.
 			found = sim.hero
 			best = far * 0.45
-	for other: Trooper in sim.troops:
-		if other.team != one.team and other.state != Trooper.DEAD:
-			var far: float = one.pos.distance_to(other.pos)
+	best *= best
+	for other: Trooper in foes:
+		if other.state != Trooper.DEAD:
+			var far: float = one.pos.distance_squared_to(other.pos)
 			if far < best:
 				best = far
 				found = other
@@ -201,14 +230,16 @@ static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 		spot = one.target.pos
 		hold_at = float(kind.reach) * (0.75 if one.archer else 0.8)
 	elif one.team == Fighter.OURS:
-		spot = sim.hero.pos + Vector2(sin(one.slot * 2.4), cos(one.slot * 1.7)) * 5.0
+		spot = sim.hero.pos + Vector2(sin(one.slot * 2.4), cos(one.slot * 1.7)) * (4.0 + one.slot * 0.25)
 		hold_at = 1.5
 	else:
-		spot = sim.camps[one.camp].pos + Vector2(sin(one.slot * 2.4), cos(one.slot * 1.7)) * float(sim.camps[one.camp].radius) * 0.7
-		hold_at = 1.5
+		spot = one.home
+		hold_at = 1.0
 	var apart: Vector2 = spot - one.pos
 	var far: float = apart.length()
 	var ahead: Vector2 = apart / maxf(far, 0.001)
+	if one.target == null and far <= hold_at:
+		ahead = Vector2(0, 1) if one.team == Fighter.THEIRS else sim.hero.dir
 	if far > 0.3:
 		one.dir = ahead if one.dir.dot(ahead) < -0.95 else one.dir.lerp(ahead, 0.16).normalized()
 	var wish := Vector2.ZERO
@@ -224,10 +255,17 @@ static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 			wish += ahead.orthogonal() * (0.35 if one.slot % 2 else -0.35)
 	elif far > hold_at:
 		wish = ahead
+		if one.target == sim.hero and not one.archer and sim.inside >= int(sim.rules.attackers) and far < STAND_OFF + 0.3:
+			# No room yet: keep to the edge of the circle and sidle round it.
+			wish = ahead * clampf(far - STAND_OFF, -0.8, 0.3) + ahead.orthogonal() * (0.16 if one.slot % 2 else -0.16)
+			one.velocity = one.velocity.lerp(wish * float(kind.speed), 0.15)
+			return false
 		# Waiting their turn, they ring the hero instead of stacking up on her.
 		if one.target == sim.hero and far < 4.5 and one.rest > 0.4 and not one.archer:
 			wish = ahead.orthogonal() * (0.5 if one.slot % 2 else -0.5)
-	one.velocity = one.velocity.lerp(wish * float(kind.speed), 0.15)
+	# A closing ring comes at a run.
+	var haste: float = 1.5 if far > 5.0 and one.camp >= 0 and sim.camps[one.camp].sprung else 1.0
+	one.velocity = one.velocity.lerp(wish * float(kind.speed) * haste, 0.15)
 	return false
 
 
@@ -235,7 +273,9 @@ static func _land(sim: RefCounted, one: Trooper, kind: Dictionary) -> void:
 	if one.target == null:
 		return
 	if one.archer:
-		var aim: Vector2 = one.pos.direction_to(one.target.pos)
+		# Loosed in a hurry from a crowd: the further off, the likelier a miss.
+		var stray: float = deg_to_rad(float(sim.rules.arrow_stray))
+		var aim: Vector2 = one.pos.direction_to(one.target.pos).rotated(sim.rng.randf_range(-stray, stray))
 		sim.shots.append({
 			"pos": one.pos + aim * 0.7, "prev": one.pos, "dir": aim, "speed": float(sim.rules.arrow_speed), "left": 20.0,
 			"width": 0.5, "hit": {}, "owner": null, "team": one.team, "arrow": true, "struck": [], "damage": float(kind.damage) * sqrt(sim.level),

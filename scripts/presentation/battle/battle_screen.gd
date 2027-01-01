@@ -87,12 +87,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	if event.is_action_pressed("lock_on"):
 		sim.toggle_lock()
+		hud.learned("lock")
 		get_viewport().set_input_as_handled()
 
 
 func _steer(delta: float) -> void:
 	var push: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	sim.steer(view.to_field(push))
+	if push.length() > 0.3:
+		hud.learned("move")
 	_held = _held + delta if Input.is_action_pressed("attack_light") else 0.0
 	if _held > 0.25 and sim.hero.wanted.is_empty():
 		sim.press("light")
@@ -151,6 +154,9 @@ func _react(event: Dictionary) -> void:
 	match event.kind:
 		"swing":
 			if event.who.is_hero:
+				hud.learned(event.what)
+				if event.what == "heavy" and event.move != sim.hero.info.heavies[0]:
+					hud.learned("launch")
 				sound.cue("heavy" if event.what == "heavy" else "swing", randf_range(0.9, 1.15))
 		"release":
 			if event.who.team == Fighter.OURS and event.hit.get("element", false) and (event.who.is_hero or randf() < 0.3):
@@ -170,6 +176,7 @@ func _react(event: Dictionary) -> void:
 			sound.cue("hurt")
 			hud.hurt(event.big)
 		"dodge":
+			hud.learned("dodge")
 			sound.cue("dodge")
 		"perfect":
 			sound.cue("perfect")
@@ -191,6 +198,10 @@ func _react(event: Dictionary) -> void:
 			var camp: Dictionary = sim.camps[event.camp]
 			sound.cue("bell")
 			hud.announce(Text.format("battle_taken", {"name": camp.name}), _taken_note(camp))
+		"ringed":
+			sound.cue("gong")
+			hud.announce(Text.label("battle_ringed"), Text.label("battle_ringed_note"))
+			_speak("ring")
 		"shield_down":
 			sound.cue("gong")
 			_speak("shield")

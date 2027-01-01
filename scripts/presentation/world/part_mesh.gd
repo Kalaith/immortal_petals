@@ -7,6 +7,8 @@ const Limb = preload("res://addons/hatchery/draw/limb_mesh.gd")
 ## When set, written to every vertex's UV instead of the flutter (the crowd's
 ## shader reads which limb a vertex belongs to from it).
 var mark: Variant = null
+## Share of the usual roundness: the crowd is drawn by the hundred and uses less.
+var fine: float = 1.0
 
 var _vertices := PackedVector3Array()
 var _normals := PackedVector3Array()
@@ -53,15 +55,15 @@ func tube(points: Array, sizes: Array, colour: Color, glow: float = 0.0, loose: 
 	var girths := PackedVector2Array()
 	for size: Variant in sizes:
 		girths.append(size if size is Vector2 else Vector2(size, size))
-	add(Limb.flat_tube(path, girths, side, 3, 12), Transform3D.IDENTITY, colour, glow, loose, hem, path[0].y, path[path.size() - 1].y)
+	add(Limb.flat_tube(path, girths, side, 3 if fine >= 1.0 else 1, maxi(int(12 * fine), 5)), Transform3D.IDENTITY, colour, glow, loose, hem, path[0].y, path[path.size() - 1].y)
 
 
 func ball(at: Vector3, size: Vector3, colour: Color, glow: float = 0.0, turn: Vector3 = Vector3.ZERO) -> void:
 	var mesh := SphereMesh.new()
 	mesh.radius = 1.0
 	mesh.height = 2.0
-	mesh.radial_segments = 14
-	mesh.rings = 8
+	mesh.radial_segments = maxi(int(14 * fine), 5)
+	mesh.rings = maxi(int(8 * fine), 2)
 	add(mesh, Transform3D(Basis.from_euler(turn) * Basis.from_scale(size), at), colour, glow)
 
 
@@ -76,8 +78,8 @@ func rod(from: Vector3, to: Vector3, radius: float, colour: Color, glow: float =
 	mesh.bottom_radius = radius
 	mesh.top_radius = radius if tip < 0.0 else tip
 	mesh.height = from.distance_to(to)
-	mesh.radial_segments = 8
-	mesh.rings = 1
+	mesh.radial_segments = maxi(int(8 * fine), 3)
+	mesh.rings = 1 if fine >= 1.0 else 0
 	var along: Vector3 = from.direction_to(to)
 	var turn := Basis(Quaternion(Vector3.UP, along)) if absf(along.dot(Vector3.UP)) < 0.9999 else (Basis.IDENTITY if along.y > 0.0 else Basis(Vector3.RIGHT, PI))
 	add(mesh, Transform3D(turn, (from + to) * 0.5), colour, glow)

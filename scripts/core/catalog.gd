@@ -193,8 +193,8 @@ static func _check_territories(errors: Array[String]) -> void:
 				at.fail("needs unknown territory " + need)
 		var names: Array = at.at("strongholds").unique_ids(entry.strongholds)
 		for hold: Dictionary in entry.strongholds:
-			at.integer_between(hold, "hold", 1, 500)
-			at.integer_between(hold, "troops", 1, 60)
+			at.integer_between(hold, "troops", 1, 220)
+			at.optional(hold, "ring", "boolean")
 			if hold.has("captain") and officer(hold.captain).is_empty():
 				at.fail("unknown captain " + str(hold.captain))
 			if hold.has("treasure") and treasure(hold.treasure).is_empty():

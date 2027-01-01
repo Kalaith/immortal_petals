@@ -6,7 +6,7 @@ extends RefCounted
 ## it the same way.
 ##
 ## The battlefield is flat: x runs east, y (the 3D z) runs south. Camps are
-## dictionaries {id, name, pos, radius, hold, cap, archers, taken, awake,
+## dictionaries {id, name, pos, radius, troops, hold, archers, taken, awake,
 ## optional, commander, captain, treasure, clock, alive}.
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
@@ -18,6 +18,7 @@ const Duelists = preload("res://scripts/rules/battle/duelists.gd")
 const STEP: float = 1.0 / 60.0
 const SISTER_POWER: float = 0.35
 const AIM_REACH: float = 7.0
+const SQUARE: float = 4.0
 
 var land: Dictionary = {}
 var half := Vector2(50, 60)
@@ -34,6 +35,12 @@ var camps: Array[Dictionary] = []
 var obstacles: Array[Vector3] = []
 ## Rocks and the camps' halls and tents together: all that cannot be walked through.
 var solids: Array[Vector3] = []
+## The same by square of SQUARE metres, so a body looks only at what is near.
+var _solid_squares: Dictionary = {}
+## Waking soldiers by Crowd.CELL square, as of the last tick.
+var grid: Dictionary = {}
+## Enemies on foot inside the open circle about the disciple (Crowd.CIRCLE).
+var inside: int = 0
 var rng := RandomNumberGenerator.new()
 ## "", "won" or "lost".
 var outcome: String = ""
@@ -72,12 +79,15 @@ func _init(setup: Dictionary) -> void:
 	for entry: Dictionary in land.strongholds:
 		_add_camp(entry, false)
 	var seat: Dictionary = land.commander.duplicate()
-	seat.merge({"id": "commander", "hold": 60, "captain": seat.officer})
+	seat.merge({"id": "commander", "captain": seat.officer})
 	_add_camp(seat, true)
 	_place_obstacles(start)
 	solids = obstacles.duplicate()
 	for camp in camps:
 		_add_buildings(camp)
+	_square_solids()
+	for index in camps.size():
+		Crowd.garrison(self, index)
 	Crowd.muster_allies(self, int(setup.allies), start)
 
 
@@ -108,10 +118,13 @@ func _add_camp(entry: Dictionary, seat: bool) -> void:
 	var index: int = camps.size()
 	var at: Vector2 = Balance.vec(entry.pos)
 	camps.append({
-		"id": entry.id, "name": entry.name, "pos": at, "radius": float(entry.radius), "hold": int(entry.hold),
-		"full": int(entry.hold), "cap": int(entry.troops), "archers": int(entry.get("archers", 0)), "taken": false, "awake": false,
+		"id": entry.id, "name": entry.name, "pos": at, "radius": float(entry.radius), "troops": int(entry.troops),
+		# How many must fall before the rest throw down their arms.
+		"hold": ceili(int(entry.troops) * float(rules.break_share)), "archers": int(entry.get("archers", 0)), "taken": false, "awake": false,
 		"optional": bool(entry.get("optional", false)), "commander": seat, "captain": null,
-		"treasure": entry.get("treasure", ""), "clock": 0.0, "alive": 0,
+		"treasure": entry.get("treasure", ""),
+		# A ring garrison waits round its court, then closes on her from all sides.
+		"ring": bool(entry.get("ring", false)), "sprung": false, "full": ceili(int(entry.troops) * float(rules.break_share)),
 	})
 	if not entry.has("captain"):
 		return
@@ -411,10 +424,17 @@ func _strike(one: Fighter, hit: Dictionary, reach: float) -> void:
 		if other.team != one.team and other.standing() and covers(hit, one.pos, one.dir, other.pos, other.radius, reach):
 			if hurt_fighter(other, one, hit, middle):
 				gained += float(rules.spirit_officer)
+	var struck: Array[Trooper] = []
 	for other in troops:
 		if other.team != one.team and other.state != Trooper.DEAD and covers(hit, one.pos, one.dir, other.pos, 0.4, reach):
-			hurt_trooper(other, one, hit, middle)
-			gained += float(rules.spirit_troop)
+			struck.append(other)
+	# A blow spends itself on the nearest few; those behind them only reel.
+	var bodies: int = int(rules.blow_bodies.get(one.move_kind, rules.blow_bodies.light))
+	if struck.size() > bodies:
+		struck.sort_custom(func(a: Trooper, b: Trooper) -> bool: return a.pos.distance_squared_to(one.pos) < b.pos.distance_squared_to(one.pos))
+	for index in struck.size():
+		hurt_trooper(struck[index], one, hit, middle, 1.0 if index < bodies else float(rules.blow_glance))
+		gained += float(rules.spirit_troop)
 	_reward(one, gained)
 
 
@@ -524,8 +544,8 @@ func hurt_hero(amount: float, away: Vector2, shove: float) -> bool:
 	return true
 
 
-func hurt_trooper(other: Trooper, by: Fighter, hit: Dictionary, middle: Vector2) -> void:
-	var amount: float = by.power * float(hit.dmg)
+func hurt_trooper(other: Trooper, by: Fighter, hit: Dictionary, middle: Vector2, share: float = 1.0) -> void:
+	var amount: float = by.power * float(hit.dmg) * share
 	if by.team == Fighter.OURS:
 		if not by.is_hero:
 			amount *= SISTER_POWER * 2.0
@@ -581,12 +601,29 @@ func _move_fighter(one: Fighter) -> void:
 
 ## `at` moved out of rocks and buildings and back inside the battlefield.
 func keep_clear(at: Vector2, body: float) -> Vector2:
-	for rock in solids:
+	for rock: Vector3 in _solid_squares.get(Vector2i((at / SQUARE).floor()), []):
 		var middle := Vector2(rock.x, rock.y)
 		var gap: float = rock.z + body
 		if absf(at.x - rock.x) < gap and at.distance_squared_to(middle) < gap * gap:
 			at = middle + (at - middle).normalized() * gap if at != middle else middle + Vector2(gap, 0)
 	return at.clamp(-half, half)
+
+
+func _square_solids() -> void:
+	for solid in solids:
+		var reach: float = solid.z + 1.5
+		for x in range(floori((solid.x - reach) / SQUARE), floori((solid.x + reach) / SQUARE) + 1):
+			for y in range(floori((solid.y - reach) / SQUARE), floori((solid.y + reach) / SQUARE) + 1):
+				_solid_squares.get_or_add(Vector2i(x, y), []).append(solid)
+
+
+## Waking soldiers of both sides who may be within `reach` of a spot.
+func soldiers_near(at: Vector2, reach: float) -> Array:
+	var found: Array = []
+	for x in range(floori((at.x - reach) / Crowd.CELL), floori((at.x + reach) / Crowd.CELL) + 1):
+		for y in range(floori((at.y - reach) / Crowd.CELL), floori((at.y + reach) / Crowd.CELL) + 1):
+			found.append_array(grid.get(Vector2i(x, y), []))
+	return found
 
 
 static func _turn(from: Vector2, to: Vector2, most: float) -> Vector2:
@@ -609,7 +646,7 @@ func _fly_shots() -> void:
 ## Strikes whoever the shot touches; true when that stops it.
 func _shot_lands(shot: Dictionary) -> bool:
 	var at: Vector2 = shot.pos
-	for rock in solids:
+	for rock: Vector3 in _solid_squares.get(Vector2i((at / SQUARE).floor()), []):
 		if at.distance_to(Vector2(rock.x, rock.y)) < rock.z:
 			return true
 	var wide: float = float(shot.width) * 0.5
@@ -628,7 +665,7 @@ func _shot_lands(shot: Dictionary) -> bool:
 			gained += float(rules.spirit_officer)
 		if other.is_hero:
 			return true
-	for other in troops:
+	for other in soldiers_near(at, wide + 0.4):
 		if other.team == int(shot.team) or other.state == Trooper.DEAD or at.distance_to(other.pos) > wide + 0.4:
 			continue
 		if shot.arrow:
@@ -662,13 +699,16 @@ func _hold_camps() -> void:
 		if not camp.awake:
 			if hero.pos.distance_to(camp.pos) < float(rules.wake_distance) + float(camp.radius):
 				camp.awake = true
-				Crowd.garrison(self, index, mini(int(camp.cap), int(camp.hold)))
 				emit("camp_seen", {"camp": index})
 			continue
-		camp.clock += STEP
-		if camp.clock >= 1.2 and int(camp.alive) < mini(int(int(camp.cap) * 0.7), int(camp.hold)):
-			camp.clock = 0.0
-			Crowd.garrison(self, index, mini(4, int(camp.hold) - int(camp.alive)))
+		if camp.ring and not camp.sprung and (hero.pos.distance_to(camp.pos) < float(camp.radius) * 0.5 or int(camp.hold) < int(camp.full)):
+			camp.sprung = true
+			for one in troops:
+				if one.camp == index and one.state != Trooper.DEAD:
+					one.target = hero
+					# A breath to see what she has walked into.
+					one.rest = rng.randf_range(2.0, 4.5)
+			emit("ringed", {"camp": index})
 		var captain: Fighter = camp.captain
 		if not camp.commander and int(camp.hold) <= 0 and (captain == null or not captain.standing()):
 			_take_camp(index)
@@ -680,14 +720,15 @@ func _take_camp(index: int) -> void:
 	Crowd.rout(self, index)
 	hero.hp = minf(hero.hp + hero.max_hp * float(rules.capture_heal), hero.max_hp)
 	add_spirit(25.0)
-	Crowd.muster_allies(self, int(rules.capture_allies), camp.pos)
+	# More of the sect come in from the near edge of the field.
+	Crowd.muster_allies(self, int(rules.capture_allies), Vector2(half.x * (1.0 if camp.pos.x > 0.0 else -1.0), camp.pos.y))
 	emit("captured", {"camp": index})
 	if not str(camp.treasure).is_empty():
 		treasures.append(camp.treasure)
 	var plan: Dictionary = land.get("recruit", {})
 	if not _meet.is_empty() and plan.get("how") == "rescue" and plan.stronghold == camp.id:
 		recruit = _meet
-		emit("rescued", {"who": add_disciple(_meet, _meet_stats, camp.pos)})
+		emit("rescued", {"who": add_disciple(_meet, _meet_stats, camp.pos + Vector2(0, -float(camp.radius)))})
 	if camps_left() == 0 and commander.shielded:
 		commander.shielded = false
 		# She gathers herself before the last duel.
@@ -714,6 +755,9 @@ func result() -> Dictionary:
 func release() -> void:
 	for one in troops:
 		one.target = null
+	for one in fighters:
+		one.quarry = null
+	grid = {}
 	troops.clear()
 	shots.clear()
 	for camp in camps:

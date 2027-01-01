@@ -5,6 +5,8 @@ enum {WALK, WINDUP, STRIKE, TUMBLE, DEAD}
 
 var pos := Vector2.ZERO
 var prev := Vector2.ZERO
+## Its place in the camp, kept until there is someone to fight.
+var home := Vector2.ZERO
 var dir := Vector2(0, 1)
 var velocity := Vector2.ZERO
 var team: int = 1

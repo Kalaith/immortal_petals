@@ -89,10 +89,17 @@ static func _sister(sim: RefCounted, one: Fighter) -> void:
 		if other.team != Fighter.OURS and other.standing() and other.awake and not other.shielded and other.pos.distance_to(one.pos) < best:
 			best = other.pos.distance_to(one.pos)
 			mark = other.pos
-	for other: Trooper in sim.troops:
-		if other.team != Fighter.OURS and other.state != Trooper.DEAD and other.pos.distance_to(one.pos) < best:
-			best = other.pos.distance_to(one.pos)
-			mark = other.pos
+	# She looks the crowd over a few times a second and keeps to one meanwhile.
+	if sim.ticks % 12 == 0 or (one.quarry != null and one.quarry.state == Trooper.DEAD):
+		one.quarry = null
+		var near: float = 11.0
+		for other: Trooper in sim.troops:
+			if other.team != Fighter.OURS and other.state != Trooper.DEAD and other.pos.distance_to(one.pos) < near:
+				near = other.pos.distance_to(one.pos)
+				one.quarry = other
+	if one.quarry != null and one.quarry.pos.distance_to(one.pos) < best:
+		best = one.quarry.pos.distance_to(one.pos)
+		mark = one.quarry.pos
 	var leader: Vector2 = sim.hero.pos
 	if mark == null or one.pos.distance_to(leader) > 16.0:
 		var side: Vector2 = Vector2(3.5, 2.5) if sim.fighters.find(one) % 2 else Vector2(-3.5, 2.5)

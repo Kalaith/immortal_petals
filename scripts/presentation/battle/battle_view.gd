@@ -25,6 +25,9 @@ var shake := Shake.new(4)
 var yaw: float = 0.0
 var pitch: float = -0.36
 var distance: float = 8.2
+## 0 with room to breathe, 1 in the thick of a hundred: the camera rises and
+## draws back so the whole press of them is seen.
+var press: float = 0.0
 ## Slow circling after the battle is decided.
 var ending: float = 0.0
 
@@ -190,7 +193,7 @@ func figure_of(one: Fighter) -> Figure:
 func draw_state(blend: float, delta: float) -> void:
 	for one: Fighter in sim.fighters:
 		_draw_fighter(one, blend, delta)
-	crowd.show_state(sim, blend, Fx.TONES)
+	crowd.show_state(sim, blend, Fx.TONES, camera)
 	if _barrier != null:
 		_barrier.visible = sim.commander.shielded
 		_barrier.global_position = figure_of(sim.commander).global_position + Vector3(0, 1.2, 0)
@@ -263,14 +266,18 @@ func _aim_camera(blend: float, delta: float) -> void:
 		var apart: Vector2 = sim.locked.pos - at
 		if apart.length() > 1.0:
 			yaw = lerp_angle(yaw, atan2(-apart.x, -apart.y), 1.0 - exp(-5.0 * delta))
+	var about: int = 0
+	for one in sim.soldiers_near(at, 13.0):
+		about += one.team
+	press = lerpf(press, clampf((about - 25) / 65.0, 0.0, 1.0) if ending <= 0.0 else 0.0, 1.0 - exp(-1.6 * delta))
 	shake.step(delta)
-	var turn := Basis.from_euler(Vector3(pitch, yaw, 0))
+	var turn := Basis.from_euler(Vector3(maxf(pitch - press * 0.3, -1.25), yaw, 0))
 	camera.basis = turn
-	camera.position = _focus + turn.z * distance + turn.x * 0.3 + Vector3(0, 0.35, 0)
+	camera.position = _focus + turn.z * (distance + press * 6.0) + turn.x * 0.3 + Vector3(0, 0.35, 0)
 	camera.position.y = maxf(camera.position.y, 0.5)
 	camera.h_offset = shake.offset.x * 0.02
 	camera.v_offset = shake.offset.y * 0.02
-	_sun.directional_shadow_max_distance = 42.0 + distance
+	_sun.directional_shadow_max_distance = 42.0 + distance + press * 6.0
 
 
 ## A steering push (right, down) turned into a battlefield direction.

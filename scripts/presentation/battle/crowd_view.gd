@@ -1,11 +1,13 @@
 extends Node3D
-## The soldiers of both sides in three draws (and their ink): enemy foot,
-## enemy archers and the sect's own. One model; the shader walks it and swings
-## its weapon from each copy's numbers.
+## The soldiers of both sides: enemy foot, enemy archers and the sect's own,
+## each as a near model and a plainer far one without a shadow. The shader walks
+## them and swings their weapons from each copy's numbers.
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const SOLDIER: Shader = preload("res://scripts/presentation/shaders/soldier.gdshader")
-const MOST: int = 130
+const MOST: int = 640
+## Metres from the eye at which the far model takes over.
+const FAR: float = 30.0
 
 const CLOTH := Color(1, 0, 0)
 const TRIM := Color(0, 1, 0)
@@ -17,14 +19,15 @@ var _blades: MultiMesh
 
 ## `cloth` and `trim` are the enemy's colours.
 func _init(cloth: Color, trim: Color) -> void:
-	_add(_soldier(false, false), cloth, trim)
-	_add(_soldier(true, false), cloth.lightened(0.12), trim)
-	_add(_soldier(false, true), Color("dbe7f3"), Color("5f8fc9"))
+	for far: bool in [false, true]:
+		_add(_soldier(false, false, far), cloth, trim, far)
+		_add(_soldier(true, false, far), cloth.lightened(0.12), trim, far)
+		_add(_soldier(false, true, far), Color("dbe7f3"), Color("5f8fc9"), far)
 	_shots = _shot_mesh(_arrow(), Color("3a2b22"))
 	_blades = _shot_mesh(preload("res://scripts/presentation/battle/fx.gd").sector(0.55, 1.0, 130.0), Color("ffffff"))
 
 
-func _add(mesh: ArrayMesh, cloth: Color, trim: Color) -> void:
+func _add(mesh: ArrayMesh, cloth: Color, trim: Color, far: bool) -> void:
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_custom_data = true
@@ -44,6 +47,8 @@ func _add(mesh: ArrayMesh, cloth: Color, trim: Color) -> void:
 	paint.set_shader_parameter("cloth", cloth)
 	paint.set_shader_parameter("trim", trim)
 	node.material_override = paint
+	if far:
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 	_many.append(many)
 
@@ -73,8 +78,9 @@ static func _limb(part: int, joint: float) -> Vector2:
 	return Vector2(part / 8.0, joint / 2.0)
 
 
-static func _soldier(archer: bool, ours: bool) -> ArrayMesh:
+static func _soldier(archer: bool, ours: bool, far: bool) -> ArrayMesh:
 	var parts := PartMesh.new()
+	parts.fine = 0.3 if far else 0.62
 	var skin := Color("e8c4a4")
 	var dark := Color("3a3230")
 	parts.mark = _limb(0, 0)
@@ -84,7 +90,7 @@ static func _soldier(archer: bool, ours: bool) -> ArrayMesh:
 	if not archer:
 		parts.block(Vector3(0, 1.18, 0.11), Vector3(0.27, 0.27, 0.07), TRIM)
 	parts.ball(Vector3(0, 1.53, 0), Vector3(0.115, 0.13, 0.115), skin)
-	for side: float in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0] if not far else []:
 		parts.ball(Vector3(side * 0.042, 1.54, 0.105), Vector3(0.014, 0.018, 0.01), dark)
 	if ours:
 		parts.ball(Vector3(0, 1.59, -0.02), Vector3(0.125, 0.11, 0.125), dark)
@@ -95,7 +101,8 @@ static func _soldier(archer: bool, ours: bool) -> ArrayMesh:
 		hat.bottom_radius = 0.27 if archer else 0.17
 		hat.top_radius = 0.02
 		hat.height = 0.16 if archer else 0.2
-		hat.radial_segments = 10
+		hat.radial_segments = 6 if far else 10
+		hat.rings = 0
 		parts.add(hat, Transform3D(Basis.IDENTITY, Vector3(0, 1.68, 0)), TRIM if not archer else Color("b99b62"))
 	for side in 2:
 		var x: float = 0.085 if side == 0 else -0.085
@@ -128,13 +135,21 @@ static func _arrow() -> Mesh:
 
 
 ## Draws every soldier and shot, `blend` of the way from the last tick.
-func show_state(sim: RefCounted, blend: float, tones: Dictionary) -> void:
-	var counts: Array[int] = [0, 0, 0]
+func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera3D) -> void:
+	var counts: Array[int] = [0, 0, 0, 0, 0, 0]
+	var eye := Vector2(camera.position.x, camera.position.z)
+	var ahead := -Vector2(camera.basis.z.x, camera.basis.z.z).normalized()
 	for one: Trooper in sim.troops:
 		var group: int = 2 if one.team == 0 else (1 if one.archer else 0)
+		var at: Vector2 = one.prev.lerp(one.pos, blend)
+		var out: Vector2 = at - eye
+		# Nobody is drawn who stands well behind the camera.
+		if out.dot(ahead) < -4.0:
+			continue
+		if out.length_squared() > FAR * FAR:
+			group += 3
 		if counts[group] >= MOST:
 			continue
-		var at: Vector2 = one.prev.lerp(one.pos, blend)
 		var turn := Basis(Vector3.UP, atan2(one.dir.x, one.dir.y))
 		var size: float = 1.0
 		var high: float = one.height
@@ -156,7 +171,7 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary) -> void:
 		var heat: float = one.flash * 5.0 + (0.25 if one.burn > 0.0 else 0.0)
 		_many[group].set_instance_custom_data(counts[group], Color(one.stride * 2.6 if one.velocity.length() > 0.3 else 0.0, swing, heat, 1.0 if one.chill > 0.0 else 0.0))
 		counts[group] += 1
-	for group in 3:
+	for group in counts.size():
 		_many[group].visible_instance_count = counts[group]
 	var arrows: int = 0
 	var blades: int = 0

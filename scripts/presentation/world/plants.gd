@@ -83,6 +83,7 @@ static func _willow(parts: PartMesh, rng: RandomNumberGenerator) -> void:
 
 
 static func _bamboo(parts: PartMesh, rng: RandomNumberGenerator) -> void:
+	parts.fine = 0.4
 	for stalk in 6:
 		var foot := Vector3(rng.randf_range(-0.9, 0.9), 0, rng.randf_range(-0.9, 0.9))
 		var tall: float = rng.randf_range(5.0, 8.0)

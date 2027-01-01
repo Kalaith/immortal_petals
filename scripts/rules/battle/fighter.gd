@@ -18,6 +18,8 @@ var info: Dictionary = {}
 ## A disciple's numbers from run.gd `stats`; empty for enemy officers.
 var stats: Dictionary = {}
 
+## The soldier a sister is after.
+var quarry: RefCounted = null
 var pos := Vector2.ZERO
 var prev := Vector2.ZERO
 var home := Vector2.ZERO

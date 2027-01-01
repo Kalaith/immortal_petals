@@ -32,7 +32,9 @@ var _clock: float = 0.0
 var _hurt: float = 0.0
 var _display: Font
 var _plain: Font
-var _hints: bool
+## Moves still to be tried, in the order of the lines of `battle_controls`:
+## name -> times left. A line goes once its move has been used.
+var _to_learn: Dictionary = {}
 
 
 func _init(battle: RefCounted, view_camera: Camera3D, with_hints: bool) -> void:
@@ -49,7 +51,8 @@ func _init(battle: RefCounted, view_camera: Camera3D, with_hints: bool) -> void:
 	numbers.life = 0.8
 	numbers.rise = 54.0
 	numbers.to_screen = _on_screen
-	_hints = with_hints
+	if with_hints:
+		_to_learn = {"move": 60, "light": 4, "heavy": 2, "launch": 1, "dodge": 2, "art": 1, "lock": 1}
 
 
 func say(who: String, words: String) -> void:
@@ -300,13 +303,28 @@ func _draw_line_of_speech() -> void:
 	_words(_plain, at.position + Vector2(24, 74), _lines[0][1], 24, Color("fff3df"))
 
 
+## The player did this: once is enough for most moves, a few times for the basics.
+func learned(what: String) -> void:
+	if _to_learn.has(what):
+		_to_learn[what] -= 1
+		if _to_learn[what] <= 0:
+			_to_learn.erase(what)
+
+
 func _draw_hints() -> void:
-	if not _hints or _clock > 32.0:
+	if _to_learn.is_empty():
 		return
-	var seen: float = minf(1.0, 32.0 - _clock)
 	var lines: PackedStringArray = Text.label("battle_controls_pad" if Text.on_pad else "battle_controls").split("\n")
-	var tall: float = 32.0 * lines.size() + 28.0
-	var at := Vector2(56, size.y * 0.5 - tall * 0.5)
-	draw_rect(Rect2(at, Vector2(470, tall)), Color(0.05, 0.05, 0.09, 0.62 * seen))
-	for index in lines.size():
-		_words(_plain, at + Vector2(20, 36 + index * 32), lines[index], 21, Color(Color("fff3df"), seen))
+	var names: Array[String] = ["move", "light", "heavy", "launch", "dodge", "art", "lock"]
+	var at := Vector2(56, 414)
+	draw_rect(Rect2(at, Vector2(470, 32.0 * _to_learn.size() + 28.0)), Color(0.05, 0.05, 0.09, 0.62))
+	# The one to try now stands out; a technique waits until it can be cast.
+	var next: String = ""
+	for what in names:
+		if next.is_empty() and _to_learn.has(what) and (what != "art" or sim.can_cast("art")):
+			next = what
+	var row: int = 0
+	for index in names.size():
+		if _to_learn.has(names[index]):
+			_words(_plain, at + Vector2(20, 36 + row * 32), lines[index], 21, Color("ffcf5a") if names[index] == next else Color(Color("fff3df"), 0.75))
+			row += 1

@@ -41,7 +41,12 @@ Losing costs nothing but the spoils. A land already held can be fought again for
 ## Decided
 
 - The master is never named or described beyond the hat, so the player can be anyone.
-- At most five soldiers on foot and two archers may strike at the played disciple at once. Without the cap on archers, arrows did most of the harm and no skill answered it.
+- A camp's whole garrison stands in it from the start and nobody is ever added, so no enemy appears out of nowhere. The camp breaks when three quarters of it has fallen.
+- Broken Mill (the first land) and War Drum Court (the last) are rings: the garrison waits round an open court, then over a hundred close on her from every side. The crowd keeps an open circle about her and the camera draws back, so she is never lost in it. `tools/capture_ring.gd` fails if fewer than a hundred are in the picture or the ring has more than one gap.
+- A blow fells only the nearest few (`blow_bodies`), or one technique would clear the ring.
+- Arrows stray, so archers often miss.
+- The controls stay on screen in the first two battles until each has been used.
+- At most six soldiers on foot and two archers may strike at the played disciple at once. Without the cap on archers, arrows did most of the harm and no skill answered it.
 - Dodging through a blow gives spirit, so the good answer to danger is to stay close.
 - A battle in progress is not saved; the sect is saved as it sets out.
 - Battle numbers are judged by win rate over many seeds (`tools/battle_spread.gd`), never by one run. The bot stands for a middling player: it should win the ford and the vale most of the time, and the vale nearly always after a breakthrough.

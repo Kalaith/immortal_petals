@@ -4,6 +4,8 @@
 		"battle_controls": "{key:move_up}{key:move_left}{key:move_down}{key:move_right}   move, mouse to look\nLeft click or {key:attack_light}   light attack\nRight click or {key:attack_heavy}   heavy attack\nLight, light, heavy   launches a crowd\n{key:dodge}   dodge; through a blow it gives spirit\n{key:art}   technique, when spirit allows\nMiddle click or {key:lock_on}   face an officer",
 		"battle_goal": "Take the strongholds, then defeat the leader of the {rival}",
 		"battle_controls_pad": "Left stick   move, right stick to look\n{key:attack_light}   light attack\n{key:attack_heavy}   heavy attack\nLight, light, heavy   launches a crowd\n{key:dodge}   dodge; through a blow it gives spirit\n{key:art}   technique, when spirit allows\n{key:lock_on}   face an officer",
+		"battle_ringed": "Surrounded",
+		"battle_ringed_note": "The ring has closed. Break it from the inside",
 		"battle_art": "{key:art}  {name}",
 		"battle_secret": "{key:secret_art}  {name}",
 		"battle_secret_shut": "Secret art: opens at Foundation Establishment",
@@ -30,6 +32,7 @@
 		"say_willow_ford_start": "leader|The ford used to ring with our bell. Let's see who answers it now.",
 		"say_willow_ford_ford_captain": "Scarred Peng|One swordswoman? The toll is your sword, then.",
 		"say_willow_ford_hong_hired": "Hong Yanmei|Nothing personal. Duan pays by the head, and yours is the first worth swinging at.\nleader|Then I hope he paid you in advance.",
+		"say_willow_ford_ring": "Mill guard|Close it up! Nobody walks out of the mill!",
 		"say_willow_ford_yielded": "Hong Yanmei|Enough. Nobody has made me kneel in six years.\nHong Yanmei|Duan never did pay me. Does your sect feed people?",
 		"say_willow_ford_shield": "Iron Fang Duan|You took my mill, my jetty and my best blade. Come and take the rest!",
 		"say_willow_ford_ford_lord": "Iron Fang Duan|Your sect died ten years ago, girl. I was there.",
@@ -42,6 +45,7 @@
 		"say_crimson_gate_start": "leader|Every sect that tried the pass left its banner here. Look up.",
 		"say_crimson_gate_gate_guard": "Gate Captain Rong|By the Sovereign's word, none ascend without tribute.",
 		"say_crimson_gate_gate_twin": "Oracle Bai|I saw this hour in the smoke. I did not see you walking away from it.",
+		"say_crimson_gate_ring": "leader|So the drum was for me. Good. Nobody has to go looking for anybody.",
 		"say_crimson_gate_shield": "Sovereign Tianque|So. The little plum tree flowered after all.",
 		"say_crimson_gate_sovereign": "Sovereign Tianque|Heaven has one door and I am its lock.\nleader|Then hold still."
 	}
