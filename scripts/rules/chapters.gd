@@ -1,0 +1,46 @@
+extends RefCounted
+## The campaign's chapters (`chapters` in territories.json): each is over when
+## every land in it is held. One with no lands yet is still to come.
+const Catalog = preload("res://scripts/core/catalog.gd")
+
+
+static func all() -> Array:
+	return Catalog.data.entries("territories", "chapters")
+
+
+static func lands(chapter: String) -> Array:
+	return Catalog.territories().filter(func(land: Dictionary) -> bool: return land.chapter == chapter)
+
+
+static func done(run: RefCounted, chapter: String) -> bool:
+	var its: Array = lands(chapter)
+	return not its.is_empty() and its.all(func(land: Dictionary) -> bool: return run.captured.has(land.id))
+
+
+## How many are over.
+static func behind(run: RefCounted) -> int:
+	return all().filter(func(chapter: Dictionary) -> bool: return done(run, chapter.id)).size()
+
+
+## The one she is in: the first not over, or the last.
+static func now(run: RefCounted) -> Dictionary:
+	for chapter: Dictionary in all():
+		if not done(run, chapter.id):
+			return chapter
+	return all()[-1]
+
+
+## One that is over and whose ending has not been seen, or {}.
+static func untold(run: RefCounted) -> Dictionary:
+	for chapter: Dictionary in all():
+		if done(run, chapter.id) and not run.seen.has(chapter.ending):
+			return chapter
+	return {}
+
+
+## The lands that can be set out to and are not held, those she can lead to
+## first.
+static func open_lands(run: RefCounted) -> Array:
+	var found: Array = Catalog.territories().filter(func(land: Dictionary) -> bool: return not run.captured.has(land.id) and run.territory_block(land.id) != "land")
+	var ready: Array = found.filter(func(land: Dictionary) -> bool: return run.territory_block(land.id).is_empty())
+	return ready + found.filter(func(land: Dictionary) -> bool: return not ready.has(land))

@@ -4,6 +4,8 @@ extends Node3D
 ## Those who live here are `folk`.
 ## It grows with the campaign: each captured land adds trees, lanterns and
 ## banners, and the works done on the grounds (run.works) fill its corners.
+const Chapters = preload("res://scripts/rules/chapters.gd")
+const Keepsakes = preload("res://scripts/presentation/world/keepsakes.gd")
 const Landmarks = preload("res://scripts/presentation/world/landmarks.gd")
 const Scenery = preload("res://scripts/presentation/world/scenery.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
@@ -61,6 +63,15 @@ const SPOTS: Dictionary = {
 	"stroll": [Vector2(6, 8), Vector2(-5, 7), Vector2(9, -4.6), Vector2(-9, -3.6), Vector2(2, 12), Vector2(10, 4), Vector2(12.6, -1.5), Vector2(-12.6, -2), Vector2(-3, -6.6), Vector2(12.5, 7), Vector2(1.6, 27.4), Vector2(-2, 35)],
 }
 const MASTER_PACE: float = 5.4
+## Lands held at which the court is full.
+const GROWN: int = 3
+## What each later chapter leaves behind, by how many are over: [(x, z, turn)], and the
+## room it takes.
+const KEEPSAKES: Dictionary = {
+	2: {"what": "bell", "at": [Vector3(-9.2, -12.6, 0.5)], "wide": 1.7},
+	3: {"what": "stele", "at": [Vector3(9.2, -12.6, -0.5)], "wide": 1.2},
+	4: {"what": "lion", "at": [Vector3(-5.4, 26.4, 0.0), Vector3(5.4, 26.4, 0.0)], "wide": 1.0},
+}
 
 var run: RefCounted
 var camera := Camera3D.new()
@@ -204,8 +215,10 @@ func _stand(node: Node3D, at: Vector2, turn: float = 0.0) -> Node3D:
 	return node
 
 
+## The court grows with the lands of the first chapter; each later one that is
+## over sets one thing of its own in it.
 func _build_court() -> void:
-	var held: int = run.captured.size()
+	var held: int = mini(run.captured.size(), GROWN)
 	# The old plum tree, in fuller flower with every land won back.
 	_stand(Plants.plant("old_plum", [Transform3D(Basis.from_scale(Vector3.ONE * (1.45 + held * 0.2)), Vector3(0, 0.2, 0))]), Vector2(0, 1))
 	_stand(Works.planter(2.3), Vector2(0, 1))
@@ -234,6 +247,15 @@ func _build_court() -> void:
 		mat.mesh = disc
 		mat.material_override = preload("res://addons/hatchery/draw/model_kit.gd").material(Color("c9a25c"))
 		_stand(mat, spot).position.y = 0.06
+	_build_keepsakes(Chapters.behind(run))
+
+
+func _build_keepsakes(over: int) -> void:
+	for count: int in KEEPSAKES:
+		if over >= count:
+			for spot: Vector3 in KEEPSAKES[count].at:
+				_stand(Keepsakes.make(KEEPSAKES[count].what), Vector2(spot.x, spot.y), spot.z)
+				_blocks.append(Vector3(spot.x, spot.y, KEEPSAKES[count].wide))
 
 
 func _build_works() -> void:
@@ -290,7 +312,7 @@ static func _in_tea_house(at: Vector2) -> Vector2:
 
 ## Trees inside the walls and the belt beyond, clear of everything built.
 func _build_groves() -> void:
-	var held: int = run.captured.size()
+	var held: int = mini(run.captured.size(), GROWN)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 41
 	var taken: Array[Vector3] = [Vector3(0, 1, 9.8), Vector3(-14, 7.5, 5.4), Vector3(TEA_AT.x, TEA_AT.y, 8.0), Vector3(6, 38, 3), Vector3(6, 27, 3), Vector3(-9, 31, 6), Vector3(-9, 39, 6)]

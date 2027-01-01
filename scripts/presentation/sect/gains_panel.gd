@@ -1,6 +1,7 @@
 extends "res://scripts/presentation/sect/panel.gd"
 ## What an expedition brought home; or, once the last gate is open, how the
 ## sect stands at the end of its story.
+const Chapters = preload("res://scripts/rules/chapters.gd")
 const Wounds = preload("res://scripts/rules/battle/wounds.gd")
 
 var gains: Dictionary
@@ -83,6 +84,13 @@ func _ways_on() -> void:
 
 func _tell_ending() -> void:
 	body.add_child(note(Text.label("ending_text"), null, 26))
+	var chapters: Array = Chapters.all()
+	var over: int = Chapters.behind(run)
+	if over > 0:
+		var words: String = Text.format("ending_over", {"name": chapters[over - 1].name})
+		if over < chapters.size():
+			words += "  " + Text.format("ending_to_come" if Chapters.lands(chapters[over].id).is_empty() else "ending_next", chapters[over])
+		body.add_child(note(words, Style.palette.accent, 26))
 	var row: HBoxContainer = Style.ui.hbox(12)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	body.add_child(row)

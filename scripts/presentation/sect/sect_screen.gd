@@ -2,6 +2,7 @@ extends Control
 ## The sanctuary as it is played: the master walks it, talks to the disciples
 ## and uses its halls. Pages, conversations and breakthroughs take turns over
 ## the same view; only one of them is open at a time.
+const Chapters = preload("res://scripts/rules/chapters.gd")
 const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
 const Panel_ = preload("res://scripts/presentation/sect/panel.gd")
 const AscensionPanel = preload("res://scripts/presentation/sect/ascension_panel.gd")
@@ -98,8 +99,10 @@ func _tell_news() -> void:
 		play_scene("hong_joined")
 	elif not str(_gains.guest).is_empty() and run.first_time("su_guest"):
 		play_scene("su_guest")
-	elif run.finished() and run.first_time("ending"):
-		play_scene("ending", func() -> void: open(GainsPanel.new(main, {}, true)))
+	else:
+		var over: Dictionary = Chapters.untold(run)
+		if not over.is_empty() and run.first_time(over.ending):
+			play_scene(over.ending, func() -> void: open(GainsPanel.new(main, {}, true)))
 
 
 ## She has been answered and asks what the master thinks.
@@ -196,7 +199,8 @@ func _refresh() -> void:
 	for key in STORES:
 		words.append("%s %d" % [Text.label("store_" + key), run.get(key)])
 	_stores.text = "     ".join(words)
-	_aim.text = Text.label("aim_" + next_aim(run))
+	var ahead: Array = Chapters.open_lands(run)
+	_aim.text = Text.format("aim_" + next_aim(run), {"name": ahead[0].name if not ahead.is_empty() else ""})
 
 
 ## The next useful thing to do, for the line under the sect's name.
@@ -209,7 +213,7 @@ static func next_aim(campaign: RefCounted) -> String:
 				return "heaven"
 		return "done" if campaign.works.size() == Catalog.works().size() else "grounds"
 	for id: String in campaign.roster:
-		if campaign.realm_of(id) == 0 and campaign.breakthrough_block(id).is_empty():
+		if (campaign.realm_of(id) == 0 or Chapters.behind(campaign) > 0) and campaign.breakthrough_block(id).is_empty():
 			return "breakthrough"
 	if campaign.best_realm() == 0:
 		if int(campaign.buildings.alchemy) == 0:
@@ -222,6 +226,8 @@ static func next_aim(campaign: RefCounted) -> String:
 			return "heal"
 		if block == "lodge":
 			return "lodge"
+	if Chapters.behind(campaign) > 0:
+		return "land" if campaign.territory_block(Chapters.open_lands(campaign)[0].id).is_empty() else "land_realm"
 	if not campaign.captured.has("mist_vale"):
 		return "vale"
 	if campaign.best_realm() == 0:

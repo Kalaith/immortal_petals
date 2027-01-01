@@ -387,6 +387,10 @@ static func _check_territories(errors: Array[String]) -> void:
 	var rules := DataRules.new(errors, "territories.json")
 	_check_trial(rules)
 	var ids: Array = rules.unique_ids(territories())
+	var chapters: Array = rules.at("chapters").unique_ids(data.entries("territories", "chapters"))
+	for chapter: Dictionary in data.entries("territories", "chapters"):
+		for key in ["name", "title", "ending"]:
+			rules.at("chapters").text(chapter, key)
 	rules.at("treasures").unique_ids(data.entries("territories", "treasures"))
 	for entry: Dictionary in territories():
 		var at: RefCounted = rules.at("territories[%s]" % entry.get("id", "?"))
@@ -395,6 +399,10 @@ static func _check_territories(errors: Array[String]) -> void:
 		for key in ["map", "half", "start"]:
 			at.vec2(entry, key)
 		at.number_between(entry, "level", 0.1, 20.0)
+		at.one_of(entry, "chapter", chapters)
+		for chapter: Dictionary in data.entries("territories", "chapters"):
+			if chapter.id == entry.get("chapter") and scene(chapter.ending).is_empty():
+				at.fail("no scene for the end of " + str(chapter.name))
 		for need: String in entry.needs.captured:
 			if not ids.has(need):
 				at.fail("needs unknown territory " + need)

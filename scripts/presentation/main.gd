@@ -6,6 +6,7 @@ extends Control
 ## Start (or F1) opens and closes the settings over any screen; Esc or B in
 ## play opens the toolkit's pause menu (resume, settings, save and quit to the
 ## title), never the title itself. Closing the window saves first.
+const Chapters = preload("res://scripts/rules/chapters.gd")
 const ScreenSwitcher = preload("res://addons/hatchery/ui/screen_switcher.gd")
 const SettingsHost = preload("res://addons/hatchery/ui/settings_host.gd")
 const PauseMenu = preload("res://addons/hatchery/ui/pause_menu.gd")
@@ -151,7 +152,7 @@ func battle_over(result: Dictionary) -> void:
 	var gains: Dictionary = run.finish_battle(result)
 	gains.merge(result)
 	save()
-	if analytics != null and run.finished():
+	if analytics != null and Chapters.behind(run) > 0:
 		analytics.game_completed()
 	show_sect(gains)
 
