@@ -75,8 +75,12 @@ func check_rises_once():
 	_check("the commander is back at his seat, as hurt as he was", chief.pos.distance_to(chief.home) < 1.0 and not chief.awake and absf(chief.hp / chief.max_hp - 0.4) < 0.03, str([chief.pos, chief.hp / chief.max_hp]))
 	_check("the second fall is the end", _fall(sim) == "lost")
 	sim.release()
-	# The three lands without roads are as they were.
-	sim = BattleSim.new(Sects.sect_for("crimson_gate", 3).battle_setup("crimson_gate", "lian"))
+	# A land without roads is as it was; none of the campaign's is, so one is made.
+	var setup: Dictionary = Sects.sect_for("willow_ford", 3).battle_setup("willow_ford", "lian")
+	setup["land"] = Catalog.territory("willow_ford").duplicate(true)
+	for key: String in ["roads", "clearings", "waters", "bridges", "outposts", "gates", "bands", "finds", "sights"]:
+		setup.land.erase(key)
+	sim = BattleSim.new(setup)
 	sim.refuge = 0
 	_check("in a small land one fall is the end", _fall(sim) == "lost")
 	sim.release()

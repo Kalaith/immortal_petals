@@ -116,18 +116,39 @@
 			"yields": "The road to heaven",
 			"needs": {"captured": ["willow_ford", "mist_vale"], "realm": 1},
 			"rewards": {"stones": 250, "herbs": 14, "iron": 12, "qi": 165},
-			"props": [{"kind": "jar", "pos": [-22, 31.4]}, {"kind": "brazier", "pos": [-34.6, 29.6]}, {"kind": "jar", "pos": [34, 19.4]},
-				{"kind": "brazier", "pos": [21.4, 17.6]}, {"kind": "jar", "pos": [-9.5, -8.1]}, {"kind": "brazier", "pos": [-23.1, -10.1]},
-				{"kind": "jar", "pos": [36.5, -19.9]}, {"kind": "jar", "pos": [7.5, -48]}, {"kind": "jar", "pos": [-7.5, -48]},
-				{"kind": "brazier", "pos": [1.5, -62.2]}],
-			"half": [52, 72], "start": [0, 62],
-			"strongholds": [
-				{"id": "west_tower", "holds": "sight", "name": "West Watch", "pos": [-28, 26], "radius": 12, "troops": 120, "archers": 5, "drummers": 1, "captain": "gate_guard"},
-				{"id": "east_tower", "holds": "guard", "name": "East Watch", "pos": [28, 14], "radius": 12, "troops": 120, "archers": 5, "drummers": 1, "captain": "gate_twin"},
-				{"id": "drum", "holds": "drive", "name": "War Drum Court", "pos": [-16, -14], "radius": 13, "troops": 180, "ring": true, "archers": 4, "drummers": 2},
-				{"id": "vault", "holds": "captives", "name": "Tribute Vault", "pos": [32, -24], "radius": 9, "troops": 95, "archers": 5, "optional": true, "treasure": "phoenix_seal"}
+			"half": [84, 120], "start": [0, 110],
+			"roads": [
+				{"width": 15, "points": [[0, 110], [0, 84]]},
+				{"width": 13, "points": [[0, 84], [-36, 80], [-56, 62], [-52, 40]]},
+				{"width": 13, "points": [[0, 84], [36, 80], [56, 58], [52, 32]]},
+				{"width": 13, "points": [[-52, 40], [-50, 12], [-28, -2], [-4, -8]]},
+				{"width": 13, "points": [[52, 32], [50, 4], [26, -6], [-4, -8]]},
+				{"width": 14, "points": [[-4, -8], [2, -36], [0, -88]]},
+				{"width": 13, "points": [[50, 4], [62, -22], [56, -50]]},
+				{"width": 13, "points": [[-50, 12], [-62, -22], [-54, -52]]},
+				{"width": 13, "points": [[56, -50], [36, -76], [0, -88]]},
+				{"width": 13, "points": [[-54, -52], [-34, -76], [0, -88]]}
 			],
-			"commander": {"officer": "sovereign", "pos": [0, -54], "name": "The Golden Throne", "radius": 15, "troops": 140, "archers": 5}
+			"clearings": [{"pos": [0, 84], "radius": 10}],
+			"sights": [
+				{"kind": "shrine", "pos": [5, 97], "turn": -1.5}, {"kind": "cart", "pos": [-19, 77.5], "turn": 1.4}, {"kind": "cart", "pos": [20, 86], "turn": 1.6}, {"kind": "shrine", "pos": [-59.3, 54.2], "turn": 1.5},
+				{"kind": "cart", "pos": [59.2, 49.3], "turn": 0.2}, {"kind": "shrine", "pos": [-55, 20], "turn": 1.5}, {"kind": "cart", "pos": [-38, -0.5], "turn": 1.0}, {"kind": "shrine", "pos": [36, 2.5], "turn": 3.1},
+				{"kind": "cart", "pos": [60.4, -8.2], "turn": 0.5}, {"kind": "cart", "pos": [5.5, -44], "turn": 0.1}, {"kind": "shrine", "pos": [-3.4, -60], "turn": 1.5}, {"kind": "cart", "pos": [-61.8, -8.6], "turn": 0.4},
+				{"kind": "shrine", "pos": [-62, -36], "turn": 1.5}, {"kind": "shrine", "pos": [63.7, -34.9], "turn": -1.5}, {"kind": "cart", "pos": [44.3, -71.7], "turn": 0.7}, {"kind": "cart", "pos": [-42, -72.7], "turn": -0.7},
+				{"kind": "cart", "pos": [17, -87], "turn": 1.4}, {"kind": "cart", "pos": [-18, -86.4], "turn": 1.5}, {"kind": "shrine", "pos": [32, -82], "turn": 0}, {"kind": "shrine", "pos": [-31.8, -81.4], "turn": 0}
+			],
+			"props": [
+				{"kind": "jar", "pos": [-46, 45.4]}, {"kind": "brazier", "pos": [-58.6, 43.6]}, {"kind": "jar", "pos": [58, 37.4]}, {"kind": "brazier", "pos": [45.4, 35.6]},
+				{"kind": "jar", "pos": [2.5, -2.1]}, {"kind": "brazier", "pos": [-11.1, -4.1]}, {"kind": "jar", "pos": [60.5, -45.9]}, {"kind": "jar", "pos": [7.5, -82]},
+				{"kind": "jar", "pos": [-7.5, -82]}, {"kind": "brazier", "pos": [1.5, -96.2]}
+			],
+			"strongholds": [
+				{"id": "west_tower", "holds": "sight", "name": "West Watch", "pos": [-52, 40], "radius": 12, "troops": 120, "archers": 5, "drummers": 1, "captain": "gate_guard"},
+				{"id": "east_tower", "holds": "guard", "name": "East Watch", "pos": [52, 32], "radius": 12, "troops": 120, "archers": 5, "drummers": 1, "captain": "gate_twin"},
+				{"id": "drum", "holds": "drive", "name": "War Drum Court", "pos": [-4, -8], "radius": 13, "troops": 180, "ring": true, "archers": 4, "drummers": 2},
+				{"id": "vault", "holds": "captives", "name": "Tribute Vault", "pos": [56, -50], "radius": 9, "troops": 95, "archers": 5, "optional": true, "treasure": "phoenix_seal"}
+			],
+			"commander": {"officer": "sovereign", "pos": [0, -88], "name": "The Golden Throne", "radius": 15, "troops": 140, "archers": 5}
 		},
 		{
 			"id": "lantern_market", "chapter": "two", "name": "Lantern Market", "rival": "the Jade Abacus Guild", "map": [0.26, 0.7], "theme": "night", "look": {"cloth": "3f9478", "trim": "ecd07a", "roof": "3c5a5c", "storeys": 2}, "level": 2.7,

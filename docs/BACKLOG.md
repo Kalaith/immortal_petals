@@ -35,16 +35,10 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 The goal is a readable country of clearings, roads, loops and gates, not an open rectangle containing extra camps. Preserve the ready-to-play version of each land throughout. Existing strongholds, story, treasures, officer IDs and recruitment remain intact.
 
-### F11a — Make Crimson Gate a layered fortress (20–30 min)
-- **Player improvement:** approach through either Watch, then War Drum Court and Golden Throne; feel the fortress unfold in layers.
-- **Change:** replace open rectangle with connected outer road, two branches to central court and final throne; reuse current captain, commander, vault, ring and troop data. Use existing closed ground/road systems; no optional gate required for victory.
-- **Depends / systems:** none; territories.json, layout.gd, ways.gd, ground.gd.
-- **Acceptance / verify:** both Watch routes are valid; throne barrier depends only on required holds, tribute vault accessible, War Drum Court retains its surrounding crowd. check_data_validates, check_crimson_gate_won, capture_land and capture_ring on relevant fixture.
-
 ### F11b — Add garrison outposts and fortress shortcuts (20–30 min)
 - **Player improvement:** reclaim walls and side courts, see gates open and gain routes back to the central court.
 - **Change:** add approximately seven outposts / four optional finds to reach about twelve meaningful locations, with roads and loops; install gates opened by appropriate required or optional posts. Existing masonry buildings/walls frame routes; use safe existing barrier obstacles (no new renderer required).
-- **Depends / systems:** F11a; territories.json, posts.gd, camps.gd, field_map.gd, battle_view.gd.
+- **Depends / systems:** none; territories.json, posts.gd, camps.gd, field_map.gd, battle_view.gd.
 - **Acceptance / verify:** no gate bypass on foot, no unreachable required goal in either order, all finds reachable and awarded once; throne still winnable. check_gates_can_be_opened, check_finds, check_crimson_gate_won; capture map and a shortcut.
 
 ### F11c — Balance and finish fortress presentation (20–30 min)
