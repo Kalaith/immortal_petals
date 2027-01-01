@@ -1,0 +1,100 @@
+extends "res://addons/hatchery/testing/check_module.gd"
+## Every territory can be won by a middling player with what she would own by
+## then, in a few minutes, and its recruit comes home; the same seed fights the
+## same battle; and the rules that shape a fight hold.
+const Run = preload("res://scripts/rules/run.gd")
+const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
+const Fighter = preload("res://scripts/rules/battle/fighter.gd")
+const Bot = preload("res://tools/battle_bot.gd")
+
+
+func check_willow_ford_won():
+	return _play_through("willow_ford", "lian", 21)
+
+
+func check_mist_vale_won():
+	return _play_through("mist_vale", "hong", 22)
+
+
+func check_crimson_gate_won():
+	return _play_through("crimson_gate", "lian", 23)
+
+
+func check_crimson_gate_won_with_fans():
+	return _play_through("crimson_gate", "su", 24)
+
+
+func check_same_seed_same_battle():
+	var ends: Array = []
+	for i in 2:
+		var sim := BattleSim.new(Run.new_game(3).battle_setup("willow_ford", "lian"))
+		Bot.new().play(sim, 35.0)
+		ends.append([sim.hero.pos, sim.hero.hp, sim.kos, sim.troops.size()])
+		sim.release()
+	_check("two plays match", ends[0] == ends[1], str(ends))
+	return verdict()
+
+
+func check_commander_waits_behind_shield():
+	var sim := BattleSim.new(Run.new_game(3).battle_setup("willow_ford", "lian"))
+	sim.hero.pos = sim.commander.pos + Vector2(0, 2)
+	sim.hero.dir = Vector2(0, -1)
+	sim._strike(sim.hero, sim.hero.info.heavies[2].hits[0], 1.0)
+	_check("shield holds", sim.commander.hp == sim.commander.max_hp)
+	for camp in sim.camps:
+		if not camp.commander and not camp.optional:
+			camp.hold = 0
+			camp.captain.enter("down")
+			camp.awake = true
+	sim.tick()
+	_check("shield falls with the last stronghold", not sim.commander.shielded)
+	sim._strike(sim.hero, sim.hero.info.heavies[2].hits[0], 1.0)
+	_check("then he can be hurt", sim.commander.hp < sim.commander.max_hp)
+	sim.release()
+	return verdict()
+
+
+func check_dodge_and_spirit():
+	var sim := BattleSim.new(Run.new_game(3).battle_setup("willow_ford", "lian"))
+	sim.press("dodge")
+	sim.tick()
+	_check("she dodges", sim.hero.state == "dodge")
+	_check("a blow passes her", not sim.hurt_hero(20.0, Vector2.UP, 6.0) and sim.hero.hp == sim.hero.max_hp)
+	_check("and pays spirit", sim.hero.spirit >= float(sim.rules.spirit_perfect))
+	sim.hero.spirit = 100.0
+	_check("no secret art before Foundation", sim.can_cast("art") and not sim.can_cast("secret"))
+	sim.release()
+	return verdict()
+
+
+## The sect as it would stand when this territory is first attempted.
+static func sect_for(land: String, seed_value: int) -> RefCounted:
+	var run: RefCounted = Run.new_game(seed_value)
+	if land == "willow_ford":
+		return run
+	run.join("hong")
+	run.captured.append("willow_ford")
+	if land == "crimson_gate":
+		run.join("su")
+		run.captured.append("mist_vale")
+		for id: String in run.roster:
+			run.roster[id].realm = 1
+			run.roster[id].dao = load("res://scripts/core/catalog.gd").disciple(id).daos[0].id
+			run.roster[id].temper = 1
+	return run
+
+
+func _play_through(land: String, leader: String, seed_value: int) -> String:
+	var run: RefCounted = sect_for(land, seed_value)
+	var sim := BattleSim.new(run.battle_setup(land, leader))
+	var bot := Bot.new(seed_value)
+	var began: int = Time.get_ticks_msec()
+	bot.play(sim, 600.0)
+	var result: Dictionary = sim.result()
+	print("  %s with %s: %s in %d s of play, %d KOs, health %d/%d, %.2f ms a tick" % [land, leader, sim.outcome, result.seconds, result.kos, sim.hero.hp, sim.hero.max_hp, float(Time.get_ticks_msec() - began) / maxi(sim.ticks, 1)])
+	_check("won", result.won, "outcome '%s' after %d s, %d camps left, hero at %s" % [sim.outcome, sim.clock, sim.camps_left(), sim.hero.pos])
+	_check("took the optional stronghold", result.treasures.size() == 1)
+	if sim.land.has("recruit"):
+		_check("met the recruit", result.recruit == sim.land.recruit.id, result.recruit)
+	sim.release()
+	return verdict()

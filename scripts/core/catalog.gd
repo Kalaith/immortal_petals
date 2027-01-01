@@ -1,0 +1,207 @@
+extends RefCounted
+## The game's content from data/: disciples, officers, territories and
+## treasures, read once and looked up by id. `problems` checks every shape the
+## rules rely on, so broken data shuts play on the title instead of failing in
+## the middle of a battle.
+const DataFiles = preload("res://addons/hatchery/core/data_files.gd")
+const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
+const Balance = preload("res://addons/hatchery/core/balance.gd")
+
+const ELEMENTS: Array = ["none", "frost", "fire", "wind"]
+const POSES: Array = ["slash_r", "slash_l", "thrust", "spin", "rise", "overhead", "cast", "fans"]
+const WEAPONS: Array = ["jian", "glaive", "fans", "sabre", "bell"]
+const JOINS: Array = ["founder", "yield", "heal"]
+const BUILDINGS: Array[String] = ["meditation", "alchemy", "forge", "lodge"]
+
+static var data := DataFiles.new({
+	"disciples": "res://data/disciples.json",
+	"officers": "res://data/officers.json",
+	"territories": "res://data/territories.json",
+	"balance": "res://data/balance.json",
+	"scenes": "res://data/scenes.json",
+})
+
+
+static func disciple(id: String) -> Dictionary:
+	return data.find("disciples", "disciples", id)
+
+
+static func disciple_ids() -> Array:
+	return data.ids("disciples", "disciples")
+
+
+static func officer(id: String) -> Dictionary:
+	return data.find("officers", "officers", id)
+
+
+static func territory(id: String) -> Dictionary:
+	return data.find("territories", "territories", id)
+
+
+static func territories() -> Array:
+	return data.entries("territories", "territories")
+
+
+static func treasure(id: String) -> Dictionary:
+	return data.find("territories", "treasures", id)
+
+
+static func treasure_ids() -> Array:
+	return data.ids("territories", "treasures")
+
+
+static func dao(disciple_id: String, dao_id: String) -> Dictionary:
+	for entry: Dictionary in disciple(disciple_id).get("daos", []):
+		if entry.id == dao_id:
+			return entry
+	return {}
+
+
+static func realms() -> Array:
+	return Balance.list("realms")
+
+
+## The lines of a conversation, each [speaker id, words]; [] when there is none.
+static func scene(id: String) -> Array:
+	return data.find("scenes", "scenes", id).get("lines", [])
+
+
+## An officer's look: a disciple met as an enemy wears her own.
+static func look_of(officer_data: Dictionary) -> Dictionary:
+	if officer_data.has("disciple"):
+		return disciple(officer_data.disciple).look
+	return officer_data.look
+
+
+static func problems() -> Array[String]:
+	data.load_all()
+	var errors: Array[String] = data.errors.duplicate()
+	if not errors.is_empty():
+		return errors
+	_check_disciples(errors)
+	_check_officers(errors)
+	_check_territories(errors)
+	_check_scenes(errors)
+	return errors
+
+
+static func _check_scenes(errors: Array[String]) -> void:
+	var rules := DataRules.new(errors, "scenes.json")
+	rules.unique_ids(data.entries("scenes", "scenes"))
+	for entry: Dictionary in data.entries("scenes", "scenes"):
+		var at: RefCounted = rules.at("scenes[%s]" % entry.get("id", "?"))
+		if not at.list(entry, "lines", false):
+			continue
+		for line: Variant in entry.lines:
+			if not line is Array or line.size() != 2 or (line[0] != "master" and disciple(line[0]).is_empty()):
+				at.fail("each line is [a disciple or master, words]")
+
+
+static func _check_disciples(errors: Array[String]) -> void:
+	var rules := DataRules.new(errors, "disciples.json")
+	rules.unique_ids(data.entries("disciples", "disciples"))
+	for entry: Dictionary in data.entries("disciples", "disciples"):
+		var at: RefCounted = rules.at("disciples[%s]" % entry.get("id", "?"))
+		for key in ["name", "title", "style", "story"]:
+			at.text(entry, key)
+		at.integer_between(entry, "age", 21, 999)
+		at.one_of(entry, "element", ELEMENTS)
+		at.one_of(entry, "weapon", WEAPONS)
+		at.one_of(entry, "join", JOINS)
+		for key in ["hp", "power", "speed"]:
+			at.number_between(entry, key, 1.0, 10000.0)
+		at.object(entry, "look")
+		if not at.list(entry, "lights", false) or not at.list(entry, "heavies", false):
+			continue
+		if entry.heavies.size() != 3:
+			at.fail("heavies must hold three attacks (after 0, 1-2 and 3+ light attacks)")
+		for move: Dictionary in entry.lights + entry.heavies:
+			_check_move(at, move)
+		for key in ["art", "secret"]:
+			if at.object(entry, key):
+				at.text(entry[key], "name")
+				at.number_between(entry[key], "cost", 1.0, 100.0)
+				_check_move(at, entry[key])
+		if at.list(entry, "daos", false):
+			at.at("daos").unique_ids(entry.daos)
+
+
+static func _check_officers(errors: Array[String]) -> void:
+	var rules := DataRules.new(errors, "officers.json")
+	rules.unique_ids(data.entries("officers", "officers"))
+	for entry: Dictionary in data.entries("officers", "officers"):
+		var at: RefCounted = rules.at("officers[%s]" % entry.get("id", "?"))
+		at.text(entry, "name")
+		for key in ["hp", "power", "speed", "poise", "scale"]:
+			at.number_between(entry, key, 0.1, 100000.0)
+		at.one_of(entry, "weapon", WEAPONS)
+		if entry.has("disciple"):
+			if disciple(entry.disciple).is_empty():
+				at.fail("unknown disciple " + str(entry.disciple))
+		else:
+			at.object(entry, "look")
+		if at.list(entry, "moves", false):
+			for move: Dictionary in entry.moves:
+				for key in ["windup", "rest", "reach"]:
+					at.number_between(move, key, 0.0, 100.0)
+				_check_move(at, move)
+
+
+static func _check_move(at: RefCounted, move: Dictionary) -> void:
+	at.one_of(move, "pose", POSES)
+	at.number_between(move, "t", 0.1, 10.0)
+	at.number(move, "step")
+	if not at.list(move, "hits", false):
+		return
+	for hit: Dictionary in move.hits:
+		at.number_between(hit, "at", 0.0, float(move.t))
+		at.number_between(hit, "dmg", 0.0, 100.0)
+		at.number(hit, "push")
+		match hit.get("shape"):
+			"arc":
+				at.number_between(hit, "range", 0.5, 40.0)
+				at.number_between(hit, "angle", 10.0, 360.0)
+			"line":
+				at.number_between(hit, "range", 0.5, 40.0)
+				at.number_between(hit, "width", 0.2, 20.0)
+			"circle":
+				at.number_between(hit, "radius", 0.5, 40.0)
+				at.number(hit, "ahead")
+			"bolt":
+				at.integer_between(hit, "count", 1, 30)
+				at.number(hit, "spread")
+				at.number_between(hit, "speed", 1.0, 100.0)
+				at.number_between(hit, "range", 1.0, 60.0)
+				at.number_between(hit, "width", 0.2, 10.0)
+			_:
+				at.fail("unknown hit shape %s" % str(hit.get("shape")))
+
+
+static func _check_territories(errors: Array[String]) -> void:
+	var rules := DataRules.new(errors, "territories.json")
+	var ids: Array = rules.unique_ids(territories())
+	rules.at("treasures").unique_ids(data.entries("territories", "treasures"))
+	for entry: Dictionary in territories():
+		var at: RefCounted = rules.at("territories[%s]" % entry.get("id", "?"))
+		for key in ["name", "rival", "blurb", "yields", "theme"]:
+			at.text(entry, key)
+		for key in ["map", "half", "start"]:
+			at.vec2(entry, key)
+		at.number_between(entry, "level", 0.1, 20.0)
+		for need: String in entry.needs.captured:
+			if not ids.has(need):
+				at.fail("needs unknown territory " + need)
+		var names: Array = at.at("strongholds").unique_ids(entry.strongholds)
+		for hold: Dictionary in entry.strongholds:
+			at.integer_between(hold, "hold", 1, 500)
+			at.integer_between(hold, "troops", 1, 60)
+			if hold.has("captain") and officer(hold.captain).is_empty():
+				at.fail("unknown captain " + str(hold.captain))
+			if hold.has("treasure") and treasure(hold.treasure).is_empty():
+				at.fail("unknown treasure " + str(hold.treasure))
+		if officer(entry.commander.officer).is_empty():
+			at.fail("unknown commander " + str(entry.commander.officer))
+		if entry.has("recruit"):
+			at.at("recruit").one_of(entry.recruit, "how", ["yield", "rescue"])
+			if disciple(entry.recruit.id).is_empty() or not names.has(entry.recruit.stronghold):
+				at.fail("recruit names an unknown disciple or stronghold")

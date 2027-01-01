@@ -1,0 +1,52 @@
+{
+	"schema_version": 1,
+	"scenes": [
+		{"id": "intro", "lines": [
+			["lian", "You're back, Master. The roof held through winter. Most of it."],
+			["lian", "The others have gone. Some to the Iron Fang, some just down the mountain. I didn't ask."],
+			["master", "And you stayed."],
+			["lian", "Somebody has to sweep under the plum tree."],
+			["lian", "Duan's men are taxing the Willow Ford again. Our ford. If we had it back, we could rebuild. Shall we look at the map table by the gate?"]]},
+		{"id": "hong_joined", "lines": [
+			["hong", "So this is it. I've slept in better barns."],
+			["lian", "There's tea."],
+			["hong", "...I've slept in worse ones, too. Fine. My glaive is yours until I'm bored."],
+			["lian", "With the ford's stones we could raise an alchemy pavilion, Master. I can feel the wall in front of me. One good pill and I think I could break it."]]},
+		{"id": "su_guest", "lines": [
+			["su", "Forgive me if I don't stand. The bell took more than I thought."],
+			["hong", "She's cold as a river stone. She needs a bed, and something bitter to drink."],
+			["lian", "We have herbs from the terraces. We have no guest lodge."],
+			["su", "Then I'll read under the tree until you build one."]]},
+		{"id": "su_joined", "lines": [
+			["su", "I can hear my own pulse again. It's a pleasant sound."],
+			["su", "I kept that archive for eleven years and nobody came. You came in an afternoon."],
+			["su", "I would like to stay, Master. And I would like to see Crimson Gate opened. There is a scroll about what lies past it, and the last page is missing."]]},
+		{"id": "foundation_lian", "lines": [
+			["lian", "It's quiet. I always thought it would be loud."],
+			["lian", "The sword doesn't feel heavier or lighter. It just feels like mine."]]},
+		{"id": "foundation_hong", "lines": [
+			["hong", "Ha! Did you see the tiles jump?"],
+			["hong", "I owe you for those, Master. Put it with the tea."]]},
+		{"id": "foundation_su", "lines": [
+			["su", "Every book describes this. Every book is wrong."],
+			["su", "I shall have to write a better one."]]},
+		{"id": "core", "lines": [
+			["lian", "Look up, Master. The clouds are going round the mountain."],
+			["master", "They used to do that when I was young. I had forgotten."]]},
+		{"id": "ending", "lines": [
+			["hong", "They're lining the road, Master. Three sects. They brought gifts."],
+			["su", "One of them asked how large our sect is. I said we were between counts."],
+			["lian", "I rang our bell this morning. It carried as far as the ford."],
+			["master", "And the plum tree?"],
+			["lian", "See for yourself. It hasn't stopped since you opened the gate."]]},
+		{"id": "talk_lian_0", "lines": [["lian", "Duan keeps hired blades at the mill. One of them doesn't look like she wants to be there."], ["lian", "Two light cuts, then a heavy one. The crowd goes up like leaves. You taught me that."]]},
+		{"id": "talk_lian_1", "lines": [["lian", "Hong snores. I've decided it's a comfort."], ["lian", "I'd like to sit in the hall for a while, when there's a pill. I think I'm close."]]},
+		{"id": "talk_lian_2", "lines": [["lian", "The Sovereign turned us away at Crimson Gate when I was nineteen. He didn't even stand up."], ["lian", "Whoever leads there must have founded her cultivation first. The gate crushes anyone who hasn't."]]},
+		{"id": "talk_lian_3", "lines": [["lian", "I keep finding new people in the courtyard. I keep making more tea."], ["lian", "Thank you for coming back, Master."]]},
+		{"id": "talk_hong_1", "lines": [["hong", "The mist in that vale isn't weather. Somebody's making it."], ["hong", "Long swings, wide arcs. Let them all come close and then ruin their day. That's the whole style."]]},
+		{"id": "talk_hong_2", "lines": [["hong", "Golden armour. I've always wanted to see if it dents."], ["hong", "If you've iron to spare, my glaive has a notch in it. Shaped like Duan's helmet."]]},
+		{"id": "talk_hong_3", "lines": [["hong", "I was going to leave when I got bored. Just so you know, I'm not bored."]]},
+		{"id": "talk_su_2", "lines": [["su", "The Tribute Vault at the pass holds a seal older than the Sovereign. He uses it as a paperweight."], ["su", "I prefer a little distance in a fight. The wind is happy to carry things for me."]]},
+		{"id": "talk_su_3", "lines": [["su", "I found the last page. It was blank, except for one line: 'bring friends'."]]}
+	]
+}

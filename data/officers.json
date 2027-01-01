@@ -1,0 +1,54 @@
+{
+	"schema_version": 1,
+	"officers": [
+		{"id": "ford_captain", "name": "Scarred Peng", "hp": 650, "power": 13, "speed": 4.4, "poise": 70, "scale": 1.12, "element": "none", "weapon": "sabre",
+			"look": {"build": "armour", "robe": "6a5a48", "trim": "9a7b4a", "under": "3d332b", "sash": "7d3a2a", "hair": "2a2320", "hair_style": "topknot", "glow": "ffb070", "eyes": "553322"},
+			"moves": [
+				{"pose": "slash_r", "windup": 0.7, "t": 0.6, "rest": 1.3, "reach": 3.0, "step": 1.0, "hits": [{"at": 0.1, "shape": "arc", "range": 3.6, "angle": 140, "dmg": 1.6, "push": 5.0}]},
+				{"pose": "overhead", "windup": 1.0, "t": 0.7, "rest": 1.8, "reach": 4.5, "step": 2.0, "hits": [{"at": 0.12, "shape": "circle", "radius": 2.8, "ahead": 2.4, "dmg": 2.4, "push": 8.0}]}]},
+		{"id": "hong_hired", "name": "Hong Yanmei", "disciple": "hong", "hp": 990, "power": 14, "speed": 5.6, "poise": 90, "scale": 1.0, "element": "fire", "weapon": "glaive", "yields": true,
+			"moves": [
+				{"pose": "slash_r", "windup": 0.6, "t": 0.55, "rest": 1.0, "reach": 4.0, "step": 1.0, "hits": [{"at": 0.1, "shape": "arc", "range": 4.6, "angle": 160, "dmg": 1.6, "push": 5.0}]},
+				{"pose": "overhead", "windup": 0.85, "t": 0.7, "rest": 1.3, "reach": 6.5, "step": 3.0, "hits": [{"at": 0.15, "shape": "line", "range": 6.5, "width": 2.4, "dmg": 2.2, "push": 6.0, "element": true}]},
+				{"pose": "spin", "windup": 1.0, "t": 0.9, "rest": 1.8, "reach": 4.0, "step": 0.5, "hits": [{"at": 0.1, "shape": "circle", "radius": 5.0, "ahead": 0.0, "dmg": 2.4, "push": 10.0, "element": true}]}]},
+		{"id": "ford_lord", "name": "Iron Fang Duan", "hp": 1440, "power": 16, "speed": 4.8, "poise": 120, "scale": 1.28, "element": "none", "weapon": "glaive",
+			"look": {"build": "armour", "robe": "4a4038", "trim": "b98d4c", "under": "2a2522", "sash": "8b2f25", "hair": "3b3430", "hair_style": "topknot", "glow": "ffb070", "eyes": "772211"},
+			"moves": [
+				{"pose": "slash_l", "windup": 0.65, "t": 0.6, "rest": 1.0, "reach": 4.2, "step": 1.2, "hits": [{"at": 0.1, "shape": "arc", "range": 5.0, "angle": 170, "dmg": 1.6, "push": 6.0}]},
+				{"pose": "overhead", "windup": 0.95, "t": 0.8, "rest": 1.4, "reach": 7.0, "step": 4.0, "hits": [{"at": 0.15, "shape": "circle", "radius": 3.6, "ahead": 2.0, "dmg": 2.5, "push": 9.0}]},
+				{"pose": "spin", "windup": 1.1, "t": 1.0, "rest": 2.0, "reach": 4.5, "step": 1.0, "hits": [{"at": 0.1, "shape": "circle", "radius": 5.2, "ahead": 0.0, "dmg": 1.5, "push": 4.0}, {"at": 0.55, "shape": "circle", "radius": 6.4, "ahead": 0.0, "dmg": 2.0, "push": 9.0}]}]},
+		{"id": "bell_acolyte", "name": "Acolyte Shen", "hp": 1180, "power": 17, "speed": 5.2, "poise": 90, "scale": 1.05, "element": "none", "weapon": "jian",
+			"look": {"build": "robe", "robe": "5a5664", "trim": "a59ab5", "under": "2e2b36", "sash": "1f1d26", "hair": "15131a", "hair_style": "topknot", "glow": "c8a8ff", "eyes": "6a4f9a"},
+			"moves": [
+				{"pose": "thrust", "windup": 0.6, "t": 0.5, "rest": 0.9, "reach": 6.0, "step": 3.5, "hits": [{"at": 0.1, "shape": "line", "range": 5.5, "width": 1.8, "dmg": 1.7, "push": 5.0}]},
+				{"pose": "cast", "windup": 0.9, "t": 0.6, "rest": 1.6, "reach": 13.0, "step": 0.0, "hits": [{"at": 0.1, "shape": "bolt", "count": 3, "spread": 24, "speed": 14, "range": 18.0, "width": 1.3, "dmg": 1.3, "push": 4.0}]}]},
+		{"id": "bell_warden", "name": "Warden Gui", "hp": 1560, "power": 19, "speed": 4.2, "poise": 140, "scale": 1.3, "element": "none", "weapon": "sabre",
+			"look": {"build": "armour", "robe": "4e4a5a", "trim": "9a8fb5", "under": "25232c", "sash": "6a4f9a", "hair": "1a181f", "hair_style": "topknot", "glow": "c8a8ff", "eyes": "6a4f9a"},
+			"moves": [
+				{"pose": "overhead", "windup": 0.9, "t": 0.8, "rest": 1.4, "reach": 5.5, "step": 2.6, "hits": [{"at": 0.12, "shape": "circle", "radius": 3.8, "ahead": 2.2, "dmg": 2.3, "push": 9.0}]},
+				{"pose": "slash_r", "windup": 0.65, "t": 0.6, "rest": 1.0, "reach": 3.6, "step": 1.0, "hits": [{"at": 0.1, "shape": "arc", "range": 4.4, "angle": 160, "dmg": 1.6, "push": 5.0}]}]},
+		{"id": "bell_elder", "name": "Elder Mo of the Ashen Bell", "hp": 2380, "power": 20, "speed": 5.0, "poise": 150, "scale": 1.15, "element": "none", "weapon": "bell",
+			"look": {"build": "robe", "robe": "3a3644", "trim": "c9b6e8", "under": "77708a", "sash": "9a6fd0", "hair": "c9c4d2", "hair_style": "topknot", "glow": "c8a8ff", "eyes": "9a6fd0"},
+			"moves": [
+				{"pose": "cast", "windup": 0.8, "t": 0.6, "rest": 1.2, "reach": 15.0, "step": 0.0, "hits": [{"at": 0.1, "shape": "bolt", "count": 5, "spread": 20, "speed": 13, "range": 20.0, "width": 1.3, "dmg": 1.3, "push": 4.0}]},
+				{"pose": "overhead", "windup": 1.1, "t": 0.9, "rest": 1.6, "reach": 6.0, "step": 1.0, "hits": [{"at": 0.1, "shape": "circle", "radius": 4.5, "ahead": 0.0, "dmg": 2.0, "push": 5.0}, {"at": 0.5, "shape": "circle", "radius": 7.5, "ahead": 0.0, "dmg": 2.2, "push": 10.0}]},
+				{"pose": "slash_l", "windup": 0.6, "t": 0.5, "rest": 0.9, "reach": 3.4, "step": 1.0, "hits": [{"at": 0.1, "shape": "arc", "range": 4.0, "angle": 150, "dmg": 1.6, "push": 5.0}]}]},
+		{"id": "gate_guard", "name": "Gate Captain Rong", "hp": 1860, "power": 23, "speed": 5.0, "poise": 130, "scale": 1.2, "element": "none", "weapon": "glaive",
+			"look": {"build": "armour", "robe": "c9a24a", "trim": "f2e2b0", "under": "5a2f22", "sash": "8b2530", "hair": "1f1715", "hair_style": "topknot", "glow": "ffe08a", "eyes": "7a5a22"},
+			"moves": [
+				{"pose": "slash_r", "windup": 0.6, "t": 0.55, "rest": 0.9, "reach": 4.2, "step": 1.2, "hits": [{"at": 0.1, "shape": "arc", "range": 5.0, "angle": 170, "dmg": 1.5, "push": 6.0}]},
+				{"pose": "thrust", "windup": 0.75, "t": 0.6, "rest": 1.2, "reach": 8.0, "step": 5.0, "hits": [{"at": 0.15, "shape": "line", "range": 6.5, "width": 2.0, "dmg": 2.0, "push": 7.0}]}]},
+		{"id": "gate_twin", "name": "Oracle Bai", "hp": 1710, "power": 23, "speed": 5.4, "poise": 110, "scale": 1.05, "element": "none", "weapon": "fans",
+			"look": {"build": "robe", "robe": "f0e2c0", "trim": "c9a24a", "under": "a03a3a", "sash": "8b2530", "hair": "e5dccb", "hair_style": "long", "glow": "ffe08a", "eyes": "b0862f"},
+			"moves": [
+				{"pose": "fans", "windup": 0.7, "t": 0.5, "rest": 1.0, "reach": 14.0, "step": -1.5, "hits": [{"at": 0.1, "shape": "bolt", "count": 5, "spread": 18, "speed": 15, "range": 20.0, "width": 1.3, "dmg": 1.3, "push": 4.0}]},
+				{"pose": "spin", "windup": 0.9, "t": 0.8, "rest": 1.5, "reach": 4.5, "step": 0.0, "hits": [{"at": 0.1, "shape": "circle", "radius": 5.5, "ahead": 0.0, "dmg": 2.0, "push": 10.0}]}]},
+		{"id": "sovereign", "name": "Sovereign Tianque", "hp": 3300, "power": 21, "speed": 5.8, "poise": 200, "scale": 1.35, "element": "none", "weapon": "jian",
+			"look": {"build": "robe", "robe": "f5ecd6", "trim": "d9a82f", "under": "8b2530", "sash": "d9a82f", "hair": "efe9dc", "hair_style": "crown", "glow": "ffe08a", "eyes": "d9a82f"},
+			"moves": [
+				{"pose": "thrust", "windup": 0.65, "t": 0.5, "rest": 0.7, "reach": 9.0, "step": 6.0, "hits": [{"at": 0.15, "shape": "line", "range": 6.5, "width": 2.2, "dmg": 1.8, "push": 6.0}]},
+				{"pose": "slash_r", "windup": 0.6, "t": 0.75, "rest": 0.9, "reach": 4.2, "step": 1.6, "hits": [{"at": 0.1, "shape": "arc", "range": 5.0, "angle": 170, "dmg": 1.3, "push": 2.0}, {"at": 0.5, "shape": "arc", "range": 5.5, "angle": 200, "dmg": 1.5, "push": 7.0}]},
+				{"pose": "cast", "windup": 1.0, "t": 0.9, "rest": 1.3, "reach": 16.0, "step": 0.0, "hits": [{"at": 0.1, "shape": "bolt", "count": 7, "spread": 16, "speed": 15, "range": 22.0, "width": 1.3, "dmg": 1.2, "push": 4.0}, {"at": 0.5, "shape": "bolt", "count": 6, "spread": 18, "speed": 15, "range": 22.0, "width": 1.3, "dmg": 1.2, "push": 4.0}]},
+				{"pose": "overhead", "windup": 1.3, "t": 1.0, "rest": 1.8, "reach": 8.0, "step": 0.0, "hits": [{"at": 0.1, "shape": "circle", "radius": 6.0, "ahead": 0.0, "dmg": 2.2, "push": 6.0}, {"at": 0.55, "shape": "circle", "radius": 9.5, "ahead": 0.0, "dmg": 2.4, "push": 12.0}]}]}
+	]
+}

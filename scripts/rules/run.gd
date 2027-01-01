@@ -1,46 +1,313 @@
 extends RefCounted
-## The game being played: everything a save must carry, and nothing about the
-## screen. Rules code: no scene tree, no Time, no OS, no global randi(); the
-## randomness is this run's own generator, so the same seed and the same
-## choices give the same game. Replace the example fields (day, steps, roll)
-## with the game's own, and keep `snapshot`, `from_snapshot` and `problems`
-## in step with them.
+## The sect's campaign: stores, buildings, disciples and the lands it holds.
+## Everything a save must carry and every rule that changes it; nothing about
+## the screen. A battle is played in battle_sim.gd; only its result comes back
+## here, through `finish_battle`.
 const Det = preload("res://addons/hatchery/core/det.gd")
 const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
+const Balance = preload("res://addons/hatchery/core/balance.gd")
+const Catalog = preload("res://scripts/core/catalog.gd")
 
 const MAX_COUNT: int = 100000000
+const STORES: Array[String] = ["stones", "herbs", "iron", "pills"]
 
-var day: int = 1
-var steps: int = 0
-var roll: int = 0
+var stones: int = 0
+var herbs: int = 0
+var iron: int = 0
+var pills: int = 0
+## Battles fought, won or lost.
+var battles: int = 0
+var buildings: Dictionary = {}
+## disciple id -> {realm, qi, dao, temper, kos}
+var roster: Dictionary = {}
+## Rescued women who are not yet well enough to join.
+var guests: Array = []
+var captured: Array = []
+var treasures: Array = []
+## Conversations and lessons already shown.
+var seen: Array = []
 var rng := RandomNumberGenerator.new()
 
 
 static func new_game(seed_value: int) -> RefCounted:
 	var run: RefCounted = load("res://scripts/rules/run.gd").new()
 	run.rng.seed = seed_value
+	run.stones = Balance.integer("start.stones")
+	run.herbs = Balance.integer("start.herbs")
+	run.iron = Balance.integer("start.iron")
+	for id in Catalog.BUILDINGS:
+		run.buildings[id] = Balance.integer("buildings.%s.start" % id)
+	for id: String in Catalog.disciple_ids():
+		if Catalog.disciple(id).join == "founder":
+			run.join(id)
 	return run
 
 
-## One step of play: the example rule. A new day every ten steps.
-func step() -> void:
-	steps += 1
-	roll = rng.randi_range(1, 6)
-	if steps % 10 == 0:
-		day += 1
+# --- Disciples ----------------------------------------------------------------
 
+func join(id: String) -> void:
+	guests.erase(id)
+	if not roster.has(id):
+		roster[id] = {"realm": 0, "qi": 0, "dao": "", "temper": 0, "kos": 0}
+
+
+func realm_of(id: String) -> int:
+	return int(roster[id].realm) if roster.has(id) else 0
+
+
+func best_realm() -> int:
+	var best: int = 0
+	for id: String in roster:
+		best = maxi(best, realm_of(id))
+	return best
+
+
+## Why a guest cannot be healed yet: "", "lodge" or "herbs".
+func heal_block(id: String) -> String:
+	if not guests.has(id):
+		return "guest"
+	if int(buildings.lodge) < 1:
+		return "lodge"
+	return "" if herbs >= Balance.integer("heal_herbs") else "herbs"
+
+
+func heal(id: String) -> bool:
+	if not heal_block(id).is_empty():
+		return false
+	herbs -= Balance.integer("heal_herbs")
+	join(id)
+	return true
+
+
+## The next realm's entry, or {} at the peak.
+func next_realm(id: String) -> Dictionary:
+	var next: int = realm_of(id) + 1
+	return Catalog.realms()[next] if next < Catalog.realms().size() else {}
+
+
+## Why a disciple cannot break through: "", "peak", "land", "qi" or "pills".
+func breakthrough_block(id: String) -> String:
+	var next: Dictionary = next_realm(id)
+	if next.is_empty():
+		return "peak"
+	if captured.size() < int(next.captured):
+		return "land"
+	if int(roster[id].qi) < int(next.qi):
+		return "qi"
+	return "" if pills >= int(next.pills) else "pills"
+
+
+## Raises the disciple one realm. The first breakthrough also settles her dao,
+## which is hers alone and is never changed afterwards.
+func breakthrough(id: String, dao_id: String = "") -> bool:
+	if not roster.has(id) or not breakthrough_block(id).is_empty():
+		return false
+	if str(roster[id].dao).is_empty():
+		if Catalog.dao(id, dao_id).is_empty():
+			return false
+		roster[id].dao = dao_id
+	var next: Dictionary = next_realm(id)
+	pills -= int(next.pills)
+	roster[id].qi = int(roster[id].qi) - int(next.qi)
+	roster[id].realm = realm_of(id) + 1
+	return true
+
+
+## What a disciple brings to a battle: her base, her realm, her tempered
+## weapon, the sect's treasures and her dao, as one table of numbers.
+func stats(id: String) -> Dictionary:
+	var base: Dictionary = Catalog.disciple(id)
+	var realm: Dictionary = Catalog.realms()[realm_of(id)]
+	var temper: int = int(roster[id].temper) if roster.has(id) else 0
+	var result: Dictionary = {
+		"hp": float(base.hp) * float(realm.hp),
+		"power": float(base.power) * float(realm.power) * (1.0 + temper * Balance.number("temper.power")),
+		"speed": float(base.speed), "realm": realm_of(id),
+		"attack_speed": 1.0, "vs_afflicted": 1.0, "element_time": 1.0, "element_power": 1.0,
+		"lifesteal": 0.0, "art_reach": 1.0, "art_cost": 0.0, "spirit_gain": 1.0,
+		"extra_bolts": 0.0, "dodge_burst": 0.0,
+	}
+	var sources: Array = treasures.map(func(t: String) -> Dictionary: return Catalog.treasure(t))
+	if roster.has(id) and not str(roster[id].dao).is_empty():
+		sources.append(Catalog.dao(id, roster[id].dao))
+	for source: Dictionary in sources:
+		for key: String in source.get("effects", {}):
+			var amount: float = float(source.effects[key])
+			if key in ["lifesteal", "art_cost", "extra_bolts", "dodge_burst"]:
+				result[key] += amount
+			else:
+				result[key] *= amount
+	return result
+
+
+# --- The sect -----------------------------------------------------------------
+
+func building_cost(id: String) -> Dictionary:
+	var info: Dictionary = Balance.dict("buildings." + id)
+	var step: int = int(buildings[id]) - int(info.start) + (1 if int(info.start) > 0 else 0)
+	return info.costs[step] if int(buildings[id]) < int(info.max) else {}
+
+
+func can_pay(cost: Dictionary) -> bool:
+	for key: String in cost:
+		if int(get(key)) < int(cost[key]):
+			return false
+	return true
+
+
+func _pay(cost: Dictionary) -> void:
+	for key: String in cost:
+		set(key, int(get(key)) - int(cost[key]))
+
+
+func build(id: String) -> bool:
+	var cost: Dictionary = building_cost(id)
+	if cost.is_empty() or not can_pay(cost):
+		return false
+	_pay(cost)
+	buildings[id] = int(buildings[id]) + 1
+	return true
+
+
+func brew_pill() -> bool:
+	var cost: Dictionary = {"herbs": Balance.integer("pill_herbs")}
+	if int(buildings.alchemy) < 1 or not can_pay(cost):
+		return false
+	_pay(cost)
+	pills += 1
+	return true
+
+
+## The price of the next tempering, or {} when the weapon is finished.
+func temper_cost(id: String) -> Dictionary:
+	var level: int = int(roster[id].temper)
+	if level >= Balance.integer("temper.max"):
+		return {}
+	return {"iron": int(Balance.list("temper.iron")[level]), "stones": int(Balance.list("temper.stones")[level])}
+
+
+func temper(id: String) -> bool:
+	var cost: Dictionary = temper_cost(id)
+	if int(buildings.forge) < 1 or cost.is_empty() or not can_pay(cost):
+		return false
+	_pay(cost)
+	roster[id].temper = int(roster[id].temper) + 1
+	return true
+
+
+# --- Territory ----------------------------------------------------------------
+
+## Why an expedition cannot leave: "", "land" or "realm".
+func territory_block(id: String, leader: String = "") -> String:
+	var needs: Dictionary = Catalog.territory(id).needs
+	for land: String in needs.captured:
+		if not captured.has(land):
+			return "land"
+	var realm: int = best_realm() if leader.is_empty() else realm_of(leader)
+	return "" if realm >= int(needs.realm) else "realm"
+
+
+## Whether this territory still has someone to meet or something to find.
+func has_unfinished_business(id: String) -> bool:
+	var land: Dictionary = Catalog.territory(id)
+	if land.has("recruit") and not roster.has(land.recruit.id) and not guests.has(land.recruit.id):
+		return true
+	for hold: Dictionary in land.strongholds:
+		if hold.has("treasure") and not treasures.has(hold.treasure):
+			return true
+	return false
+
+
+func finished() -> bool:
+	return captured.size() >= Catalog.territories().size()
+
+
+## Everything battle_sim needs to play this expedition.
+func battle_setup(land: String, leader: String) -> Dictionary:
+	var sisters: Array = []
+	for id: String in roster:
+		if id != leader:
+			sisters.append({"id": id, "stats": stats(id)})
+	var met: String = Catalog.territory(land).get("recruit", {}).get("id", "")
+	var to_meet: bool = not met.is_empty() and not roster.has(met) and not guests.has(met)
+	return {
+		"territory": land, "leader": leader, "stats": stats(leader), "sisters": sisters,
+		"allies": Balance.integer("battle.allies") + int(buildings.lodge) * Balance.integer("battle.lodge_allies"),
+		"meet": met if to_meet else "", "meet_stats": stats(met) if to_meet else {},
+		"seed": rng.randi(),
+	}
+
+
+## Takes a battle's result home and returns what was gained:
+## {won, first, stones, herbs, iron, qi, treasures, recruit, guest}. A lost
+## battle brings back a share of the cultivation and nothing else.
+func finish_battle(result: Dictionary) -> Dictionary:
+	battles += 1
+	var land: Dictionary = Catalog.territory(result.territory)
+	var won: bool = result.won
+	var first: bool = won and not captured.has(land.id)
+	var gains: Dictionary = {"won": won, "first": first, "stones": 0, "herbs": 0, "iron": 0, "qi": 0, "treasures": [], "recruit": "", "guest": ""}
+	var qi: float = float(result.kos) * Balance.number("qi.per_ko") + float(result.officers) * Balance.number("qi.per_officer")
+	if won:
+		var share: float = 1.0 if first else Balance.number("replay_share")
+		for key in ["stones", "herbs", "iron"]:
+			gains[key] = roundi(float(land.rewards[key]) * share)
+			set(key, int(get(key)) + int(gains[key]))
+		qi += float(land.rewards.qi) * share
+	else:
+		qi *= Balance.number("defeat_share")
+	if int(buildings.meditation) >= 2:
+		qi *= Balance.number("meditation_qi")
+	gains.qi = roundi(qi)
+	for id: String in roster:
+		var share: float = 1.0 if id == result.leader else Balance.number("qi.sister_share")
+		roster[id].qi = int(roster[id].qi) + roundi(qi * share)
+	roster[result.leader].kos = int(roster[result.leader].kos) + int(result.kos)
+	if won:
+		for id: String in result.treasures:
+			if not treasures.has(id):
+				treasures.append(id)
+				gains.treasures.append(id)
+		var met: String = result.recruit
+		if not met.is_empty() and not roster.has(met) and not guests.has(met):
+			if Catalog.disciple(met).join == "heal":
+				guests.append(met)
+				gains.guest = met
+			else:
+				join(met)
+				gains.recruit = met
+		if first:
+			captured.append(land.id)
+	return gains
+
+
+## True the first time `key` is asked about.
+func first_time(key: String) -> bool:
+	if seen.has(key):
+		return false
+	seen.append(key)
+	return true
+
+
+# --- Saving -------------------------------------------------------------------
 
 ## JSON-safe state. The save adds its own schema_version.
 func snapshot() -> Dictionary:
-	return {"day": day, "steps": steps, "roll": roll, "rng": Det.save_state(rng)}
+	return {
+		"stones": stones, "herbs": herbs, "iron": iron, "pills": pills, "battles": battles,
+		"buildings": buildings.duplicate(), "roster": roster.duplicate(true), "guests": guests.duplicate(),
+		"captured": captured.duplicate(), "treasures": treasures.duplicate(), "seen": seen.duplicate(),
+		"rng": Det.save_state(rng),
+	}
 
 
 ## A run from a snapshot that `problems` accepted.
 static func from_snapshot(data: Dictionary) -> RefCounted:
 	var run: RefCounted = load("res://scripts/rules/run.gd").new()
-	run.day = int(data.day)
-	run.steps = int(data.steps)
-	run.roll = int(data.roll)
+	for key in STORES + ["battles"]:
+		run.set(key, int(data[key]))
+	for key in ["buildings", "roster", "guests", "captured", "treasures", "seen"]:
+		run.set(key, data[key].duplicate(true))
 	Det.load_state(run.rng, data.rng)
 	return run
 
@@ -49,9 +316,38 @@ static func from_snapshot(data: Dictionary) -> RefCounted:
 static func problems(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	var rules := DataRules.new(errors, "save")
-	rules.integer_between(data, "day", 1, MAX_COUNT)
-	rules.integer_between(data, "steps", 0, MAX_COUNT)
-	rules.integer_between(data, "roll", 0, 6)
+	for key in STORES + ["battles"]:
+		rules.integer_between(data, key, 0, MAX_COUNT)
+	if rules.object(data, "buildings"):
+		for id in Catalog.BUILDINGS:
+			rules.integer_between(data.buildings, id, 0, Balance.integer("buildings.%s.max" % id))
+	if rules.object(data, "roster"):
+		if data.roster.is_empty():
+			rules.fail("roster is empty")
+		for id: String in data.roster:
+			var at: RefCounted = rules.at("roster[%s]" % id)
+			if Catalog.disciple(id).is_empty() or not data.roster[id] is Dictionary:
+				at.fail("unknown disciple")
+				continue
+			var entry: Dictionary = data.roster[id]
+			at.integer_between(entry, "realm", 0, Catalog.realms().size() - 1)
+			at.integer_between(entry, "temper", 0, Balance.integer("temper.max"))
+			at.integer_between(entry, "qi", 0, MAX_COUNT)
+			at.integer_between(entry, "kos", 0, MAX_COUNT)
+			if not entry.get("dao") is String or (not entry.dao.is_empty() and Catalog.dao(id, entry.dao).is_empty()):
+				at.fail("unknown dao")
+	_known(rules, data, "guests", Catalog.disciple_ids())
+	_known(rules, data, "captured", Catalog.territories().map(func(t: Dictionary) -> String: return t.id))
+	_known(rules, data, "treasures", Catalog.treasure_ids())
+	rules.list(data, "seen")
 	if not data.get("rng") is Dictionary or not Det.load_state(RandomNumberGenerator.new(), data.rng):
 		rules.fail("rng must be a saved generator state")
 	return errors
+
+
+static func _known(rules: RefCounted, data: Dictionary, key: String, allowed: Array) -> void:
+	if not rules.list(data, key):
+		return
+	for id: Variant in data[key]:
+		if not allowed.has(id):
+			rules.fail("%s names unknown %s" % [key, str(id)])

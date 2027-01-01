@@ -1,0 +1,29 @@
+extends RefCounted
+## One soldier of the crowd. Plain state; battle_sim.gd moves it.
+
+enum {WALK, WINDUP, STRIKE, TUMBLE, DEAD}
+
+var pos := Vector2.ZERO
+var prev := Vector2.ZERO
+var dir := Vector2(0, 1)
+var velocity := Vector2.ZERO
+var team: int = 1
+var archer: bool = false
+var hp: float = 20.0
+var state: int = WALK
+var time: float = 0.0
+var rest: float = 0.0
+var camp: int = -1
+## Height above the ground and rise, while thrown.
+var height: float = 0.0
+var rise: float = 0.0
+## Distance walked, for the legs.
+var stride: float = 0.0
+var flash: float = 0.0
+var chill: float = 0.0
+var burn: float = 0.0
+var burn_rate: float = 0.0
+## The fighter or trooper this one is after.
+var target: RefCounted = null
+## Which share of ticks it thinks on, and which side it circles to.
+var slot: int = 0

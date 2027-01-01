@@ -1,0 +1,96 @@
+{
+	"schema_version": 1,
+	"disciples": [
+		{
+			"id": "lian", "name": "Lian Ruoxue", "title": "The Last Snow", "age": 26, "element": "frost", "weapon": "jian", "join": "founder",
+			"style": "Quick sword, steady feet. Chills crowds, then breaks them.",
+			"story": "She stayed when the others left. She says it was for the plum tree.",
+			"hp": 300, "power": 20, "speed": 7.4,
+			"look": {"robe": "dfe9f5", "trim": "5f8fc9", "under": "8fb4de", "sash": "2f4f86", "hair": "1d2436", "hair_style": "long", "glow": "9fdcff", "eyes": "4f86c9"},
+			"lights": [
+				{"pose": "slash_r", "t": 0.36, "chain": 0.24, "step": 1.1, "hits": [{"at": 0.13, "shape": "arc", "range": 2.9, "angle": 130, "dmg": 0.75, "push": 2.0}]},
+				{"pose": "slash_l", "t": 0.36, "chain": 0.24, "step": 1.1, "hits": [{"at": 0.13, "shape": "arc", "range": 2.9, "angle": 130, "dmg": 0.75, "push": 2.0}]},
+				{"pose": "thrust", "t": 0.42, "chain": 0.28, "step": 1.9, "hits": [{"at": 0.14, "shape": "line", "range": 4.2, "width": 1.5, "dmg": 0.95, "push": 3.5}]},
+				{"pose": "spin", "t": 0.56, "chain": 0.42, "step": 1.0, "hits": [{"at": 0.18, "shape": "circle", "radius": 3.3, "ahead": 0.4, "dmg": 1.15, "push": 6.0, "lift": 3.0}]}
+			],
+			"heavies": [
+				{"pose": "thrust", "t": 0.62, "chain": 0.5, "step": 3.4, "hits": [{"at": 0.2, "shape": "line", "range": 6.0, "width": 2.0, "dmg": 1.7, "push": 7.0, "element": true}]},
+				{"pose": "rise", "t": 0.66, "chain": 0.52, "step": 1.2, "hits": [{"at": 0.2, "shape": "arc", "range": 3.8, "angle": 150, "dmg": 1.9, "push": 2.0, "lift": 8.5, "element": true}]},
+				{"pose": "overhead", "t": 0.82, "chain": 0.66, "step": 1.6, "hits": [{"at": 0.3, "shape": "circle", "radius": 4.4, "ahead": 2.4, "dmg": 2.6, "push": 8.0, "lift": 5.0, "element": true}]}
+			],
+			"art": {"name": "Plum Snow Step", "cost": 40, "pose": "spin", "t": 0.9, "chain": 0.8, "step": 5.5, "hits": [
+				{"at": 0.15, "shape": "circle", "radius": 4.0, "ahead": 0.0, "dmg": 1.3, "push": 1.0, "element": true},
+				{"at": 0.35, "shape": "circle", "radius": 4.6, "ahead": 0.0, "dmg": 1.3, "push": 1.0, "element": true},
+				{"at": 0.6, "shape": "circle", "radius": 5.6, "ahead": 0.0, "dmg": 2.2, "push": 9.0, "lift": 6.0, "element": true}]},
+			"secret": {"name": "Ten Li of Frozen Lotus", "cost": 100, "pose": "cast", "t": 1.9, "chain": 1.8, "step": 0.0, "hits": [
+				{"at": 0.55, "shape": "circle", "radius": 6.0, "ahead": 0.0, "dmg": 2.0, "push": 0.5, "element": true},
+				{"at": 0.9, "shape": "circle", "radius": 10.0, "ahead": 0.0, "dmg": 2.5, "push": 0.5, "element": true},
+				{"at": 1.4, "shape": "circle", "radius": 14.0, "ahead": 0.0, "dmg": 5.0, "push": 11.0, "lift": 9.0, "element": true}]},
+			"daos": [
+				{"id": "still_lake", "name": "Dao of the Still Lake", "text": "Chilled enemies take 60% more damage, and the chill lasts longer.", "effects": {"vs_afflicted": 1.6, "element_time": 1.5}},
+				{"id": "falling_snow", "name": "Dao of Falling Snow", "text": "She attacks 20% faster, and each dodge leaves a burst of frost.", "effects": {"attack_speed": 1.2, "dodge_burst": 1.0}}
+			]
+		},
+		{
+			"id": "hong", "name": "Hong Yanmei", "title": "Ember Blade for Hire", "age": 29, "element": "fire", "weapon": "glaive", "join": "yield",
+			"style": "Long glaive, wide arcs. Slow to start and hard to stop.",
+			"story": "She sold her glaive to anyone who paid. You beat her, then offered her tea.",
+			"hp": 380, "power": 25, "speed": 6.6,
+			"look": {"robe": "b3282d", "trim": "e9b44c", "under": "4a1420", "sash": "e9b44c", "hair": "221412", "hair_style": "ponytail", "glow": "ff9a3c", "eyes": "c96a2f"},
+			"lights": [
+				{"pose": "slash_r", "t": 0.5, "chain": 0.35, "step": 1.0, "hits": [{"at": 0.2, "shape": "arc", "range": 4.2, "angle": 170, "dmg": 0.85, "push": 3.5}]},
+				{"pose": "slash_l", "t": 0.5, "chain": 0.35, "step": 1.0, "hits": [{"at": 0.2, "shape": "arc", "range": 4.2, "angle": 170, "dmg": 0.85, "push": 3.5}]},
+				{"pose": "overhead", "t": 0.58, "chain": 0.42, "step": 1.4, "hits": [{"at": 0.24, "shape": "line", "range": 5.0, "width": 2.2, "dmg": 1.25, "push": 4.0}]},
+				{"pose": "spin", "t": 0.74, "chain": 0.56, "step": 0.8, "hits": [{"at": 0.22, "shape": "circle", "radius": 4.6, "ahead": 0.0, "dmg": 1.3, "push": 8.0, "lift": 4.0}]}
+			],
+			"heavies": [
+				{"pose": "overhead", "t": 0.84, "chain": 0.7, "step": 1.8, "hits": [{"at": 0.36, "shape": "circle", "radius": 3.6, "ahead": 3.0, "dmg": 2.2, "push": 7.0, "lift": 5.0, "element": true}]},
+				{"pose": "rise", "t": 0.8, "chain": 0.64, "step": 1.0, "hits": [{"at": 0.28, "shape": "arc", "range": 4.8, "angle": 190, "dmg": 2.1, "push": 3.0, "lift": 9.0, "element": true}]},
+				{"pose": "spin", "t": 1.1, "chain": 0.96, "step": 2.6, "hits": [
+					{"at": 0.25, "shape": "circle", "radius": 4.8, "ahead": 0.0, "dmg": 1.3, "push": 2.0, "element": true},
+					{"at": 0.5, "shape": "circle", "radius": 4.8, "ahead": 0.0, "dmg": 1.3, "push": 2.0, "element": true},
+					{"at": 0.8, "shape": "circle", "radius": 5.6, "ahead": 0.0, "dmg": 2.0, "push": 11.0, "lift": 6.0, "element": true}]}
+			],
+			"art": {"name": "Sparrow Burns the Field", "cost": 40, "pose": "slash_r", "t": 0.9, "chain": 0.78, "step": 2.0, "hits": [
+				{"at": 0.3, "shape": "arc", "range": 9.5, "angle": 110, "dmg": 3.0, "push": 8.0, "lift": 4.0, "element": true}]},
+			"secret": {"name": "Vermilion Bird Descends", "cost": 100, "pose": "cast", "t": 1.9, "chain": 1.8, "step": 0.0, "hits": [
+				{"at": 0.7, "shape": "circle", "radius": 7.0, "ahead": 2.0, "dmg": 3.0, "push": 2.0, "lift": 5.0, "element": true},
+				{"at": 1.1, "shape": "circle", "radius": 10.0, "ahead": 2.0, "dmg": 3.0, "push": 2.0, "lift": 3.0, "element": true},
+				{"at": 1.5, "shape": "circle", "radius": 12.5, "ahead": 2.0, "dmg": 5.0, "push": 14.0, "lift": 9.0, "element": true}]},
+			"daos": [
+				{"id": "undying_ember", "name": "Dao of the Undying Ember", "text": "She recovers health with every blow that lands, and has 20% more of it.", "effects": {"lifesteal": 0.006, "hp": 1.2}},
+				{"id": "wildfire", "name": "Dao of Wildfire", "text": "Her techniques reach 30% further, and fire burns twice as hot.", "effects": {"art_reach": 1.3, "element_power": 2.0}}
+			]
+		},
+		{
+			"id": "su", "name": "Su Qinglan", "title": "Heron of the Vale", "age": 31, "element": "wind", "weapon": "fans", "join": "heal",
+			"style": "Twin war fans thrown on the wind. Gathers crowds from a distance.",
+			"story": "She kept the vale's archive until the Ashen Bell sealed her inside it.",
+			"hp": 300, "power": 19, "speed": 7.9,
+			"look": {"robe": "e9f0dc", "trim": "3f8f6e", "under": "77b893", "sash": "1f5a48", "hair": "4a3a34", "hair_style": "loops", "glow": "a8ffce", "eyes": "3f8f6e"},
+			"lights": [
+				{"pose": "slash_r", "t": 0.36, "chain": 0.24, "step": 0.5, "hits": [{"at": 0.13, "shape": "bolt", "count": 1, "spread": 0, "speed": 24, "range": 9.0, "width": 1.9, "dmg": 0.65, "push": 2.5}]},
+				{"pose": "slash_l", "t": 0.36, "chain": 0.24, "step": 0.5, "hits": [{"at": 0.13, "shape": "bolt", "count": 1, "spread": 0, "speed": 24, "range": 9.0, "width": 1.9, "dmg": 0.65, "push": 2.5}]},
+				{"pose": "fans", "t": 0.44, "chain": 0.3, "step": 0.3, "hits": [{"at": 0.15, "shape": "bolt", "count": 2, "spread": 16, "speed": 24, "range": 9.0, "width": 1.9, "dmg": 0.65, "push": 2.5}]},
+				{"pose": "spin", "t": 0.56, "chain": 0.42, "step": 0.4, "hits": [{"at": 0.18, "shape": "circle", "radius": 4.0, "ahead": 0.0, "dmg": 1.2, "push": 8.0, "lift": 4.0}]}
+			],
+			"heavies": [
+				{"pose": "fans", "t": 0.66, "chain": 0.52, "step": -1.6, "hits": [{"at": 0.2, "shape": "bolt", "count": 3, "spread": 22, "speed": 26, "range": 12.0, "width": 2.0, "dmg": 1.0, "push": 5.0, "element": true}]},
+				{"pose": "rise", "t": 0.7, "chain": 0.56, "step": 0.0, "hits": [{"at": 0.24, "shape": "circle", "radius": 4.2, "ahead": 5.0, "dmg": 1.7, "push": 1.0, "lift": 9.0, "element": true}]},
+				{"pose": "fans", "t": 0.86, "chain": 0.7, "step": 0.0, "hits": [{"at": 0.28, "shape": "bolt", "count": 5, "spread": 24, "speed": 26, "range": 13.0, "width": 2.2, "dmg": 1.2, "push": 7.0, "lift": 3.0, "element": true}]}
+			],
+			"art": {"name": "Heron Gathers the Reeds", "cost": 40, "pose": "cast", "t": 1.0, "chain": 0.9, "step": 0.0, "hits": [
+				{"at": 0.25, "shape": "circle", "radius": 7.5, "ahead": 5.0, "dmg": 0.9, "push": 0.0, "element": true},
+				{"at": 0.5, "shape": "circle", "radius": 6.5, "ahead": 5.0, "dmg": 0.9, "push": 0.0, "element": true},
+				{"at": 0.8, "shape": "circle", "radius": 5.5, "ahead": 5.0, "dmg": 2.4, "push": 6.0, "lift": 9.0, "element": true}]},
+			"secret": {"name": "Heaven's Breath Returns", "cost": 100, "pose": "cast", "t": 1.9, "chain": 1.8, "step": 0.0, "hits": [
+				{"at": 0.5, "shape": "circle", "radius": 13.0, "ahead": 0.0, "dmg": 1.5, "push": 0.0, "element": true},
+				{"at": 0.9, "shape": "circle", "radius": 12.0, "ahead": 0.0, "dmg": 2.0, "push": 0.0, "lift": 3.0, "element": true},
+				{"at": 1.5, "shape": "circle", "radius": 12.0, "ahead": 0.0, "dmg": 5.5, "push": 15.0, "lift": 11.0, "element": true}]},
+			"daos": [
+				{"id": "ten_thousand_feathers", "name": "Dao of Ten Thousand Feathers", "text": "Every volley carries two more blades of wind.", "effects": {"extra_bolts": 2}},
+				{"id": "eye_of_the_storm", "name": "Dao of the Storm's Eye", "text": "Her technique costs 15 less spirit, and spirit gathers 40% faster.", "effects": {"art_cost": -15, "spirit_gain": 1.4}}
+			]
+		}
+	]
+}

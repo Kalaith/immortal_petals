@@ -1,19 +1,10 @@
 extends "res://addons/hatchery/testing/check_module.gd"
-## The run is deterministic and survives the save: the same seed plays the
-## same game, a saved run loads back as it was and carries on with the same
-## draws, and a damaged save is refused rather than loaded.
+## The campaign survives the save, carries on with the same draws, and a
+## damaged save is refused rather than loaded.
 const Expect = preload("res://addons/hatchery/testing/expect.gd")
 const AtomicFile = preload("res://addons/hatchery/storage/atomic_file.gd")
 const SaveGame = preload("res://scripts/core/save_game.gd")
 const Run = preload("res://scripts/rules/run.gd")
-
-
-func check_same_seed_same_game():
-	return Expect.deterministic(func(seed_value: int) -> Variant:
-		var run: RefCounted = Run.new_game(seed_value)
-		for i in range(25):
-			run.step()
-		return run.snapshot(), 7, "25 steps from seed 7")
 
 
 func check_save_round_trip():
@@ -21,27 +12,35 @@ func check_save_round_trip():
 	AtomicFile.remove_all(path)
 	SaveGame.use_path(path)
 	var run: RefCounted = Run.new_game(11)
-	for i in range(12):
-		run.step()
+	run.finish_battle({"territory": "willow_ford", "leader": "lian", "won": true, "kos": 90, "officers": 3, "treasures": ["willow_pendant"], "recruit": "hong"})
+	run.build("alchemy")
+	run.brew_pill()
+	run.breakthrough("lian", "still_lake")
+	run.guests.append("su")
+	run.first_time("hello")
 	_check("the run saves", SaveGame.save_run(run), SaveGame.last_error())
 	var loaded: RefCounted = SaveGame.load_run()
 	_check("the run loads", loaded != null, SaveGame.last_error())
 	if loaded != null:
 		_check("it loads as it was saved", loaded.snapshot() == run.snapshot())
-		run.step()
-		loaded.step()
-		_check("it carries on with the same draws", loaded.roll == run.roll)
+		_check("it carries on with the same draws", loaded.battle_setup("willow_ford", "lian") == run.battle_setup("willow_ford", "lian"))
 	SaveGame.use_path()
 	AtomicFile.remove_all(path)
 	return verdict()
 
 
 func check_damaged_save_refused():
-	var data: Dictionary = Run.new_game(3).snapshot()
-	data["steps"] = -4
-	data[SaveGame.KEY] = SaveGame.VERSION
-	_check("a negative step count is refused", not SaveGame.valid(data))
-	data["steps"] = 0
-	data.erase("rng")
-	_check("a save without its generator is refused", not SaveGame.valid(data))
+	for damage: Callable in [
+		func(d: Dictionary) -> void: d["stones"] = -4,
+		func(d: Dictionary) -> void: d.erase("rng"),
+		func(d: Dictionary) -> void: d["roster"] = {},
+		func(d: Dictionary) -> void: d["roster"]["nobody"] = {"realm": 0, "qi": 0, "dao": "", "temper": 0, "kos": 0},
+		func(d: Dictionary) -> void: d["roster"]["lian"]["realm"] = 9,
+		func(d: Dictionary) -> void: d["captured"] = ["the_moon"],
+	]:
+		var data: Dictionary = Run.new_game(3).snapshot()
+		data[SaveGame.KEY] = SaveGame.VERSION
+		_check("sound to begin with", SaveGame.valid(data))
+		damage.call(data)
+		_check("damage is refused", not SaveGame.valid(data), str(data).left(200))
 	return verdict()

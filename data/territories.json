@@ -1,0 +1,55 @@
+{
+	"schema_version": 1,
+	"territories": [
+		{
+			"id": "willow_ford", "name": "Willow Ford", "rival": "Iron Fang Band", "map": [0.3, 0.68], "theme": "willow", "level": 1.0,
+			"blurb": "River bandits tax every cart that crosses. The ford used to belong to us.",
+			"yields": "Trade road: spirit stones",
+			"needs": {"captured": [], "realm": 0},
+			"rewards": {"stones": 130, "herbs": 6, "iron": 4, "qi": 30},
+			"half": [44, 60], "start": [0, 50],
+			"strongholds": [
+				{"id": "jetty", "name": "Old Jetty", "pos": [-20, 20], "radius": 11, "hold": 41, "troops": 20, "archers": 0, "captain": "ford_captain"},
+				{"id": "mill", "name": "Broken Mill", "pos": [21, -6], "radius": 12, "hold": 44, "troops": 22, "archers": 0, "captain": "hong_hired"},
+				{"id": "barge", "name": "Smugglers' Barge", "pos": [-28, -22], "radius": 9, "hold": 27, "troops": 14, "archers": 2, "optional": true, "treasure": "willow_pendant"}
+			],
+			"commander": {"officer": "ford_lord", "pos": [2, -44], "name": "Fang Camp", "radius": 13, "troops": 20, "archers": 2},
+			"recruit": {"id": "hong", "how": "yield", "stronghold": "mill"}
+		},
+		{
+			"id": "mist_vale", "name": "Mist Bamboo Vale", "rival": "Ashen Bell Temple", "map": [0.52, 0.42], "theme": "bamboo", "level": 1.3,
+			"blurb": "The Ashen Bell rings at night and nobody in the vale can say why. Their archivist is missing.",
+			"yields": "Herb terraces: spirit herbs",
+			"needs": {"captured": ["willow_ford"], "realm": 0},
+			"rewards": {"stones": 120, "herbs": 10, "iron": 6, "qi": 45},
+			"half": [50, 64], "start": [-30, 54],
+			"strongholds": [
+				{"id": "terrace", "name": "Herb Terrace", "pos": [-24, 22], "radius": 12, "hold": 51, "troops": 22, "archers": 4, "captain": "bell_acolyte"},
+				{"id": "belfry", "name": "Lower Belfry", "pos": [22, 8], "radius": 12, "hold": 54, "troops": 24, "archers": 4, "captain": "bell_warden"},
+				{"id": "archive", "name": "Sealed Archive", "pos": [-30, -20], "radius": 10, "hold": 37, "troops": 18, "archers": 4, "optional": true, "treasure": "heron_scroll"}
+			],
+			"commander": {"officer": "bell_elder", "pos": [14, -46], "name": "The Great Bell", "radius": 14, "troops": 22, "archers": 5},
+			"recruit": {"id": "su", "how": "rescue", "stronghold": "archive"}
+		},
+		{
+			"id": "crimson_gate", "name": "Crimson Gate Pass", "rival": "Hall of the Golden Throne", "map": [0.74, 0.22], "theme": "maple", "level": 1.75,
+			"blurb": "Whoever holds the pass decides which sects may ascend. The Sovereign has never let one through.",
+			"yields": "The road to heaven",
+			"needs": {"captured": ["willow_ford", "mist_vale"], "realm": 1},
+			"rewards": {"stones": 250, "herbs": 14, "iron": 12, "qi": 120},
+			"half": [52, 72], "start": [0, 62],
+			"strongholds": [
+				{"id": "west_tower", "name": "West Watch", "pos": [-28, 26], "radius": 12, "hold": 58, "troops": 24, "archers": 5, "captain": "gate_guard"},
+				{"id": "east_tower", "name": "East Watch", "pos": [28, 14], "radius": 12, "hold": 58, "troops": 24, "archers": 5, "captain": "gate_twin"},
+				{"id": "drum", "name": "War Drum Court", "pos": [-16, -14], "radius": 13, "hold": 68, "troops": 28, "archers": 4},
+				{"id": "vault", "name": "Tribute Vault", "pos": [32, -24], "radius": 9, "hold": 41, "troops": 18, "archers": 5, "optional": true, "treasure": "phoenix_seal"}
+			],
+			"commander": {"officer": "sovereign", "pos": [0, -54], "name": "The Golden Throne", "radius": 15, "troops": 24, "archers": 5}
+		}
+	],
+	"treasures": [
+		{"id": "willow_pendant", "name": "Willow Jade Pendant", "text": "Every disciple has 10% more health.", "effects": {"hp": 1.1}},
+		{"id": "heron_scroll", "name": "Scroll of the White Heron", "text": "Every disciple gathers spirit 20% faster.", "effects": {"spirit_gain": 1.2}},
+		{"id": "phoenix_seal", "name": "Phoenix Seal", "text": "Every disciple strikes 15% harder.", "effects": {"power": 1.15}}
+	]
+}

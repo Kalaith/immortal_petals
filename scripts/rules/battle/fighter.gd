@@ -1,0 +1,76 @@
+extends RefCounted
+## A named fighter on the battlefield: the disciple being played, her sisters
+## and every enemy officer. Plain state; battle_sim.gd moves it.
+
+const OURS: int = 0
+const THEIRS: int = 1
+
+var id: String = ""
+var name: String = ""
+var team: int = THEIRS
+var is_hero: bool = false
+var is_commander: bool = false
+## The disciple id whose body and weapon this is, or "".
+var disciple: String = ""
+var element: String = "none"
+## The data entry: a disciple's or an officer's.
+var info: Dictionary = {}
+## A disciple's numbers from run.gd `stats`; empty for enemy officers.
+var stats: Dictionary = {}
+
+var pos := Vector2.ZERO
+var prev := Vector2.ZERO
+var home := Vector2.ZERO
+var dir := Vector2(0, -1)
+var velocity := Vector2.ZERO
+var push := Vector2.ZERO
+var radius: float = 0.6
+var speed: float = 5.0
+var hp: float = 100.0
+var max_hp: float = 100.0
+var power: float = 10.0
+var poise: float = 100.0
+var max_poise: float = 100.0
+
+## "free", "windup", "attack", "dodge", "hurt", "stunned", "down", "yielded".
+var state: String = "free"
+## Seconds in this state.
+var time: float = 0.0
+var move: Dictionary = {}
+## "light", "heavy", "art" or "secret" while attacking.
+var move_kind: String = ""
+var next_hit: int = 0
+var rest: float = 0.0
+## Counts attacks begun, so a view can tell a new one from the same one.
+var swings: int = 0
+## Camp index this officer guards, or -1.
+var camp: int = -1
+var awake: bool = false
+var shielded: bool = false
+
+# The played disciple only.
+var combo: int = 0
+var combo_left: float = 0.0
+var spirit: float = 0.0
+var wanted: String = ""
+var wanted_left: float = 0.0
+var dodge_gap: float = 0.0
+var dodge_rewarded: bool = false
+var since_hurt: float = 99.0
+
+var chill: float = 0.0
+var burn: float = 0.0
+var burn_rate: float = 0.0
+
+
+func standing() -> bool:
+	return state != "down" and state != "yielded"
+
+
+func enter(next: String) -> void:
+	state = next
+	time = 0.0
+
+
+func afflicted() -> bool:
+	return chill > 0.0 or burn > 0.0

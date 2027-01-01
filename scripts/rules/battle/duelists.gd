@@ -1,0 +1,118 @@
+extends RefCounted
+## How the named fighters the player does not steer behave: enemy officers
+## close in, show what they are about to do, strike and rest; sisters stay near
+## the leader and fight whatever comes closest.
+const Fighter = preload("res://scripts/rules/battle/fighter.gd")
+const Trooper = preload("res://scripts/rules/battle/trooper.gd")
+
+const SIGHT: float = 17.0
+const LEASH: float = 30.0
+
+
+static func tick(sim: RefCounted) -> void:
+	for one: Fighter in sim.fighters:
+		if one.is_hero or not one.standing():
+			continue
+		one.time += sim.STEP
+		if one.team == Fighter.OURS:
+			_sister(sim, one)
+		else:
+			_officer(sim, one)
+
+
+static func _officer(sim: RefCounted, one: Fighter) -> void:
+	var hero: Fighter = sim.hero
+	var far: float = one.pos.distance_to(hero.pos)
+	if not one.awake:
+		if far < SIGHT:
+			one.awake = true
+			sim.emit("challenge", {"who": one})
+		return
+	one.poise = minf(one.poise + float(sim.rules.poise_recover) * sim.STEP, one.max_poise)
+	match one.state:
+		"stunned":
+			one.velocity = Vector2.ZERO
+			if one.time >= float(sim.rules.stun_seconds):
+				one.enter("free")
+		"windup":
+			# It commits to a direction for the last part, so it can be read.
+			one.velocity = Vector2.ZERO
+			if one.time < float(one.move.windup) * 0.65 and far > 0.2:
+				one.dir = sim._turn(one.dir, one.pos.direction_to(hero.pos), 5.0 * sim.STEP)
+			if one.time >= float(one.move.windup):
+				sim.begin_move(one, one.move, "officer")
+		"attack":
+			sim.run_move(one, 1.0)
+		_:
+			_stalk(sim, one, far)
+
+
+static func _stalk(sim: RefCounted, one: Fighter, far: float) -> void:
+	var hero: Fighter = sim.hero
+	one.rest -= sim.STEP
+	if hero.pos.distance_to(one.home) > LEASH and far > 12.0:
+		var back: Vector2 = one.home - one.pos
+		one.velocity = back.normalized() * one.speed if back.length() > 1.0 else Vector2.ZERO
+		if back.length() > 1.0:
+			one.dir = back.normalized()
+		else:
+			one.hp = minf(one.hp + one.max_hp * 0.02 * sim.STEP, one.max_hp)
+		return
+	var towards: Vector2 = one.pos.direction_to(hero.pos)
+	one.dir = sim._turn(one.dir, towards, 6.0 * sim.STEP)
+	if one.rest > 0.0:
+		# Circles at arm's length while it gathers itself.
+		var gap: float = 4.5
+		var drift: Vector2 = towards.orthogonal() * (1.0 if one.swings % 2 else -1.0) * 0.45
+		one.velocity = (drift + towards * clampf((far - gap) * 0.5, -0.6, 1.0)) * one.speed
+		return
+	var ready: Array = []
+	for move: Dictionary in one.info.moves:
+		if far <= float(move.reach):
+			ready.append(move)
+	if ready.is_empty():
+		one.velocity = towards * one.speed
+		return
+	one.move = ready[sim.rng.randi() % ready.size()]
+	one.enter("windup")
+	sim.emit("windup", {"who": one, "move": one.move})
+
+
+static func _sister(sim: RefCounted, one: Fighter) -> void:
+	if one.state == "attack":
+		sim.run_move(one, 1.0)
+		return
+	one.rest -= sim.STEP
+	var mark: Variant = null
+	var best: float = 11.0
+	for other: Fighter in sim.fighters:
+		if other.team != Fighter.OURS and other.standing() and other.awake and not other.shielded and other.pos.distance_to(one.pos) < best:
+			best = other.pos.distance_to(one.pos)
+			mark = other.pos
+	for other: Trooper in sim.troops:
+		if other.team != Fighter.OURS and other.state != Trooper.DEAD and other.pos.distance_to(one.pos) < best:
+			best = other.pos.distance_to(one.pos)
+			mark = other.pos
+	var leader: Vector2 = sim.hero.pos
+	if mark == null or one.pos.distance_to(leader) > 16.0:
+		var side: Vector2 = Vector2(3.5, 2.5) if sim.fighters.find(one) % 2 else Vector2(-3.5, 2.5)
+		var spot: Vector2 = leader + side
+		var apart: Vector2 = spot - one.pos
+		one.velocity = apart.limit_length(1.0) * one.speed * 1.1 if apart.length() > 1.2 else Vector2.ZERO
+		if apart.length() > 1.2:
+			one.dir = sim._turn(one.dir, apart.normalized(), 8.0 * sim.STEP)
+		return
+	one.dir = sim._turn(one.dir, one.pos.direction_to(mark), 9.0 * sim.STEP)
+	var reach: float = 7.0 if one.info.weapon == "fans" else 2.6
+	if best > reach:
+		one.velocity = one.dir * one.speed
+		return
+	one.velocity = Vector2.ZERO
+	if one.rest > 0.0:
+		return
+	one.combo += 1
+	var chain: Array = one.info.lights
+	if one.combo % 9 == 0:
+		sim.begin_move(one, one.info.heavies[2], "heavy")
+	else:
+		sim.begin_move(one, chain[one.combo % chain.size()], "light")
