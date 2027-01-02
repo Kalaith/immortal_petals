@@ -44,7 +44,11 @@ func _line(id: String) -> Control:
 	about.add_child(far)
 	far.add_child(_steps(id))
 	var hurt: bool = Juniors.is_hurt(run, id)
-	far.add_child(Style.ui.label(Text.format("junior_resting", {"count": int(run.juniors[id].hurt)}) if hurt else _progress(id, mentor), 19, Style.palette.warn if hurt else Style.palette.muted))
+	var stands: Label = Style.ui.label(Text.format("junior_resting", {"count": int(run.juniors[id].hurt)}) if hurt else _progress(id, mentor), 19, Style.palette.warn if hurt else Style.palette.muted)
+	# A long one takes a second line, and leaves the mentors under each other.
+	stands.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stands.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	far.add_child(stands)
 	var choice: VBoxContainer = Style.ui.vbox(6)
 	choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(choice)

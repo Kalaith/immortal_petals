@@ -1,6 +1,6 @@
 # Immortal Petals — implementation backlog
 
-Updated 2 January 2027 against master (8527f14). No milestone is queued. This is the agent work queue, not a second design document. See GAME_DESIGN.md for the intended experience and implemented rules.
+Updated 2 January 2027 against master (6d98478). No milestone is queued. This is the agent work queue, not a second design document. See GAME_DESIGN.md for the intended experience and implemented rules.
 
 ## Current scope
 
@@ -49,7 +49,7 @@ Nothing is queued here. Do not change cosmetic grounds into mandatory power upgr
 
 ## 4. Targeted release-readiness follow-through
 
-Nothing is queued here. The first clash at Foot of the Mountain (630 soldiers) now has 99% of its frames under 16.7 ms on an RTX 4080 Super, with a rare one over; the figures are in GAME_DESIGN.md. Known and open: no slower machine has been measured, neither in full nor with the "Simpler graphics" switch. Every check module passed again on 2 January 2027, after JS5 (`checks_battle` takes over a minute: run its checks by name). After the junior survival work the bot won every land again: Lian, seeds 1 and 2, no juniors, 30 of 30. Every land and the main pages were captured and looked at before that work, not since. That is not a human playtest.
+Nothing is queued here. The first clash at Foot of the Mountain (630 soldiers) now has 99% of its frames under 16.7 ms on an RTX 4080 Super, with a rare one over; the figures are in GAME_DESIGN.md. Known and open: no slower machine has been measured, neither in full nor with the "Simpler graphics" switch. Every check module passed again on 2 January 2027, after JS5 (`checks_battle` takes over a minute: run its checks by name). After the junior survival work the bot won every land again: Lian, seeds 1 and 2, no juniors, 30 of 30. Every land and the main pages were captured and looked at again after that work, without a fault but one line on the juniors' page, since mended. That is not a human playtest.
 
 ## Parked deliberately
 
