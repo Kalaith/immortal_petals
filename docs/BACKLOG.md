@@ -33,7 +33,7 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 ## 1. Growth that lasts the whole campaign
 
-The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. G8-G9 must preserve fair Chapter One battles; G10-G12 settle the rest. Each save change takes the next free version; when each slice ships move its part out of "planned".
+Nothing is queued here: G1 to G12 and C1 to C5 are in the game. The rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign"; change a number there and in balance.json together.
 
 ## Room for ten disciples
 
@@ -41,11 +41,11 @@ The full game may have about ten playable characters, perhaps the sect master to
 
 ## 2. Complete the campaign
 
-Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all fifteen territories playable.
+Nothing is queued here: all fifteen lands and the ending are in the game. Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all fifteen territories playable.
 
 ## 3. Give the sanctuary more reasons to visit
 
-Do not change cosmetic grounds into mandatory power upgrades or add busywork. Existing halls, the training yard and tea house are the access points.
+Nothing is queued here. Do not change cosmetic grounds into mandatory power upgrades or add busywork. Existing halls, the training yard and tea house are the access points.
 
 ## 4. Targeted release-readiness follow-through
 
