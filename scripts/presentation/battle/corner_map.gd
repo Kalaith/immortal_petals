@@ -4,7 +4,6 @@ extends Control
 const CompanyList = preload("res://scripts/presentation/battle/company_list.gd")
 const FieldMap = preload("res://scripts/presentation/ui/field_map.gd")
 const Hold = preload("res://scripts/rules/battle/hold.gd")
-const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
@@ -14,11 +13,16 @@ const WIDE: float = 290.0
 const ROUND: float = 50.0
 const OURS := Color("2460b8")
 const THEIRS := Color("c02a26")
+const VILLAGER := Color("f4efe6")
+## Half the side of a soldier's dot.
+const DOT: float = 1.8
 
 var sim: RefCounted
 var camera: Camera3D
 ## Whether someone at a spot may be told of: not in streets still dark.
 var seen := func(_at: Vector2) -> bool: return true
+## Where she is to go next, as the instruments last found it (hud.gd).
+var errand: Dictionary = {}
 var _picture: Texture2D = null
 
 
@@ -66,16 +70,29 @@ func _draw() -> void:
 	for mark: Dictionary in FieldMap.marks(sim.land, sim):
 		if mark.kind in ["gate", "find", "rumour"]:
 			FieldMap.draw_mark(self, mark, middle + mark.pos * scale_by, 9.0, scale_by)
+	# A dot for each soldier, all in one call: a square is a line as thick as long.
+	var dots := PackedVector2Array()
+	var tones := PackedColorArray()
+	var marked: Array[Trooper] = []
 	for one: Trooper in sim.troops:
 		if one.state == Trooper.DEAD or absf(one.pos.x - eye.x) > around or absf(one.pos.y - eye.y) > around or (one.team != 0 and not seen.call(one.pos)):
 			continue
+		if one.kind == Trooper.DRUMMER or one.mentor != null:
+			marked.append(one)
+		if one.mentor == null:
+			var spot: Vector2 = middle + one.pos * scale_by
+			dots.append(spot - Vector2(DOT, 0))
+			dots.append(spot + Vector2(DOT, 0))
+			tones.append(OURS if one.team == 0 else VILLAGER if one.kind == Trooper.VILLAGER else THEIRS)
+	for one in marked:
 		if one.kind == Trooper.DRUMMER:
 			draw_circle(middle + one.pos * scale_by, 5.0, FieldMap.EITHER)
+	if not dots.is_empty():
+		draw_multiline_colors(dots, tones, DOT * 2.0)
+	for one in marked:
 		if one.mentor != null:
 			draw_circle(middle + one.pos * scale_by, 5.2, FieldMap.INK)
 			draw_circle(middle + one.pos * scale_by, 3.8, CompanyList.tone_of(one.mentor))
-			continue
-		draw_rect(Rect2(middle + one.pos * scale_by - Vector2.ONE * 1.8, Vector2.ONE * 3.6), OURS if one.team == 0 else Color("f4efe6") if one.kind == Trooper.VILLAGER else THEIRS)
 	for one: Fighter in sim.fighters:
 		if one.standing() and not one.is_hero and (one.team == 0 or seen.call(one.pos)):
 			var at: Vector2 = middle + one.pos * scale_by
@@ -103,7 +120,7 @@ func _draw() -> void:
 
 ## An arrow at the edge, by the road and not through the cliff.
 func _point_on(here: Vector2, middle: Vector2, scale_by: float) -> void:
-	var goal: Dictionary = Jobs.errand(sim)
+	var goal: Dictionary = errand
 	if goal.is_empty() or not sim.duel.is_empty():
 		return
 	var at: Vector2 = middle + goal.pos * scale_by

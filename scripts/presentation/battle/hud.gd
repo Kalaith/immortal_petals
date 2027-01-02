@@ -58,9 +58,13 @@ var _faces: SisterFaces
 var corner: CornerMap
 ## The whole land, while the map is held open; none on the summit.
 var sheet: LandSheet
-## Where the goal marker stands, drawn after the corner it makes for.
+## Where she is to go next (jobs.gd), asked once a tick for the list, the marker
+## and the corner map: to find it every soldier may have to be looked at.
+var _errand: Dictionary = {}
+var _asked: int = -1
 ## How far down the list of goals comes.
 var _list_ends: float = 240.0
+## Where the goal marker stands, drawn after the corner it makes for.
 var _marker := Vector3.INF
 
 
@@ -154,6 +158,10 @@ func advance(delta: float) -> void:
 			if not _lines.is_empty():
 				_line_left = _line_time(_lines[0][1])
 	_pick_foe(delta)
+	if _asked != sim.ticks:
+		_asked = sim.ticks
+		_errand = Jobs.errand(sim)
+		corner.errand = _errand
 	_faces.position = Vector2(60, size.y - 276.0)
 	_faces.advance()
 	corner.position = Vector2(size.x - corner.size.x - 44, 40)
@@ -275,8 +283,7 @@ func _draw_goals() -> void:
 	# Shade behind the list, so that it reads over snow and salt too.
 	draw_rect(Rect2(36, 84, 590, _list_ends - 78), Color(0.05, 0.04, 0.08, 0.3))
 	# What bars the way to all the rest comes before it.
-	var errand: Dictionary = Jobs.errand(sim)
-	var first: int = errand.camp if not errand.is_empty() and sim.camps[errand.camp].kind == "outpost" else -1
+	var first: int = _errand.camp if not _errand.is_empty() and sim.camps[_errand.camp].kind == "outpost" else -1
 	if first >= 0:
 		_post_lines(at, "goal_first", sim.camps[first])
 		at.y += 52
@@ -372,7 +379,7 @@ func _draw_foe() -> void:
 
 ## Points the way to the nearest stronghold still to take, or the commander.
 func _draw_marker() -> void:
-	var goal: Dictionary = Jobs.errand(sim)
+	var goal: Dictionary = _errand
 	if not goal.is_empty() and sim.duel.is_empty():
 		if goal.far > goal.near:
 			# By the road: over the next corner, until the place itself is in sight.

@@ -49,7 +49,7 @@ Do not change cosmetic grounds into mandatory power upgrades or add busywork. Ex
 
 ## 4. Targeted release-readiness follow-through
 
-Nothing is queued here. Known and open: the first clash at Foot of the Mountain (630 soldiers) still has frames over 16.7 ms; the figures are in GAME_DESIGN.md.
+Nothing is queued here. The first clash at Foot of the Mountain (630 soldiers) now has 99% of its frames under 16.7 ms on an RTX 4080 Super, with a rare one over; the figures are in GAME_DESIGN.md. Known and open: no slower machine has been measured.
 
 ## Parked deliberately
 

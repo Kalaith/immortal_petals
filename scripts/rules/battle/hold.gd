@@ -273,13 +273,17 @@ static func set_down(sim: RefCounted) -> bool:
 static func errand(sim: RefCounted) -> Dictionary:
 	var front: Dictionary = sim.front
 	var best: float = -INF
-	var found: Dictionary = {}
+	var first: Trooper = null
+	# Settled once for all of them: most of a garrison is not out yet.
+	var on_road: Array = front.order.slice(0, int(front.at) + 1)
 	for one: Trooper in sim.troops if front.left < 0.0 else []:
-		if one.team == Fighter.THEIRS and one.state != Trooper.DEAD and not one.through and out(sim, one.camp) and over(sim, one.pos) > best:
-			best = over(sim, one.pos)
-			found = {"camp": one.camp, "pos": one.pos, "name": sim.camps[one.camp].name, "near": 9.0}
-	if not found.is_empty():
-		return found
+		if one.team == Fighter.THEIRS and one.state != Trooper.DEAD and not one.through and on_road.has(one.camp):
+			var gone: float = over(sim, one.pos)
+			if gone > best:
+				best = gone
+				first = one
+	if first != null:
+		return {"camp": first.camp, "pos": first.pos, "name": sim.camps[first.camp].name, "near": 9.0}
 	var camp: int = next(sim) if front.left >= 0.0 else front.order[maxi(front.at, 0)]
 	var chief: Fighter = sim.camps[camp].captain
 	if front.left < 0.0 and chief != null and chief.standing():

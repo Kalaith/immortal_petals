@@ -96,8 +96,9 @@ func _play(screen: Node, what: String, counter: float) -> void:
 		times.append((now - last) / 1000.0)
 		var nodes: int = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 		if times[times.size() - 1] > HITCH:
-			print("  hitch %.1f ms, %.2f s in: %d ticks, %d falls, %d new nodes, rules clock %.2f" % [
-				times[times.size() - 1], (now - began) / 1000000.0, screen.sim.ticks - ticked, screen.sim.kos - fallen, nodes - stood, screen.sim.clock])
+			print("  hitch %.1f ms, %.2f s in: %d ticks, %d falls, %d new nodes, rules clock %.2f, gpu %.1f, drawing %.1f ms, she is at %s %s" % [
+				times[times.size() - 1], (now - began) / 1000000.0, screen.sim.ticks - ticked, screen.sim.kos - fallen, nodes - stood, screen.sim.clock,
+				RenderingServer.viewport_get_measured_render_time_gpu(view), RenderingServer.viewport_get_measured_render_time_cpu(view) + RenderingServer.get_frame_setup_time_cpu(), screen.sim.hero.state, screen.sim.hero.move_kind])
 		ticked = screen.sim.ticks
 		fallen = screen.sim.kos
 		stood = nodes
