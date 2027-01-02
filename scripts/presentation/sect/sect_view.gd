@@ -302,7 +302,7 @@ func _build_works() -> void:
 			"pond":
 				_pond = _stand(Works.pond(), at)
 				for index in 2:
-					_seats.append({"home": "pond", "at": at + Works.seat(index), "table": at + Works.ISLET, "rise": at + Works.rise_spot()})
+					_seats.append({"home": "pond", "at": at + Works.seat(index), "table": at + Works.ISLET, "rise": at + Works.rise_spot(), "door": at + Works.ashore()})
 			"pagoda":
 				_stand(Halls.pagoda(Color("3f7a78")), at)
 			"quarters":

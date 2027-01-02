@@ -99,8 +99,16 @@ func check_bond_seats():
 		_check("%s: the master is beside it" % home, view.master_at.distance_to(chairs[0].table) < 3.0 and view.master_at.distance_to(chairs[0].at) > 0.3)
 		for id: String in ["lian", "hong"]:
 			view.dismiss(id)
+		# They may well come back to a chair later: what counts is that they rose.
+		var up: Dictionary = {}
 		for tick in 60 * 12:
 			view.advance(1.0 / 60.0, Vector2.ZERO)
-		_check("%s: then they get up" % home, ["lian", "hong"].all(func(id: String) -> bool: return float(view.people[id].left) < 900.0 and view.people[id].pos.distance_to(chairs[0].table) > 1.2))
+			for id: String in ["lian", "hong"]:
+				if view.people[id].pos.distance_to(chairs[0].table) > 1.2:
+					up[id] = true
+				if view.people[id].out == view.folk.NOWHERE and up.has(id) and not up.has(id + " ashore"):
+					up[id + " ashore"] = true
+					_check("%s: %s leaves by the way out" % [home, id], view.people[id].pos.distance_to(chairs[0].get("door", chairs[0].rise)) < 0.5, str(view.people[id].pos))
+		_check("%s: then they get up" % home, up.has("lian") and up.has("hong"))
 	view.queue_free()
 	return verdict()

@@ -332,6 +332,11 @@ static func deck_height(at: Vector2) -> float:
 	return _arch(share) + 0.05 if share < 1.0 else ISLET_HIGH
 
 
+## The open ground before the bridge.
+static func ashore() -> Vector2:
+	return ISLET + BRIDGE_WAY * (BRIDGE_FOOT + 0.6)
+
+
 static func seat(index: int) -> Vector2:
 	return ISLET + BRIDGE_WAY.orthogonal() * SEAT_OUT * (1.0 if index == 0 else -1.0)
 

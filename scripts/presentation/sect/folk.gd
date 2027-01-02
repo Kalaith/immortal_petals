@@ -194,7 +194,7 @@ func summon(id: String, at: Vector2, doing: String, towards := Vector2(0, 1)) ->
 func seat(id: String, chair: Dictionary, high: float) -> void:
 	var who: Dictionary = people[id]
 	who.out = NOWHERE
-	_send(who, "tea", chair.at, (chair.at as Vector2).direction_to(chair.table), chair.rise, high)
+	_send(who, "tea", chair.at, (chair.at as Vector2).direction_to(chair.table), chair.get("door", chair.rise), high)
 	_put_there(who)
 	who.dir = who.face
 	who.left = 9999.0
@@ -267,6 +267,8 @@ func _live(id: String, who: Dictionary, delta: float) -> void:
 	var high: float = _view.ground_under(who.pos)
 	if who.out != NOWHERE and float(who.high) > 0.0:
 		high = float(who.high) * clampf((who.pos as Vector2).distance_to(who.out) / 1.6, 0.0, 1.0)
+		# The pond's bridge rises higher than either end of it.
+		high = maxf(high, _view.ground_under(who.pos))
 	if who.doing == "sit" and _there(who):
 		high = 0.06
 	body.position = Vector3(who.pos.x, high, who.pos.y)
@@ -389,7 +391,8 @@ func _plan(id: String, who: Dictionary) -> void:
 		return
 	if roll < 0.5 and _seek_talk(id, who):
 		return
-	if roll < 0.6 and _seek_tea(who):
+	# Whoever has just had tea gets up for something else.
+	if roll < 0.6 and who.doing != "tea" and _seek_tea(who):
 		return
 	_rest(id, who, ["stroll", "sit", "train"][_rng.randi() % 3])
 
