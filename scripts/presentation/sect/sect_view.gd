@@ -14,6 +14,7 @@ const Smithy = preload("res://scripts/presentation/world/smithy.gd")
 const Works = preload("res://scripts/presentation/world/sect_works.gd")
 const TeaHouse = preload("res://scripts/presentation/world/tea_house.gd")
 const Plants = preload("res://scripts/presentation/world/plants.gd")
+const SectClear = preload("res://scripts/presentation/sect/sect_clear.gd")
 const Folk = preload("res://scripts/presentation/sect/folk.gd")
 const Figure = preload("res://scripts/presentation/world/figure.gd")
 const Fx = preload("res://scripts/presentation/battle/fx.gd")
@@ -104,6 +105,9 @@ var _rested: bool = false
 var _floor: float = 0.0
 
 var _halls: Dictionary = {}
+var _floors: Dictionary = {}
+## What sinks out of the way of the camera.
+var sight := SectClear.new()
 var _land: Node3D = null
 var _pond: Node3D = null
 var _tea: Node3D = null
@@ -398,6 +402,8 @@ func raise(id: String, fresh: bool) -> void:
 			"lodge":
 				root.add_child(Halls.lodge(Color("7a5a86")))
 				solid.append(Vector3(3.2, 5.0, 1.2))
+	sight.forget(id)
+	sight.add(id, root, _floor_of(id, solid))
 	_hall_blocks[id] = []
 	for spot in solid:
 		var at: Vector3 = root.transform * Vector3(spot.x, 0, spot.y)
@@ -408,6 +414,21 @@ func raise(id: String, fresh: bool) -> void:
 	if fresh:
 		fx.pillar(PLACES[id][0], Color("ffe2a8"), 5.0, 2.2)
 		fx.ring(PLACES[id][0], 8.0, Color("ffe2a8"), 1.0)
+
+
+## The stone a hall stands on, for when the rest has sunk out of sight.
+func _floor_of(id: String, solid: Array[Vector3]) -> Node3D:
+	if _floors.has(id):
+		_floors[id].queue_free()
+	var reach := Vector2.ZERO
+	for spot in solid:
+		if spot.z > 2.0:
+			reach = reach.max(Vector2(absf(spot.x), absf(spot.y)) + Vector2.ONE * spot.z * 0.82)
+	var parts := preload("res://scripts/presentation/world/part_mesh.gd").new()
+	parts.block(Vector3(0, 0.07, 0), Vector3(reach.x * 2.0, 0.14, reach.y * 2.0), Buildings.STONE.darkened(0.1))
+	parts.block(Vector3(0, 0.15, 0), Vector3(reach.x * 2.0 - 0.7, 0.06, reach.y * 2.0 - 0.7), Buildings.STONE)
+	_floors[id] = _place(Buildings.node(parts), PLACES[id][0], PLACES[id][1])
+	return _floors[id]
 
 
 static func _ruin(root: Node3D) -> void:
@@ -599,6 +620,7 @@ func _look(delta: float) -> void:
 	# A cut to a talk, a glide otherwise.
 	_eye = _eye.lerp(from, 1.0 - exp(-(7.0 if not gaze.is_empty() else 14.0) * delta))
 	camera.position = _eye
+	sight.update(Vector3(master_at.x, _floor, master_at.y), _eye, gaze.is_empty(), delta)
 	TeaHouse.open_to(_tea, _tea.transform.affine_inverse() * _eye, indoors)
 	camera.look_at(at)
 

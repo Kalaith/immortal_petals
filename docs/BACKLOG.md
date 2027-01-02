@@ -47,12 +47,6 @@ Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten 
 
 Do not change cosmetic grounds into mandatory power upgrades or add busywork. Existing halls, the training yard and tea house are the access points.
 
-### S1a — Camera clearance at the sanctuary halls (20–30 min)
-- **Player improvement:** master stays visible when walking close to a hall or its roof.
-- **Change:** adapt clear_view.gd in sect_view._look for hall footprints registered by raise; preserve open_to behavior and authored gaze for talks, rites and finished works. Don't rebuild the hall.
-- **Depends / systems:** existing battle clear_view; sect_view.gd, sect_halls.gd.
-- **Acceptance / verify:** near-side and far-side camera shots of lodge and alchemy hall never hide the master, collision remains, objects restore when camera turns. Add check_sect_hall_clearance; inspect two captures. Existing check_clear_view unchanged.
-
 ### S1b — Camera clearance for grounds, gates and trees (20–30 min)
 - **Player improvement:** the same readability around the gate, plum trees, walls and built works.
 - **Change:** register relevant occluding geometry on _lay_out / finish_work, reset stale references when rebuilding; hide workers with hidden parent where necessary. Preserve pond/tea house visibility behavior.

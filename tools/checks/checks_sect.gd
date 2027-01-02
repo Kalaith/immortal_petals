@@ -254,3 +254,54 @@ func check_stages():
 	gains = run.finish_battle({"territory": "willow_ford", "leader": "lian", "won": false, "kos": 1, "officers": 0, "treasures": [], "recruit": ""})
 	_check("and is not told again", not gains.get("stages", {}).has("lian"))
 	return verdict()
+
+
+## Walking round any hall, from any side and height of the camera, the master is
+## never behind it: it sinks, its walls stay walls, and it comes back whole.
+func check_sect_hall_clearance():
+	var run: RefCounted = Run.new_game(3)
+	for id: String in run.buildings:
+		run.buildings[id] = 2 if id == "meditation" else 1
+	var view := SectView.new(run)
+	(Engine.get_main_loop() as SceneTree).root.add_child(view)
+	for id: String in ["lodge", "alchemy", "forge", "meditation"]:
+		var middle: Vector2 = SectView.PLACES[id][0]
+		var hidden: int = 0
+		var sunk: int = 0
+		for step in 12:
+			view.master_at = view._clear(middle + Vector2.from_angle(TAU * step / 12.0) * 6.2)
+			for turn in 6:
+				view.yaw = TAU * turn / 6.0
+				view.pitch = [-0.15, -0.55][(step + turn) % 2]
+				view._eye = Vector3.INF
+				view._focus = Vector3(view.master_at.x, 1.5, view.master_at.y)
+				for tick in 50:
+					view._look(1.0 / 60.0)
+				for one: Dictionary in view.sight._things[id]:
+					var behind: bool = view.sight.crosses(one, view._eye, Vector3(view.master_at.x, 1.3, view.master_at.y))
+					sunk += 1 if one.now < 0.5 else 0
+					hidden += 1 if behind and one.node.scale.y > 0.3 else 0
+		_check("%s never hides the master" % id, hidden == 0, str(hidden))
+		_check("%s was in the way at times, and not always" % id, sunk > 3 and sunk < 60, str(sunk))
+		view.master_at = SectView.PLACES[id][2]
+		_check("%s is still solid" % id, view._clear(middle + Vector2(0.5, 0)).distance_to(middle) > 2.0)
+		# From outside, looking at its front: as it is used.
+		var out: Vector2 = middle.direction_to(view.master_at)
+		view.yaw = atan2(out.x, out.y)
+		view.pitch = -0.3
+		view._eye = Vector3.INF
+		for tick in 90:
+			view._look(1.0 / 60.0)
+		_check("%s stands whole to one who comes to use it" % id, view.sight.standing(id) == 1.0 and view._halls[id].scale == Vector3.ONE, str(view.sight.standing(id)))
+	# A fixed look at something shows it as it was built.
+	view.master_at = view._clear(SectView.PLACES.lodge[0] + Vector2(6.0, 0))
+	view.yaw = -PI * 0.5
+	for tick in 60:
+		view._look(1.0 / 60.0)
+	_check("the lodge has sunk, all but its floor", view.sight.standing("lodge") < 0.5 and not view._halls.lodge.visible and view._floors.lodge.visible, str(view.sight.standing("lodge")))
+	view.gaze = {"from": Vector3(5, 4, 11), "at": Vector3(18, 2, 11)}
+	for tick in 60:
+		view._look(1.0 / 60.0)
+	_check("and is whole for a fixed look", view.sight.standing("lodge") == 1.0 and view._halls.lodge.visible and not view._floors.lodge.visible)
+	view.queue_free()
+	return verdict()
