@@ -1,6 +1,6 @@
 # Immortal Petals — implementation backlog
 
-Updated 2 January 2027 against master (1847cb6). One set is queued: RC1 to RC4 (recruitment cinematics, section 6). This is the agent work queue, not a second design document. See GAME_DESIGN.md for the intended experience and implemented rules.
+Updated 2 January 2027 against master (1847cb6). No set is queued at present. This is the agent work queue, not a second design document. See GAME_DESIGN.md for the intended experience and implemented rules.
 
 ## Current scope
 
@@ -73,24 +73,7 @@ SP1 to SP7 are in the game and described in GAME_DESIGN.md ("Companies on differ
 
 ## 6. Somebody joins: recruitment cinematics
 
-Today it is easy to miss that somebody has joined. A junior gets one line in the news after the battle (`gains_panel.gd`), and her own words (`<id>_meet`) only when the master happens to walk up to her. A disciple gets a line and, for Hong Yanmei and Su Qinglan, a talk (`hong_joined`, `su_guest`, `su_joined`). Jiang Yulan has no `yulan_joined`; only `after_snow_crane` shows that she came home.
-
-Wanted: a short cinematic in the game's own engine, 6 to 12 s, each time a disciple or a junior disciple joins. It plays at the sect after the news of a won battle, not in the battle: until the day is won nobody has joined. For all of them:
-
-- Her own figure, the sect's own grounds, existing gaits, poses and voices, with the camera moved by script. No video files, no new models and no work on rigs or hands.
-- It shows her arriving, then her name, her title and what she is now: "has joined the sect", or "learns from <mentor>" for a junior. The name stays long enough to be read.
-- One press skips it, by keyboard, mouse or gamepad, and skipping changes nothing in the campaign. It works with the sound off.
-- Once for each person in a campaign, kept by `run.first_time`. People who had joined before this existed do not get one when an old save is loaded.
-- Several who join in one battle follow one another, and the scenes that come after the news (`after_<land>`, a chapter's end, heaven's answer) are still told afterwards. `_tell_news` in sect_screen.gd tells only the first that applies, so it has to become a queue.
-- Nobody is named in code: who they are comes from disciples.json and juniors.json, so the full game's ten fit too.
-
-**RC1. The cinematic itself, with one junior.** A new small script under `scripts/presentation/sect/` (sect_screen.gd is near 600 lines) that moves the camera, lets her walk in, shows the title and hands back control; and the queue after the news. First used for Mo Xiaoyu: she comes up the road to the gate, where her mentor meets her, and then says the first lines of `xiaoyu_meet`, which is then counted as told. Accept: a win at Willow Ford that frees her shows it once, a second visit or a reload does not, and skipping at any moment leaves the sect usable. `check_recruit_queue` (new), `capture_joining.gd` (new).
-
-**RC2. Every junior.** The same for Ye Zhen and Cao Ping, who were freed, and Wei Sang, who asked to come after a fair duel: her arrival is her own choice, and she bows to her mentor first. The mentor shown is whoever found her, and one who waits at home for want of room is said to do so. Needs RC1. Accept: all four, each with two different mentors, and two juniors in one queue.
-
-**RC3. The disciples.** Hong Yanmei, who yielded, and Jiang Yulan get a grander one than the juniors: her weapon drawn or her robe and element shown, her name large. Su Qinglan has two moments: carried home as a guest (short, and not called joining), and the real one when the lodge has healed her. The talks there are now follow directly. Write `yulan_joined` so that it agrees with `after_snow_crane`, which is told next. Needs RC1. Accept: each of the three, and Su's two, once each and in the right order with the talks.
-
-**RC4. Seeing it again, and the rest.** The annals let the master watch any cinematic already seen. Check at 1920x1080 that the gate, the trees and the buildings never hide her at any stage of the sect's growth, and that a new campaign, an old save and the six stand-ins of `checks_ten.gd` all hold. Describe the whole in GAME_DESIGN.md. Needs RC2 and RC3.
+RC1 to RC4 are in the game and described in GAME_DESIGN.md ("Somebody joins"). Nothing is queued here.
 
 ## 7. A face of her own for every junior
 

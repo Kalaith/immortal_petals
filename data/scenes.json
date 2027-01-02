@@ -136,6 +136,12 @@
 			["hong", "...I've slept in worse ones, too. Fine. My glaive is yours until I'm bored."],
 			["hong", "Your outer disciples hold a sword like a soup ladle, by the way. Put two of us in the training yard and make them watch."],
 			["lian", "With the ford's stones we could raise an alchemy pavilion, Master. I can feel the wall in front of me. One good pill and I think I could break it."]]},
+		{"id": "yulan_joined", "lines": [
+			["yulan", "I walked up by the back path first. Out of habit. Then I thought, no. The gate."],
+			["master", "It was never locked."],
+			["yulan", "I know. I used to look at it, from across the valley."],
+			["yulan", "I've a great deal to say to everyone, and none of it is ready. May I sweep something in the meantime?"]
+		]},
 		{"id": "su_guest", "lines": [
 			["su", "Forgive me if I don't stand. The bell took more than I thought."],
 			["hong", "She's cold as a river stone. She needs a bed, and something bitter to drink."],

@@ -25,6 +25,8 @@ const Text = preload("res://scripts/core/text.gd")
 const Style = preload("res://scripts/presentation/ui/style.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 
+const Joining = preload("res://scripts/presentation/sect/joining.gd")
+
 const ALTAR := Vector2(0, -8.2)
 ## Seconds a finished work is looked at.
 const SHOWN: float = 3.6
@@ -48,6 +50,10 @@ var _rite_turned: bool = false
 ## Seconds into a lesson in the yard, or -1, and when its blows are over.
 var _lesson: float = -1.0
 var _lesson_over: float = 0.0
+
+## Those who have joined and are still to be shown, and the scene under way.
+var _newcomers: Array[Dictionary] = []
+var _joining: Joining = null
 
 ## Seconds left of the look at a work just finished.
 var _shown: float = 0.0
@@ -105,17 +111,60 @@ func _open_day() -> void:
 		play_scene("intro")
 
 
+## Everyone who has joined is seen first, one after another, and then the rest is told.
 func _tell_news() -> void:
-	if not Ascension.waiting(run).is_empty():
+	_newcomers = Joining.of(run, _gains)
+	_next_news()
+
+
+func _next_news() -> void:
+	if not _newcomers.is_empty():
+		_show_joining(_newcomers.pop_front(), _next_news)
+	elif not Ascension.waiting(run).is_empty():
 		_ask_heaven()
-	elif not str(_gains.recruit).is_empty() and not Catalog.scene(str(_gains.recruit) + "_joined").is_empty() and run.first_time(str(_gains.recruit) + "_joined"):
-		play_scene(str(_gains.recruit) + "_joined")
-	elif not str(_gains.guest).is_empty() and run.first_time(str(_gains.guest) + "_guest"):
-		play_scene(str(_gains.guest) + "_guest")
 	elif _gains.get("first", false) and not Catalog.scene("after_" + _gains.land).is_empty() and run.first_time("after_" + _gains.land):
 		play_scene("after_" + _gains.land, _tell_ending)
 	else:
 		_tell_ending()
+
+
+## Somebody joins (joining.gd), and then says what she has to. `then` follows.
+func _show_joining(one: Dictionary, then: Callable = Callable(), healed: bool = false) -> void:
+	shut()
+	run.first_time(Joining.key(one.id, one.kind))
+	# As good as told: nobody says twice how she came.
+	var words: String = Joining.words_of(one)
+	run.first_time(words if not words.is_empty() else Joining.key(one.id, one.kind))
+	main.save()
+	_joining = Joining.new(self, one, healed)
+	_then = func() -> void: play_scene(words, then) if not words.is_empty() else _end_joining(then)
+
+
+func _end_joining(then: Callable) -> void:
+	_then = then
+	_end_talk()
+
+
+## Once more, from the annals: only to be seen.
+func _watch_again(one: Dictionary) -> void:
+	shut()
+	_joining = Joining.new(self, one)
+	_then = _end_joining.bind(Callable())
+
+
+func _run_joining(delta: float) -> void:
+	_joining.run_on(delta)
+	if _joining.over:
+		_joining = null
+		var then: Callable = _then
+		_then = Callable()
+		then.call()
+
+
+func _open_annals() -> void:
+	var page := AnnalsPanel.new(main)
+	page.watch.connect(_watch_again)
+	open(page)
 
 
 ## The end of a chapter, if the last battle was it.
@@ -258,10 +307,10 @@ func use_place(id: String) -> void:
 	match id:
 		"map":
 			var page := MapPanel.new(main)
-			page.to_annals.connect(func() -> void: open(AnnalsPanel.new(main)))
+			page.to_annals.connect(_open_annals)
 			open(page)
 		"pagoda":
-			open(AnnalsPanel.new(main))
+			_open_annals()
 		"dice":
 			open(DicePanel.new(main))
 		"grounds":
@@ -289,8 +338,7 @@ func use_place(id: String) -> void:
 				view.raise(place, true))
 			page.regraded.connect(view.folk.rearm)
 			page.healed.connect(func(who: String) -> void:
-				shut()
-				play_scene(who + "_joined"))
+				_show_joining({"id": who, "kind": "disciple"}, Callable(), true))
 			open(page)
 
 
@@ -396,7 +444,8 @@ func play_scene(id: String, then: Callable = Callable(), seated: bool = false) -
 	if cast.size() > 1 and not seated:
 		for index in cast.size():
 			var at: Vector2 = view.master_at + Vector2((index - (cast.size() - 1) * 0.5) * 1.9, -2.4)
-			view.summon(cast[index], at, "talk", at.direction_to(view.master_at))
+			# A guest is not well enough to stand.
+			view.summon(cast[index], at, "sit" if run.guests.has(cast[index]) else "talk", at.direction_to(view.master_at))
 		view.master_dir = Vector2(0, -1)
 	_next_line()
 
@@ -528,7 +577,7 @@ func _hear(key: String, at: Vector2, pitch: float) -> void:
 # --- Every frame --------------------------------------------------------------
 
 func _walking() -> bool:
-	return panel == null and _speaker.is_empty() and _rite < 0.0 and _lesson < 0.0
+	return panel == null and _speaker.is_empty() and _rite < 0.0 and _lesson < 0.0 and _joining == null
 
 
 func _process(delta: float) -> void:
@@ -547,6 +596,8 @@ func _process(delta: float) -> void:
 		_run_rite(delta)
 	elif _lesson >= 0.0:
 		_run_lesson(delta)
+	elif _joining != null:
+		_run_joining(delta)
 	view.advance(delta, push, _speaker == "master")
 	_show_prompt()
 	if not main.scripted:
@@ -557,11 +608,15 @@ func _process(delta: float) -> void:
 
 func _show_prompt() -> void:
 	# The wide pages cover the header, and a breakthrough has the screen to itself.
-	_header.visible = _rite < 0.0 and _lesson < 0.0 and (panel == null or panel is WorkshopPanel)
+	_header.visible = _rite < 0.0 and _lesson < 0.0 and _joining == null and (panel == null or panel is WorkshopPanel)
 	var near: Dictionary = view.within_reach() if _walking() and _shown <= 0.0 else {}
-	_prompt.visible = not near.is_empty() or _lesson >= 0.0
+	_prompt.visible = not near.is_empty() or _lesson >= 0.0 or _joining != null
 	if _lesson >= 0.0:
 		_prompt.text = Text.label("prompt_skip" if _lesson < _lesson_over else "prompt_next")
+	# Within the lower bar while somebody joins, off her robe.
+	_prompt.offset_top = -170.0 if _joining == null else -62.0
+	if _joining != null:
+		_prompt.text = Text.label("prompt_skip")
 	if near.is_empty():
 		return
 	_prompt.text = Text.format("prompt_talk", {"name": Catalog.name_of(near.id)}) if near.kind == "person" else Text.format("prompt_use", {"name": Text.label("place_" + near.id)})
@@ -573,6 +628,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or clicked:
 			get_viewport().set_input_as_handled()
 			_next_line()
+		return
+	if _joining != null:
+		var click: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+		if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel") or click:
+			get_viewport().set_input_as_handled()
+			_joining.finish()
 		return
 	if _lesson >= 0.0:
 		if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):

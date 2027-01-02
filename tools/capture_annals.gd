@@ -21,8 +21,11 @@ func tour() -> void:
 	sect.view.yaw = 0.75
 	await seconds(1.0)
 	await shot("annals_door")
+	run.join("su")
+	for seen: String in ["joining_hong", "joining_xiaoyu", "brought_su", "joining_su"]:
+		run.first_time(seen)
 	sect.use_place("pagoda")
-	for page: Array in [[0, "early"], [13, "late"], [15, "last"]]:
+	for page: Array in [[0, "early"], [1, "watch"], [13, "late"], [15, "last"]]:
 		sect.panel.at = page[0]
 		sect.panel.refresh()
 		await seconds(0.3)

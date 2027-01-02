@@ -97,6 +97,13 @@ func welcome(id: String) -> void:
 		_enter(id, _body(id), _view.SPOTS.stroll[people.size() % _view.SPOTS.stroll.size()])
 
 
+## Brings in at once whoever is still on the way.
+func all_here() -> void:
+	gather()
+	while not _coming.is_empty():
+		_arrive()
+
+
 ## Sends for everyone the halls and works call for and who isn't here.
 func gather() -> void:
 	for id: String in _view.run.attendants() + _view.run.juniors.keys():
@@ -206,7 +213,7 @@ func transform_disciple(id: String) -> void:
 
 ## Sits her before the hall for a breakthrough, or calls her to a talk.
 func summon(id: String, at: Vector2, doing: String, towards := Vector2(0, 1)) -> void:
-	people[id].merge({"pos": at, "spot": at, "goal": at, "door": NOWHERE, "out": NOWHERE, "high": 0.0, "route": [], "doing": doing, "left": 9999.0, "dir": towards}, true)
+	people[id].merge({"pos": at, "spot": at, "goal": at, "door": NOWHERE, "out": NOWHERE, "high": 0.0, "route": [], "doing": doing, "beat": 0.0, "left": 9999.0, "dir": towards}, true)
 
 
 ## Puts someone on a chair, held there until `dismiss`; then they get up and go
@@ -355,6 +362,16 @@ func _settle(id: String, who: Dictionary, body: Figure, delta: float) -> void:
 				body.strike(MOVES[int(who.beat / 1.25) % MOVES.size()], beat, 0.28, 0.8)
 			else:
 				body.hold_walk(0.0, delta)
+		"bow":
+			body._unarmed = true
+			body.hold(body.Poses.BOW, 6.0)
+		"show":
+			# Three blows at the air, and she stands with her weapon in hand.
+			body._unarmed = false
+			if who.beat < 2.7:
+				body.strike(["slash_r", "spin", "overhead"][int(who.beat / 0.9)], fmod(who.beat, 0.9), 0.28, 0.9)
+			else:
+				body.hold(body.Poses.idle(body.weapon), 7.0)
 		"talk":
 			body._unarmed = true
 			body.hold(body.Poses.TALK if sin(_clock * 1.3 + who.pos.x) > 0.0 else body.Poses.idle("none"), 5.0)
@@ -546,8 +563,7 @@ func _end_bout(ring: int) -> void:
 ## sparring there before, with all who are free standing round to learn.
 ## Returns how many seconds it takes.
 func trade_pointers(pair: Array) -> float:
-	while not _coming.is_empty():
-		_arrive()
+	all_here()
 	for ring in _bouts.size():
 		if not _bouts[ring].is_empty() and (ring == 0 or _bouts[ring].sides.any(func(id: String) -> bool: return pair.has(id))):
 			_end_bout(ring)

@@ -3,7 +3,11 @@ extends "res://scripts/presentation/sect/panel.gd"
 ## the right. Opened from the map table, and in the scripture pagoda. The shoulder
 ## buttons and the page keys turn the pages.
 const Annals = preload("res://scripts/rules/annals.gd")
+const Joining = preload("res://scripts/presentation/sect/joining.gd")
 const LandSheet = preload("res://scripts/presentation/ui/land_sheet.gd")
+
+## To see again how somebody from a land came to the sect: {id, kind}.
+signal watch(one: Dictionary)
 
 const PAPER := Color("eadcbc")
 const INK := Color("4a3a3c")
@@ -51,6 +55,11 @@ func fill() -> void:
 	_plain(name_of, INK)
 	words.add_child(name_of)
 	words.add_child(_written(page.text, 26, INK))
+	for one: Dictionary in Joining.again(run, page.land) if not page.land.is_empty() else []:
+		var see: Button = Style.ui.button(Text.format("annals_watch" + ("_guest" if one.kind == "guest" else ""), {"name": Catalog.name_of(one.id)}), func() -> void: watch.emit(one), false, 22)
+		see.name = "Watch_%s_%s" % [one.kind, one.id]
+		see.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		words.add_child(see)
 	var row: HBoxContainer = Style.ui.hbox(14)
 	for by: int in [-1, 1]:
 		var leaf: Button = Style.ui.button("<" if by < 0 else ">", turn.bind(by), false, 26)

@@ -626,7 +626,7 @@ func face(id: String) -> void:
 ## Holds the camera on a person's face, from the side the sun is on.
 func look_at_person(id: String) -> void:
 	var who: Dictionary = people[id]
-	var at := Vector3(who.pos.x, who.figure.position.y + 1.35, who.pos.y)
+	var at := Vector3(who.pos.x, who.figure.position.y + (0.85 if who.doing == "sit" else 1.35), who.pos.y)
 	var side: Vector2 = (who.dir as Vector2).rotated(0.55)
 	gaze = {"from": at + Vector3(side.x, 0.1, side.y) * 2.7, "at": at}
 
