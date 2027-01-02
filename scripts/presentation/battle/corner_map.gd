@@ -91,7 +91,7 @@ func _draw() -> void:
 	if not dots.is_empty():
 		draw_multiline_colors(dots, tones, DOT * 2.0)
 	for one in marked:
-		if one.mentor != null:
+		if one.mentor != null and not one.plight in ["down", "left"]:
 			JuniorMarks.dot(self, one, middle + one.pos * scale_by)
 	for one: Fighter in sim.fighters:
 		if one.standing() and not one.is_hero and (one.team == 0 or seen.call(one.pos)):
@@ -114,6 +114,7 @@ func _draw() -> void:
 	for entry: Dictionary in sim.companies:
 		if entry.who != sim.hero:
 			CompanyList.mark(self, (middle + entry.who.pos * scale_by).clamp(Vector2.ONE * 14.0, size - Vector2.ONE * 14.0), CompanyList.tone_of(entry.who), 7.0)
+	JuniorMarks.cries(self, sim, middle, scale_by)
 	draw_rect(Rect2(Vector2.ZERO, size), FieldMap.INK, false, 6.0)
 	draw_rect(Rect2(Vector2.ZERO, size).grow(-3.0), Color("e3c98f"), false, 2.0)
 

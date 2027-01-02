@@ -13,6 +13,7 @@ const Struck = preload("res://scripts/rules/battle/struck.gd")
 const Second = preload("res://scripts/rules/battle/second.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
 const LightFoot = preload("res://scripts/rules/battle/light_foot.gd")
+const Peril = preload("res://scripts/rules/battle/peril.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
@@ -131,6 +132,8 @@ static func _sister(sim: RefCounted, one: Fighter) -> void:
 		Tribulation.stand(sim, one)
 		return
 	one.rest -= sim.STEP
+	if Peril.goes_to(sim, one):
+		return
 	var mark: Variant = null
 	var best: float = 11.0
 	for other: Fighter in sim.fighters:

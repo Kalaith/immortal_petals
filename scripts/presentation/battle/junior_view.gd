@@ -3,6 +3,7 @@ extends Node3D
 ## crowd, in her mentor's sash, with plain strokes and nothing that shines.
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
+const Marks = preload("res://scripts/presentation/battle/junior_marks.gd")
 const Figure = preload("res://scripts/presentation/world/figure.gd")
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 const STROKES: Array[String] = ["slash_r", "slash_l"]
@@ -53,19 +54,13 @@ func figure_of(one: Trooper) -> Figure:
 
 func show_state(sim: RefCounted, blend: float, delta: float, won: float) -> void:
 	for one: Trooper in sim.novices:
-		_draw(sim, one, figure_of(one), blend, delta, won)
-	for one: Trooper in _figures.keys():
-		if sim.novices.has(one):
-			continue
-		# Out of it: on one knee for a moment, and then away.
-		var fallen: Figure = _figures[one]
-		if one.grounded_for >= 1.8 or not sim.troops.has(one):
-			fallen.queue_free()
-			_figures.erase(one)
-			continue
-		fallen.position = Vector3(one.pos.x, 0, one.pos.y)
-		fallen.hold_kneel()
-		fallen.advance(delta)
+		# One nobody came for has crawled away out of sight.
+		if one.plight == "left" and one.since > float(sim.rules.peril.window) + Marks.FADES:
+			if _figures.has(one):
+				_figures[one].queue_free()
+				_figures.erase(one)
+		else:
+			_draw(sim, one, figure_of(one), blend, delta, won if one.plight.is_empty() else 0.0)
 
 
 func _draw(sim: RefCounted, one: Trooper, her: Figure, blend: float, delta: float, won: float) -> void:
@@ -82,7 +77,7 @@ func _draw(sim: RefCounted, one: Trooper, her: Figure, blend: float, delta: floa
 	var pose: String = STROKES[int(_strokes.get(one, 0)) % STROKES.size()] if one.role != "bow" else "draw"
 	if won > 0.0:
 		her.hold_walk(0.0, delta)
-	elif one.plight == "safe":
+	elif one.plight in ["down", "left", "safe"]:
 		her.hold_kneel()
 	elif one.state == Trooper.TUMBLE:
 		her.hold(her.Poses.HURT, 30.0)

@@ -5,7 +5,7 @@ extends RefCounted
 ## sets her apart is whom she follows and her role: a sword, a shield that stands
 ## before her mentor and draws a few soldiers to itself, or a bow behind her. She stays about her mentor, whoever leads,
 ## and fights only what comes near them both. Badly hurt she leaves the fight
-## (peril.gd); out of health she is out of it until the next expedition.
+## (peril.gd); out of health she lies where she fell until somebody comes.
 ##
 ## She is no fighter of the simulation: never called, never led with, and a
 ## stronghold does not fall to her alone, for its garrison sleeps until a
@@ -123,8 +123,3 @@ static func look_round(sim: RefCounted, one: Trooper) -> void:
 ## Whoever has fallen behind runs, as fast as the one in front and a little more.
 static func haste(one: Trooper, far: float, pace: float) -> float:
 	return maxf(one.lead.speed * 1.1 / pace, 1.0) if far > 3.0 else 1.0
-
-
-static func withdraw(sim: RefCounted, one: Trooper) -> void:
-	sim.novices.erase(one)
-	sim.emit("junior_down", {"id": one.junior, "pos": one.pos})

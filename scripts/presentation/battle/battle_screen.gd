@@ -456,7 +456,15 @@ func _react(event: Dictionary) -> void:
 			sound.cue("danger", 0.8)
 			hud.say(Catalog.junior(event.id).name, Text.label("junior_leaves"))
 		"junior_down":
-			hud.say(Catalog.junior(event.id).name, Text.label("junior_withdraws"))
+			sound.cue("gong", 1.2)
+			hud.announce(Text.format("junior_falls", Catalog.junior(event.id)), Text.format("junior_falls_note", {"seconds": roundi(float(sim.rules.peril.window))}))
+		"junior_rescued":
+			sound.cue("bell", 1.5)
+			hud.hush()
+			hud.say(Catalog.junior(event.id).name, Text.label("junior_rescued"))
+		"junior_missed":
+			sound.cue("gong", 0.6)
+			hud.announce(Text.format("junior_missed", Catalog.junior(event.id)), Text.label("junior_missed_note"))
 		"carried":
 			sound.cue("gong", 0.7)
 			hud.announce(Text.label("battle_carried"), Text.format("battle_carried_note", {"name": sim.camps[event.camp].name}))

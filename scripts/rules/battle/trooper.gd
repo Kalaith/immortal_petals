@@ -38,11 +38,14 @@ var role: String = ""
 var grade: int = 0
 var rule: Dictionary = {}
 var full: float = 0.0
-## How she fares once she is badly hurt (peril.gd): "" while she fights. Then
+## How she fares once she is badly hurt (peril.gd): "" while she fights, how far
+## she has been helped up, and whether somebody did. Then
 ## seconds since that changed, the safe place she makes for and the camp it is
 ## (-1: where they set out), where she was a tick ago, and seconds left of
 ## stepping round something in her way, and to which side.
 var plight: String = ""
+var helped: float = 0.0
+var saved: bool = false
 var since: float = 0.0
 var rally := Vector2.ZERO
 var rally_by: int = -1

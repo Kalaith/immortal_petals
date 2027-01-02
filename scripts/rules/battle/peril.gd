@@ -4,10 +4,17 @@ extends RefCounted
 ## road to the nearest place that is ours, a camp already taken or where they set
 ## out. There she stays until the battle is over.
 ##
-## Her `plight` (trooper.gd) is "" while she fights, then "away", and "safe" once
-## she is there. Numbers in balance.json `battle.peril`. She stays one of the
-## simulation's `novices` all the while: that is the record of what became of her.
+## Struck down all the same, she lies where she fell for `window` seconds. Whoever
+## is played, or her own mentor, helps her up by standing by her for a moment, and
+## then she goes back out of harm's way; a mentor left to herself comes for her when
+## she is near. Time stands still for it in a duel, when nobody could come.
+##
+## Her `plight` (trooper.gd) is "" while she fights, "away" on her way back, "safe"
+## once she is there, "down", and "left" when nobody came in time. Numbers in
+## balance.json `battle.peril`. She stays one of the simulation's `novices` all the
+## while: that is the record of what became of her.
 const Balance = preload("res://addons/hatchery/core/balance.gd")
+const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 
@@ -35,19 +42,89 @@ static func leaves(sim: RefCounted, one: Trooper) -> bool:
 		_run(sim, one)
 	else:
 		one.velocity = Vector2.ZERO
+		if one.plight == "left":
+			one.since += sim.STEP
 	return true
 
 
-static func _turn_back(sim: RefCounted, one: Trooper) -> void:
-	_part(one, "away")
+## Nobody strikes at one who is down, nor at one who has been helped up.
+static func beyond_harm(one: Trooper) -> bool:
+	return one.saved or one.plight in ["safe", "down", "left"]
+
+
+static func fall(sim: RefCounted, one: Trooper) -> void:
+	_part(sim, one, "down")
+	one.hp = 0.0
+	one.helped = 0.0
+	one.height = 0.0
+	one.rise = 0.0
+	one.lean = 0.0
+	one.lean_was = 0.0
+	sim.emit("junior_down", {"id": one.junior, "pos": one.pos})
+
+
+## The time of those who are down, and the help they get.
+static func tick(sim: RefCounted) -> void:
+	for one: Trooper in sim.novices:
+		if one.plight != "down":
+			continue
+		var by: Fighter = _helper(sim, one)
+		if by != null:
+			one.helped += sim.STEP
+			if one.helped >= float(sim.rules.peril.help):
+				_raise(sim, one, by)
+			continue
+		one.helped = maxf(one.helped - sim.STEP * 0.5, 0.0)
+		if not sim.duel.is_empty() or not sim.hero.standing():
+			continue
+		one.since += sim.STEP
+		if one.since >= float(sim.rules.peril.window):
+			one.plight = "left"
+			sim.emit("junior_missed", {"id": one.junior, "pos": one.pos})
+
+
+## Seconds left to come to her.
+static func left(sim: RefCounted, one: Trooper) -> float:
+	return maxf(float(sim.rules.peril.window) - one.since, 0.0)
+
+
+static func _helper(sim: RefCounted, one: Trooper) -> Fighter:
+	for who: Fighter in [sim.hero, one.mentor]:
+		if who.standing() and who.pos.distance_to(one.pos) < float(sim.rules.peril.reach) and Ways.straight(sim, who.pos, one.pos):
+			return who
+	return null
+
+
+static func _raise(sim: RefCounted, one: Trooper, by: Fighter) -> void:
+	one.saved = true
+	one.hp = one.full * float(sim.rules.peril.at)
+	_part(sim, one, "away")
 	_seek(sim, one)
-	for other: Trooper in sim.troops:
-		if other.target == one:
-			other.target = null
+	sim.emit("junior_rescued", {"id": one.junior, "pos": one.pos, "by": by.id})
+
+
+## A mentor nobody plays leaves what she is doing for a pupil who is down close by.
+static func goes_to(sim: RefCounted, who: Fighter) -> bool:
+	for one: Trooper in sim.novices:
+		if one.plight != "down" or one.mentor != who or who.pos.distance_to(one.pos) > float(sim.rules.peril.goes) or not Ways.passable(sim, who.pos, one.pos):
+			continue
+		var apart: Vector2 = one.pos - who.pos
+		var there: bool = apart.length() < float(sim.rules.peril.reach) * 0.6
+		who.velocity = Vector2.ZERO if there else apart.normalized() * who.speed * 1.2
+		if apart.length() > 0.1:
+			who.dir = sim._turn(who.dir, apart.normalized(), 9.0 * sim.STEP)
+		return true
+	return false
+
+
+static func _turn_back(sim: RefCounted, one: Trooper) -> void:
+	_part(sim, one, "away")
+	_seek(sim, one)
 	sim.emit("junior_leaves", {"id": one.junior, "pos": one.pos})
 
 
-static func _part(one: Trooper, plight: String) -> void:
+## Out of the fight, or on to what comes next: whoever was after her lets her be.
+static func _part(sim: RefCounted, one: Trooper, plight: String) -> void:
 	one.plight = plight
 	one.since = 0.0
 	one.state = Trooper.WALK
@@ -56,6 +133,10 @@ static func _part(one: Trooper, plight: String) -> void:
 	one.follows = 0
 	one.going_round = false
 	one.burn = 0.0
+	one.velocity = Vector2.ZERO
+	for other: Trooper in sim.troops:
+		if other.target == one:
+			other.target = null
 
 
 ## The nearest place of ours by road: a camp, or where they set out (-1).

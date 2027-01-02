@@ -2,6 +2,7 @@ extends Control
 ## The whole of a land on one sheet of paper: in a battle, while the map is
 ## held open, with how things stand; on the map table, as it will be found.
 const CompanyList = preload("res://scripts/presentation/battle/company_list.gd")
+const JuniorMarks = preload("res://scripts/presentation/battle/junior_marks.gd")
 const FieldMap = preload("res://scripts/presentation/ui/field_map.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Style = preload("res://scripts/presentation/ui/style.gd")
@@ -72,6 +73,7 @@ func _draw() -> void:
 	if sim.ward != null:
 		draw_circle(size * 0.5 + sim.ward.pos * scale_by, 9.0, FieldMap.INK)
 		draw_circle(size * 0.5 + sim.ward.pos * scale_by, 7.0, FieldMap.PAPER)
+	JuniorMarks.cries(self, sim, size * 0.5, scale_by)
 	FieldMap.draw_her(self, size * 0.5 + sim.hero.pos * scale_by, sim.hero.dir, 16.0)
 	draw_string_outline(Style.palette.display_font, Vector2(14, 40), land.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 10, FieldMap.PAPER)
 	draw_string(Style.palette.display_font, Vector2(14, 40), land.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, FieldMap.INK)

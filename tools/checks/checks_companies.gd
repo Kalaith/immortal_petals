@@ -84,7 +84,7 @@ func check_detachment_one():
 	_check("she goes her own way", hong.pos.distance_to(start) > 50.0 and Companies.state(sim, sim.companies[1]) == "fight", str(hong.pos))
 	_check("which wakes the camp she comes to, and no other", sim.camps[terrace].awake and not sim.camps[_camp(sim, "belfry")].awake)
 	_check("and it is fought for", int(sim.camps[terrace].hold) < int(sim.camps[terrace].full) and not sim.camps[terrace].taken)
-	_check("nobody took the junior from her", sim.novices.is_empty() or sim.novices[0].pos.distance_to(hong.pos) < 20.0)
+	_check("nobody took the junior from her", not sim.novices[0].plight.is_empty() or sim.novices[0].pos.distance_to(hong.pos) < 20.0)
 	var heard: Array = _wait(sim, 150.0, func() -> bool: return sim.camps[_camp(sim, "archive")].taken)
 	_check("she takes every camp of her road", sim.companies.is_empty() or Companies.target(sim, sim.companies[1]) < 0, str(heard.map(func(event: Dictionary) -> Array: return [event.kind, event.get("camp", "")])))
 	_check("each once, and it is her doing", heard.filter(func(event: Dictionary) -> bool: return event.kind == "captured").map(func(event: Dictionary) -> Array: return [sim.camps[event.camp].id, event.by.id]) == [["terrace", "hong"], ["kiln", "hong"], ["archive", "hong"]])

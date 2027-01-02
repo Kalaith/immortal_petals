@@ -140,14 +140,17 @@ static func wound(sim: RefCounted, one: Trooper, amount: float, shove: Vector2, 
 	elif one.mentor != null:
 		amount = minf(amount, one.full * Novices.AT_ONCE)
 	if not one.plight.is_empty():
-		amount *= 0.0 if one.plight == "safe" else float(sim.rules.peril.harm)
+		if Peril.beyond_harm(one):
+			return
+		amount *= float(sim.rules.peril.harm)
 	one.hp = maxf(one.hp - amount, 1.0) if one.helper else one.hp - amount
 	one.flash = 0.16
+	if one.hp <= 0.0 and not one.junior.is_empty():
+		Peril.fall(sim, one)
+		return
 	if one.hp <= 0.0:
 		_fall(one, shove if shove.length() > 5.0 else shove.normalized() * 5.0, maxf(lift, 4.0))
-		if not one.junior.is_empty():
-			Novices.withdraw(sim, one)
-		elif one.kind == Trooper.VILLAGER:
+		if one.kind == Trooper.VILLAGER:
 			sim.emit("villager_down", {"pos": one.pos})
 		elif one.team == Fighter.THEIRS:
 			var camp: Dictionary = sim.camps[one.camp]
@@ -258,6 +261,8 @@ static func tick(sim: RefCounted) -> void:
 			inside += 1
 	sim.inside = inside
 	Ranks.beat(sim)
+	if not sim.novices.is_empty():
+		Peril.tick(sim)
 	var bodies: Dictionary = _bodies(sim)
 	var gone: bool = false
 	for one: Trooper in up:

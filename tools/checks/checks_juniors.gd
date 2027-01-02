@@ -299,7 +299,7 @@ func check_junior_battle():
 	var struck: int = 0
 	var furthest: float = 0.0
 	var health: float = she.hp
-	while sim.ticks < 60 * 40 and sim.outcome.is_empty() and sim.novices.has(she):
+	while sim.ticks < 60 * 40 and sim.outcome.is_empty() and she.plight.is_empty():
 		bot.act(sim)
 		var was: int = she.state
 		var foe: RefCounted = she.target
@@ -315,14 +315,14 @@ func check_junior_battle():
 				_check("who leads changes nothing for her", she.mentor == mentor and she.hp == health)
 	_check("she strikes real enemies", struck > 3, str(struck))
 	_check("and stays with her mentor", furthest < 26.0, str(furthest))
-	if sim.novices.has(she):
+	if she.plight.is_empty():
 		sim.take_events()
 		she.hp = she.full
 		sim.Camps.Crowd.wound(sim, she, 9999.0, Vector2(1, 0), 0.0, null)
 		_check("nothing fells her at once", she.state != Trooper.DEAD)
 		for more in 12:
 			sim.Camps.Crowd.wound(sim, she, 9999.0, Vector2(1, 0), 0.0, null)
-	_check("out of health she withdraws", sim.novices.is_empty() and sim.take_events().any(func(event: Dictionary) -> bool: return event.kind == "junior_down"))
+	_check("out of health she lies where she fell", she.plight == "down" and sim.take_events().any(func(event: Dictionary) -> bool: return event.kind == "junior_down"))
 	sim.outcome = "won"
 	var gains: Dictionary = run.finish_battle(sim.result())
 	sim.release()

@@ -1,5 +1,6 @@
 extends "res://addons/hatchery/testing/capture_runner.gd"
-## A junior in danger, in the field: badly hurt and falling back.
+## A junior in danger, in the field: badly hurt and falling back, down with the
+## time running out, far from her and beside her, helped up, and not reached.
 ## Run: .\tools\Capture.ps1 -Tour res://tools/capture_peril.gd -TimeoutSeconds 55
 const Peril_ = preload("res://tools/checks/checks_peril.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
@@ -26,6 +27,35 @@ func tour() -> void:
 	screen.hud.hush()
 	await _until(screen, bot, func() -> bool: return she.plight == "away" and she.since > 0.7)
 	await shot("peril_away")
+	# Struck down on the way, with the leader some way off.
+	for more in 9:
+		sim.Camps.Crowd.wound(sim, she, 9999.0, Vector2(1, 0), 0.0, null)
+	screen.hud.hush()
+	sim.hero.pos = she.pos + Vector2(-5, 9)
+	await _still(screen, 0.9)
+	await shot("peril_down")
+	sim.hero.pos = she.pos + Vector2(30, 6)
+	await _still(screen, 4.5)
+	await shot("peril_far")
+	sim.hero.pos = she.pos + Vector2(1.5, 1.5)
+	await _still(screen, 0.8)
+	await shot("peril_helped")
+	await _still(screen, 1.0)
+	await shot("peril_rescued")
+
+
+## Lets time pass with nobody near who could strike.
+func _still(screen: Node, seconds_on: float) -> void:
+	var sim: RefCounted = screen.sim
+	sim.troops = sim.troops.filter(func(one: Trooper) -> bool: return one.team == 0 or one.pos.distance_to(sim.hero.pos) > 25.0)
+	for step in int(seconds_on * 60.0):
+		sim.hero.hp = sim.hero.max_hp
+		sim.tick()
+		for event: Dictionary in sim.take_events():
+			if event.kind.begins_with("junior_"):
+				screen._react(event)
+		if step % 3 == 0:
+			await process_frame
 
 
 ## Plays on without drawing all of it.

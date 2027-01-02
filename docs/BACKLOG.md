@@ -67,16 +67,10 @@ J1 to J12 are in the game and described in GAME_DESIGN.md. The new survival queu
 
 **Design direction:** Juniors are people to protect, not extra troop slots. Only named juniors can be permanently lost in combat; main playable disciples always survive defeat and withdraw. The current knock-down-and-return behaviour is the shipping baseline, not the desired final rule. Deliver the following slices after the current campaign playtesting, with permanent risk disabled until its warnings and rescue mechanics work. Keep the existing roles, mentor/realm caps, optional recruitment and troop budget.
 
-#### JS2 - Rescue a fallen junior (20-30 min)
-- **Player-facing improvement:** If her escape is cut off, a fallen junior creates a brief, urgent rescue opportunity, not another mandatory objective.
-- **Change:** Replace the immediate removal in `Novices.withdraw` at zero HP with a distinct downed state and persistent battle-local casualty record. Show a named warning (e.g. "Xiaoyu is down!"), location and clearly visible countdown. A mentor reaching her (or any player-controlled sister through a simple rescue interaction) secures her and sends her to safety; an AI mentor can rescue when close without abandoning the whole battle plan. Start with a generous tunable rescue window, roughly 15-20 seconds. Unrescued juniors remain safe for now pending JS4.
-- **Depends on:** JS1 (shipped: `battle/peril.gd`); `battle_sim.gd`, `novices.gd`, `companies.gd`, battle HUD/input and `junior_view.gd`. No new unit or crowd slot.
-- **Acceptance/check:** Knock down a junior, find her through the warning, reach and rescue her before expiry; player and AI rescue each work once, do not resurrect or duplicate the unit, and cannot add rewards. A missed rescue expires visibly rather than remaining an endless alarm. No timer or damage can permanently kill a main disciple. Add `check_junior_rescue`; capture the rescue cue at 1920x1080.
-
 #### JS3 - Bring injured disciples home (20-30 min)
 - **Player-facing improvement:** A junior who retreats safely or is rescued returns injured, keeps her earned cultivation and needs a short recovery before travelling again.
 - **Change:** Pass named survivor outcomes from `BattleSim.result()` to `Run.finish_battle()` and persist injury/recovery in `Juniors`; default existing juniors to healthy through a versioned migration in `save_game.gd` (currently v14). One subsequent settled expedition at home is a reasonable starting recovery period. Show injured/recovering/ready in the gains and juniors panels and at the map table; disallow deployment while injured. A reserved, absent or freshly recruited junior must not be wrongly injured. Do not award service for missed expeditions; allow a rescued participant her normal service for a win.
-- **Depends on:** JS2; `run.gd`, `juniors.gd`, `save_game.gd`, `gains_panel.gd`, `juniors_panel.gd`, `map_panel.gd`, `folk.gd`.
+- **Depends on:** JS2 (shipped: `battle/peril.gd`); `run.gd`, `juniors.gd`, `save_game.gd`, `gains_panel.gd`, `juniors_panel.gd`, `map_panel.gd`, `folk.gd`.
 - **Acceptance/check:** Retreat and rescue resolve exactly once on a settled battle, named junior retains mentor/grade/served, sits out the next expedition and becomes deployable after recovery. Older v14 saves load healthy; round-trip injured and recovered entries. A restart or abandon before a result does not apply casualties. Add `check_junior_recovery` plus migration and result checks; capture status in the sect UI.
 
 #### JS4 - Make an ignored rescue a genuine risk (20-30 min)
