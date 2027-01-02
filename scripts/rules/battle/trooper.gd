@@ -25,6 +25,12 @@ var leg: int = 1
 var through: bool = false
 ## One who lives at the sect: knocked down, never lost.
 var helper: bool = false
+## A junior disciple, by her id, whom she follows, what her blow takes off and
+## her whole health (novices.gd); "" for everybody else.
+var junior: String = ""
+var mentor: RefCounted = null
+var blow: float = 0.0
+var full: float = 0.0
 ## Which band from another land it came with, or -1 (friends.gd).
 var band: int = -1
 ## One of ours who was taught to carry a shield (Still Water).
@@ -69,6 +75,11 @@ var corner := Vector2.ZERO
 var going_round: bool = false
 ## Which share of ticks it thinks on, and which side it circles to.
 var slot: int = 0
+
+
+## One of our soldiers who knows the forms taught in the yard.
+func drilled() -> bool:
+	return not helper and junior.is_empty()
 
 
 ## Gives a little ground before a blow it has warded off.

@@ -423,6 +423,8 @@ func _react(event: Dictionary) -> void:
 			hud.announce(Text.format("battle_taken", {"name": camp.name}), Text.label("post_taken_" + camp.gives) if camp.kind == "outpost" else _taken_note(camp) + ("" if str(camp.holds).is_empty() else ".  " + Text.label("lifted_" + camp.holds)) + _friends_note(event.get("friends", [])) + _juniors_note(event.get("juniors", [])))
 			if camp.honour and camp.captain != null:
 				_speak("fair_" + camp.captain.id)
+		"junior_down":
+			hud.say(Catalog.junior(event.id).name, Text.label("junior_withdraws"))
 		"carried":
 			sound.cue("gong", 0.7)
 			hud.announce(Text.label("battle_carried"), Text.format("battle_carried_note", {"name": sim.camps[event.camp].name}))

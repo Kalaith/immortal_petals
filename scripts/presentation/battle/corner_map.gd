@@ -70,6 +70,10 @@ func _draw() -> void:
 			continue
 		if one.kind == Trooper.DRUMMER:
 			draw_circle(middle + one.pos * scale_by, 5.0, FieldMap.EITHER)
+		if one.mentor != null:
+			draw_circle(middle + one.pos * scale_by, 5.2, FieldMap.INK)
+			draw_circle(middle + one.pos * scale_by, 3.8, Color(one.mentor.info.look.trim))
+			continue
 		draw_rect(Rect2(middle + one.pos * scale_by - Vector2.ONE * 1.8, Vector2.ONE * 3.6), OURS if one.team == 0 else Color("f4efe6") if one.kind == Trooper.VILLAGER else THEIRS)
 	for one: Fighter in sim.fighters:
 		if one.standing() and not one.is_hero and (one.team == 0 or seen.call(one.pos)):

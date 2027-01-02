@@ -140,6 +140,7 @@ var juniors: Array = []
 var freed: Dictionary = {}
 ## Juniors who came along, as juniors.gd `travelling` gives them.
 var squad: Array = []
+var novices: Array = []
 var streak: int = 0
 var streak_left: float = 0.0
 var best_streak: int = 0
@@ -762,10 +763,12 @@ func release() -> void:
 	for one in troops:
 		one.target = null
 		one.thrown_by = null
+		one.mentor = null
 	for one in fighters:
 		one.quarry = null
 	grid = {}
 	troops.clear()
+	novices.clear()
 	folk.clear()
 	shots.clear()
 	reacting.clear()

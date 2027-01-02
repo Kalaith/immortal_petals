@@ -185,6 +185,9 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 		# Villagers out of the fight lie where they fell, or sit.
 		var still: bool = place >= resting
 		var one: Trooper = sim.folk[place - resting] if still else sim.troops[place]
+		if not one.junior.is_empty():
+			# Drawn as herself (junior_view.gd).
+			continue
 		var group: int = Trooper.VILLAGER if one.helper else (BEARER if one.bearer else BOWMAN if one.kind == Trooper.ARCHER else OURS) if one.team == 0 else one.kind
 		var at: Vector2 = one.prev.lerp(one.pos, blend)
 		var facing: Vector2 = one.dir

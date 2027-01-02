@@ -18,6 +18,7 @@ const CompanyLook = preload("res://scripts/presentation/world/company_look.gd")
 const Edges = preload("res://scripts/rules/edges.gd")
 const TeaHouse = preload("res://scripts/presentation/world/tea_house.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const JuniorView = preload("res://scripts/presentation/battle/junior_view.gd")
 const Juniors = preload("res://scripts/rules/juniors.gd")
 
 const PACE: float = 2.1
@@ -157,10 +158,7 @@ static func post_of(id: String) -> Dictionary:
 ## a junior with a sash in her mentor's colour.
 func _outer_body(id: String) -> Figure:
 	if _view.run.juniors.has(id):
-		var junior: Dictionary = Catalog.junior(id)
-		var worn: Dictionary = junior.look.duplicate()
-		worn["sash"] = Catalog.disciple(Juniors.mentor(_view.run, id)).look.sash
-		return Figure.new(worn, junior.weapon)
+		return Figure.new(JuniorView.look_of(id, Juniors.mentor(_view.run, id)), Catalog.junior(id).weapon)
 	var info: Dictionary = Catalog.attendant(id)
 	var body := Figure.new(CompanyLook.sashed(info.look, _view.run.training), info.weapon)
 	if POSTS[id].task != "drill":

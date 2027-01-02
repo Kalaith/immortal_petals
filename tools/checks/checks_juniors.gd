@@ -12,6 +12,10 @@ const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
 const Folk = preload("res://scripts/presentation/sect/folk.gd")
 const JuniorsPanel = preload("res://scripts/presentation/sect/juniors_panel.gd")
+const Trooper = preload("res://scripts/rules/battle/trooper.gd")
+const Calls = preload("res://scripts/rules/battle/calls.gd")
+const Novices = preload("res://scripts/rules/battle/novices.gd")
+const Bot = preload("res://tools/battle_bot.gd")
 const BARGE: int = 2
 
 
@@ -270,4 +274,85 @@ func check_junior_growth():
 	old[SaveGame.KEY] = 13
 	var now: Dictionary = SaveGame._migrate(old)
 	_check("an older save has her at the start, and going", SaveGame.valid(now) and now.juniors.xiaoyu == {"mentor": "lian", "active": true, "grade": 0, "served": 0})
+	return verdict()
+
+
+func check_junior_battle():
+	var run: RefCounted = Run.new_game(5)
+	run.join("hong")
+	var plain := BattleSim.new(run.battle_setup("willow_ford", "lian"))
+	Juniors.join(run, "xiaoyu", "hong")
+	var setup: Dictionary = run.battle_setup("willow_ford", "lian")
+	var sim := BattleSim.new(setup)
+	var ours: Callable = func(of: RefCounted) -> Array: return of.troops.filter(func(one: Trooper) -> bool: return one.team == 0)
+	_check("she takes a soldier's place", ours.call(sim).size() == ours.call(plain).size() and ours.call(sim).filter(func(one: Trooper) -> bool: return one.mentor != null).size() == 1)
+	_check("nobody there without her", plain.novices.is_empty())
+	var fighters: int = plain.fighters.size()
+	plain.release()
+	_check("no fighter, and nobody to call", sim.fighters.size() == fighters and Calls.sisters(sim).size() == 1, str(sim.fighters.size()))
+	var she: Trooper = sim.novices[0]
+	var mentor: RefCounted = she.mentor
+	_check("her own mentor, not who leads", mentor.id == "hong" and sim.hero.id == "lian")
+	var soldier: Trooper = ours.call(sim).filter(func(one: Trooper) -> bool: return one.mentor == null)[0]
+	_check("more than a soldier, less than her mentor", she.hp > soldier.hp and she.blow > sim.rules.company.damage and she.hp <= mentor.max_hp * Novices.BELOW and she.blow <= mentor.power * Novices.BELOW, str([she.hp, she.blow]))
+	var bot := Bot.new(3)
+	var struck: int = 0
+	var furthest: float = 0.0
+	var health: float = she.hp
+	while sim.ticks < 60 * 40 and sim.outcome.is_empty() and sim.novices.has(she):
+		bot.act(sim)
+		var was: int = she.state
+		var foe: RefCounted = she.target
+		var had: float = foe.hp if foe != null else 0.0
+		sim.tick()
+		if was == Trooper.WINDUP and she.state == Trooper.STRIKE and foe != null and foe.hp < had:
+			struck += 1
+		furthest = maxf(furthest, she.pos.distance_to(mentor.pos))
+		if sim.ticks == 600:
+			health = she.hp
+			sim.hero.enter("free")
+			if Calls.change_places(sim):
+				_check("who leads changes nothing for her", she.mentor == mentor and she.hp == health)
+	_check("she strikes real enemies", struck > 3, str(struck))
+	_check("and stays with her mentor", furthest < 26.0, str(furthest))
+	if sim.novices.has(she):
+		sim.take_events()
+		she.hp = she.full
+		sim.Camps.Crowd.wound(sim, she, 9999.0, Vector2(1, 0), 0.0, null)
+		_check("nothing fells her at once", she.state != Trooper.DEAD)
+		for more in 5:
+			sim.Camps.Crowd.wound(sim, she, 9999.0, Vector2(1, 0), 0.0, null)
+	_check("out of health she withdraws", sim.novices.is_empty() and sim.take_events().any(func(event: Dictionary) -> bool: return event.kind == "junior_down"))
+	sim.outcome = "won"
+	var gains: Dictionary = run.finish_battle(sim.result())
+	sim.release()
+	_check("and has served all the same", gains.grown.has("xiaoyu"))
+	var next := BattleSim.new(run.battle_setup("willow_ford", "lian"))
+	_check("well again the next time", next.novices.size() == 1 and next.novices[0].hp >= setup.squad[0].hp)
+	next.release()
+	# Where none go.
+	Juniors.send(run, "xiaoyu", false)
+	var home := BattleSim.new(run.battle_setup("willow_ford", "lian"))
+	_check("none who stays at home", home.novices.is_empty())
+	home.release()
+	Juniors.send(run, "xiaoyu", true)
+	run.captured.assign(Catalog.territories().map(func(land: Dictionary) -> String: return land.id))
+	for id: String in run.roster:
+		run.roster[id].merge({"realm": Catalog.highest_realm(), "stage": 0}, true)
+	for land: String in ["snow_crane", "mirror_lake", "moonlit_tombs", "heaven_step"]:
+		var without := BattleSim.new(run.battle_setup(land, "lian"))
+		_check("none at %s" % land, without.novices.is_empty())
+		without.release()
+	for land: String in ["mountain_foot", "salt_flats", "lotus_marsh"]:
+		var along := BattleSim.new(run.battle_setup(land, "lian"))
+		for step in 400:
+			along.tick()
+		_check("with her mentor at %s" % land, along.novices.is_empty() or along.novices[0].pos.distance_to(along.novices[0].mentor.pos) < 14.0, str(along.novices.size()))
+		along.release()
+	# Never more than her mentor, whatever the soldiers have learned.
+	run.training = 12
+	run.roster.hong.merge({"realm": 0, "stage": 0, "temper": 0}, true)
+	var drilled := BattleSim.new(run.battle_setup("willow_ford", "lian"))
+	_check("a novice beside drilled soldiers", drilled.novices[0].blow <= drilled.novices[0].mentor.power * Novices.BELOW and drilled.novices[0].hp <= drilled.novices[0].mentor.max_hp * Novices.BELOW)
+	drilled.release()
 	return verdict()

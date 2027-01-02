@@ -11,6 +11,7 @@ extends RefCounted
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
+const Novices = preload("res://scripts/rules/battle/novices.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 
 
@@ -36,7 +37,8 @@ static func _helped(run: RefCounted, land: Dictionary) -> bool:
 static func set_out(sim: RefCounted, setup: Dictionary, at: Vector2) -> void:
 	for one: Dictionary in setup.get("friends", []):
 		sim.friends.append(one.merged({"came": false}))
-	Crowd.muster_allies(sim, int(setup.allies) if sim.climb.is_empty() else 0, at)
+	Crowd.muster_allies(sim, maxi(int(setup.allies) - Novices.places(sim), 0) if sim.climb.is_empty() else 0, at)
+	Novices.set_out(sim)
 	come(sim, int(sim.rules.friends.first), at)
 
 

@@ -25,6 +25,8 @@ const CornerMap = preload("res://scripts/presentation/battle/corner_map.gd")
 const LandSheet = preload("res://scripts/presentation/ui/land_sheet.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 
+## Metres within which a junior is named.
+const NAMED: float = 16.0
 const GROUND := Color(0.05, 0.05, 0.09, 0.62)
 const OURS := Color("7fb6ff")
 const THEIRS := Color("ef6650")
@@ -201,6 +203,7 @@ func _draw() -> void:
 		_draw_banner()
 		_draw_line_of_speech()
 		return
+	_draw_juniors()
 	_draw_hero()
 	_draw_goals()
 	_draw_count()
@@ -247,6 +250,13 @@ func _draw_hero() -> void:
 	_words(_plain, Vector2(left, low + 86), Text.format("battle_art", {"name": hero.info.art.name}), 22, Color(tone, ready) if sim.can_cast("art") else Color(1, 1, 1, 0.5))
 	var secret: String = Text.format("battle_secret", {"name": hero.info.secret.name}) if open else Text.label("battle_secret_shut")
 	_words(_plain, Vector2(left + 400, low + 86), secret, 22, Color(Color("ffe08a"), ready) if sim.can_cast("secret") else Color(1, 1, 1, 0.5))
+
+
+## The juniors near her by name, each in her mentor's colour.
+func _draw_juniors() -> void:
+	for one: RefCounted in sim.novices:
+		if one.pos.distance_to(sim.hero.pos) < NAMED:
+			_words(_plain, _on_screen(one.pos) + Vector2(-80, -4), Catalog.junior(one.junior).short, 17, Color(one.mentor.info.look.trim).lightened(0.35), HORIZONTAL_ALIGNMENT_CENTER, 160)
 
 
 func _draw_goals() -> void:

@@ -3,18 +3,25 @@ extends SceneTree
 ## it went: the same before and after a change that is only meant to be faster.
 ## The battle is the one of capture_frames.gd, told in stretches of ten seconds.
 ## Run: godot --headless --path . --script res://tools/tick_cost.gd
-##      -- --land=mountain_foot --leader=hong [--until=60]
+##      -- --land=mountain_foot --leader=hong [--until=60] [--juniors=6]
 const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Bot = preload("res://tools/battle_bot.gd")
 const Sects = preload("res://tools/checks/checks_battle.gd")
+const Juniors = preload("res://tools/checks/checks_juniors.gd")
 const STRETCH: int = 600
 
 
 func _init() -> void:
 	var land: String = LaunchArgs.value("land", "mountain_foot")
 	var leader: String = LaunchArgs.value("leader", "hong")
-	var sim := BattleSim.new(Sects.sect_for(land, 21).battle_setup(land, leader))
+	var run: RefCounted = Sects.sect_for(land, 21)
+	for index in int(LaunchArgs.value("juniors", "0")):
+		if index == 0:
+			Juniors.stand_in(8)
+		run.Juniors.join(run, "junior_%d" % index, run.roster.keys()[index % run.roster.size()])
+	var sim := BattleSim.new(run.battle_setup(land, leader))
+	var most: int = 0
 	var bot := Bot.new(3)
 	var times: Array[float] = []
 	while sim.outcome.is_empty() and sim.clock < float(LaunchArgs.value("until", "60")) and Time.get_ticks_msec() < 45000:
@@ -23,11 +30,13 @@ func _init() -> void:
 		sim.tick()
 		times.append((Time.get_ticks_usec() - from) / 1000.0)
 		sim.take_events()
+		if sim.ticks % 30 == 0:
+			most = maxi(most, sim.troops.filter(func(one: RefCounted) -> bool: return one.state != 4 and (one.camp < 0 or one.marching or sim.camps[one.camp].awake)).size())
 		if sim.ticks % STRETCH == 0:
 			times.sort()
 			print("%s %s to %d s: %d soldiers, tick median %.2f, 99%% under %.2f, worst %.2f ms, fingerprint %d" % [land, leader, roundi(sim.clock), sim.troops.size(), times[times.size() / 2], times[int(times.size() * 0.99)], times[-1], fingerprint(sim)])
 			times.clear()
-	print("%s %s: %s at %.1f s, %d felled, fingerprint %d" % [land, leader, "still fighting" if sim.outcome.is_empty() else sim.outcome, sim.clock, sim.kos, fingerprint(sim)])
+	print("%s %s: %s at %.1f s, %d felled, at most %d awake, health %d, juniors left %d, fingerprint %d" % [land, leader, "still fighting" if sim.outcome.is_empty() else sim.outcome, sim.clock, sim.kos, most, roundi(sim.hero.hp), sim.novices.size(), fingerprint(sim)])
 	sim.release()
 	quit()
 

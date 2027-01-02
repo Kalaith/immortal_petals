@@ -7,6 +7,7 @@ const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Ranks = preload("res://scripts/rules/battle/ranks.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Props = preload("res://scripts/rules/battle/props.gd")
+const Novices = preload("res://scripts/rules/battle/novices.gd")
 const Bells = preload("res://scripts/rules/battle/bells.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 
@@ -87,7 +88,7 @@ static func _short_of(sim: RefCounted, form: String, has_it: Callable) -> bool:
 	var ours: int = 0
 	var carry: int = 0
 	for one: Trooper in sim.troops:
-		if one.team == Fighter.OURS and not one.helper and one.state != Trooper.DEAD:
+		if one.team == Fighter.OURS and one.drilled() and one.state != Trooper.DEAD:
 			ours += 1
 			carry += int(has_it.call(one))
 	return carry < floori(ours * float(rule.share))
@@ -133,11 +134,15 @@ static func wound(sim: RefCounted, one: Trooper, amount: float, shove: Vector2, 
 	if one.bearer and one.state != Trooper.TUMBLE and one.dir.dot(shove.normalized()) < -0.15:
 		# What comes from in front meets the shield first.
 		amount *= float(sim.rules.company.forms.still_water.harm)
+	if one.mentor != null:
+		amount = minf(amount, one.full * Novices.AT_ONCE)
 	one.hp = maxf(one.hp - amount, 1.0) if one.helper else one.hp - amount
 	one.flash = 0.16
 	if one.hp <= 0.0:
 		_fall(one, shove if shove.length() > 5.0 else shove.normalized() * 5.0, maxf(lift, 4.0))
-		if one.kind == Trooper.VILLAGER:
+		if not one.junior.is_empty():
+			Novices.withdraw(sim, one)
+		elif one.kind == Trooper.VILLAGER:
 			sim.emit("villager_down", {"pos": one.pos})
 		elif one.team == Fighter.THEIRS:
 			var camp: Dictionary = sim.camps[one.camp]
@@ -335,6 +340,8 @@ static func _tumble(sim: RefCounted, one: Trooper, step: float) -> void:
 
 
 static func _choose(sim: RefCounted, one: Trooper, foes: Array) -> RefCounted:
+	if one.mentor != null:
+		return Novices.choose(sim, one, foes)
 	if one.marching and not sim.front.is_empty():
 		return Hold.choose(sim, one, foes)
 	if one.camp >= 0 and sim.camps[one.camp].ring:
@@ -380,6 +387,9 @@ static func _faces(sim: RefCounted, one: Trooper, at: Vector2) -> bool:
 ## Settles whether someone must go round what is shut, and by which corner.
 static func _look_round(sim: RefCounted, one: Trooper) -> void:
 	one.going_round = false
+	if one.mentor != null:
+		Novices.look_round(sim, one)
+		return
 	if not sim.front.is_empty() and (one.marching or (one.team == Fighter.OURS and sim.front.posted)):
 		return
 	if one.target == null and (one.marching or one.team == Fighter.OURS) and Fronts.away(sim, one.pos):
@@ -430,7 +440,7 @@ static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 	if one.going_round:
 		var way: Vector2 = one.pos.direction_to(one.corner)
 		one.dir = way if one.dir.dot(way) < -0.95 else one.dir.lerp(way, 0.16).normalized()
-		one.velocity = one.velocity.lerp(way * float(kind.speed), 0.15)
+		one.velocity = one.velocity.lerp(way * float(kind.speed) * (1.0 if one.mentor == null else Novices.haste(one, 9.0, float(kind.speed))), 0.15)
 		if one.pos.distance_squared_to(one.corner) < 1.5:
 			_look_round(sim, one)
 		return false
@@ -440,6 +450,9 @@ static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 	if one.target != null:
 		spot = one.target.pos
 		hold_at = range_to * (0.75 if one.kind == Trooper.ARCHER else 0.8)
+	elif one.mentor != null:
+		spot = Novices.spot(sim, one)
+		hold_at = 0.8
 	elif one.team == Fighter.OURS and not sim.front.is_empty() and sim.front.posted:
 		spot = one.home
 		hold_at = 1.0
@@ -488,7 +501,7 @@ static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 	# A closing ring comes at a run, and friends keep up with a light foot.
 	var haste: float = 1.5 if far > 5.0 and one.camp >= 0 and sim.camps[one.camp].sprung else 1.0
 	if one.team == Fighter.OURS and one.target == null:
-		haste = LightFoot.pace(sim)
+		haste = LightFoot.pace(sim) if one.mentor == null else Novices.haste(one, far, float(kind.speed))
 	elif one.marching and one.target == null and not sim.front.is_empty():
 		haste = float(sim.rules.hold.pace) / float(kind.speed)
 	one.velocity = one.velocity.lerp(wish * float(kind.speed) * haste, 0.15)
@@ -524,7 +537,7 @@ static func _land(sim: RefCounted, one: Trooper, kind: Dictionary) -> void:
 		var amount: float = float(kind.damage) * 0.6
 		if one.team == Fighter.OURS:
 			# Those who came down from the halls to help were never drilled.
-			amount = float(sim.rules.ally_damage if one.helper else sim.rules.company.damage)
+			amount = one.blow if one.mentor != null else float(sim.rules.ally_damage if one.helper else sim.rules.company.damage)
 		var shove: Vector2 = one.dir
 		if _charges(sim, one):
 			var rule: Dictionary = sim.rules.company.forms.ember_charge
@@ -538,7 +551,7 @@ static func _land(sim: RefCounted, one: Trooper, kind: Dictionary) -> void:
 
 ## The first blow at a new enemy after a run, for those taught Ember Charge.
 static func _charges(sim: RefCounted, one: Trooper) -> bool:
-	if one.team != Fighter.OURS or one.helper or not sim.rules.company.forms.has("ember_charge"):
+	if one.team != Fighter.OURS or not one.drilled() or not sim.rules.company.forms.has("ember_charge"):
 		return false
 	return one.run_up >= float(sim.rules.company.forms.ember_charge.run) and one.struck_last != one.target.get_instance_id()
 
@@ -554,7 +567,7 @@ static func follow(sim: RefCounted, one: Trooper, other: Trooper, amount: float)
 
 
 static func _follows(sim: RefCounted, one: Trooper) -> bool:
-	return one.team == Fighter.OURS and not one.helper and sim.rules.company.forms.has("following_thunder")
+	return one.team == Fighter.OURS and one.drilled() and sim.rules.company.forms.has("following_thunder")
 
 
 static func _marked(other: RefCounted) -> bool:
