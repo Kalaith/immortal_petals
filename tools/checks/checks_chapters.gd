@@ -168,9 +168,12 @@ func check_map_every_land():
 		run.join(id)
 		run.roster[id].realm = Catalog.highest_realm()
 	for held: bool in [false, true]:
+		var won: Array[String] = []
 		for land: Dictionary in _route([]):
 			if not held:
-				run.captured.assign(Catalog.territory(land.id).needs.captured)
+				# All won before it, as in play: a page opens once the chapter before is over.
+				run.captured.assign(won)
+				won.append(land.id)
 			else:
 				hold_all(run)
 			var panel: Control = MapPanel.new(main)
