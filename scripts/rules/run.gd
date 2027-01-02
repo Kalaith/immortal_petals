@@ -420,7 +420,9 @@ func finish_battle(result: Dictionary) -> Dictionary:
 		roster[id].qi = int(roster[id].qi) + roundi(qi * share)
 	roster[result.leader].kos = int(roster[result.leader].kos) + int(result.kos)
 	if won:
-		for id: String in result.treasures:
+		# A climb gives its gift only to one who never asked for tea (ladder.gd).
+		var given: Array = [land.gift] if land.has("gift") and land.get("job", "") != "ladder" else []
+		for id: String in result.treasures + given:
 			if not treasures.has(id):
 				treasures.append(id)
 				gains.treasures.append(id)

@@ -643,6 +643,65 @@
 				{"id": "third", "name": "The Third Ring", "pos": [12, -12], "radius": 9.5, "troops": 0}
 			],
 			"commander": {"pos": [0, -56], "name": "The Middle of the Lake", "radius": 11, "troops": 0}
+		},
+		{
+			"id": "white_jade_registry", "chapter": "four", "name": "White Jade Registry", "rival": "the Court of Still Heaven", "map": [0.84, 0.5], "theme": "jade", "gift": "blank_page",
+			"look": {"cloth": "e6e9dc", "trim": "5f9480", "roof": "5b8f80", "storeys": 2},
+			"level": 7.0,
+			"shut": "cliff",
+			"blurb": "A white hall with the door open. Everything that was ever taken is written down in here, in one hand. The ink is still wet.",
+			"yields": "An end to the tenth",
+			"needs": {"captured": ["cloud_stair", "mirror_lake"], "realm": 2},
+			"rewards": {"stones": 300, "herbs": 20, "iron": 16, "qi": 700},
+			"half": [78, 104],
+			"start": [0, 94],
+			"roads": [
+				{"width": 13, "points": [[0, 94], [0, 62]]},
+				{"width": 13, "points": [[0, 62], [0, 8]]},
+				{"width": 13, "points": [[0, 8], [0, -40]]},
+				{"width": 13, "points": [[0, -40], [0, -82]]},
+				{"width": 13, "points": [[0, 62], [-26, 56], [-48, 40]]},
+				{"width": 13, "points": [[0, 62], [26, 56], [48, 40]]},
+				{"width": 13, "points": [[-48, 40], [-24, 18], [0, 8]]},
+				{"width": 13, "points": [[48, 40], [24, 18], [0, 8]]},
+				{"width": 13, "points": [[-48, 40], [-58, 6], [-48, -30]]},
+				{"width": 13, "points": [[48, 40], [58, 6], [48, -30]]},
+				{"width": 13, "points": [[0, 8], [-22, -14], [-48, -30]]},
+				{"width": 13, "points": [[0, 8], [22, -14], [48, -30]]},
+				{"width": 13, "points": [[-48, -30], [-24, -42], [0, -40]]},
+				{"width": 13, "points": [[48, -30], [24, -42], [0, -40]]},
+				{"width": 13, "points": [[-48, -30], [-64, -56]]}
+			],
+			"clearings": [{"pos": [0, 8], "radius": 11}, {"pos": [-64, -56], "radius": 8}],
+			"outposts": [
+				{"id": "desk", "name": "Porter's Desk", "pos": [0, 62], "radius": 7, "troops": 28, "gives": "allies"},
+				{"id": "inkstone", "name": "The Inkstone", "pos": [0, 8], "radius": 7, "troops": 32, "archers": 3, "gives": "healing"},
+				{"id": "antechamber", "name": "Antechamber", "pos": [0, -40], "radius": 7, "troops": 34, "archers": 3, "gives": "healing"}
+			],
+			"bands": [
+				{"pos": [0, 78], "troops": 12},
+				{"pos": [-24, 18], "troops": 14, "archers": 2},
+				{"pos": [24, 18], "troops": 14, "archers": 2},
+				{"pos": [-58, 6], "troops": 14},
+				{"pos": [58, 6], "troops": 14},
+				{"pos": [0, -60], "troops": 16}
+			],
+			"finds": [{"kind": "stones", "pos": [-64, -56], "amount": 60}, {"kind": "traveller", "pos": [7, 66], "says": "find_white_jade_registry", "friends": 8}],
+			"sights": [{"kind": "shrine", "pos": [-69, -60], "turn": 0.9}],
+			"props": [
+				{"kind": "jar", "pos": [-54, 46]}, {"kind": "brazier", "pos": [-41, 35]},
+				{"kind": "jar", "pos": [54, 45]}, {"kind": "brazier", "pos": [41, 35]},
+				{"kind": "jar", "pos": [-54, -25]}, {"kind": "brazier", "pos": [-42, -36]},
+				{"kind": "jar", "pos": [54, -25]}, {"kind": "brazier", "pos": [42, -36]},
+				{"kind": "jar", "pos": [8, -87]}
+			],
+			"strongholds": [
+				{"id": "drum", "holds": "drive", "name": "Court of the Gate Drum", "pos": [-48, 40], "radius": 12, "troops": 130, "ring": true, "drummers": 2},
+				{"id": "snow", "holds": "guard", "name": "Court of Copied Snow", "pos": [48, 40], "radius": 11, "troops": 110, "archers": 4, "shields": 8, "captain": "registry_usher"},
+				{"id": "bell", "holds": "alarm", "name": "Court of the Small Bell", "pos": [-48, -30], "radius": 11, "troops": 110, "archers": 5, "captain": "registry_teller"},
+				{"id": "foot", "holds": "march", "name": "Court of the Mountain's Foot", "pos": [48, -30], "radius": 11, "troops": 120, "archers": 5, "shields": 6}
+			],
+			"commander": {"officer": "registrar_wuyou", "pos": [0, -82], "name": "The Open Register", "radius": 13, "troops": 110, "archers": 5, "shields": 8}
 		}
 	],
 	"trials": [
@@ -682,6 +741,7 @@
 		{"id": "unpaid_seal", "name": "Seal of a Sect Nobody Collected", "text": "Every disciple has 6% more health and strikes 4% harder.", "effects": {"hp": 1.06, "power": 1.04}},
 		{"id": "brass_earring", "name": "One Brass Earring", "text": "Every disciple strikes 6% harder.", "effects": {"power": 1.06}},
 		{"id": "stair_rope", "name": "Rope from the Cloud Stair", "text": "Every disciple runs 4% faster and has 4% more health.", "effects": {"speed": 1.04, "hp": 1.04}},
+		{"id": "blank_page", "name": "A Blank Page from the Register", "text": "Every disciple strikes 4% harder and has 4% more health.", "effects": {"power": 1.04, "hp": 1.04}},
 		{"id": "waiting_slip", "name": "A Waiting Slip, Number One", "text": "Every disciple gathers spirit 10% faster.", "effects": {"spirit_gain": 1.1}},
 		{"id": "still_bowl", "name": "Bowl of Still Water", "text": "Every disciple has 4% more health and gathers spirit 6% faster.", "effects": {"hp": 1.04, "spirit_gain": 1.06}}
 	]

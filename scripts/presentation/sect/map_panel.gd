@@ -80,7 +80,7 @@ func _tell() -> void:
 		var key: String = Holdings.words(land, hold, returns)
 		if key.is_empty():
 			continue
-		var words: String = Text.format(key, {"name": Catalog.officer(returns).get("name", "")})
+		var words: String = Text.format(key, {"name": Catalog.officer(info.commander.officer if returns.is_empty() else returns).get("name", "")})
 		_side.add_child(note("%s:  %s" % [hold.name, words], Style.palette.muted, 19))
 	if held:
 		_offer_vows()

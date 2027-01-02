@@ -124,6 +124,34 @@
 		{"id": "talk_mei_cloud_stair", "lines": [
 			["mei", "I've eleven Collectors in my front room, and not one will sit until he's asked."],
 			["mei", "I ask them, and they look at me as if it might be a trick. So I ask again. I've plenty of tea."]]},
+		{"id": "after_white_jade_registry", "lines": [
+			["hong", "All those courts, and every one was a copy of somewhere we'd already been. I kept wanting to tell them they'd got the drum wrong."],
+			["su", "Wuyou had not left that desk in two hundred years. I asked what the tenth was for. There was an answer, once. It was on a page that had been copied too many times to read."],
+			["yulan", "Lian shut the book. She didn't slam it. She just shut it, the way you would if somebody had fallen asleep reading."],
+			["lian", "Then I asked Wuyou if there was anywhere they'd like to go. They said nobody had put that question in writing."],
+			["hong", "So Su wrote it down for them!"],
+			["su", "It seemed polite."]
+		]},
+		{"id": "talk_lian_white_jade_registry", "lines": [
+			["lian", "The door at the top's just a door, now. I looked through. It's only sky."],
+			["lian", "There's still the Step, for whoever wants it. There's no hurry. The kettle's on."]
+		]},
+		{"id": "talk_hong_white_jade_registry", "lines": [
+			["hong", "We won, Master! All of it! I keep waking up and remembering."],
+			["hong", "I asked Su what we do now. She said, breakfast."]
+		]},
+		{"id": "talk_su_white_jade_registry", "lines": [
+			["su", "The register is in our archive, on the bottom shelf, with a ribbon round it. Anyone may ask to see it."],
+			["su", "Three people have asked already. I made them tea. It is becoming a habit."]
+		]},
+		{"id": "talk_yulan_white_jade_registry", "lines": [
+			["yulan", "I walked out of that hall by the front door. Last time I left it by the back, with a mask on."],
+			["yulan", "If one of us goes up the Step, the rest will be standing at the bottom. I checked. They all said yes before I'd finished asking."]
+		]},
+		{"id": "talk_mei_white_jade_registry", "lines": [
+			["mei", "That Registrar of yours has been in. One cup, by the window, two hours."],
+			["mei", "They wanted to know what they owed. I said it was on the house. I thought they were going to cry."]
+		]},
 		{"id": "after_mirror_lake", "lines": [
 			["su", "The Court built nothing there. It is only a lake. They found out what it does, laid a path across it, and made a rule that people go one at a time."],
 			["yulan", "Mine asked what I was for. I was twenty, and I had no answer. So I hit her until she stopped asking, and went on up."],

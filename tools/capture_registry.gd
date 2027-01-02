@@ -1,0 +1,57 @@
+extends "res://addons/hatchery/testing/capture_runner.gd"
+## White Jade Registry: its place on the map, the way in, a court, the
+## Registrar, and the sect after it.
+## Run: .\tools\Capture.ps1 -Tour res://tools/capture_registry.gd -TimeoutSeconds 55
+const Growth = preload("res://tools/growth.gd")
+const Bot = preload("res://tools/battle_bot.gd")
+
+const HALL: String = "white_jade_registry"
+
+
+func tour() -> void:
+	var main: Node = await open_scene("res://scenes/main.tscn")
+	var run: RefCounted = Growth.sect_before(HALL, "lian", 3)
+	for id: String in ["intro", "ending", "ending_two", "ending_three"]:
+		run.first_time(id)
+	for land: String in run.captured:
+		run.first_time("after_" + land)
+	main.run = run
+	main.show_sect()
+	await seconds(0.5)
+	main.screens.current.use_place("map")
+	await seconds(0.3)
+	main.screens.current.panel._map.button_for(HALL).pressed.emit()
+	await seconds(0.4)
+	await shot("registry_map")
+	main.start_battle(HALL, "lian")
+	await seconds(2.2)
+	await shot("registry_start")
+	var screen: Node = main.screens.current
+	var sim: RefCounted = screen.sim
+	sim.hero.pos = sim.camps[1].pos + Vector2(0, 8)
+	screen.autopilot = Bot.new(2)
+	screen.skip(2.0)
+	await seconds(0.8)
+	await shot("registry_court")
+	screen.autopilot = null
+	for index in 4:
+		sim.Camps.take(sim, index)
+	sim.hero.hp = sim.hero.max_hp
+	sim.hero.pos = sim.commander.pos + Vector2(0, 8)
+	await seconds(2.2)
+	await shot("registry_wuyou")
+	screen.autopilot = Bot.new(2)
+	screen.skip(3.0)
+	await seconds(0.8)
+	await shot("registry_duel")
+	screen.autopilot = null
+	sim.hero.hp = sim.hero.max_hp
+	sim._wound_officer(sim.commander, 99999.0)
+	await seconds(1.4)
+	await shot("registry_won")
+	main.run.finish_battle(Growth.victory(run.Catalog.territory(HALL), "lian"))
+	main.show_sect()
+	await seconds(0.5)
+	main.screens.current.play_scene("ending_four")
+	await seconds(1.2)
+	await shot("registry_ending")

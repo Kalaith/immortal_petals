@@ -34,6 +34,10 @@ func check_nine_bend_won():
 	return _play_through("nine_bend", "lian", 1)
 
 
+func check_registry_won():
+	return _play_through("white_jade_registry", "lian", 27)
+
+
 func check_cloud_stair_won():
 	return _play_through("cloud_stair", "su", 27)
 
@@ -195,7 +199,7 @@ func _play_through(land: String, leader: String, seed_value: int) -> String:
 	print("  %s with %s: %s in %d s of play, %d KOs, health %d/%d, %.2f ms a tick" % [land, leader, sim.outcome, result.seconds, result.kos, sim.hero.hp, sim.hero.max_hp, float(Time.get_ticks_msec() - began) / maxi(sim.ticks, 1)])
 	_check("won", result.won, "outcome '%s' after %d s, %d camps left, hero at %s" % [sim.outcome, sim.clock, sim.camps_left(), sim.hero.pos])
 	if sim.climb.is_empty():
-		_check("took the optional stronghold", result.treasures.size() == 1)
+		_check("took what optional stronghold there is", result.treasures.size() == sim.camps.filter(func(camp: Dictionary) -> bool: return camp.optional).size())
 	else:
 		_check("a gift only for who never asked", result.treasures.size() == int(sim.climb.asked == 0))
 	if sim.land.has("recruit"):

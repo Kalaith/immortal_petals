@@ -4,8 +4,8 @@ Updated 2 January 2027 against master (00846f0). This is the agent work queue, n
 
 ## Current scope
 
-- 14 of 15 lands are implemented: Chapters One–Three and Moonlit Tombs / Cloud Stair / Mirror Lake in Chapter Four. Jiang Yulan is recruitable; Nascent Soul, Heaven's Step, vows, elemental reactions, sister calls and the victory dance already exist.
-- Chapter One's three lands all have the road/outpost layout. The final land is White Jade Registry.
+- All 15 lands are implemented; White Jade Registry still wants its special courts and the Registrar's own phases (L15b-L15h). Jiang Yulan is recruitable; Nascent Soul, Heaven's Step, vows, elemental reactions, sister calls and the victory dance already exist.
+- Chapter One's three lands all have the road/outpost layout.
 - Keep the existing campaign, recruitment, rewards, save compatibility and cultivation pillars. No new playable characters, generic gear slots, multiplayer, open world or skill tree in the current queue. Three-player drop-in co-op is a separate post-jam stretch goal in GAME_DESIGN.md, not a dependency or task here.
 - Character production and animation are separate work; do not rebuild named models, hands, rigs, or the crowd rig as part of these tasks. At revision time footwork changes were in progress in other files; don't overwrite or commit them.
 
@@ -35,7 +35,7 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. C4 needs the finale (L15a); leave it queued until that dependency ships. G8-G9 must preserve fair Chapter One battles; G10-G12 settle the rest. Each save change takes the next free version; when each slice ships move its part out of "planned".
 
-### C4 - Nascent Soul progression lasts through the finale (20-30 min)
+### C4 — Nascent Soul progression lasts through the finale (20-30 min)
 - **Player improvement:** the final four lands still advance the disciple; Nascent Soul Perfection feels like the reward for completing the campaign.
 - **Change:** set explicit final-realm stage thresholds and campaign caps (Early/Middle by 12-13, Late at 14, Perfection at 15); tune the finale cultivation reward once those lands are authored so leading disciple can reach Perfection without grinding. Retain Heaven's Step rules for partial and complete campaigns, no additional gate and no new realm. Visible final-stage state and completion cue.
 - **Depends / systems:** C3 and L15a for actual final land data (if missing, stage cap/partial-campaign behavior may be validated with the existing stand-in fixture; finish the real reward pass when L15a ships); balance.json, run.gd, Catalog.highest_realm, Ascension, cultivation/results UI, checks_chapters and checks_trial.
@@ -43,13 +43,7 @@ The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the
 
 ## 2. Complete the campaign
 
-Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all fourteen current territories playable.
-
-### L15a — White Jade Registry: a complete playable finale (20–30 min)
-- **Player improvement:** after both Mirror Lake and Cloud Stair, enter the final white hall and end the Court's rule.
-- **Change:** add white_jade_registry with four accessible chapter-themed courts, an existing stronghold job, final commander Registrar Wuyou using existing officer attack/phase schema, a playable victory plus ending_four and post-land dialogue. Can start from a compact layout; subsequent slices extend it. Add final scene consistent with register closed, not destroyed, and the remaining path to Heaven's Step. Start from level 7.0, a little above Cloud Stair (6.8), and measure with battle_spread.gd grown and --plain.
-- **Depends / systems:** L14a accepted, Cloud Stair already shipped; territories.json, officers.json, chapters.gd, text_battle.json, scenes.json, Run.finished, ascension.gd.
-- **Acceptance / verify:** unlock requires both lands, four courts can fall in different orders, commander opens and victory records 15th land only once, correct ending and Heaven's Step unlock at highest realm; old 13-land save progresses without reset. Add check_registry_won, check_data_validates, check_chapters, check_realm_pace individually; capture map, boss, return.
+Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all fifteen territories playable.
 
 ### L15b — Bring home the help we earned (20–30 min)
 - **Player improvement:** previously liberated lands send visible coloured reinforcement bands to the Registry, giving optional stronghold treasure rescues lasting meaning.
