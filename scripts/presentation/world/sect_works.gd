@@ -452,12 +452,14 @@ static func striking_post() -> Node3D:
 ## A raised bed of dressed stone round the old plum.
 static func planter(far: float) -> Node3D:
 	var parts := PartMesh.new()
+	parts.grain = PartMesh.VEINED_STONE
 	for step in 8:
 		var a: Vector3 = Halls._corner(step, 8, far)
 		var b: Vector3 = Halls._corner(step + 1, 8, far)
 		Halls._beam(parts, a + Vector3(0, 0.22, 0), b + Vector3(0, 0.22, 0), 0.44, Buildings.STONE)
 		Halls._beam(parts, a + Vector3(0, 0.47, 0), b + Vector3(0, 0.47, 0), 0.5 * 0.9, Halls.PALE_STONE)
 		parts.block(a + Vector3(0, 0.36, 0), Vector3(0.5, 0.74, 0.5), Halls.PALE_STONE, 0.0, Vector3(0, TAU * (step - 0.5) / 8.0, 0))
+	parts.grain = PartMesh.PLAIN
 	parts.rod(Vector3.ZERO, Vector3(0, 0.34, 0), far * 0.93, Color("86a860"))
 	for step in 14:
 		var out: Vector3 = Basis(Vector3.UP, step * 2.4) * Vector3(0, 0.36, 1.0 + 0.16 * (step % 5))

@@ -11,6 +11,7 @@ var mark: Variant = null
 enum {PLAIN, TILES, MASONRY, STRATA, FOLIAGE, BARK, BRICK, PLANKS, METAL}
 const LANTERN_STONE := -1
 const LANTERN_TILES := -2
+const VEINED_STONE := -3
 var grain: int = PLAIN
 ## Share of the usual roundness: the crowd is drawn by the hundred and uses less.
 var fine: float = 1.0

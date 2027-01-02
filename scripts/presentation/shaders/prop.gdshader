@@ -36,7 +36,7 @@ float lantern_paper(float centre) {
 float painted(float grain) {
 	vec3 face = abs(side);
 	float along = face.x > face.z ? spot.z : spot.x;
-	if (grain < -1.5) {
+	if (grain < -1.5 && grain > -2.5) {
 		// Small slate tiles follow the four slopes up to the peak.
 		vec2 span = abs(spot.xz);
 		float depth = max(span.x, span.y);
@@ -53,7 +53,7 @@ float painted(float grain) {
 		float vein = sin(p.y + 0.65 * p.x + sin(p.z + sin(p.x)));
 		float fade = 1.0 - smoothstep(0.35, 1.6, length(fwidth(p)));
 		float border = face.y > 0.7 ? max(abs(spot.x), abs(spot.z)) - 0.25 : spot.y - 0.15;
-		float trim = spot.y <= 0.201 ? seam(border * 2.0, 0.022) : 0.0;
+		float trim = grain > -1.5 && spot.y <= 0.201 ? seam(border * 2.0, 0.022) : 0.0;
 		return 0.96 + fade * 0.025 * vein - 0.14 * trim;
 	}
 	if (grain > 7.5) {
