@@ -76,7 +76,10 @@ func _tell() -> void:
 		_side.add_child(note(Text.label("map_business"), Style.palette.accent, 22))
 	var returns: String = Returns.waiting(run, land)
 	for hold: Dictionary in info.strongholds:
-		var words: String = Text.format(Holdings.words(land, hold, returns), {"name": Catalog.officer(returns).get("name", "")})
+		var key: String = Holdings.words(land, hold, returns)
+		if key.is_empty():
+			continue
+		var words: String = Text.format(key, {"name": Catalog.officer(returns).get("name", "")})
 		_side.add_child(note("%s:  %s" % [hold.name, words], Style.palette.muted, 19))
 	if held:
 		_offer_vows()

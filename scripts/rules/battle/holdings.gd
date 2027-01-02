@@ -28,7 +28,7 @@ static func factor(sim: RefCounted, effect: String) -> float:
 static func words(land: String, hold: Dictionary, returns: String) -> String:
 	if not returns.is_empty() and hold.get("optional", false):
 		return "returns_" + (returns if returns in ["cache", "prisoners"] else "rival")
-	return "" if str(hold.holds).is_empty() else "holds_%s_%s" % [land, hold.id]
+	return "" if str(hold.get("holds", "")).is_empty() else "holds_%s_%s" % [land, hold.id]
 
 
 static func count(sim: RefCounted) -> void:
