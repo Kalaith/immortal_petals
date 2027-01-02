@@ -50,6 +50,8 @@ var flask: String = ""
 var roster: Dictionary = {}
 ## Junior disciples and whom they learn from (juniors.gd).
 var juniors: Dictionary = {}
+## Those of them who died on an expedition, for good (juniors.gd).
+var fallen: Dictionary = {}
 ## Rescued women who are not yet well enough to join.
 var guests: Array = []
 var captured: Array = []
@@ -419,7 +421,7 @@ func finish_battle(result: Dictionary) -> Dictionary:
 		if not bowed.has(id):
 			bowed.append(id)
 	var qi: float = float(result.kos) * Balance.number("qi.per_ko") + float(result.officers) * Balance.number("qi.per_officer")
-	gains.merge(Juniors.settle(self, result.get("served", []), result.get("hurt", {})))
+	gains.merge(Juniors.settle(self, land.id, result.get("served", []), result.get("hurt", {})))
 	if won:
 		var vows: Array = result.get("vows", [])
 		var share: float = Returns.share(not first, vows)
@@ -500,7 +502,7 @@ func snapshot() -> Dictionary:
 	return {
 		"stones": stones, "herbs": herbs, "iron": iron, "pills": pills, "battles": battles, "training": training, "forms": forms.duplicate(), "party": party.duplicate(), "bonds": bonds.duplicate(), "tea_after": tea_after,
 		"flasks": flasks.duplicate(), "flask": flask,
-		"buildings": buildings.duplicate(), "roster": roster.duplicate(true), "guests": guests.duplicate(), "juniors": juniors.duplicate(true),
+		"buildings": buildings.duplicate(), "roster": roster.duplicate(true), "guests": guests.duplicate(), "juniors": juniors.duplicate(true), "fallen": fallen.duplicate(true),
 		"captured": captured.duplicate(), "treasures": treasures.duplicate(), "works": works.duplicate(), "seen": seen.duplicate(),
 		"vows_kept": vows_kept.duplicate(true), "returns": returns.duplicate(), "heaven": heaven.duplicate(), "bowed": bowed.duplicate(),
 		"rng": Det.save_state(rng),
@@ -512,7 +514,7 @@ static func from_snapshot(data: Dictionary) -> RefCounted:
 	var run: RefCounted = load("res://scripts/rules/run.gd").new()
 	for key in STORES + ["battles", "training", "tea_after"]:
 		run.set(key, int(data[key]))
-	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns", "heaven", "bowed", "forms", "party", "bonds", "flasks", "juniors"]:
+	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns", "heaven", "bowed", "forms", "party", "bonds", "flasks", "juniors", "fallen"]:
 		run.set(key, data[key].duplicate(true))
 	run.flask = data.flask
 	Det.load_state(run.rng, data.rng)

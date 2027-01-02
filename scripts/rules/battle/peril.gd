@@ -84,13 +84,22 @@ static func tick(sim: RefCounted) -> void:
 
 
 ## What the campaign needs to know of those who were hurt: id -> "back" (she left
-## in time), "helped", "cut" (down when the battle ended) or "missed".
+## in time), "helped", "cut" (down when the battle ended), "missed", or "lost": she
+## whom nobody reached in time may die of it. Asked again, it says the same.
 static func outcomes(sim: RefCounted) -> Dictionary:
 	var found: Dictionary = {}
 	for one: Trooper in sim.novices:
 		if not one.plight.is_empty():
-			found[one.junior] = "helped" if one.saved else {"down": "cut", "left": "missed"}.get(one.plight, "back")
+			found[one.junior] = "helped" if one.saved else {"down": "cut", "left": "lost" if dies(sim, one) else "missed"}.get(one.plight, "back")
 	return found
+
+
+## Settled by the battle's seed and who she is alone: how the rest of it went, or
+## how often this is asked, changes nothing, and nothing else is changed by it.
+static func dies(sim: RefCounted, one: Trooper) -> bool:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([sim.rng.seed, one.junior])
+	return dice.randf() < float(sim.rules.peril.fatal)
 
 
 ## Seconds left to come to her.

@@ -184,6 +184,9 @@ func _tell() -> void:
 		_side.add_child(note(Text.format("map_need_" + ("peak" if climb else block), {"lands": ", ".join(between), "name": Catalog.disciple(leader).name, "realm": Catalog.realms()[Catalog.highest_realm() if climb else int(Catalog.territory(land).needs.realm)].name}), Style.palette.bad, 22))
 		if block == "realm":
 			_side.add_child(note(lack_words(leader, Aims.lack(run, leader)), Style.palette.accent, 21))
+	if not along.is_empty():
+		# By the button, where it cannot roll out of sight.
+		_foot.add_child(note(_danger(), Style.palette.warn, 21))
 	var row: HBoxContainer = Style.ui.hbox(14)
 	var go: Button = Style.ui.button(Text.format("map_again" if held else "map_climb" if climb else "map_depart", {"share": roundi(Returns.share(held, vows) * 100.0)}), _depart, true)
 	go.disabled = not block.is_empty()
@@ -195,6 +198,12 @@ func _tell() -> void:
 	_foot.add_child(row)
 	_map.lead_to(_leader_button())
 	go.focus_neighbor_left = go.get_path_to(_map.button_for(land))
+
+
+## What the juniors who go along risk, told before they do.
+static func _danger() -> String:
+	var rule: Dictionary = Balance.dict("battle.peril")
+	return Text.format("map_juniors_danger", {"seconds": roundi(float(rule.window)), "share": roundi(float(rule.fatal) * 100.0)})
 
 
 func _rows() -> GridContainer:

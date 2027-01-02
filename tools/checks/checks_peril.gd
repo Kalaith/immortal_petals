@@ -3,6 +3,8 @@ extends "res://addons/hatchery/testing/check_module.gd"
 const Run = preload("res://scripts/rules/run.gd")
 const Juniors = preload("res://scripts/rules/juniors.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const Annals = preload("res://scripts/rules/annals.gd")
+const Chapters = preload("res://scripts/rules/chapters.gd")
 const SaveGame = preload("res://scripts/core/save_game.gd")
 const JsonIO = preload("res://addons/hatchery/core/json_io.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
@@ -215,9 +217,12 @@ func check_junior_rescue():
 
 
 ## The result of an expedition to Willow Ford in which each fared as told:
-## id -> how, as outcomes() has it, or "well".
-static func fared(run: RefCounted, how: Dictionary, outcome: String = "won") -> Dictionary:
-	var sim := BattleSim.new(run.battle_setup("willow_ford", "lian"))
+## id -> how, as outcomes() has it, or "well". Whether one who was missed dies of
+## it is told with "lost" and "missed", instead of left to the dice.
+static func fared(run: RefCounted, how: Dictionary, outcome: String = "won", land: String = "willow_ford") -> Dictionary:
+	var sim := BattleSim.new(run.battle_setup(land, "lian"))
+	sim.rules.peril = sim.rules.peril.duplicate()
+	sim.rules.peril.fatal = 1.0 if how.values().has("lost") else 0.0
 	for one: Trooper in sim.novices:
 		match how.get(one.junior, "well"):
 			"back":
@@ -228,7 +233,7 @@ static func fared(run: RefCounted, how: Dictionary, outcome: String = "won") -> 
 				Peril._raise(sim, one, sim.hero)
 			"cut":
 				Peril.fall(sim, one)
-			"missed":
+			"missed", "lost":
 				Peril.fall(sim, one)
 				one.pos = Vector2(500, 500)
 				one.since = float(sim.rules.peril.window)
@@ -294,4 +299,150 @@ func check_junior_recovery():
 	for wrong: Variant in [-1, 9, "yes", null]:
 		now.juniors.zhen.hurt = wrong
 		_check("refused: %s" % str(wrong), not SaveGame.valid(now))
+	return verdict()
+
+
+func check_junior_casualties():
+	# The dice: some die, more do not, and asking again changes nothing.
+	var died: int = 0
+	for number in 200:
+		var run: RefCounted = Run.new_game(number)
+		Juniors.join(run, "xiaoyu", "lian")
+		var setup: Dictionary = run.battle_setup("willow_ford", "lian")
+		setup.seed = number * 7919
+		if number >= 8:
+			# The battle itself is not needed to know it.
+			var she := Trooper.new()
+			she.junior = "xiaoyu"
+			var dice := RandomNumberGenerator.new()
+			dice.seed = setup.seed
+			died += int(Peril.dies(Stub.new(dice), she))
+			continue
+		var sim := BattleSim.new(setup)
+		var one: Trooper = sim.novices[0]
+		Peril.fall(sim, one)
+		one.pos = Vector2(500, 500)
+		one.since = float(sim.rules.peril.window)
+		var before: int = sim.rng.state
+		Peril.tick(sim)
+		sim.outcome = "won"
+		var first: Dictionary = sim.result().hurt
+		for step in 30:
+			sim.rng.randf()
+		_check("seed %d: the same however often it is asked" % number, sim.result().hurt == first and first.xiaoyu in ["lost", "missed"] and before != 0)
+		died += int(first.xiaoyu == "lost")
+		sim.release()
+	_check("about as often as they are told", absf(died / 200.0 - float(BattleSim.Balance.number("battle.peril.fatal"))) < 0.1, str(died))
+	for outcome: String in ["won", "lost"]:
+		for how: String in ["back", "helped", "cut", "well", "missed", "lost"]:
+			var run: RefCounted = Run.new_game(5)
+			run.join("hong")
+			Juniors.join(run, "xiaoyu", "lian")
+			Juniors.join(run, "zhen", "lian")
+			Juniors.join(run, "ping", "lian")
+			var everyone: Array = run.roster.keys()
+			# Left to the dice, one who was reached, or who turned back, is safe however they fall.
+			var result: Dictionary = fared(run, {"xiaoyu": how}, outcome)
+			_check("before it is settled she is alive", run.juniors.has("xiaoyu") and run.fallen.is_empty())
+			var gains: Dictionary = run.finish_battle(result)
+			_check("%s, %s: only she whom nobody reached" % [how, outcome], run.fallen.has("xiaoyu") == (how == "lost") and run.juniors.has("xiaoyu") != (how == "lost") and gains.lost.has("xiaoyu") == (how == "lost"), str([run.fallen, run.juniors]))
+			_check("no disciple of the sect ever is", run.roster.keys() == everyone)
+			if how != "lost":
+				continue
+			_check("who, where and whose", run.fallen.xiaoyu == {"mentor": "lian", "land": "willow_ford", "grade": 0, "battle": 1}, str(run.fallen))
+			_check("nobody grows by being dead", not gains.get("grown", {}).has("xiaoyu") and not gains.hurt.has("xiaoyu"))
+			var kept: Dictionary = run.juniors.duplicate(true)
+			gains = run.finish_battle(result)
+			_check("told twice, she dies once", run.fallen.size() == 1 and run.fallen.xiaoyu.battle == 1 and gains.lost.is_empty() and run.juniors.keys() == kept.keys())
+			_check("her place is free", Juniors.has_room(run, "lian") and Juniors.send(run, "ping", true) and not Juniors.squad(run, "lian").has("xiaoyu"))
+			_check("nothing can be asked of her", not Juniors.assign(run, "xiaoyu", "hong") and not Juniors.send(run, "xiaoyu", true))
+			var data: Dictionary = run.snapshot()
+			data[SaveGame.KEY] = SaveGame.VERSION
+			var back: RefCounted = Run.from_snapshot(JsonIO.whole_numbers(JSON.parse_string(JSON.stringify(data))))
+			_check("kept in a save", SaveGame.valid(data) and back.fallen == run.fallen and not back.juniors.has("xiaoyu"))
+			var page: Dictionary = Annals.pages(back)[-1]
+			_check("the annals remember her", page.text.contains("Mo Xiaoyu") and page.text.contains("Lian Ruoxue") and page.text.contains("Willow Ford") and page.who == "xiaoyu", page.text)
+			for wrong: Variant in [{"lian": {"mentor": "lian", "land": "willow_ford", "grade": 0, "battle": 1}}, {"zhen": {"mentor": "lian", "land": "willow_ford", "grade": 0, "battle": 1}}, {"xiaoyu": {"mentor": "nobody", "land": "willow_ford", "grade": 0, "battle": 1}}, {"xiaoyu": {"mentor": "lian", "land": "nowhere", "grade": 0, "battle": 1}}, {"xiaoyu": {}}, {"xiaoyu": 3}, []]:
+				data.fallen = wrong
+				_check("refused: %s" % str(wrong), not SaveGame.valid(data))
+			data = run.snapshot()
+			data.erase("fallen")
+			data[SaveGame.KEY] = 15
+			data = SaveGame._migrate(data)
+			_check("an older save has nobody to mourn", SaveGame.valid(data) and data.fallen.is_empty())
+	return verdict()
+
+
+## As much of a battle as the dice look at.
+class Stub:
+	extends RefCounted
+	var rng: RandomNumberGenerator
+	var rules: Dictionary = {"peril": BattleSim.Balance.dict("battle.peril")}
+	func _init(dice: RandomNumberGenerator) -> void:
+		rng = dice
+
+
+func check_junior_no_rerecruit():
+	var run: RefCounted = Run.new_game(5)
+	var never: RefCounted = Run.new_game(5)
+	Juniors.join(run, "xiaoyu", "lian")
+	run.finish_battle(fared(run, {"xiaoyu": "lost"}))
+	never.finish_battle(fared(never, {}))
+	_check("gone", run.fallen.has("xiaoyu"))
+	_check("no word of her at the camp", Juniors.rumour(run, "willow_ford", "barge").is_empty() and Juniors.waiting(run, "willow_ford").is_empty() and run.battle_setup("willow_ford", "lian").juniors.is_empty())
+	for who: RefCounted in [run, never]:
+		who.join("hong")
+		who.treasures.assign(Catalog.treasure_ids())
+	_check("and nothing left to do there, but where she lives there is", never.has_unfinished_business("willow_ford") and not run.has_unfinished_business("willow_ford"))
+	var result: Dictionary = fared(run, {})
+	result.juniors = {"xiaoyu": "lian"}
+	_check("the camp taken again finds nobody", run.finish_battle(result).juniors.is_empty() and run.juniors.is_empty())
+	Juniors.join(run, "xiaoyu", "lian")
+	_check("nor in any other way", run.juniors.is_empty())
+	# Everything the campaign holds goes on without any of them.
+	for one: Dictionary in Catalog.juniors():
+		run.fallen[one.id] = {"mentor": "lian", "land": one.land, "grade": 0, "battle": 1}
+	for of: RefCounted in [run, never]:
+		for id: String in Catalog.disciple_ids():
+			of.join(id)
+			of.roster[id].merge({"realm": Catalog.highest_realm(), "stage": 0}, true)
+	var left: Array = Catalog.territories().filter(func(land: Dictionary) -> bool: return not run.captured.has(land.id))
+	while not left.is_empty():
+		var open: Array = left.filter(func(land: Dictionary) -> bool: return run.territory_block(land.id, "lian").is_empty())
+		_check("the same lands are open", open == left.filter(func(land: Dictionary) -> bool: return never.territory_block(land.id, "lian").is_empty()) and not open.is_empty(), str(left.map(func(land: Dictionary) -> String: return land.id)))
+		if open.is_empty():
+			break
+		for of: RefCounted in [run, never]:
+			var setup: Dictionary = of.battle_setup(open[0].id, "lian")
+			_check("%s can be set out for" % open[0].id, setup.squad.is_empty())
+			of.finish_battle({"territory": open[0].id, "leader": "lian", "won": true, "kos": 10, "officers": 1, "treasures": [], "recruit": ""})
+		left.erase(open[0])
+	_check("every land won, and the story told", run.captured.size() == Catalog.territories().size() and Chapters.behind(run) == Chapters.behind(never) and run.territory_block(Catalog.trial().id, "lian") == never.territory_block(Catalog.trial().id, "lian"))
+	_check("with room in the annals for all four", Annals.pages(run).size() == Annals.pages(never).size() + 1)
+	return verdict()
+
+
+## Whatever befalls the disciples themselves, they are never lost.
+func check_disciples_always_survive():
+	var run: RefCounted = Run.new_game(5)
+	run.join("hong")
+	Juniors.join(run, "xiaoyu", "lian")
+	var before: Dictionary = run.roster.duplicate(true)
+	var sim := BattleSim.new(run.battle_setup("mountain_foot", "lian"))
+	var hong: Fighter = sim.fighters.filter(func(one: Fighter) -> bool: return one.id == "hong")[0]
+	var officer: Fighter = sim.fighters.filter(func(one: Fighter) -> bool: return one.team == Fighter.THEIRS)[0]
+	sim.hurt_fighter(hong, officer, {"dmg": 9999.0, "push": 9.0}, officer.pos)
+	_check("nothing hurts a sister", hong.standing() and hong.hp == hong.max_hp)
+	sim.risen = true
+	for blow in 30:
+		sim.hurt_hero(99999.0, Vector2(1, 0), 9.0, officer.id)
+	_check("the leader falls, and the battle is lost", sim.outcome == "lost" and not sim.hero.standing())
+	var result: Dictionary = sim.result()
+	_check("none of them is among the hurt", result.hurt.is_empty(), str(result.hurt))
+	sim.release()
+	# Not even if somebody said so.
+	result.hurt = {"lian": "lost", "hong": "lost", "xiaoyu": "back"}
+	result.served = ["lian", "hong", "xiaoyu"]
+	run.finish_battle(result)
+	_check("both come home, and lead again", run.roster.keys() == before.keys() and run.fallen.is_empty() and run.battle_setup("willow_ford", "lian").leader == "lian" and run.battle_setup("willow_ford", "hong").leader == "hong")
 	return verdict()

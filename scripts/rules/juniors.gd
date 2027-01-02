@@ -16,7 +16,8 @@ extends RefCounted
 ##
 ## Whoever comes home hurt (battle/peril.gd) stays there for as many settled
 ## expeditions as `hurt` says. She keeps her place beside her mentor and all she
-## has learned.
+## has learned. One whom nobody reached in time may die: she is in the campaign's
+## `fallen` from then on, id -> {mentor, land, grade, battle}, and never found again.
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Party = preload("res://scripts/rules/party.gd")
@@ -34,7 +35,7 @@ const WITHOUT: Array = ["ladder", "fronts"]
 ## how}. Held there, she is free when the camp falls: `rescue`. One of theirs, she
 ## comes along only when its captain was beaten in a duel kept to the end: `honour`.
 static func waiting(run: RefCounted, land: String) -> Array:
-	return Catalog.juniors().filter(func(one: Dictionary) -> bool: return one.land == land and not run.juniors.has(one.id)).map(func(one: Dictionary) -> Dictionary: return {"id": one.id, "camp": one.camp, "how": one.how})
+	return Catalog.juniors().filter(func(one: Dictionary) -> bool: return one.land == land and not run.juniors.has(one.id) and not run.fallen.has(one.id)).map(func(one: Dictionary) -> Dictionary: return {"id": one.id, "camp": one.camp, "how": one.how})
 
 
 ## What is said on the map of whoever waits in a camp, or "".
@@ -65,6 +66,8 @@ static func welcome(run: RefCounted, land: String, freed: Dictionary, leader: St
 
 ## A new junior, who travels if her mentor has room for her.
 static func join(run: RefCounted, id: String, with: String) -> void:
+	if run.fallen.has(id):
+		return
 	run.juniors[id] = {"mentor": with, "active": has_room(run, with), "grade": 0, "served": 0, "hurt": 0}
 
 
@@ -140,12 +143,16 @@ static func at_home_hurt(run: RefCounted, leader: String) -> Array:
 
 ## After an expedition, won or lost: `went` were on it, and `hurt` says how each
 ## of them fared who was hurt. Everyone else has had that much longer to rest.
-## Returns {hurt: id -> how, well: ids}.
-static func settle(run: RefCounted, went: Array, hurt: Dictionary) -> Dictionary:
-	var found: Dictionary = {"hurt": {}, "well": []}
-	for id: String in run.juniors:
+## Returns {hurt: id -> how, well: ids, lost: id -> as in `fallen`}.
+static func settle(run: RefCounted, land: String, went: Array, hurt: Dictionary) -> Dictionary:
+	var found: Dictionary = {"hurt": {}, "well": [], "lost": {}}
+	for id: String in run.juniors.keys():
 		if went.has(id):
-			if hurt.has(id):
+			if hurt.get(id, "") == "lost":
+				run.fallen[id] = {"mentor": mentor(run, id), "land": land, "grade": grade(run, id), "battle": run.battles}
+				run.juniors.erase(id)
+				found.lost[id] = run.fallen[id].duplicate()
+			elif hurt.has(id):
 				run.juniors[id].hurt = Balance.integer("juniors.rest")
 				found.hurt[id] = hurt[id]
 		elif is_hurt(run, id):
@@ -267,7 +274,26 @@ static func _check_plan(rules: RefCounted) -> void:
 				rules.fail("%s is out of range" % key)
 
 
+## Those who died, as a save has them.
+static func _check_fallen(rules: RefCounted, data: Dictionary) -> void:
+	if not rules.object(data, "fallen"):
+		return
+	for id: Variant in data.fallen:
+		var entry: Variant = data.fallen[id]
+		if Catalog.junior(id).is_empty() or not entry is Dictionary:
+			rules.fail("fallen names unknown %s" % str(id))
+			continue
+		var at: RefCounted = rules.at("fallen[%s]" % id)
+		if data.get("juniors") is Dictionary and data.juniors.has(id):
+			at.fail("is among the living as well")
+		if Catalog.disciple(str(entry.get("mentor", ""))).is_empty() or Catalog.territory(str(entry.get("land", ""))).is_empty():
+			at.fail("has an unknown mentor or land")
+		at.integer_between(entry, "grade", 0, Balance.list("juniors.next").size() - 1)
+		at.integer_between(entry, "battle", 0, 100000000)
+
+
 static func problems(rules: RefCounted, data: Dictionary) -> void:
+	_check_fallen(rules, data)
 	if not rules.object(data, "juniors"):
 		return
 	var along: Dictionary = {}

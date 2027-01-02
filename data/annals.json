@@ -17,6 +17,10 @@
 		{"land": "mirror_lake", "text": "It is only a lake. It shows you whoever you have brought. The Court made a rule that people must cross it one at a time, and then called it a test.\n\nWe crossed, and everybody waited on the bank until the last was over."},
 		{"land": "white_jade_registry", "text": "Wuyou had written down everything that was ever taken, for two hundred years, in one hand. When we asked what the tenth was for, there had been an answer once, and it had been copied until nobody could read it.\n\nLian shut the book. I have not burned it. Somebody will want to know how it was done, so that it is not done again."}
 	],
+	"fallen": {
+		"title": "Those we remember",
+		"line": "{name}, {title}, who learned from {mentor}. She fell at {land}, and nobody reached her in time. Her place in the yard is swept every morning."
+	},
 	"heaven": {
 		"title": "Heaven's Step",
 		"open": "{name} went up the Step in a storm, and was answered. The sky has stayed open since. She has not said yet what she will do.",
