@@ -252,8 +252,12 @@ static func rally(sim: RefCounted) -> bool:
 	return true
 
 
-## Who leads the company after the player's own, in the order of the roads.
+## Who leads the company after the player's own, in the order of the roads; or the
+## one where a junior is down.
 static func next(sim: RefCounted) -> Fighter:
+	var urgent: Fighter = load("res://scripts/rules/battle/peril.gd").calls_for(sim)
+	if urgent != null:
+		return urgent
 	var here: int = sim.companies.find(of(sim, sim.hero))
 	return null if sim.companies.size() < 2 else sim.companies[(here + 1) % sim.companies.size()].who
 

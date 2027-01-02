@@ -61,14 +61,8 @@ Nothing is queued here. The first clash at Foot of the Mountain (630 soldiers) n
 
 ## 5. Junior disciples and independent companies
 
-J1 to J12 are in the game and described in GAME_DESIGN.md. The new survival queue is below. Another land of strongholds with roads can be split between companies by giving it `companies` in territories.json, and another junior needs only an entry in juniors.json and her scenes. Neither may become a new compulsory objective.
+J1 to J12 are in the game and described in GAME_DESIGN.md. Their survival rules (JS1 to JS5) are too. Another land of strongholds with roads can be split between companies by giving it `companies` in territories.json, and another junior needs only an entry in juniors.json and her scenes. Neither may become a new compulsory objective.
 
-### Junior survival, rescue and casualties (new queue; J1-J12 stay shipped)
+### Junior survival, rescue and casualties
 
-**Design direction:** Juniors are people to protect, not extra troop slots. Only named juniors can be permanently lost in combat; main playable disciples always survive defeat and withdraw. JS1 to JS4 are in the game and described in GAME_DESIGN.md. Keep the existing roles, mentor/realm caps, optional recruitment and troop budget.
-
-#### JS5 - Fair danger across independent companies (20-30 min)
-- **Player-facing improvement:** Protecting juniors matters across all three fronts, but nobody dies silently because the player is controlling a different sister.
-- **Change:** Carry junior rescue/retreat states through `Companies` leader switches, rally/separate commands, AI mentors and crowd activation. Warn globally by name, mentor and front; allow rapid switch to the relevant company. Keep risk fair for distant or blocked juniors (safe withdrawal or injury if a meaningful rescue warning/window cannot actually be offered). Mentors should not run into another front merely to save a remote junior; use their existing paths and local rescue. Never increase active troop capacity or require a rescue to win a map.
-- **Depends on:** JS4 (shipped) plus existing company split/role systems.
-- **Acceptance/check:** In Mist Bamboo Vale with three companies and deployed sword/guard/bow juniors, test a remote low-health warning, switch and rescue, safe AI withdrawal/rescue, and a missed **reachable** rescue; no duplicated junior/markers, no unannounced offscreen permanent death, no change to territory or recruitment attribution. Verify held/optional/no-junior maps and main disciples still work. Run `check_junior_company_survival` plus existing company/junior checks; compare same-seed battle spread and real-frame/tick cost with a matching baseline. Tune warning timing and retreat reliability before raising fatality risk; human playtest the feeling separately.
+JS1 to JS5 are in the game and described in GAME_DESIGN.md (the bullets from "A junior who is hurt" to "In danger on another road"). Nothing is queued here. Still open, and only for a person: whether the warning, the 18 s and the 30% feel fair in play.

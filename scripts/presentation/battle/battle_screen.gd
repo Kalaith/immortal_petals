@@ -5,6 +5,7 @@ extends Control
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const BattleView = preload("res://scripts/presentation/battle/battle_view.gd")
 const Hud = preload("res://scripts/presentation/battle/hud.gd")
+const JuniorMarks = preload("res://scripts/presentation/battle/junior_marks.gd")
 const Threats = preload("res://scripts/presentation/battle/threats.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Hold = preload("res://scripts/rules/battle/hold.gd")
@@ -454,17 +455,18 @@ func _react(event: Dictionary) -> void:
 			hud.announce(Text.label("company_back" if event.back else "company_on"), Text.label("company_back_note" if event.back else "company_on_note"))
 		"junior_leaves":
 			sound.cue("danger", 0.8)
-			hud.say(Catalog.junior(event.id).name, Text.label("junior_leaves"))
+			hud.say(", ".join([Catalog.junior(event.id).name, JuniorMarks.where(sim, event.id)].filter(func(part: String) -> bool: return not part.is_empty())), Text.label("junior_leaves"))
 		"junior_down":
 			sound.cue("gong", 1.2)
-			hud.announce(Text.format("junior_falls", Catalog.junior(event.id)), Text.format("junior_falls_note", {"seconds": roundi(float(sim.rules.peril.window))}))
+			var there: String = JuniorMarks.where(sim, event.id)
+			hud.announce(Text.format("junior_falls", Catalog.junior(event.id)), Text.format("junior_falls_note" if there.is_empty() else "junior_falls_there", {"seconds": roundi(float(sim.rules.peril.window)), "where": there}))
 		"junior_rescued":
 			sound.cue("bell", 1.5)
 			hud.hush()
 			hud.say(Catalog.junior(event.id).name, Text.label("junior_rescued"))
 		"junior_missed":
 			sound.cue("gong", 0.6)
-			hud.announce(Text.format("junior_missed", Catalog.junior(event.id)), Text.label("junior_missed_note"))
+			hud.announce(Text.format("junior_missed", Catalog.junior(event.id)), Text.label("junior_missed_note" if event.fair else "junior_missed_far"))
 		"carried":
 			sound.cue("gong", 0.7)
 			hud.announce(Text.label("battle_carried"), Text.format("battle_carried_note", {"name": sim.camps[event.camp].name}))

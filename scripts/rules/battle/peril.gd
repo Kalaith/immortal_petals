@@ -7,7 +7,9 @@ extends RefCounted
 ## Struck down all the same, she lies where she fell for `window` seconds. Whoever
 ## is played, or her own mentor, helps her up by standing by her for a moment, and
 ## then she goes back out of harm's way; a mentor left to herself comes for her when
-## she is near. Time stands still for it in a duel, when nobody could come.
+## she is near. Time stands still for it in a duel, when nobody could come. Where
+## the way to her was too long from the start, or shut, for whoever is played and
+## for her mentor, whom the player could lead instead, she is never lost by it.
 ##
 ## Her `plight` (trooper.gd) is "" while she fights, "away" on her way back, "safe"
 ## once she is there, "down", and "left" when nobody came in time. Numbers in
@@ -16,6 +18,7 @@ extends RefCounted
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
+const Companies = preload("res://scripts/rules/battle/companies.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 
 ## How near to the middle of a safe place is in it.
@@ -24,6 +27,9 @@ const THERE: float = 4.0
 const LOOK: int = 12
 ## Seconds after which she is counted safe wherever she has got to.
 const LONGEST: float = 90.0
+## The share of the time left that the way to her may take, for it to count as one
+## that somebody could have gone.
+const ENOUGH: float = 0.6
 
 
 static func set_out(sim: RefCounted) -> void:
@@ -56,6 +62,7 @@ static func fall(sim: RefCounted, one: Trooper) -> void:
 	_part(sim, one, "down")
 	one.hp = 0.0
 	one.helped = 0.0
+	one.fair = _within_reach(sim, one)
 	one.height = 0.0
 	one.rise = 0.0
 	one.lean = 0.0
@@ -78,9 +85,45 @@ static func tick(sim: RefCounted) -> void:
 		if not sim.duel.is_empty() or not sim.hero.standing():
 			continue
 		one.since += sim.STEP
+		if not one.fair and (sim.ticks + one.slot) % LOOK == 0:
+			one.fair = _within_reach(sim, one)
 		if one.since >= float(sim.rules.peril.window):
 			one.plight = "left"
-			sim.emit("junior_missed", {"id": one.junior, "pos": one.pos})
+			sim.emit("junior_missed", {"id": one.junior, "pos": one.pos, "fair": one.fair})
+
+
+## Whether whoever is played, or her mentor, has time enough to come to her.
+static func _within_reach(sim: RefCounted, one: Trooper) -> bool:
+	return [sim.hero, one.mentor].any(func(who: Fighter) -> bool: return who.standing() and Companies.walk(sim, one.pos, who) < who.speed * left(sim, one) * ENOUGH)
+
+
+## Whose company she belongs to, or null while they are all together.
+static func company(sim: RefCounted, one: Trooper) -> Fighter:
+	if sim.companies.is_empty():
+		return null
+	return one.mentor if one.mentor == sim.hero or not Companies.of(sim, one.mentor).is_empty() else one.mentor.lead
+
+
+## Who should come to her: whoever is played, or who leads her company, by which
+## of them is nearer. Null while they are all together.
+static func nearest(sim: RefCounted, one: Trooper) -> Fighter:
+	var head: Fighter = company(sim, one)
+	if head == null or one.pos.distance_to(sim.hero.pos) < one.pos.distance_to(head.pos):
+		return null if head == null else sim.hero
+	return head
+
+
+## Who leads the company, not the player's own, where somebody is down and can
+## still be come to: the one with the least time left. Null when there is none, or
+## when whoever is played is nearer to her than they are.
+static func calls_for(sim: RefCounted) -> Fighter:
+	var found: Fighter = null
+	var least: float = INF
+	for one: Trooper in sim.novices:
+		if one.plight == "down" and left(sim, one) < least and not nearest(sim, one) in [null, sim.hero]:
+			least = left(sim, one)
+			found = company(sim, one)
+	return found
 
 
 ## What the campaign needs to know of those who were hurt: id -> "back" (she left
@@ -90,7 +133,7 @@ static func outcomes(sim: RefCounted) -> Dictionary:
 	var found: Dictionary = {}
 	for one: Trooper in sim.novices:
 		if not one.plight.is_empty():
-			found[one.junior] = "helped" if one.saved else {"down": "cut", "left": "lost" if dies(sim, one) else "missed"}.get(one.plight, "back")
+			found[one.junior] = "helped" if one.saved else {"down": "cut", "left": "lost" if one.fair and dies(sim, one) else "missed"}.get(one.plight, "back")
 	return found
 
 

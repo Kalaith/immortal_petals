@@ -5,6 +5,7 @@ extends RefCounted
 const Text = preload("res://scripts/core/text.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Peril = preload("res://scripts/rules/battle/peril.gd")
+const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const CompanyList = preload("res://scripts/presentation/battle/company_list.gd")
 
@@ -18,6 +19,8 @@ const HELP := Color("a8f0b4")
 const CLEAR := Rect2(700, 250, 820, 470)
 ## Seconds one who was not reached is still seen.
 const FADES: float = 2.5
+## As much at the right as the list of companies and half the words of a mark take.
+const LISTED: float = 560.0
 
 
 static func short(one: Trooper) -> String:
@@ -32,6 +35,8 @@ static func draw(hud: Control, sim: RefCounted, font: Font) -> void:
 		if one.pos.distance_to(sim.hero.pos) > (HURT_NAMED if hurt else NAMED):
 			continue
 		var at: Vector2 = hud._on_screen(one.pos)
+		if not Rect2(Vector2.ZERO, hud.size).grow(160).has_point(at):
+			continue
 		var words: String = Text.format("junior_away", {"name": short(one)}) if hurt else short(one)
 		var big: int = 20 if hurt else 17
 		var wide: float = font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
@@ -55,7 +60,9 @@ static func _cry(hud: Control, sim: RefCounted, font: Font, one: Trooper, place:
 		at = Vector2(hud.size.x - at.x, CLEAR.end.y)
 	# Under the banner while one is up.
 	var top: float = 440.0 if hud._banner_left > 0.0 else CLEAR.position.y
-	var held: Vector2 = at.clamp(Vector2(CLEAR.position.x, top), CLEAR.end)
+	# Beside the list of companies, never over it.
+	var end := Vector2(minf(CLEAR.end.x, hud.size.x - LISTED), CLEAR.end.y) if not sim.companies.is_empty() else CLEAR.end
+	var held: Vector2 = at.clamp(Vector2(CLEAR.position.x, top), end)
 	if held != at:
 		held.y = clampf(held.y - place * 92.0, top, CLEAR.end.y)
 	var share: float = Peril.left(sim, one) / float(sim.rules.peril.window)
@@ -66,7 +73,24 @@ static func _cry(hud: Control, sim: RefCounted, font: Font, one: Trooper, place:
 		hud.draw_arc(held, 18.0, -PI * 0.5, -PI * 0.5 + TAU * minf(one.helped / float(sim.rules.peril.help), 1.0), 32, HELP, 6.0, true)
 	hud._words(font, held + Vector2(-30, 9), str(ceili(Peril.left(sim, one))), 24, Color("fff3df"), HORIZONTAL_ALIGNMENT_CENTER, 60)
 	hud._words(font, held + Vector2(-250, -40), Text.format("junior_is_down", {"name": short(one), "far": roundi(one.pos.distance_to(sim.hero.pos))}), 25, DOWN.lerp(Color("ffe2c8"), 0.45 + beat * 0.3), HORIZONTAL_ALIGNMENT_CENTER, 500)
-	hud._words(font, held + Vector2(-250, 56), Text.label("junior_stand_by"), 19, Color("fff3df"), HORIZONTAL_ALIGNMENT_CENTER, 500)
+	hud._words(font, held + Vector2(-250, 56), _what_to_do(sim, one), 19, Color("fff3df"), HORIZONTAL_ALIGNMENT_CENTER, 500)
+
+
+## To come to her; or, where another company is hers, to lead that one.
+static func _what_to_do(sim: RefCounted, one: Trooper) -> String:
+	var head: RefCounted = Peril.nearest(sim, one)
+	if head == null or head == sim.hero:
+		return Text.label("junior_stand_by")
+	return Text.format("junior_with_company" if Calls.Companies.next(sim) != head else "junior_lead_hers", {"mentor": head.info.short})
+
+
+## Where she is, for the banner: nothing when they are all together.
+static func where(sim: RefCounted, id: String) -> String:
+	for one: Trooper in sim.novices:
+		var head: RefCounted = Peril.company(sim, one)
+		if one.junior == id and head != null and head != sim.hero:
+			return Text.format("junior_where", {"mentor": head.info.short, "road": Calls.Companies.of(sim, head).road})
+	return ""
 
 
 ## On either map: whoever is down, held inside it.

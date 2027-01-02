@@ -40,7 +40,7 @@ func _init() -> void:
 			times.sort()
 			print("%s %s to %d s: %d soldiers, tick median %.2f, 99%% under %.2f, worst %.2f ms, fingerprint %d" % [land, leader, roundi(sim.clock), sim.troops.size(), times[times.size() / 2], times[int(times.size() * 0.99)], times[-1], fingerprint(sim)])
 			times.clear()
-	print("%s %s: %s at %.1f s, %d felled, at most %d awake, health %d, juniors left %d, fingerprint %d" % [land, leader, "still fighting" if sim.outcome.is_empty() else sim.outcome, sim.clock, sim.kos, most, roundi(sim.hero.hp), sim.novices.filter(func(one: RefCounted) -> bool: return one.plight.is_empty()).size(), fingerprint(sim)])
+	print("%s %s: %s at %.1f s, %d felled, at most %d awake, health %d, juniors well %d of %d %s, fingerprint %d" % [land, leader, "still fighting" if sim.outcome.is_empty() else sim.outcome, sim.clock, sim.kos, most, roundi(sim.hero.hp), sim.novices.filter(func(one: RefCounted) -> bool: return one.plight.is_empty()).size(), sim.novices.size(), str(sim.result().hurt.values()), fingerprint(sim)])
 	sim.release()
 	quit()
 

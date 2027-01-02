@@ -11,6 +11,8 @@ const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Peril = preload("res://scripts/rules/battle/peril.gd")
+const Calls = preload("res://scripts/rules/battle/calls.gd")
+const Companies = preload("res://scripts/rules/battle/companies.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Bot = preload("res://tools/battle_bot.gd")
 
@@ -235,6 +237,7 @@ static func fared(run: RefCounted, how: Dictionary, outcome: String = "won", lan
 				Peril.fall(sim, one)
 			"missed", "lost":
 				Peril.fall(sim, one)
+				one.fair = true
 				one.pos = Vector2(500, 500)
 				one.since = float(sim.rules.peril.window)
 				Peril.tick(sim)
@@ -321,6 +324,7 @@ func check_junior_casualties():
 		var sim := BattleSim.new(setup)
 		var one: Trooper = sim.novices[0]
 		Peril.fall(sim, one)
+		one.fair = true
 		one.pos = Vector2(500, 500)
 		one.since = float(sim.rules.peril.window)
 		var before: int = sim.rng.state
@@ -445,4 +449,101 @@ func check_disciples_always_survive():
 	result.served = ["lian", "hong", "xiaoyu"]
 	run.finish_battle(result)
 	_check("both come home, and lead again", run.roster.keys() == before.keys() and run.fallen.is_empty() and run.battle_setup("willow_ford", "lian").leader == "lian" and run.battle_setup("willow_ford", "hong").leader == "hong")
+	return verdict()
+
+
+## Three companies on their roads for a while, each with one junior: [sim, and
+## where Su was some seconds ago, and at the start].
+func _on_three_roads() -> Array:
+	var sim: RefCounted = battle("mist_vale", ["xiaoyu", "ping", "zhen"], ["hong", "su"], 3)
+	sim.rules.peril = sim.rules.peril.duplicate()
+	sim.rules.peril.fatal = 1.0
+	var su: Fighter = sim.novices[2].mentor
+	var was: Array[Vector2] = []
+	for tick in 60 * 12:
+		was.append(su.pos)
+		sim.hero.hp = sim.hero.max_hp
+		sim.tick()
+	sim.take_events()
+	# As far back along her road as a mentor will not go by herself.
+	var back: Vector2 = su.pos
+	for at: Vector2 in was:
+		if at.distance_to(su.pos) > 15.0 and at.distance_to(su.pos) < 24.0 and sim.Ways.straight(sim, at, su.pos):
+			back = at
+			break
+	return [sim, back, was[0]]
+
+
+func check_junior_company_survival():
+	var made: Array = _on_three_roads()
+	var sim: RefCounted = made[0]
+	var ping: Trooper = sim.novices[1]
+	var zhen: Trooper = sim.novices[2]
+	var lian: Fighter = sim.hero
+	var su: Fighter = zhen.mentor
+	_check("one with each, on three roads", sim.companies.size() == 3 and sim.novices.map(func(one: Trooper) -> String: return one.mentor.id) == ["lian", "hong", "su"] and su.pos.distance_to(lian.pos) > 20.0)
+	_check("the next company is the next road's", Companies.next(sim).id == "hong")
+	# Hurt far from the player: she says so, and goes back by her own company's road.
+	strike(sim, ping, 0.24)
+	_check("one hurt in another company says so", kinds(wait(sim, 0.1)) == ["junior_leaves"] and Peril.company(sim, ping).id == "hong")
+	# Down beside a mentor nobody plays: she helps her up herself.
+	zhen.pos = su.pos + su.pos.direction_to(made[1]) * 7.0
+	Peril.fall(sim, zhen)
+	_check("that is where the player is called to", Companies.next(sim) == su)
+	var heard: Array = wait(sim, 8.0)
+	_check("her own mentor is there first", kinds(heard, "zhen").has("junior_rescued") and heard.filter(func(event: Dictionary) -> bool: return event.kind == "junior_rescued")[0].by == "su", str(heard))
+	var at: Vector2 = zhen.pos
+	var how: String = zhen.plight
+	zhen.plight = "down"
+	zhen.pos = lian.pos + Vector2(4, 0)
+	_check("one who lies nearer to the player is the player's to help", Companies.next(sim).id == "hong" and Peril.nearest(sim, zhen) == lian)
+	zhen.plight = how
+	zhen.pos = at
+	_check("then the roads are in order again", Companies.next(sim).id == "hong")
+	heard.append_array(wait(sim, 45.0, null, func() -> bool: return ping.plight == "safe" and zhen.plight == "safe"))
+	_check("both are brought to safety, unplayed", ping.plight == "safe" and zhen.plight == "safe", str([ping.plight, ping.pos, zhen.plight, zhen.pos]))
+	_check("everyone is there once", sim.novices.size() == 3 and sim.novices.all(func(one: Trooper) -> bool: return sim.troops.count(one) == 1))
+	_check("hurt, and no worse", sim.result().hurt.get("ping") == "back" and sim.result().hurt.get("zhen") == "helped", str(sim.result().hurt))
+	sim.release()
+	# The player changes over and comes for her.
+	made = _on_three_roads()
+	sim = made[0]
+	zhen = sim.novices[2]
+	su = zhen.mentor
+	var orders: Array = sim.companies.map(func(entry: Dictionary) -> Array: return entry.orders)
+	zhen.pos = made[1]
+	_check("out of reach of a mentor left to herself", zhen.pos.distance_to(su.pos) > float(sim.rules.peril.goes), str([zhen.pos, su.pos]))
+	Peril.fall(sim, zhen)
+	_check("she could be come to", zhen.fair)
+	sim.hero.enter("free")
+	_check("one change leads to her", Calls.change_places(sim) and sim.hero == su)
+	heard = []
+	for tick in 60 * 8:
+		sim.hero.hp = sim.hero.max_hp
+		sim.steer(sim.hero.pos.direction_to(zhen.pos) if zhen.plight == "down" else Vector2.ZERO)
+		sim.tick()
+		heard.append_array(sim.take_events().filter(func(event: Dictionary) -> bool: return event.kind == "junior_rescued"))
+	_check("and the player helps her up", heard.size() == 1 and heard[0].by == "su", str([heard, zhen.pos, su.pos]))
+	_check("no company has changed its road", sim.companies.map(func(entry: Dictionary) -> Array: return entry.orders) == orders and sim.freed.is_empty())
+	sim.release()
+	# Nobody comes, though somebody could.
+	made = _on_three_roads()
+	sim = made[0]
+	zhen = sim.novices[2]
+	zhen.pos = made[2]
+	zhen.hp = 0.5
+	Crowd.wound(sim, zhen, 9999.0, Vector2(0.1, 0), 0.0, null)
+	heard = wait(sim, 19.0)
+	_check("nobody dies unannounced", kinds(heard, "zhen") == ["junior_down", "junior_missed"] and heard.filter(func(event: Dictionary) -> bool: return event.kind == "junior_missed")[0].fair, str(heard))
+	_check("she could have been come to, and may be lost", sim.result().hurt.zhen == "lost")
+	sim.release()
+	# Too far for anybody from the first: hurt, but never lost.
+	made = _on_three_roads()
+	sim = made[0]
+	zhen = sim.novices[2]
+	zhen.pos = sim.camps.filter(func(camp: Dictionary) -> bool: return camp.kind == "seat")[0].pos
+	Peril.fall(sim, zhen)
+	heard = wait(sim, 19.0)
+	_check("whoever could not be come to is never lost", not zhen.fair and zhen.plight == "left" and sim.result().hurt.zhen == "missed", str([zhen.fair, zhen.plight]))
+	sim.release()
 	return verdict()

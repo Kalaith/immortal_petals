@@ -4,6 +4,8 @@ extends RefCounted
 ## colour that is on the map as well, at its edge when she is beyond it.
 const Text = preload("res://scripts/core/text.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
+const Catalog = preload("res://scripts/core/catalog.gd")
+const Peril = preload("res://scripts/rules/battle/peril.gd")
 const Companies = preload("res://scripts/rules/battle/companies.gd")
 const FieldMap = preload("res://scripts/presentation/ui/field_map.gd")
 const LINE: float = 52.0
@@ -25,11 +27,20 @@ static func draw(hud: Control, sim: RefCounted, font: Font, from: Vector2, wide:
 		mark(hud, at + Vector2(8, -7), tone_of(entry.who), 7.0)
 		hud._words(font, at + Vector2(24, 0), Text.format("company_led" if led else "company_line", {"name": entry.who.info.short, "road": entry.road}), 20, tone_of(entry.who))
 		if not led:
-			hud._words(font, at + Vector2(24, 23), doing(sim, entry), 18, Color("fff3df"))
+			var fallen: String = _fallen(sim, entry)
+			hud._words(font, at + Vector2(24, 23), doing(sim, entry) if fallen.is_empty() else fallen, 18, Color("fff3df") if fallen.is_empty() else Color("ff8a72"))
 			out = out or (not entry.back and Companies.target(sim, entry) >= 0)
 		at.y += LINE if not led else 30.0
 	hud._words(font, at, Text.format("company_change", {"name": Companies.next(sim).info.short}), 18, Color("f3d9ae"))
 	hud._words(font, at + Vector2(0, 23), Text.label("company_rally" if out else "company_send"), 18, Color("f3d9ae"))
+
+
+## Who of hers is down, and for how much longer she can be come to.
+static func _fallen(sim: RefCounted, entry: Dictionary) -> String:
+	for one: RefCounted in sim.novices:
+		if one.plight == "down" and Peril.company(sim, one) == entry.who:
+			return Text.format("company_fallen", {"name": Catalog.junior(one.junior).short, "seconds": ceili(Peril.left(sim, one))})
+	return ""
 
 
 ## What a company the player does not lead is about, in a few words.
