@@ -68,6 +68,11 @@ func check_challenge():
 			var fallen: int = sim.kos
 			sim._wound_officer(captain, 999999.0)
 			_ticks(sim, 2)
+			if hold.get("holds", "") == "bell":
+				# The guards keep to it. The bell knows nothing of bows.
+				_check("%s: the guards lay down theirs, the bell hangs" % who, not sim.camps[index].taken and not sim.troops.any(func(one: Trooper) -> bool: return one.camp == index and one.kind != Trooper.VILLAGER and one.state != Trooper.DEAD))
+				sim.bells[0].broken = true
+				_ticks(sim, 2)
 			_check("%s: the camp lays down its arms" % who, sim.camps[index].taken and sim.honour == 1 and sim.duel.is_empty())
 			_check("%s: nobody is counted as defeated for it" % who, sim.kos == fallen and sim.result().honour == 1)
 			_check("%s: own strength given back" % who, is_equal_approx(captain.power, power) or captain.friend)

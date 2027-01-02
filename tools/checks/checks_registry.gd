@@ -214,3 +214,58 @@ func check_registry_hold_court():
 	_check("beaten on the road beforehand, they never come", sim.camps[index].taken)
 	sim.release()
 	return verdict()
+
+
+## Every order of the four courts, each in its own way, the usher by a bow in
+## half of them and by the sword in the rest.
+func check_registry_court_orders():
+	var run: RefCounted = Growth.sect_before(HALL, "lian", 5)
+	var setup: Dictionary = run.battle_setup(HALL, "lian")
+	var orders: Array = []
+	for code in 256:
+		var order: Array = [code % 4, code / 4 % 4, code / 16 % 4, code / 64]
+		if order.all(func(index: int) -> bool: return order.count(index) == 1):
+			orders.append(order)
+	_check("four courts, twenty-four orders", orders.size() == 24)
+	for place in orders.size():
+		var order: Array = orders[place]
+		var bows: bool = place % 2 == 0
+		var sim := BattleSim.new(setup)
+		sim.hero.max_hp = 999999.0
+		sim.hero.hp = 999999.0
+		for index: int in order:
+			_check("%s: Wuyou waits" % [order], sim.commander.shielded)
+			_fell(sim, index, bows)
+			_check("%s: %s falls" % [order, sim.camps[index].name], sim.camps[index].taken)
+		_check("%s: and then does not" % [order], not sim.commander.shielded and sim.outcome.is_empty())
+		_check("%s: a bow is remembered, and only a bow" % [order], sim.result().bowed == (["registry_usher"] if bows else []) and sim.honour == int(bows), str(sim.result().bowed))
+		sim.release()
+	# One who lays down arms is worth no more than one who was let be.
+	var fair := BattleSim.new(setup)
+	_fell(fair, 1, true)
+	_check("nobody is counted who laid down arms", fair.kos == 0, str(fair.kos))
+	fair.release()
+	return verdict()
+
+
+## Brings one court down by what it asks for, without the fighting between.
+func _fell(sim: RefCounted, index: int, bows: bool) -> void:
+	var camp: Dictionary = sim.camps[index]
+	camp.awake = true
+	if camp.holds == "bell":
+		sim.Camps.Bells.of(sim, index).broken = true
+	if camp.captain != null:
+		sim.hero.enter("free")
+		camp.captain.awake = true
+		sim.hero.pos = camp.captain.pos + Vector2(0, 5)
+		sim.hero.dir = Vector2(0, -1)
+		if bows and camp.holds == "guard":
+			_check("the usher bows", sim.Challenge.bow(sim))
+		sim._wound_officer(camp.captain, 999999.0)
+		sim.Challenge.tick(sim)
+	if not (bows and camp.holds == "guard"):
+		camp.hold = 0
+	for step in 2:
+		sim.Camps.tick(sim)
+		if camp.holds == "relief" and not camp.taken:
+			camp.hold = 0

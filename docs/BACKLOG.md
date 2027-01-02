@@ -43,12 +43,6 @@ The full game may have about ten playable characters, perhaps the sect master to
 
 Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all fifteen territories playable.
 
-### L15e — Court memories: a duel of honour (20–30 min)
-- **Player improvement:** bow to the captain of a third court for an honourable surrender, with the final court offering conventional crowd combat.
-- **Change:** specify distinctive captain and court lines using challenge.gd, no new forced duel system; duel is an alternative to normal capture as elsewhere. Confirm mixed-task progression is understandable.
-- **Depends / systems:** L15d; challenge.gd, officers.json, territories.json, text_battle.json, goals/hud.
-- **Acceptance / verify:** can win by bow or normal combat, all four courts remain order-independent and barrier unlocks; no extra rewards for surrendered troops. Add check_registry_court_orders, verify one bowed and one normal run, capture duel.
-
 ### L15f — Registrar Wuyou: brush and names (20–30 min)
 - **Player improvement:** the commander draws dangerous markings in the air and on the floor, announcing the coming strike.
 - **Change:** use existing ink/patches, waves/warnings and data phase system to give Wuyou unique brush attack and visible transition. Keep existing winner/ending and avoid wholesale second.gd changes.

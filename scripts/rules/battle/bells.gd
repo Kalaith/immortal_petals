@@ -28,7 +28,7 @@ static func stand(sim: RefCounted) -> void:
 		var camp: Dictionary = sim.camps[index]
 		if camp.holds == "bell":
 			var full: float = float(sim.rules.bells.hp) * sim.level
-			sim.bells.append({"camp": index, "pos": camp.pos, "hp": full, "max": full, "clock": 0.0, "broken": false, "quiet": false})
+			sim.bells.append({"camp": index, "pos": camp.pos, "hp": full, "max": full, "clock": 0.0, "broken": false, "quiet": false, "unguarded": false})
 			sim.solids.append(Vector3(camp.pos.x, camp.pos.y, SOLID))
 
 
@@ -152,6 +152,15 @@ static func _sit(sim: RefCounted, one: Trooper) -> void:
 	one.driven = 0.0
 	# Each in their own time.
 	one.rest = sim.rng.randf_range(0.0, 1.0)
+
+
+## Its captain was beaten fairly while it still hangs: the guards keep to that,
+## and only the bell is left, with those it rings for.
+static func stand_down(sim: RefCounted, camp: int) -> void:
+	var bell: Dictionary = of(sim, camp)
+	if sim.camps[camp].honour and not bell.unguarded:
+		bell.unguarded = true
+		Crowd.rout(sim, camp)
 
 
 ## The bell is broken: nobody of theirs has anything left to fight for.

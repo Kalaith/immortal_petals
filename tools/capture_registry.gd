@@ -36,7 +36,17 @@ func tour() -> void:
 	await shot("registry_friends_come")
 	await seconds(2.6)
 	await shot("registry_friends")
-	sim.hero.pos = sim.camps[1].pos + Vector2(0, 8)
+	var usher: RefCounted = sim.camps[1].captain
+	sim.hero.pos = usher.pos + Vector2(0, 5)
+	sim.hero.dir = Vector2(0, -1)
+	await seconds(0.3)
+	sim.Challenge.bow(sim)
+	usher.rest = 99.0
+	await seconds(2.4)
+	await shot("registry_bow")
+	sim._wound_officer(usher, 99999.0)
+	await seconds(1.6)
+	await shot("registry_bow_won")
 	screen.autopilot = Bot.new(2)
 	screen.skip(2.0)
 	await seconds(0.8)

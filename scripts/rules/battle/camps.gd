@@ -51,6 +51,7 @@ static func tick(sim: RefCounted) -> void:
 			sim.emit("ringed", {"camp": index})
 		var captain: Fighter = camp.captain
 		if camp.holds == "bell":
+			Bells.stand_down(sim, index)
 			if not Bells.of(sim, index).broken:
 				continue
 			# With it goes whatever kept them there, all but their captain.
