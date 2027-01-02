@@ -80,7 +80,20 @@ func check_chapters():
 	hold_all(loaded)
 	_check("fifteen lands end them all", Chapters.behind(loaded) == 4 and loaded.finished() and Chapters.now(loaded).id == "four")
 	_check("a later ending waits to be told", Chapters.untold(loaded).ending == "ending_two")
-	_check("no aim left but the grounds", SectScreen.next_aim(loaded) in ["grounds", "heaven"])
+	_check("the sky is next, but nobody is strong enough", SectScreen.next_aim(loaded) == "heaven_far" and loaded.territory_block(Catalog.trial().id) == "realm", SectScreen.next_aim(loaded))
+	loaded.roster.lian.realm = Catalog.highest_realm()
+	_check("then someone is", SectScreen.next_aim(loaded) == "heaven" and loaded.territory_block(Catalog.trial().id, "lian").is_empty())
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(main)
+	main.run = loaded
+	var page := MapPanel.new(main)
+	_check("and the map proposes her", page.land == Catalog.trial().id and page.leader == "lian", page.leader)
+	page.free()
+	main.queue_free()
+	loaded.heaven.lian = "stayed"
+	_check("no aim left but the grounds", SectScreen.next_aim(loaded) == "grounds", SectScreen.next_aim(loaded))
+	loaded.heaven.erase("lian")
+	loaded.roster.lian.realm = 1
 	# The court has stopped growing, and there is room round all of it.
 	for id: String in loaded.buildings:
 		loaded.buildings[id] = 2 if id == "meditation" else 1

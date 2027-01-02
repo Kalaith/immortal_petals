@@ -32,10 +32,21 @@ func _init(owner_main: Node) -> void:
 			land = entry.id
 	if run.territory_block(Catalog.trial().id).is_empty():
 		land = Catalog.trial().id
-	# The strongest disciple, as a start.
-	for id: String in run.roster:
-		if leader.is_empty() or run.stats(id).power * run.stats(id).hp > run.stats(leader).power * run.stats(leader).hp:
-			leader = id
+	_propose()
+
+
+## The strongest disciple the land would admit, or the strongest of all when it
+## admits nobody. One already chosen stays if she may lead there.
+func _propose() -> void:
+	if not leader.is_empty() and (land.is_empty() or run.territory_block(land, leader) != "realm"):
+		return
+	var all: Array = run.roster.keys()
+	var fit: Array = all.filter(func(id: String) -> bool: return land.is_empty() or run.territory_block(land, id) != "realm")
+	var best: String = ""
+	for id: String in all if fit.is_empty() else fit:
+		if best.is_empty() or run.stats(id).power * run.stats(id).hp > run.stats(best).power * run.stats(best).hp:
+			best = id
+	leader = best
 
 
 func fill() -> void:
@@ -47,10 +58,12 @@ func fill() -> void:
 	_map.chosen.connect(func(id: String) -> void:
 		land = id
 		vows = []
+		_propose()
 		_tell())
 	_map.turned.connect(func() -> void:
 		land = _map.picked
 		vows = []
+		_propose()
 		_tell())
 	row.add_child(_map)
 	_side = Style.ui.vbox(12)

@@ -227,6 +227,10 @@ static func next_aim(campaign: RefCounted) -> String:
 		for id: String in campaign.roster:
 			if campaign.realm_of(id) >= Catalog.highest_realm() and not campaign.heaven.has(id):
 				return "heaven"
+		# Nobody has been up there, and nobody could go yet.
+		if campaign.heaven.is_empty():
+			var ready: bool = campaign.roster.keys().any(func(id: String) -> bool: return campaign.breakthrough_block(id).is_empty())
+			return "breakthrough" if ready else "heaven_far"
 		return "done" if campaign.works.size() == Catalog.works().size() else "grounds"
 	for id: String in campaign.roster:
 		if (campaign.realm_of(id) == 0 or Chapters.behind(campaign) > 0) and campaign.breakthrough_block(id).is_empty():

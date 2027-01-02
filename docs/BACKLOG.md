@@ -43,12 +43,6 @@ The full game may have about ten playable characters, perhaps the sect master to
 
 Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all fifteen territories playable.
 
-### L15h — Final chapter pacing and handoff to Heaven's Step (20–30 min)
-- **Player improvement:** a coherent finish of roughly six minutes, followed by understandable ascension choice, not a sudden end or inaccessible trial.
-- **Change:** targeted finale balance and map/story transition polish, compare minimum and completed sect rosters, inspect ending/final ascension labels. Only adjust Registry numbers and finale-specific text. If another leader needs tuning record separate follow-up.
-- **Depends / systems:** L15b, L15c, L15d, L15e, L15f, L15g; battle_spread, chapters.gd, ascension.gd, sect_screen.gd, data content.
-- **Acceptance / verify:** every leader can complete Registry with appropriate cultivation; normal and mixed court order no softlock; trial blocked before 15 lands, available at highest realm afterward; ascension still requires somebody remaining able to lead. Run check_chapters, check_realm_pace and relevant existing trial checks; one seed per leader, then targeted ending capture. Use measured actual results; if >400 simulated seconds, extend bot/test bound only for this task and keep process cap.
-
 ## 3. Give the sanctuary more reasons to visit
 
 Do not change cosmetic grounds into mandatory power upgrades or add busywork. Existing halls, the training yard and tea house are the access points.
