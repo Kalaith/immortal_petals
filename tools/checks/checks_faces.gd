@@ -7,6 +7,8 @@ const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
 const Head = preload("res://scripts/presentation/world/lian_portrait.gd")
 const Figure = preload("res://scripts/presentation/world/figure.gd")
 const JuniorView = preload("res://scripts/presentation/battle/junior_view.gd")
+const Panel_ = preload("res://scripts/presentation/sect/panel.gd")
+const Peril_ = preload("res://tools/checks/checks_peril.gd")
 
 
 func check_junior_faces():
@@ -38,6 +40,16 @@ func check_junior_faces():
 	twin.look["face"] = {"jaw": 3.0}
 	Faces.check(DataRules.new(errors, "x"), [twin])
 	_check("and a face that goes too far", errors.size() == 1, str(errors))
+	return verdict()
+
+
+func check_the_dead_keep_their_faces():
+	var run: RefCounted = Peril_.Run.new_game(21)
+	run.Juniors.join(run, "xiaoyu", "lian")
+	var alive: Dictionary = Panel_.look_of(run, "xiaoyu")
+	run.finish_battle(Peril_.fared(run, {"xiaoyu": "lost"}))
+	_check("she has died", run.fallen.has("xiaoyu") and not run.juniors.has("xiaoyu"))
+	_check("and looks in the annals as she did", Panel_.look_of(run, "xiaoyu") == alive)
 	return verdict()
 
 

@@ -151,13 +151,22 @@ func note(words: String, colour: Variant = null, size_px: int = 24) -> Label:
 	return label
 
 
+## What she wears and her own face: a junior's are made up (junior_view.gd), also
+## of one who has died and is only remembered.
+static func look_of(run: RefCounted, id: String) -> Dictionary:
+	for kept: Dictionary in [run.juniors, run.fallen]:
+		if kept.has(id):
+			return JuniorView.look_of(id, kept[id].mentor)
+	return Catalog.person(id).look
+
+
 ## Someone of the sect as they stand now, in a small world of her own.
 func portrait(id: String, across: Vector2, near: bool = false) -> Control:
 	var info: Dictionary = Catalog.person(id)
 	var stage := ModelStage.new(across, 26.0)
 	stage.ambient(Color("c3c9e6"), 0.5)
 	stage.lamp(Vector3(-35, 30, 0), Color("fff0d8"), 0.58)
-	var look: Dictionary = JuniorView.look_of(id, run.juniors[id].mentor) if run.juniors.has(id) else info.look
+	var look: Dictionary = look_of(run, id)
 	var figure := Figure.new(look, info.weapon, run.realm_of(id), run.grade_of(int(run.roster[id].temper)) if run.roster.has(id) else 0, Cultivation.cue(run.realm_of(id), run.stage_of(id)), Edges.place(id, Edges.chosen(run, id)))
 	stage.show_model(figure)
 	if near:
