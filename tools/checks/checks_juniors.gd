@@ -356,3 +356,84 @@ func check_junior_battle():
 	_check("a novice beside drilled soldiers", drilled.novices[0].blow <= drilled.novices[0].mentor.power * Novices.BELOW and drilled.novices[0].hp <= drilled.novices[0].mentor.max_hp * Novices.BELOW)
 	drilled.release()
 	return verdict()
+
+
+## One who has this role beside Lian at the ford, fought for a while by the same
+## hand and the same seed. Returns what was seen of her.
+func _role(role: String, land: String = "willow_ford") -> Dictionary:
+	var info: Dictionary = Catalog.junior("xiaoyu")
+	info.role = role
+	var run: RefCounted = Run.new_game(5)
+	if not role.is_empty():
+		Juniors.join(run, "xiaoyu", "lian")
+	var sim := BattleSim.new(run.battle_setup(land, "lian"))
+	info.role = "sword"
+	var seen: Dictionary = {"drawn": 0, "most": 0, "loosed": 0, "shots": 0, "near": 0, "off": 0.0, "furthest": 0.0, "officer": 0}
+	var she: Trooper = sim.novices[0] if not sim.novices.is_empty() else null
+	if she != null:
+		seen.merge({"hp": she.full, "blow": she.blow, "harm": float(she.rule.get("harm", 1.0)), "mentor": she.mentor}, true)
+	var bot := Bot.new(3)
+	while sim.ticks < 60 * 45 and sim.outcome.is_empty():
+		bot.act(sim)
+		sim.hero.hp = sim.hero.max_hp
+		if she != null:
+			she.hp = she.full
+		var was: int = she.state if she != null else 0
+		var foe: RefCounted = she.target if she != null else null
+		sim.tick()
+		for shot: Dictionary in sim.shots:
+			seen.shots = maxi(seen.shots, sim.shots.filter(func(one: Dictionary) -> bool: return she != null and one.get("archer") == she).size())
+		if she == null:
+			continue
+		var drawn: int = sim.troops.filter(func(one: Trooper) -> bool: return one.team == 1 and one.state != Trooper.DEAD and one.target == she).size()
+		seen.most = maxi(seen.most, drawn)
+		seen.drawn += drawn
+		if was == Trooper.WINDUP and she.state == Trooper.STRIKE and foe != null:
+			seen.loosed += 1
+			seen.near += int(she.pos.distance_to(foe.pos) < 4.0)
+			seen.off += she.pos.distance_to(foe.pos)
+			seen.officer += int(not foe is Trooper)
+		seen.furthest = maxf(seen.furthest, she.pos.distance_to(she.mentor.pos))
+	sim.release()
+	return seen
+
+
+func check_junior_roles():
+	var sword: Dictionary = _role("sword")
+	var guard: Dictionary = _role("guard")
+	var bow: Dictionary = _role("bow")
+	_check("every role does its work", sword.loosed > 3 and guard.loosed > 2 and bow.loosed > 2, str([sword.loosed, guard.loosed, bow.loosed]))
+	_check("a shield draws more to itself", guard.drawn > sword.drawn * 1.3, str([guard.drawn, sword.drawn]))
+	_check("a bow is used from afar, one arrow at a time", bow.off / bow.loosed > sword.off / sword.loosed + 2.0 and bow.shots == 1, str([bow.off / bow.loosed, sword.off / sword.loosed, bow.loosed, sword.loosed, guard.loosed]))
+	for one: Dictionary in [sword, guard, bow]:
+		_check("nobody strikes at a captain", one.officer == 0)
+		_check("she keeps to her mentor", one.furthest < 26.0, str(one.furthest))
+		_check("nor strikes harder than her, nor stands longer", one.blow <= one.mentor.power * Novices.BELOW and one.hp / one.harm <= one.mentor.max_hp, str([one.hp / one.harm, one.mentor.max_hp]))
+	_check("neither does as much harm as a sword", guard.blow < sword.blow and bow.blow * bow.loosed < sword.blow * sword.loosed)
+	# No more than she can hold, however many there are.
+	var run: RefCounted = Run.new_game(5)
+	Juniors.join(run, "ping", "lian")
+	var sim := BattleSim.new(run.battle_setup("willow_ford", "lian"))
+	var she: Trooper = sim.novices[0]
+	she.pos = sim.hero.pos + Vector2(1, 0)
+	var foes: Array = sim.troops.filter(func(one: Trooper) -> bool: return one.team == 1 and one.kind == Trooper.FOOT).slice(0, 12)
+	for index in foes.size():
+		foes[index].pos = she.pos + Vector2.from_angle(index * 0.5) * 2.0
+	sim.Camps.Crowd.tick(sim)
+	var taken: int = 0
+	for one: Trooper in foes:
+		one.target = Novices.draws(sim, one, sim.hero)
+		taken += int(one.target == she)
+	_check("three at most, and the rest go past her", taken == int(she.rule.draws) and foes.any(func(one: Trooper) -> bool: return one.target == sim.hero), str(taken))
+	# From in front, and from behind.
+	she.dir = Vector2(0, 1)
+	she.hp = she.full
+	sim.Camps.Crowd.wound(sim, she, 10.0, Vector2(0, -1), 0.0, null)
+	var front: float = she.full - she.hp
+	she.hp = she.full
+	sim.Camps.Crowd.wound(sim, she, 10.0, Vector2(0, 1), 0.0, null)
+	_check("the shield is before her", front < she.full - she.hp, str([front, she.full - she.hp]))
+	sim.release()
+	_check("with a vow to go alone nobody comes", Juniors.travelling(run, "lian", "willow_ford", ["alone"]).is_empty())
+	_check("and those at the table are told", Juniors.travelling(run, "lian", "willow_ford")[0].role == "guard")
+	return verdict()

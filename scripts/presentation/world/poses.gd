@@ -13,9 +13,11 @@ const IDLE: Dictionary = {
 	"sabre": {"arm_r": Vector3(5, 0, -22), "fore_r": Vector3(-35, 0, 0), "hand_r": Vector3(50, 0, 0), "arm_l": Vector3(5, 0, 22), "fore_l": Vector3(-35, 0, 0)},
 	"abacus": {"arm_r": Vector3(5, 0, -22), "fore_r": Vector3(-35, 0, 0), "hand_r": Vector3(50, 0, 0), "arm_l": Vector3(5, 0, 22), "fore_l": Vector3(-35, 0, 0)},
 	"bell": {"arm_r": Vector3(-22, -10, -14), "fore_r": Vector3(-62, 0, 0), "hand_r": Vector3(-4, 0, 0), "arm_l": Vector3(-20, 0, 10), "fore_l": Vector3(-90, -40, 0)},
+	"bow": {"arm_r": Vector3(6, 0, -10), "fore_r": Vector3(-22, 0, 0), "arm_l": Vector3(-14, 0, 16), "fore_l": Vector3(-40, 0, 0), "hand_l": Vector3(0, 0, 0)},
 	"none": {"arm_r": Vector3(-20, 20, -6), "fore_r": Vector3(-75, 50, 0), "arm_l": Vector3(-20, -20, 6), "fore_l": Vector3(-75, -50, 0)},
 }
 const RUN: Dictionary = {
+	"bow": {"arm_r": Vector3(30, 0, -14), "fore_r": Vector3(-60, 0, 0), "arm_l": Vector3(10, 0, 18), "fore_l": Vector3(-50, 0, 0)},
 	"jian": {"arm_r": Vector3(42, 0, -18), "fore_r": Vector3(-10, 0, 0), "hand_r": Vector3(120, 0, 0), "arm_l": Vector3(0, 0, 16), "fore_l": Vector3(-72, 0, 0)},
 	"glaive": {"arm_r": Vector3(30, 0, -22), "fore_r": Vector3(-25, 0, 0), "hand_r": Vector3(165, 0, 0), "arm_l": Vector3(-25, 0, 14), "fore_l": Vector3(-60, 0, 0)},
 	"greatsabre": {"arm_r": Vector3(36, 0, -24), "fore_r": Vector3(-14, 0, 0), "hand_r": Vector3(128, 0, 0), "arm_l": Vector3(-30, 0, 16), "fore_l": Vector3(-64, 0, 0)},
@@ -24,6 +26,7 @@ const RUN: Dictionary = {
 ## Laid forward over the ground, sleeves and weapon streaming behind.
 const LIGHT: Dictionary = {"torso": Vector3(26, 0, 0), "head": Vector3(-16, 0, 0), "arm_r": Vector3(62, 0, -20), "fore_r": Vector3(-6, 0, 0), "hand_r": Vector3(112, 0, 0), "arm_l": Vector3(62, 0, 20), "fore_l": Vector3(-6, 0, 0)}
 const WINDUP: Dictionary = {
+	"draw": {"torso": Vector3(0, -55, 0), "head": Vector3(0, 50, 0), "arm_l": Vector3(-88, 50, 0), "fore_l": Vector3(0, 0, 0), "arm_r": Vector3(-82, -40, 0), "fore_r": Vector3(-132, 20, 0), "leg_l": Vector3(-16, 0, 0), "leg_r": Vector3(14, 0, 0)},
 	"slash_r": {"torso": Vector3(0, -38, 0), "arm_r": Vector3(-75, -95, 0), "fore_r": Vector3(-35, 0, 0), "hand_r": Vector3(50, 0, 0), "arm_l": Vector3(-40, 0, 20), "fore_l": Vector3(-50, 0, 0)},
 	"slash_l": {"torso": Vector3(0, 42, 0), "arm_r": Vector3(-80, 75, 0), "fore_r": Vector3(-50, 40, 0), "hand_r": Vector3(50, 0, 0), "arm_l": Vector3(20, 0, 35), "fore_l": Vector3(-30, 0, 0)},
 	"thrust": {"torso": Vector3(5, -45, 0), "arm_r": Vector3(38, 0, -10), "fore_r": Vector3(-115, 0, 0), "hand_r": Vector3(75, 0, 0), "arm_l": Vector3(-85, 20, 0), "leg_r": Vector3(15, 0, 0), "leg_l": Vector3(-25, 0, 0)},
@@ -34,6 +37,7 @@ const WINDUP: Dictionary = {
 	"fans": {"torso": Vector3(8, 0, 0), "arm_r": Vector3(-70, 55, 0), "fore_r": Vector3(-60, 0, 0), "hand_r": Vector3(60, 0, 0), "arm_l": Vector3(-70, -55, 0), "fore_l": Vector3(-60, 0, 0), "hand_l": Vector3(60, 0, 0)},
 }
 const STRIKE: Dictionary = {
+	"draw": {"torso": Vector3(0, -62, 0), "head": Vector3(0, 56, 0), "arm_l": Vector3(-88, 56, 0), "fore_l": Vector3(0, 0, 0), "arm_r": Vector3(-78, -85, 0), "fore_r": Vector3(-60, 0, 0), "leg_l": Vector3(-16, 0, 0), "leg_r": Vector3(14, 0, 0)},
 	"slash_r": {"torso": Vector3(8, 42, 0), "arm_r": Vector3(-78, 55, 0), "fore_r": Vector3(-8, 0, 0), "hand_r": Vector3(88, 0, 0), "arm_l": Vector3(30, 0, 35), "fore_l": Vector3(-30, 0, 0), "leg_l": Vector3(-25, 0, 0), "leg_r": Vector3(20, 0, 0)},
 	"slash_l": {"torso": Vector3(8, -40, 0), "arm_r": Vector3(-78, -75, 0), "fore_r": Vector3(-5, 0, 0), "hand_r": Vector3(88, 0, 0), "arm_l": Vector3(-35, 0, 25), "fore_l": Vector3(-60, 0, 0), "leg_r": Vector3(-25, 0, 0), "leg_l": Vector3(20, 0, 0)},
 	"thrust": {"torso": Vector3(16, 40, 0), "arm_r": Vector3(-92, 0, 0), "fore_r": Vector3(0, 0, 0), "hand_r": Vector3(90, 0, 0), "arm_l": Vector3(45, 0, 30), "leg_r": Vector3(-42, 0, 0), "shin_r": Vector3(35, 0, 0), "leg_l": Vector3(38, 0, 0)},

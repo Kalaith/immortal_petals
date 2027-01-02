@@ -19,6 +19,8 @@ const Party = preload("res://scripts/rules/party.gd")
 const Text = preload("res://scripts/core/text.gd")
 
 const STAGES: int = 3
+## A sword beside her mentor, a shield before her, or a bow behind her.
+const ROLES: Array = ["sword", "guard", "bow"]
 ## Roads on which nobody can follow her: one climbs alone, and two sides that
 ## cannot reach each other have no line to hold.
 const WITHOUT: Array = ["ladder", "fronts"]
@@ -105,7 +107,8 @@ static func pass_on(run: RefCounted, gone: String) -> void:
 
 
 ## Who goes along to a land with this leader, for battle_setup:
-## {id, mentor, grade, hp, power}.
+## {id, mentor, grade, role, rule, hp, power}, `rule` being what balance.json
+## `juniors.roles` says of her role.
 static func travelling(run: RefCounted, leader: String, land: String, vows: Array = []) -> Array:
 	var found: Array = []
 	var info: Dictionary = Catalog.territory(land)
@@ -113,7 +116,7 @@ static func travelling(run: RefCounted, leader: String, land: String, vows: Arra
 		return found
 	for with: String in [leader] + Party.of(run, leader):
 		for id: String in squad(run, with):
-			found.append({"id": id, "mentor": with, "grade": grade(run, id)}.merged(strength(run, id)))
+			found.append({"id": id, "mentor": with, "grade": grade(run, id), "role": Catalog.junior(id).role, "rule": Balance.dict("juniors.roles")[Catalog.junior(id).role]}.merged(strength(run, id)))
 	return found
 
 
@@ -188,7 +191,7 @@ static func check(rules: RefCounted) -> void:
 			at.text(one, key)
 		at.integer_between(one, "age", 21, 999)
 		at.one_of(one, "weapon", Catalog.WEAPONS)
-		at.one_of(one, "role", ["sword"])
+		at.one_of(one, "role", ROLES)
 		at.one_of(one, "how", ["rescue", "honour"])
 		if one.get("how", "") == "honour":
 			if not Catalog.territory(one.get("land", "")).get("strongholds", []).any(func(hold: Dictionary) -> bool: return hold.id == one.get("camp", "") and hold.has("captain")):
@@ -208,6 +211,16 @@ static func _check_plan(rules: RefCounted) -> void:
 	var plan: Dictionary = Balance.dict("juniors")
 	rules.integer_between(plan, "active", 1, 9)
 	rules.number_between(plan, "step", 0.0, 0.1)
+	for role: String in ROLES:
+		var at: RefCounted = rules.at("roles.%s" % role)
+		var rule: Dictionary = plan.get("roles", {}).get(role, {})
+		if not plan.get("roles", {}).has(role):
+			at.fail("is missing")
+		# Neither shields nor shoots better than her mentor could stand or strike.
+		for key: String in ["harm", "blow"]:
+			if rule.has(key):
+				at.number_between(rule, key, 0.6, 1.0)
+	rules.at("roles.guard").integer_between(plan.roles.guard, "draws", 1, 4)
 	for key: String in ["next", "hp", "power"]:
 		if not rules.list(plan, key, false):
 			continue

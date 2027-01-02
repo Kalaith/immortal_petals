@@ -12,7 +12,7 @@ static func arm(figure: Node3D, weapon: String, glow: Color, trim: Color, realm:
 	var made: PartMesh = piece(weapon, glow, trim, 0.25 + 0.55 * realm, grade, edge)
 	if made == null:
 		return
-	figure.weapons.append(figure._put("hand_r", made))
+	figure.weapons.append(figure._put("hand_l" if weapon == "bow" else "hand_r", made))
 	if weapon == "fans":
 		figure.weapons.append(figure._put("hand_l", piece(weapon, glow, trim, 0.25 + 0.55 * realm, grade, edge)))
 
@@ -48,6 +48,8 @@ static func _plain(weapon: String, glow: Color, trim: Color, lit: float) -> Part
 			return _bell(glow, trim)
 		"abacus":
 			return _abacus(glow, trim)
+		"bow":
+			return _bow(trim)
 	return null
 
 
@@ -220,6 +222,20 @@ static func _abacus(glow: Color, trim: Color) -> PartMesh:
 		parts.rod(at + Vector3(0, -0.16, z), at + Vector3(0, 0.16, z), 0.005, STEEL)
 		for bead: float in [-0.12, -0.08, -0.04 + 0.05 * (row % 2), 0.1]:
 			parts.ball(at + Vector3(0, bead, z), Vector3(0.026, 0.017, 0.026), glow, 0.9)
+	return parts
+
+
+## Held in the left hand, its back to what is shot at.
+static func _bow(trim: Color) -> PartMesh:
+	var parts := PartMesh.new()
+	var bends: Array[Vector3] = []
+	for step in 9:
+		var along: float = (step - 4) * 0.25
+		bends.append(Vector3(0, -0.06 + 0.2 * along * along, 0.62 * along))
+	for step in 8:
+		parts.rod(bends[step], bends[step + 1], 0.019 - absf(step - 3.5) * 0.002, Color("6b4630"))
+	parts.rod(Vector3(0, -0.06, -0.08), Vector3(0, -0.06, 0.08), 0.024, trim)
+	parts.rod(bends[0], bends[8], 0.004, Color("f2ead8"))
 	return parts
 
 

@@ -135,8 +135,8 @@ static func wound(sim: RefCounted, one: Trooper, amount: float, shove: Vector2, 
 		return
 	if one.bearer and one.state != Trooper.TUMBLE and one.dir.dot(shove.normalized()) < -0.15:
 		# What comes from in front meets the shield first.
-		amount *= float(sim.rules.company.forms.still_water.harm)
-	if one.mentor != null:
+		amount = float(sim.rules.company.forms.still_water.harm) * amount if one.mentor == null else minf(amount, one.full * Novices.AT_ONCE) * float(one.rule.harm)
+	elif one.mentor != null:
 		amount = minf(amount, one.full * Novices.AT_ONCE)
 	one.hp = maxf(one.hp - amount, 1.0) if one.helper else one.hp - amount
 	one.flash = 0.16
@@ -384,7 +384,7 @@ static func _choose(sim: RefCounted, one: Trooper, foes: Array) -> RefCounted:
 				found = other
 	if found is Trooper and sim.ground != null and not _faces(sim, one, found.pos):
 		return null
-	return found
+	return found if sim.novices.is_empty() or one.team == Fighter.OURS or not found is Fighter else Novices.draws(sim, one, found)
 
 
 ## Whether someone could strike at a spot, or shoot at it, with nothing between.
@@ -446,7 +446,7 @@ static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 			one.velocity = Vector2.ZERO
 			if one.time >= 0.35:
 				one.state = Trooper.WALK
-				one.rest = float(kind.rest) * sim.rng.randf_range(0.7, 1.4)
+				one.rest = float(kind.rest) * sim.rng.randf_range(0.7, 1.4) * float(one.rule.get("rest", 1.0))
 			return false
 	if one.going_round:
 		var way: Vector2 = one.pos.direction_to(one.corner)
@@ -530,7 +530,7 @@ static func _land(sim: RefCounted, one: Trooper, kind: Dictionary) -> void:
 		var range_to: float = float(kind.reach) * (1.0 if ours else Holdings.factor(sim, "sight"))
 		var damage: float = float(kind.damage) * sqrt(sim.level)
 		if ours:
-			damage = float(sim.rules.company.damage) * float(sim.rules.company.forms.rising_wind.times)
+			damage = one.blow if one.mentor != null else float(sim.rules.company.damage) * float(sim.rules.company.forms.rising_wind.times)
 		sim.shots.append({
 			"pos": one.pos + aim * 0.7, "prev": one.pos, "dir": aim, "speed": float(sim.rules.arrow_speed), "left": range_to + 5.0,
 			"width": 0.5, "hit": {}, "owner": null, "archer": one, "team": one.team, "arrow": true, "struck": [], "damage": damage,

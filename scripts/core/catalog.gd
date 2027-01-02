@@ -15,7 +15,7 @@ const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
 const ELEMENTS: Array = ["none", "frost", "fire", "wind", "thunder"]
 const POSES: Array = ["slash_r", "slash_l", "thrust", "spin", "rise", "overhead", "cast", "fans"]
-const WEAPONS: Array = ["jian", "glaive", "fans", "greatsabre", "hammer", "staff", "brush", "sabre", "bell", "abacus"]
+const WEAPONS: Array = ["jian", "glaive", "fans", "greatsabre", "hammer", "staff", "brush", "sabre", "bell", "abacus", "bow"]
 const JOINS: Array = ["founder", "yield", "heal"]
 const BUILDINGS: Array[String] = ["meditation", "alchemy", "forge", "lodge"]
 

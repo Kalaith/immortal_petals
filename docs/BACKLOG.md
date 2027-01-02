@@ -67,12 +67,6 @@ Start only after the current campaign and release-readiness queue (Q2). This is 
 
 Keep the current sister calls/swapping, troop forms, ordinary attendants and mandatory story recruits separate. Reuse the existing captive camps, bows, roads, Wayfinding, troop and sect machinery. The current Moonlit Tombs two-side Fronts job is a special challenge; do not change its two-side rules or make every map a multi-front battle. Split companies should be opt-in on authored missions, with normal battles and the ending still fully playable without them. The following tasks are 20-30 minute implementation targets, each with a visible or playable result; use the normal migration, check, capture and commit rules above.
 
-### J11 - Give junior squads simple complementary specialties (20-30 min)
-- **Player improvement:** choose a defensive junior or a ranged junior to complement the mentor, rather than chasing more flashy attacks.
-- **Change:** extend the existing junior basic role with shield/guard and a modest ranged attack (reuse existing troop forms/shots; one role per recruit, short readable effects, ordinary troops retain their training forms). Apply small local support, no global buffs, free healing, full hero elemental techniques or new movesets. Expose role in home assignment and deployment preview; allocate slots within the same cap.
-- **Depends / systems:** J5, J9-J10; juniors/balance data, Crowd/Trooper, Ranks/Shots, UI.
-- **Acceptance / verify:** same matched fixture demonstrates distinct guard and ranged behavior, bounded target counts, neither out-damages/over-tanks her mentor nor bypasses officer guards or vow restrictions; ordinary troops and absent-junior battles unchanged. Add check_junior_roles; capture each support role.
-
 ### J12 - Make the growing sect and split battles readable (20-30 min)
 - **Player improvement:** know who is where, which junior has grown and where to intervene; return to a visibly busier sect.
 - **Change:** refine the existing yard/quarters routine and compact roster, show one clear milestone on junior progression, use subdued mentor-coloured sashes and small field markers. Compare same pilot map/seed before and after at max three companies/six active juniors. Fix one measured bottleneck or confusion point, not a global graphics redesign. Add no new compulsory objectives; future compatible lands may opt in via the proven data path only.

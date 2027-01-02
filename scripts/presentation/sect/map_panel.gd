@@ -169,7 +169,7 @@ func _tell() -> void:
 	_offer_companies()
 	var along: Array = Juniors.travelling(run, leader, land, vows)
 	if not along.is_empty():
-		_side.add_child(note(Text.format("map_juniors", {"names": ", ".join(along.map(func(one: Dictionary) -> String: return Text.format("junior_with", {"name": Catalog.junior(one.id).short, "mentor": Catalog.disciple(one.mentor).short})))}), Color("8fb8ff"), 21))
+		_side.add_child(note(Text.format("map_juniors", {"names": ", ".join(along.map(func(one: Dictionary) -> String: return Text.format("junior_with", {"name": Catalog.junior(one.id).short, "role": Text.label("junior_short_" + one.role), "mentor": Catalog.disciple(one.mentor).short})))}), Color("8fb8ff"), 21))
 	if not run.flasks.is_empty() and not climb:
 		_offer_flask()
 	var block: String = run.territory_block(land, leader)
