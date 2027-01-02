@@ -18,6 +18,12 @@
 			"land": "nine_bend", "camp": "stable", "how": "rescue",
 			"rumour": "The horses there will only eat for one young woman, so the riders never let her leave",
 			"look": {"model": "attendant", "robe": "a98a6c", "trim": "ead9b4", "under": "efe7d8", "sash": "7d5f45", "hair": "3a2a22", "hair_style": "loops", "glow": "ffe6bf", "eyes": "6a4a30"}
+		},
+		{
+			"id": "sang", "name": "Wei Sang", "short": "Sang", "title": "sickle hand", "age": 23, "role": "sword", "weapon": "sabre",
+			"land": "lotus_marsh", "camp": "barn", "how": "honour",
+			"rumour": "Bailiff Ou's own novice has never seen a fair duel. Win one before her and she may ask to come with us",
+			"look": {"model": "attendant", "robe": "7f8a96", "trim": "d8cba0", "under": "d9dde0", "sash": "566472", "hair": "4a3329", "hair_style": "ponytail", "glow": "dfe8d2", "eyes": "54664a"}
 		}
 	]
 }

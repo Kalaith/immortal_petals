@@ -24,9 +24,11 @@ const STAGES: int = 3
 const WITHOUT: Array = ["ladder", "fronts"]
 
 
-## Those still to be found in a land, as a battle there needs them: {id, camp}.
+## Those still to be found in a land, as a battle there needs them: {id, camp,
+## how}. Held there, she is free when the camp falls: `rescue`. One of theirs, she
+## comes along only when its captain was beaten in a duel kept to the end: `honour`.
 static func waiting(run: RefCounted, land: String) -> Array:
-	return Catalog.juniors().filter(func(one: Dictionary) -> bool: return one.land == land and not run.juniors.has(one.id)).map(func(one: Dictionary) -> Dictionary: return {"id": one.id, "camp": one.camp})
+	return Catalog.juniors().filter(func(one: Dictionary) -> bool: return one.land == land and not run.juniors.has(one.id)).map(func(one: Dictionary) -> Dictionary: return {"id": one.id, "camp": one.camp, "how": one.how})
 
 
 ## What is said on the map of whoever waits in a camp, or "".
@@ -187,7 +189,13 @@ static func check(rules: RefCounted) -> void:
 		at.integer_between(one, "age", 21, 999)
 		at.one_of(one, "weapon", Catalog.WEAPONS)
 		at.one_of(one, "role", ["sword"])
-		at.one_of(one, "how", ["rescue"])
+		at.one_of(one, "how", ["rescue", "honour"])
+		if one.get("how", "") == "honour":
+			if not Catalog.territory(one.get("land", "")).get("strongholds", []).any(func(hold: Dictionary) -> bool: return hold.id == one.get("camp", "") and hold.has("captain")):
+				at.fail("has no captain to be won from")
+			for word: String in ["offers", "refuses", "agrees"]:
+				if not Text.has("say_junior_%s_%s" % [one.get("id", ""), word]):
+					at.fail("has nothing to say when she " + word)
 		at.object(one, "look")
 		if not Catalog.territory(one.get("land", "")).get("strongholds", []).any(func(hold: Dictionary) -> bool: return hold.id == one.get("camp", "") and hold.get("optional", false)):
 			at.fail("waits in no optional stronghold")

@@ -78,7 +78,7 @@ func fill() -> void:
 ## Who of them found a junior, and where: it need not be whoever led.
 func _found(id: String) -> String:
 	var entry: Dictionary = run.juniors[id]
-	return Text.format("gains_junior" if entry.active else "gains_junior_home", {"name": Catalog.junior(id).name, "mentor": Catalog.disciple(entry.mentor).name, "camp": Juniors.camp_of(id).name})
+	return Text.format("gains_junior" if entry.active else "gains_junior_home", {"name": Catalog.junior(id).name, "mentor": Catalog.disciple(entry.mentor).name, "camp": Juniors.camp_of(id).name, "did": Text.label("junior_did_" + Catalog.junior(id).how)})
 
 
 func _tell_wounds(facts: Container) -> void:

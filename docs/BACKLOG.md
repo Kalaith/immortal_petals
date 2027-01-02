@@ -67,12 +67,6 @@ Start only after the current campaign and release-readiness queue (Q2). This is 
 
 Keep the current sister calls/swapping, troop forms, ordinary attendants and mandatory story recruits separate. Reuse the existing captive camps, bows, roads, Wayfinding, troop and sect machinery. The current Moonlit Tombs two-side Fronts job is a special challenge; do not change its two-side rules or make every map a multi-front battle. Split companies should be opt-in on authored missions, with normal battles and the ending still fully playable without them. The following tasks are 20-30 minute implementation targets, each with a visible or playable result; use the normal migration, check, capture and commit rules above.
 
-### J10 - Win a junior through honour, not only a rescue (20-30 min)
-- **Player improvement:** on a particular optional side mission, a rival novice agrees to study at the sect after an honourable victory, rather than every recruit coming from a prison.
-- **Change:** add one authored eligible rival/junior offer at an existing optional captain's camp, reusing bow/challenge/surrender logic. Telegraph the condition before fighting, require clean completion (breaking the duel makes her unavailable on that attempt); keep mandatory recruits, ordinary prisoner counts and random rival returns unchanged. Use the same named catalog/results/mentor pipeline and allow another eligible visit.
-- **Depends / systems:** J9; territories/officers/juniors data, Challenge, Camps, Run eligibility and gains, text_battle.json.
-- **Acceptance / verify:** clean duel victory then won expedition earns the recruit once; interrupted duel, straight defeat, trial or loss do not; replay allows a missed opportunity without farming. Add check_junior_honour; capture challenge cue and recruitment result.
-
 ### J11 - Give junior squads simple complementary specialties (20-30 min)
 - **Player improvement:** choose a defensive junior or a ranged junior to complement the mentor, rather than chasing more flashy attacks.
 - **Change:** extend the existing junior basic role with shield/guard and a modest ranged attack (reuse existing troop forms/shots; one role per recruit, short readable effects, ordinary troops retain their training forms). Apply small local support, no global buffs, free healing, full hero elemental techniques or new movesets. Expose role in home assignment and deployment preview; allocate slots within the same cap.

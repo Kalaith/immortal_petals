@@ -7,6 +7,7 @@ const Catalog = preload("res://scripts/core/catalog.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Companies = preload("res://scripts/rules/battle/companies.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
+const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const JuniorChecks = preload("res://tools/checks/checks_juniors.gd")
@@ -237,4 +238,57 @@ func check_junior_recruit_by_company():
 	gorge.finish_battle(ride.result())
 	ride.release()
 	_check("another waits in the gorge", gorge.juniors.keys() == ["ping"] and gorge.juniors.ping.mentor == "hong")
+	return verdict()
+
+
+## A battle in the marsh with the barn's captain fought in one way or another.
+func _barn(run: RefCounted, way: String, outcome: String) -> Dictionary:
+	var sim := BattleSim.new(run.battle_setup("lotus_marsh", "hong"))
+	var barn: int = _camp(sim, "barn")
+	var captain: Fighter = sim.camps[barn].captain
+	sim.camps[barn].awake = true
+	captain.awake = true
+	sim.hero.max_hp = 99999.0
+	sim.hero.hp = 99999.0
+	sim.hero.pos = captain.pos + Vector2(0, 5)
+	sim.hero.dir = Vector2(0, -1)
+	sim.tick()
+	sim.hero.enter("free")
+	captain.enter("free")
+	if way in ["duel", "broken"]:
+		_check("%s: he takes the bow" % way, Challenge.bow(sim))
+		if way == "broken":
+			Challenge._break(sim)
+	sim._wound_officer(captain, 999999.0)
+	for tick in 2:
+		sim.tick()
+	if way != "duel":
+		sim.camps[barn].hold = 0
+		sim.tick()
+	_check("%s: the barn falls either way" % way, sim.camps[barn].taken)
+	sim.outcome = outcome
+	var result: Dictionary = sim.result()
+	sim.release()
+	return result
+
+
+func check_junior_honour():
+	var run: RefCounted = sect(["hong"])
+	run.captured.append("lotus_marsh")
+	_check("the map says what it takes", Juniors.rumour(run, "lotus_marsh", "barn").contains("fair"))
+	for way: Array in [["duel", "lost"], ["broken", "won"], ["beaten", "won"]]:
+		var found: Dictionary = _barn(run, way[0], way[1])
+		_check("%s and %s: she stays with them" % way, run.finish_battle(found).juniors.is_empty() and run.juniors.is_empty() and found.juniors.is_empty() == (way[0] != "duel"), str(found.juniors))
+		_check("but can still be won", Juniors.waiting(run, "lotus_marsh").size() == 1)
+	var result: Dictionary = _barn(run, "duel", "won")
+	_check("a duel kept to the end, and the battle won", run.finish_battle(result.duplicate(true)).juniors == ["sang"] and run.juniors.sang.mentor == "hong", str(run.juniors))
+	_check("once", run.finish_battle(result.duplicate(true)).juniors.is_empty() and run.juniors.size() == 1)
+	var again := BattleSim.new(run.battle_setup("lotus_marsh", "hong"))
+	_check("nobody watches there any more", again.juniors.is_empty())
+	again.release()
+	# The rescues ask for no bow.
+	var ford := BattleSim.new(run.battle_setup("willow_ford", "hong"))
+	ford.Camps.take(ford, _camp(ford, "barge"))
+	_check("a rescue is a rescue", ford.freed == {"xiaoyu": "hong"})
+	ford.release()
 	return verdict()

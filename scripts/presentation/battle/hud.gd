@@ -288,6 +288,10 @@ func _draw_goals() -> void:
 		var key: String = "" if goal.tone != "todo" or (camp.holds == "bell" and goal.key != "goal_bell") or goal.key in ["goal_relief", "goal_retake"] else Holdings.words(sim.land.id, camp, sim.returns)
 		if not key.is_empty():
 			var held: String = Text.format(key, {"name": camp.captain.name if camp.captain != null else ""})
+			if not camp.spurned:
+				for one: Dictionary in sim.juniors:
+					if one.how == "honour" and one.camp == camp.id:
+						held = Text.format("junior_honour", {"captain": camp.captain.name, "name": Catalog.junior(one.id).name})
 			draw_string_outline(_plain, at + Vector2(16, -5), held, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 4, Color(0.05, 0.04, 0.08, 0.9))
 			draw_string(_plain, at + Vector2(16, -5), held, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("f3d9ae"))
 			at.y += 22

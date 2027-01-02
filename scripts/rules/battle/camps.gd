@@ -104,10 +104,10 @@ static func take(sim: RefCounted, index: int) -> void:
 	Crowd.muster_allies(sim, int(sim.rules.capture_allies), Layout.way_in(sim, camp))
 	Crowd.muster_allies(sim, Holdings.lift(sim, camp), camp.pos + Vector2(0, -float(camp.radius) * 0.6))
 	var friends: Array = Friends.come(sim, int(sim.rules.friends.then), Layout.way_in(sim, camp))
-	for one: Dictionary in sim.juniors:
-		if one.camp == camp.id:
-			sim.freed[one.id] = by.id
-	sim.emit("captured", {"camp": index, "by": by, "friends": friends, "juniors": sim.juniors.filter(func(one: Dictionary) -> bool: return one.camp == camp.id)})
+	var juniors: Array = sim.juniors.filter(func(one: Dictionary) -> bool: return one.camp == camp.id and (one.how == "rescue" or camp.honour))
+	for one: Dictionary in juniors:
+		sim.freed[one.id] = by.id
+	sim.emit("captured", {"camp": index, "by": by, "friends": friends, "juniors": juniors})
 	if not str(camp.treasure).is_empty():
 		sim.treasures.append(camp.treasure)
 	if camp.returns == "cache":

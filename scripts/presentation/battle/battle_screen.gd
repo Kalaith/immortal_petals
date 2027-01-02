@@ -405,6 +405,7 @@ func _react(event: Dictionary) -> void:
 			sound.cue("drum", 0.8, 8.0)
 			sound.cue("gong", 0.7)
 			hud.announce(Text.label("duel_broken"), Text.format("duel_broken_note", {"name": event.who.name}))
+			_witness(event.who.camp, "refuses")
 		"called":
 			hud.learned("call")
 			sound.shout(event.who.id, "art")
@@ -436,12 +437,15 @@ func _react(event: Dictionary) -> void:
 			if event.who.is_commander:
 				sound.set_mood("duel")
 			_speak(event.who.id)
+			_witness(event.who.camp, "offers")
 		"captured":
 			var camp: Dictionary = sim.camps[event.camp]
 			sound.cue("bell")
 			hud.announce(Text.format("battle_taken" if event.by == sim.hero else "battle_taken_by", {"name": camp.name, "who": event.by.info.get("short", event.by.name)}), Text.label("post_taken_" + camp.gives) if camp.kind == "outpost" else _taken_note(camp) + ("" if str(camp.holds).is_empty() else ".  " + Text.label("lifted_" + camp.holds)) + _friends_note(event.get("friends", [])) + _juniors_note(event.get("juniors", [])))
 			if camp.honour and camp.captain != null:
 				_speak("fair_" + camp.captain.id)
+			if not camp.spurned:
+				_witness(event.camp, "agrees" if camp.honour else "refuses")
 		"company_joined":
 			sound.cue("bell", 1.2, -4.0)
 			hud.announce(Text.format("company_joined", {"name": event.who.info.short}), Text.label("company_joined_last" if sim.companies.is_empty() else "company_joined_note"))
@@ -578,9 +582,17 @@ func _friends_note(names: Array) -> String:
 	return ".  " + Text.format("friends_came", {"names": told})
 
 
+## What one of theirs says who may be won over by how her captain is fought.
+func _witness(camp: int, moment: String) -> void:
+	for one: Dictionary in sim.juniors:
+		if camp >= 0 and one.how == "honour" and one.camp == sim.camps[camp].id:
+			var parts: PackedStringArray = Text.label("say_junior_%s_%s" % [one.id, moment]).split("|")
+			hud.say(parts[0], parts[1])
+
+
 ## Who was among those held there, by name.
 func _juniors_note(found: Array) -> String:
-	return "".join(found.map(func(one: Dictionary) -> String: return ".  " + Text.format("junior_freed", {"name": Catalog.junior(one.id).name})))
+	return "".join(found.map(func(one: Dictionary) -> String: return ".  " + Text.format("junior_freed" if one.how == "rescue" else "junior_moved", {"name": Catalog.junior(one.id).name})))
 
 
 func _taken_note(camp: Dictionary) -> String:
