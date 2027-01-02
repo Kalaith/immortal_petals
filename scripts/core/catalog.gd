@@ -293,18 +293,27 @@ static func _check_training(errors: Array[String]) -> void:
 
 ## The bout for practice in the yard (spar.gd).
 static func _check_spar(errors: Array[String]) -> void:
-	var rules := DataRules.new(errors, "balance.json").at("spar")
-	var plan: Dictionary = Balance.dict("spar")
+	for kind in ["spar", "mirror.sister", "mirror.own"]:
+		_check_opponent(DataRules.new(errors, "balance.json").at(kind), Balance.dict(kind))
+	DataRules.new(errors, "balance.json").at("spar").text(Balance.dict("spar.land"), "name")
+	if Balance.dict("mirror").name.count("%s") != 1:
+		errors.append("balance.json: mirror.name has one place for a name")
+
+
+## How one of ours fights against one of ours.
+static func _check_opponent(rules: RefCounted, plan: Dictionary) -> void:
+	if plan.has("second"):
+		_check_second(rules.at("second"), plan.second)
 	for key in ["guard", "health", "pace"]:
 		rules.number_between(plan, key, 0.1, 100000.0)
-	for key in ["power_share", "enough"]:
-		rules.number_between(plan, key, 0.01, 0.9)
-	rules.number_between(plan, "spirit", 0.0, 100.0)
+	rules.number_between(plan, "power_share", 0.01, 0.9)
+	if plan.has("enough"):
+		rules.number_between(plan, "enough", 0.01, 0.9)
+		rules.number_between(plan, "spirit", 0.0, 100.0)
 	for kind in ["light", "heavy", "art"]:
 		if rules.object(plan.moves, kind):
 			for key in ["windup", "rest", "most"]:
 				rules.number_between(plan.moves[kind], key, 0.1, 10.0)
-	rules.text(plan.land, "name")
 
 
 static func _check_disciples(errors: Array[String]) -> void:
@@ -560,7 +569,7 @@ static func _check_territories(errors: Array[String]) -> void:
 			at.fail(problem)
 		var names: Array = at.at("strongholds").unique_ids(entry.strongholds)
 		for hold: Dictionary in entry.strongholds:
-			at.integer_between(hold, "troops", 1, 220)
+			at.integer_between(hold, "troops", 0 if entry.has("mirror") else 1, 220)
 			if hold.has("villagers"):
 				at.integer_between(hold, "villagers", 1, 80)
 			at.optional(hold, "ring", "boolean")
@@ -578,7 +587,7 @@ static func _check_territories(errors: Array[String]) -> void:
 		_check_posts(at, entry, names)
 		_check_roadside(at, entry)
 		_check_ranks(at, entry.commander)
-		if officer(entry.commander.officer).is_empty():
+		if not entry.has("mirror") and officer(entry.commander.officer).is_empty():
 			at.fail("unknown commander " + str(entry.commander.officer))
 		if entry.commander.has("again") and officer(entry.commander.again).is_empty():
 			at.fail("unknown commander " + str(entry.commander.again))

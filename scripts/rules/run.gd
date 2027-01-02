@@ -8,6 +8,7 @@ const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Returns = preload("res://scripts/rules/returns.gd")
+const Reflections = preload("res://scripts/rules/battle/reflections.gd")
 const Ascension = preload("res://scripts/rules/ascension.gd")
 const Training = preload("res://scripts/rules/training.gd")
 const Cultivation = preload("res://scripts/rules/cultivation.gd")
@@ -347,7 +348,7 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 			sisters.append({"id": id, "stats": stats(id)})
 	var met: String = Catalog.territory(land).get("recruit", {}).get("id", "")
 	var to_meet: bool = not met.is_empty() and not knows(met)
-	return {
+	var setup: Dictionary = {
 		"territory": land, "leader": leader, "stats": stats(leader), "sisters": sisters,
 		"allies": company(),
 		"meet": met if to_meet else "", "meet_stats": stats(met) if to_meet else {},
@@ -355,6 +356,12 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 		"bowed": bowed.duplicate(), "helpers": attendants().size(), "training": training, "forms": forms.duplicate(),
 		"seed": rng.randi(),
 	}
+	if Catalog.territory(land).has("mirror"):
+		var everyone: Dictionary = {}
+		for id: String in roster:
+			everyone[id] = stats(id)
+		setup["land"] = Reflections.lay(Catalog.territory(land), leader, everyone)
+	return setup
 
 
 ## Her stats as they would be at `stage` of her realm, nothing else changed.

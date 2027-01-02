@@ -33,6 +33,9 @@ func _ticks(sim: RefCounted, count: int) -> void:
 
 func check_second_half():
 	for land: Dictionary in Catalog.territories():
+		# The lake's are made as she sets out: check_mirror_roster.
+		if land.has("mirror"):
+			continue
 		var info: Dictionary = Catalog.officer(land.commander.officer)
 		if info.has("second"):
 			_check("%s has a line for it" % info.name, Text.has("say_%s_second_%s" % [land.id, info.id]))

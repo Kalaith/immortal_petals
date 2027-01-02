@@ -109,21 +109,42 @@
 			["yulan", "I did two years of it. I thought I was the only one who'd been sent. We never said. We used to pass each other on that stair, and none of us ever said."],
 			["lian", "He had the key to the last gate on a string round his neck. He got up, in his socks, and went and opened it. Then he held it for us, in case of the wind."],
 			["yulan", "He asked if Reed Hall still has a pond. Ning wants to know as well. I said we'd go and look."]]},
-		{"id": "talk_lian_13", "lines": [
+		{"id": "talk_lian_cloud_stair", "lines": [
 			["lian", "I looked down. Everyone said not to."],
 			["lian", "It's only weather, you know. It's the same cloud we get at home. I felt better after that."]]},
-		{"id": "talk_hong_13", "lines": [
+		{"id": "talk_hong_cloud_stair", "lines": [
 			["hong", "I got blown off a bridge, Master. Right off. I said a word on the way down that I won't repeat."],
 			["hong", "Su says the cloud was four feet deep just there. She could have mentioned it."]]},
-		{"id": "talk_su_13", "lines": [
+		{"id": "talk_su_cloud_stair", "lines": [
 			["su", "There is a room on that stair with benches, and slips of paper with numbers. The last number called was nought."],
 			["su", "I have written all their names down. They are asleep in the east hall. I did not think they should have to wait for beds."]]},
-		{"id": "talk_yulan_13", "lines": [
+		{"id": "talk_yulan_cloud_stair", "lines": [
 			["yulan", "I knew which plank creaks. Ten years, and I still stepped over it."],
 			["yulan", "Lian saw me do it. So she stepped over it too. Then everybody did, the whole line, and nobody asked why."]]},
-		{"id": "talk_mei_13", "lines": [
+		{"id": "talk_mei_cloud_stair", "lines": [
 			["mei", "I've eleven Collectors in my front room, and not one will sit until he's asked."],
 			["mei", "I ask them, and they look at me as if it might be a trick. So I ask again. I've plenty of tea."]]},
+		{"id": "after_mirror_lake", "lines": [
+			["su", "The Court built nothing there. It is only a lake. They found out what it does, laid a path across it, and made a rule that people go one at a time."],
+			["yulan", "Mine asked what I was for. I was twenty, and I had no answer. So I hit her until she stopped asking, and went on up."],
+			["hong", "Mine laughed at all my jokes. It was awful."],
+			["lian", "They all bowed, at the end. I don't think anyone had ever stopped to let them."],
+			["yulan", "There was somebody on the bank this time. It's a different lake."]]},
+		{"id": "talk_lian_mirror_lake", "lines": [
+			["lian", "I keep catching sight of myself in the rain barrel and saying excuse me."],
+			["lian", "She was all right, you know. She'd only been by herself too long. I ought to have been nicer to her years ago."]]},
+		{"id": "talk_hong_mirror_lake", "lines": [
+			["hong", "She went left every time. I always go left! Nobody ever told me!"],
+			["hong", "So now I go right, sometimes. Su says that's growth. I say it's sneaky."]]},
+		{"id": "talk_su_mirror_lake", "lines": [
+			["su", "The lake isn't in the register. They used it for two hundred years, and nobody wrote down what it was for."],
+			["su", "I think they had looked into it themselves."]]},
+		{"id": "talk_yulan_mirror_lake", "lines": [
+			["yulan", "Ten years ago I told her to stay there and be quiet. She'd stayed. She'd been quiet."],
+			["yulan", "We walked back together. I don't know how else to put it."]]},
+		{"id": "talk_mei_mirror_lake", "lines": [
+			["mei", "They've all been very polite to my looking glass since they came home."],
+			["mei", "I asked mine what she was afraid of. Running out of ginger, she said. So I went out and bought some."]]},
 		{"id": "after_moonlit_tombs", "lines": [
 			["su", "Two hundred and eleven sects. I copied every name. My hand hurts, and I don't want it to stop."],
 			["yulan", "Each of them sent one. Their best. And the door was opened for one, every time, and shut again behind her."],

@@ -155,7 +155,7 @@ func _offer() -> void:
 	row.add_child(button)
 	if pair.all(func(id: String) -> bool: return run.roster.has(id)):
 		for id: String in pair:
-			var step_in: Button = Style.ui.button(Text.format("yard_step_in", {"name": Catalog.name_of(id).get_slice(" ", 0)}), _trade.bind(id), false, 22)
+			var step_in: Button = Style.ui.button(Text.format("yard_step_in", {"name": id.capitalize()}), _trade.bind(id), false, 22)
 			step_in.disabled = button.disabled
 			row.add_child(step_in)
 	row.add_child(Style.ui.label(Text.format("cost_line", {"cost": cost_words(cost)}), 23, Style.palette.text if block.is_empty() else Style.palette.bad))

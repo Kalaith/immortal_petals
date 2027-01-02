@@ -369,7 +369,7 @@ func _draw_marker() -> void:
 		var over: Vector2 = camera.unproject_position(Vector3(captain.pos.x, 2.9 * float(captain.info.scale), captain.pos.y))
 		_words(_plain, over + Vector2(-250, 0), Text.format("duel_offer_pad" if Text.on_pad else "duel_offer", {"name": captain.name}), 26, Color("fff0c0"), HORIZONTAL_ALIGNMENT_CENTER, 500)
 	if Ladder.offers(sim) >= 0 and sim.hero.hp < sim.hero.max_hp:
-		_words(_plain, Vector2(0, size.y * 0.68), Text.label("climb_ask_pad" if Text.on_pad else "climb_ask"), 26, Color("fff0c0"), HORIZONTAL_ALIGNMENT_CENTER, size.x)
+		_words(_plain, Vector2(0, size.y * 0.68), Text.label("climb_ask" + ("_mirror" if sim.land.has("mirror") else "") + ("_pad" if Text.on_pad else "")), 26, Color("fff0c0"), HORIZONTAL_ALIGNMENT_CENTER, size.x)
 	if sim.climb.is_empty() and not sim.duel.is_empty() and sim.hero.pos.distance_to(sim.duel.middle) > float(sim.duel.radius) - 0.4:
 		_words(_plain, Vector2(0, size.y * 0.68), Text.label("duel_edge"), 26, Color("ffcf8a"), HORIZONTAL_ALIGNMENT_CENTER, size.x)
 	if sim.locked != null:

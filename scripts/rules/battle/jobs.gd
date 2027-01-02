@@ -231,7 +231,7 @@ static func _climb_goals(sim: RefCounted) -> Array[Dictionary]:
 		next = next and camp.taken
 	if sim.land.has("spar"):
 		return found
-	found.append({"key": "goal_honour", "name": "", "place": str(sim.honour), "tone": "open", "camp": {}})
+	found.append({"key": "goal_honour" + ("_mirror" if sim.land.has("mirror") else ""), "name": "", "place": str(sim.honour), "tone": "open", "camp": {}})
 	return found
 
 

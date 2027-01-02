@@ -9,7 +9,7 @@ const OTHERS: Array[String] = ["wave", "ground", "jar", "brazier", "lightning", 
 
 
 static func sources() -> Array:
-	return Catalog.officers().map(func(one: Dictionary) -> String: return one.id) + Trooper.NAMES + OTHERS
+	return Catalog.officers().map(func(one: Dictionary) -> String: return one.id) + Catalog.disciple_ids() + Trooper.NAMES + OTHERS
 
 
 static func add(sim: RefCounted, source: String, amount: float) -> void:

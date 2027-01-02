@@ -66,8 +66,8 @@ func _ready() -> void:
 	add_child(hud)
 	_follow_settings()
 	main.settings.changed.connect(_follow_settings)
-	hud.announce(sim.land.name, Text.format("battle_goal_" + ("spar" if is_spar() else sim.land.get("job", "strongholds")), {"rival": sim.land.rival, "name": sim.commander.name, "ward": sim.ward.name if sim.ward != null else ""}) if sim.trial.is_empty() else Text.label("trial_goal"))
-	if not Calls.sisters(sim).is_empty() and main.run.first_time("call_sister"):
+	hud.announce(sim.land.name, Text.format("battle_goal_" + ("spar" if is_spar() else _here(sim.land.get("job", "strongholds"))), {"rival": sim.land.rival, "name": sim.commander.name, "ward": sim.ward.name if sim.ward != null else ""}) if sim.trial.is_empty() else Text.label("trial_goal"))
+	if sim.climb.is_empty() and not Calls.sisters(sim).is_empty() and main.run.first_time("call_sister"):
 		hud.teach("call")
 	_speak("start")
 	main.sound.set_mood("battle" if sim.trial.is_empty() else "duel")
@@ -100,6 +100,16 @@ func _exit_tree() -> void:
 
 
 ## The territory's own words for a moment in the fight, if it has any.
+## Words that are others beside the lake, where there are no monks.
+func _here(key: String) -> String:
+	return key + "_mirror" if sim.land.has("mirror") else key
+
+
+## Her own reflection has other things to say to her than a sister's.
+func _moment(what: String, who: RefCounted) -> String:
+	return what + ("self_" if sim.land.has("mirror") and who.is_commander else "") + who.id
+
+
 func _speak(moment: String) -> void:
 	var key: String = "say_%s_%s" % [sim.land.id, moment]
 	# A captain from another land says what they said there.
@@ -353,7 +363,7 @@ func _react(event: Dictionary) -> void:
 		"bowed":
 			sound.cue("bell", 0.8)
 			hud.hush()
-			_speak("bow_" + event.who.id)
+			_speak(_moment("bow_", event.who))
 		"duel_broken":
 			sound.cue("drum", 0.8, 8.0)
 			sound.cue("gong", 0.7)
@@ -424,7 +434,7 @@ func _react(event: Dictionary) -> void:
 				hud.announce(Text.format("battle_cornered", {"name": event.who.name}))
 		"tea":
 			sound.cue("bell", 1.4, -3.0)
-			hud.announce(Text.label("climb_tea"), Text.label("climb_tea_note"))
+			hud.announce(Text.label(_here("climb_tea")), Text.label(_here("climb_tea_note")))
 		"riders":
 			sound.cue("gong", 1.2)
 			hud.announce(Text.label("battle_riders"), Text.format("battle_riders_note", {"name": sim.ward.name}))
@@ -473,7 +483,7 @@ func _react(event: Dictionary) -> void:
 			_speak("rescued")
 		"yielded":
 			sound.cue("bell", 0.8)
-			var own: String = "yielded_" + event.who.id
+			var own: String = _moment("yielded_", event.who)
 			_speak(own if Text.has("say_%s_%s" % [sim.land.id, own]) else "yielded")
 		"beaten":
 			sound.cue("gong", 1.3)
@@ -504,7 +514,7 @@ func _teach(what: String) -> void:
 
 func _taken_note(camp: Dictionary) -> String:
 	if not sim.climb.is_empty():
-		return Text.label("climb_won")
+		return Text.label(_here("climb_won"))
 	if camp.honour:
 		return Text.label("duel_won")
 	if camp.returns == "cache":

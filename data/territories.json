@@ -623,6 +623,26 @@
 				{"id": "waiting", "holds": "captives", "name": "The Waiting Room", "pos": [-56, -58], "radius": 9, "troops": 70, "archers": 4, "optional": true, "treasure": "waiting_slip"}
 			],
 			"commander": {"officer": "stair_meng", "pos": [0, -84], "name": "The Top Step", "radius": 13, "troops": 110, "archers": 5, "shields": 8}
+		},
+		{
+			"id": "mirror_lake", "chapter": "four", "name": "Mirror Lake", "rival": "nobody but her own reflection", "map": [0.6, 0.75], "theme": "lake", "job": "ladder", "mirror": true, "gift": "still_bowl",
+			"look": {"cloth": "7f9fae", "trim": "f4f1e6", "roof": "5f7f8c", "storeys": 1},
+			"level": 6.3, "shut": "lake",
+			"blurb": "Flat water, and white stones laid across it. Nobody guards it. Everyone the Court sent for crossed it alone, and it showed them whoever they had brought.",
+			"yields": "A long look at herself",
+			"needs": {"captured": ["moonlit_tombs"], "realm": 2},
+			"rewards": {"stones": 190, "herbs": 18, "iron": 10, "qi": 620},
+			"half": [44, 96], "start": [0, 86],
+			"roads": [
+				{"width": 12, "points": [[0, 86], [10, 54], [-12, 22], [12, -12], [0, -56]]}
+			],
+			"clearings": [{"pos": [10, 54], "radius": 14}, {"pos": [-12, 22], "radius": 14}, {"pos": [12, -12], "radius": 14}, {"pos": [0, -56], "radius": 18}],
+			"strongholds": [
+				{"id": "first", "name": "The First Ring", "pos": [10, 54], "radius": 9.5, "troops": 0},
+				{"id": "second", "name": "The Second Ring", "pos": [-12, 22], "radius": 9.5, "troops": 0},
+				{"id": "third", "name": "The Third Ring", "pos": [12, -12], "radius": 9.5, "troops": 0}
+			],
+			"commander": {"pos": [0, -56], "name": "The Middle of the Lake", "radius": 11, "troops": 0}
 		}
 	],
 	"trials": [
@@ -662,6 +682,7 @@
 		{"id": "unpaid_seal", "name": "Seal of a Sect Nobody Collected", "text": "Every disciple has 6% more health and strikes 4% harder.", "effects": {"hp": 1.06, "power": 1.04}},
 		{"id": "brass_earring", "name": "One Brass Earring", "text": "Every disciple strikes 6% harder.", "effects": {"power": 1.06}},
 		{"id": "stair_rope", "name": "Rope from the Cloud Stair", "text": "Every disciple runs 4% faster and has 4% more health.", "effects": {"speed": 1.04, "hp": 1.04}},
-		{"id": "waiting_slip", "name": "A Waiting Slip, Number One", "text": "Every disciple gathers spirit 10% faster.", "effects": {"spirit_gain": 1.1}}
+		{"id": "waiting_slip", "name": "A Waiting Slip, Number One", "text": "Every disciple gathers spirit 10% faster.", "effects": {"spirit_gain": 1.1}},
+		{"id": "still_bowl", "name": "Bowl of Still Water", "text": "Every disciple has 4% more health and gathers spirit 6% faster.", "effects": {"hp": 1.04, "spirit_gain": 1.06}}
 	]
 }

@@ -22,8 +22,6 @@ const AISLE: float = 26.0
 static func set_out(sim: RefCounted) -> void:
 	sim.climb = {"asked": 0}
 	sim.commander.shielded = false
-	if sim.land.has("spar"):
-		Spar.set_out(sim)
 	# Shoulder to shoulder along the walls, and nobody in the way.
 	for index in sim.camps.size():
 		var camp: Dictionary = sim.camps[index]

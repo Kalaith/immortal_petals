@@ -56,7 +56,7 @@ func fill() -> void:
 	if gains.won and not gains.get("vows", []).is_empty():
 		facts.add_child(note(Text.format("gains_vows", {"vows": ", ".join(gains.vows.map(func(vow: String) -> String: return Text.label("vow_" + vow)))}), Style.palette.accent))
 	if gains.won and int(gains.honour) > 0:
-		facts.add_child(note(Text.format("gains_honour_climb" if Catalog.territory(gains.get("land", "")).get("job", "") == "ladder" else "gains_honour", {"count": gains.honour}), Style.palette.accent))
+		facts.add_child(note(Text.format(("gains_honour_mirror" if Catalog.territory(gains.land).has("mirror") else "gains_honour_climb") if Catalog.territory(gains.get("land", "")).get("job", "") == "ladder" else "gains_honour", {"count": gains.honour}), Style.palette.accent))
 	for id: String in gains.treasures if gains.won else []:
 		var found: Dictionary = Catalog.treasure(id)
 		facts.add_child(note(Text.format("gains_treasure", {"name": found.name, "text": found.text}), Style.palette.accent))

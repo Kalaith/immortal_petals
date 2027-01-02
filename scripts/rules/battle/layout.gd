@@ -31,11 +31,16 @@ static func add_camp(sim: RefCounted, entry: Dictionary, kind: String = "strongh
 		return
 	# A disciple already won over does not stand against you a second time.
 	var info: Dictionary = entry.info if entry.has("info") else Catalog.officer(entry.instead if entry.has("instead") and sim.bowed.has(entry.captain) else entry.captain)
-	if info.has("disciple") and info.disciple != sim._meet:
+	if info.has("disciple") and info.disciple != sim._meet and not entry.has("info"):
 		if not entry.has("again"):
 			return
 		info = Catalog.officer(entry.again)
 	var one: Fighter = officer(info, at)
+	if entry.has("info"):
+		# A disciple of ours fought for practice, or her reflection: in the robes of
+		# her realm with her own weapon, and nobody to be won over.
+		one.stats = entry.stats
+		one.disciple = ""
 	if not returns.is_empty() or (entry.get("matched", false) and one.id == entry.captain):
 		# One from a harder land, or an easier, is made a match for this one.
 		var match_here: float = sim.level / Returns.home_level(one.id)

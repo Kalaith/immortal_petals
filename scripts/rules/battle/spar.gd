@@ -25,25 +25,27 @@ static func setup(run: RefCounted, leader: String, foe: String, seed_value: int)
 	var mine: Dictionary = run.stats(leader)
 	var land: Dictionary = Balance.dict("spar.land").duplicate(true)
 	land["spar"] = true
-	land["commander"].merge({"officer": foe, "info": opponent(foe, run.stats(foe), float(mine.hp)), "stats": run.stats(foe)})
+	land["commander"].merge({"officer": foe, "info": opponent(foe, run.stats(foe), mine, Balance.dict("spar")), "stats": run.stats(foe)})
 	return {
 		"territory": land.id, "land": land, "leader": leader, "stats": mine, "sisters": [], "allies": 0,
 		"meet": foe, "meet_stats": {}, "seed": seed_value,
 	}
 
 
-## A disciple as an officer to be fought. Her blows are weighed against the
-## health of who faces her, so that no bout is over at the first of them.
-static func opponent(id: String, stats: Dictionary, against: float) -> Dictionary:
-	var rule: Dictionary = Balance.dict("spar")
+## A disciple as an officer to be fought, by the numbers of `rule`. Her blows are
+## weighed against the health of `against`, the stats of who faces her, so that
+## no bout is over at the first of them; and where the rule says how many `blows`
+## of an even fighter she stands at most, against her strength.
+static func opponent(id: String, stats: Dictionary, against: Dictionary, rule: Dictionary) -> Dictionary:
 	var info: Dictionary = Catalog.disciple(id)
 	var moves: Array = []
 	for plan: Array in MOVES:
 		var from: Dictionary = info[plan[0]][plan[1]] if info[plan[0]] is Array else info[plan[0]]
 		moves.append(_read(from, rule.moves[plan[2]], stats, float(stats.art_reach) if plan[2] == "art" else 1.0))
 	return {
-		"id": id, "disciple": id, "name": info.name, "weapon": info.weapon, "element": info.element, "scale": 1.0,
-		"hp": float(stats.hp) * float(rule.health), "power": minf(float(stats.power), against * float(rule.power_share)),
+		"id": id, "disciple": id, "name": info.name, "weapon": info.weapon, "element": info.element, "scale": 1.06,
+		"hp": minf(float(stats.hp) * float(rule.health), float(against.power) * float(rule.get("blows", INF))),
+		"power": minf(float(stats.power), float(against.hp) * float(rule.power_share)),
 		"speed": float(stats.speed) * float(rule.pace), "poise": float(rule.guard),
 		"yields": true, "bow": {"bows": true, "wait": 0.6}, "moves": moves,
 	}
@@ -67,11 +69,6 @@ static func _read(from: Dictionary, rule: Dictionary, stats: Dictionary, wider: 
 		hit.dmg = float(hit.dmg) * minf(float(rule.most) / whole, 1.0)
 	move["reach"] = maxf(reach * 0.85 + maxf(float(move.step), 0.0) * 0.5, 2.5)
 	return move
-
-
-static func set_out(sim: RefCounted) -> void:
-	# Seen in the robes of her realm, with her own weapon.
-	sim.commander.stats = sim.land.commander.stats
 
 
 static func tick(sim: RefCounted) -> void:

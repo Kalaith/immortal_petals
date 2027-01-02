@@ -8,7 +8,10 @@ const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Spar = preload("res://scripts/rules/battle/spar.gd")
 const Training = preload("res://scripts/rules/training.gd")
 const Bot = preload("res://tools/battle_bot.gd")
+const Balance = preload("res://addons/hatchery/core/balance.gd")
 const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
+
+const AGAINST: Dictionary = {"hp": 800.0, "power": 100.0}
 
 
 func check_spar_isolated():
@@ -91,7 +94,7 @@ func check_spar_opponents():
 	var sets: Dictionary = {}
 	for id: String in Catalog.disciple_ids():
 		var stats: Dictionary = run.stats(id)
-		var made: Dictionary = Spar.opponent(id, stats, 800.0)
+		var made: Dictionary = Spar.opponent(id, stats, AGAINST, Balance.dict("spar"))
 		Catalog._check_officer_moves(DataRules.new(errors, id), made)
 		sets[JSON.stringify(made.moves)] = true
 		_check("%s has her own weapon and element" % id, made.weapon == Catalog.disciple(id).weapon and made.element == Catalog.disciple(id).element)
@@ -102,7 +105,7 @@ func check_spar_opponents():
 			_check("%s: no move takes a third" % id, whole * float(made.power) * 1.25 < 800.0 * 0.34, "%.0f" % (whole * float(made.power) * 1.25))
 		var swift: Dictionary = stats.duplicate()
 		swift.art_reach = 1.3
-		_check("%s: her dao is in it" % id, float(Spar.opponent(id, swift, 800.0).moves[-1].reach) > float(made.moves[-1].reach))
+		_check("%s: her dao is in it" % id, float(Spar.opponent(id, swift, AGAINST, Balance.dict("spar")).moves[-1].reach) > float(made.moves[-1].reach))
 	_check("every move is sound", errors.is_empty(), str(errors))
 	_check("four different fighters", sets.size() == 4)
 	return verdict()

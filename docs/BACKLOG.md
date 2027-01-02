@@ -4,8 +4,8 @@ Updated 2 January 2027 against master (00846f0). This is the agent work queue, n
 
 ## Current scope
 
-- 13 of 15 lands are implemented: Chapters One–Three and Moonlit Tombs / Cloud Stair in Chapter Four. Jiang Yulan is recruitable; Nascent Soul, Heaven's Step, vows, elemental reactions, sister calls and the victory dance already exist.
-- Chapter One's three lands all have the road/outpost layout. The final two lands are Mirror Lake and White Jade Registry.
+- 14 of 15 lands are implemented: Chapters One–Three and Moonlit Tombs / Cloud Stair / Mirror Lake in Chapter Four. Jiang Yulan is recruitable; Nascent Soul, Heaven's Step, vows, elemental reactions, sister calls and the victory dance already exist.
+- Chapter One's three lands all have the road/outpost layout. The final land is White Jade Registry.
 - Keep the existing campaign, recruitment, rewards, save compatibility and cultivation pillars. No new playable characters, generic gear slots, multiplayer, open world or skill tree in the current queue. Three-player drop-in co-op is a separate post-jam stretch goal in GAME_DESIGN.md, not a dependency or task here.
 - Character production and animation are separate work; do not rebuild named models, hands, rigs, or the crowd rig as part of these tasks. At revision time footwork changes were in progress in other files; don't overwrite or commit them.
 
@@ -43,19 +43,7 @@ The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the
 
 ## 2. Complete the campaign
 
-Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all thirteen current territories playable.
-
-### L14a — Mirror Lake: first reflection trial (20–30 min)
-- **Player improvement:** a new optional-order Chapter Four land where she duels her reflection on still water.
-- **Change:** add mirror_lake as a small, playable ladder land unlocked after Moonlit Tombs, parallel to Cloud Stair (use appropriate realm and current difficulty scale near 6.3, not the obsolete level 3.3). Reuse Snow Crane's ladder and water theme, make a complete initial trial against the leader's own adapted fighter. Add rewards, map placement, story for all four and Mei, replay support; no soldiers that can fight. Preserve the existing partial-campaign trial behavior until Registry is implemented; L15a verifies the final fifteen-land unlock.
-- **Depends / systems:** S3b; territories.json, officers/disciples.json, ladder.gd, jobs.gd, chapters.gd, scenes.json, text_battle.json, checks_chapters.gd.
-- **Acceptance / verify:** each eligible leader sees her own model/moves; win/lose/return/replay works, map offers both branches where intended, no placeholder references. Add check_mirror_lake_won and run check_data_validates/check_chapters separately; capture water court and map page.
-
-### L14b — Reflections of her sisters (20–30 min)
-- **Player improvement:** the duel trial tests her against the paths her sisters chose, not generic officers.
-- **Change:** append sequential reflection courts for recruited, non-ascended sisters; no need to recruit every sister to finish. Derive bounded opponent stats and attacks from the expedition snapshot (realm, dao, equipment modifiers) not live save; make the actual reflected identity distinct, and write short fear-revealing lines. Do not change sister call rules outside this trial.
-- **Depends / systems:** L14a, shared practice opponent adapter; ladder.gd, fighter.gd, layout.gd, scenes/text_battle.json, battle_bot.gd.
-- **Acceptance / verify:** same seed/party same opponents; different leader/order/dao changes the matching moves; solo roster still winnable; no duplicate recruitment or side reward. Add check_mirror_roster; one spread for each leader (individual runs), capture one sister reflection. Target 2–3 min; use conservative health scaling.
+Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all fourteen current territories playable.
 
 ### L14c — Give Mirror Lake its own visual language (20–30 min)
 - **Player improvement:** reflection duels feel unlike ordinary combat, with a readable water surface and mirrored figures.

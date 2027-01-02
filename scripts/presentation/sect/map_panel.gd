@@ -109,7 +109,9 @@ func _tell() -> void:
 		names.add_child(button)
 		_leaders.append(button)
 	_side.add_child(note(Catalog.disciple(leader).style, Style.palette.muted, 21))
-	if not climb:
+	if info.get("job", "") == "ladder":
+		_side.add_child(note(Text.label("map_climbers"), Color("8fb8ff"), 21))
+	elif not climb:
 		_side.add_child(note(Text.format("map_companions" if run.roster.size() > 1 and not held else "map_company", {"count": run.company(), "rank": run.training, "most": Training.most()}), Color("8fb8ff"), 21))
 	var block: String = run.territory_block(land, leader)
 	if not block.is_empty():

@@ -38,6 +38,10 @@ func check_cloud_stair_won():
 	return _play_through("cloud_stair", "su", 27)
 
 
+func check_mirror_lake_won():
+	return _play_through("mirror_lake", "lian", 27)
+
+
 func check_moonlit_tombs_won():
 	return _play_through("moonlit_tombs", "lian", 27)
 

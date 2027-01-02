@@ -390,6 +390,8 @@ func talk_to(id: String) -> void:
 	var held: int = run.captured.size()
 	while held > 0 and Catalog.scene("talk_%s_%d" % [id, held]).is_empty():
 		held -= 1
+	# What she says of the last land taken, where the order is hers to choose.
+	var latest: String = "talk_%s_%s" % [id, "" if run.captured.is_empty() else run.captured.back()]
 	if not Catalog.scene(id + "_meet").is_empty() and run.first_time(id + "_meet"):
 		play_scene(id + "_meet")
 	elif run.guests.has(id):
@@ -397,7 +399,7 @@ func talk_to(id: String) -> void:
 	elif run.heaven.get(id, "") == Ascension.STAYED:
 		play_scene("talk_%s_stayed" % id)
 	else:
-		play_scene("talk_%s_%d" % [id, held])
+		play_scene("talk_%s_%d" % [id, held] if Catalog.scene(latest).is_empty() else latest)
 
 
 ## "Yue An, gardener": those who came to work here say what they do.
