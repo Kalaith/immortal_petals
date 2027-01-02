@@ -97,12 +97,47 @@ func check_save_from_before_the_forms_loads():
 	return verdict()
 
 
+## Three stages in every realm, before there were nine layers.
+func check_save_from_before_the_layers_loads():
+	const Catalog = preload("res://scripts/core/catalog.gd")
+	var path: String = Expect.scratch_path("save_seventh_version.json")
+	SaveGame.use_path(path)
+	var base: Dictionary = Catalog.disciple("lian")
+	for row: Array in [[0, [34, 67], 100], [1, [107, 214], 320], [2, [834, 1667], 2500], [3, [1500, 3000], 5000]]:
+		for qi: int in [0, row[1][0] - 1, row[1][0], row[1][1] - 1, row[1][1], row[2], row[2] * 3]:
+			AtomicFile.remove_all(path)
+			var run: RefCounted = Run.new_game(5)
+			run.roster.lian.merge({"realm": row[0], "qi": qi, "dao": "still_lake" if row[0] > 0 else ""}, true)
+			var old: Dictionary = run.snapshot()
+			old.roster.lian.erase("stage")
+			old[SaveGame.KEY] = 7
+			var file := FileAccess.open(path, FileAccess.WRITE)
+			file.store_string(JSON.stringify(old))
+			file.close()
+			var loaded: RefCounted = SaveGame.load_run()
+			_check("a save of version 7 loads", loaded != null, SaveGame.last_error())
+			if loaded == null:
+				continue
+			# What she was worth then, by the rule of that time.
+			var stage: int = row[1].filter(func(mark: int) -> bool: return qi >= mark).size()
+			var here: float = float(Catalog.realms()[row[0]].hp)
+			var was: float = here * (1.0 + 0.04 * stage) if row[0] == 3 else lerpf(here, float(Catalog.realms()[row[0] + 1].hp), 0.2 * stage)
+			var mine: Dictionary = loaded.roster.lian
+			_check("realm, qi and dao as they were", mine.realm == row[0] and mine.qi == qi and mine.dao == run.roster.lian.dao)
+			_check("no weaker in realm %d with %d qi" % [row[0], qi], loaded.stats("lian").hp >= float(base.hp) * was - 0.01, str([loaded.stats("lian").hp, float(base.hp) * was]))
+			_check("and it saves again", SaveGame.save_run(loaded) and SaveGame.load_run().snapshot() == loaded.snapshot(), SaveGame.last_error())
+	SaveGame.use_path()
+	AtomicFile.remove_all(path)
+	return verdict()
+
+
 func check_damaged_save_refused():
 	for damage: Callable in [
 		func(d: Dictionary) -> void: d["stones"] = -4,
 		func(d: Dictionary) -> void: d.erase("rng"),
 		func(d: Dictionary) -> void: d["roster"] = {},
-		func(d: Dictionary) -> void: d["roster"]["nobody"] = {"realm": 0, "qi": 0, "dao": "", "temper": 0, "kos": 0},
+		func(d: Dictionary) -> void: d["roster"]["lian"]["stage"] = 9,
+		func(d: Dictionary) -> void: d["roster"]["nobody"] = {"realm": 0, "stage": 0, "qi": 0, "dao": "", "temper": 0, "kos": 0},
 		func(d: Dictionary) -> void: d["roster"]["lian"]["realm"] = 9,
 		func(d: Dictionary) -> void: d["captured"] = ["the_moon"],
 		func(d: Dictionary) -> void: d["works"] = ["a_casino"],

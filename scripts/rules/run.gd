@@ -10,6 +10,7 @@ const Catalog = preload("res://scripts/core/catalog.gd")
 const Returns = preload("res://scripts/rules/returns.gd")
 const Ascension = preload("res://scripts/rules/ascension.gd")
 const Training = preload("res://scripts/rules/training.gd")
+const Cultivation = preload("res://scripts/rules/cultivation.gd")
 
 const MAX_COUNT: int = 100000000
 const STORES: Array[String] = ["stones", "herbs", "iron", "pills"]
@@ -27,7 +28,8 @@ var buildings: Dictionary = {}
 var training: int = 0
 ## The forms they have been taught, by id (balance.json `training.forms`).
 var forms: Array = []
-## disciple id -> {realm, qi, dao, temper, kos}
+## disciple id -> {realm, stage, qi, dao, temper, kos}; `stage` is the highest
+## step she has stood on in this realm (cultivation.gd).
 var roster: Dictionary = {}
 ## Rescued women who are not yet well enough to join.
 var guests: Array = []
@@ -68,7 +70,7 @@ static func new_game(seed_value: int) -> RefCounted:
 func join(id: String) -> void:
 	guests.erase(id)
 	if not roster.has(id):
-		roster[id] = {"realm": 0, "qi": 0, "dao": "", "temper": 0, "kos": 0}
+		roster[id] = {"realm": 0, "stage": 0, "qi": 0, "dao": "", "temper": 0, "kos": 0}
 
 
 ## Whether she is here, resting here, or has gone on from here.
@@ -110,33 +112,9 @@ func next_realm(id: String) -> Dictionary:
 	return Catalog.realms()[next] if next <= Catalog.highest_realm() else {}
 
 
-## The qi at which she enters the middle and the late stage of her realm: a
-## third and two thirds of what the next one asks for, or the last realm's own.
-## Empty at the top of a campaign too short for the realm above.
-func stage_marks(id: String) -> Array:
-	var next: Dictionary = next_realm(id)
-	if next.is_empty():
-		return Catalog.realms()[realm_of(id)].get("stages", [])
-	return [ceili(int(next.qi) / 3.0), ceili(int(next.qi) * 2 / 3.0)]
-
-
-## How far along her realm she is: 0 early, 1 middle, 2 late. Read from her qi,
-## never saved.
+## How many steps she has gone in her realm (cultivation.gd).
 func stage_of(id: String) -> int:
-	if not roster.has(id):
-		return 0
-	var qi: int = int(roster[id].qi)
-	return stage_marks(id).filter(func(mark: int) -> bool: return qi >= mark).size()
-
-
-## Her realm's `key` ("hp" or "power") with what her stage adds: for each stage
-## a share of the way to the next realm, so breaking through is always more.
-func realm_strength(id: String, key: String) -> float:
-	var realm: Dictionary = Catalog.realms()[realm_of(id)]
-	var next: Dictionary = next_realm(id)
-	if next.is_empty():
-		return float(realm[key]) * (1.0 + stage_of(id) * float(realm.get("stage_gain", 0.0)))
-	return lerpf(float(realm[key]), float(next[key]), stage_of(id) * Balance.number("stage_share"))
+	return Cultivation.stage_of(self, id)
 
 
 ## Why a disciple cannot break through: "", "peak", "land", "qi" or "pills".
@@ -164,6 +142,8 @@ func breakthrough(id: String, dao_id: String = "") -> bool:
 	pills -= int(next.pills)
 	roster[id].qi = int(roster[id].qi) - int(next.qi)
 	roster[id].realm = realm_of(id) + 1
+	roster[id].stage = 0
+	Cultivation.settle(self, id)
 	return true
 
 
@@ -173,8 +153,8 @@ func stats(id: String) -> Dictionary:
 	var base: Dictionary = Catalog.disciple(id)
 	var temper: int = int(roster[id].temper) if roster.has(id) else 0
 	var result: Dictionary = {
-		"hp": float(base.hp) * realm_strength(id, "hp"),
-		"power": float(base.power) * realm_strength(id, "power") * temper_power(temper),
+		"hp": float(base.hp) * Cultivation.strength(self, id, "hp"),
+		"power": float(base.power) * Cultivation.strength(self, id, "power") * temper_power(temper),
 		"speed": float(base.speed), "realm": realm_of(id), "grade": grade_of(temper),
 		"attack_speed": 1.0, "vs_afflicted": 1.0, "element_time": 1.0, "element_power": 1.0,
 		"lifesteal": 0.0, "art_reach": 1.0, "art_cost": 0.0, "spirit_gain": 1.0,
@@ -430,9 +410,8 @@ func finish_battle(result: Dictionary) -> Dictionary:
 	gains.qi = roundi(qi)
 	for id: String in roster:
 		var share: float = 1.0 if id == result.leader else Balance.number("qi.sister_share")
-		var stage: int = stage_of(id)
 		roster[id].qi = int(roster[id].qi) + roundi(qi * share)
-		if stage_of(id) > stage:
+		if Cultivation.settle(self, id):
 			gains.get_or_add("stages", {})[id] = stage_of(id)
 	roster[result.leader].kos = int(roster[result.leader].kos) + int(result.kos)
 	if won:
@@ -449,6 +428,7 @@ func finish_battle(result: Dictionary) -> Dictionary:
 				join(met)
 				# One who was far along before comes most of the way at once.
 				roster[met].qi = int(land.recruit.get("qi", 0))
+				Cultivation.settle(self, met)
 				gains.recruit = met
 		if first:
 			captured.append(land.id)
@@ -516,6 +496,7 @@ static func problems(data: Dictionary) -> Array[String]:
 				continue
 			var entry: Dictionary = data.roster[id]
 			at.integer_between(entry, "realm", 0, Catalog.realms().size() - 1)
+			at.integer_between(entry, "stage", 0, Catalog.realms()[clampi(int(entry.get("realm", 0)), 0, Catalog.realms().size() - 1)].marks.size())
 			at.integer_between(entry, "temper", 0, Balance.integer("temper.max"))
 			at.integer_between(entry, "qi", 0, MAX_COUNT)
 			at.integer_between(entry, "kos", 0, MAX_COUNT)

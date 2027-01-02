@@ -2,6 +2,7 @@ extends "res://scripts/presentation/sect/panel.gd"
 ## What an expedition brought home; or, once the last gate is open, how the
 ## sect stands at the end of its story.
 const Chapters = preload("res://scripts/rules/chapters.gd")
+const Cultivation = preload("res://scripts/rules/cultivation.gd")
 const Wounds = preload("res://scripts/rules/battle/wounds.gd")
 
 var gains: Dictionary
@@ -40,7 +41,7 @@ func fill() -> void:
 	facts.add_child(note(Text.format("gains_kos", {"kos": gains.kos, "streak": gains.best_streak, "minutes": int(gains.seconds) / 60, "seconds": int(gains.seconds) % 60})))
 	facts.add_child(note(Text.format("gains_qi", {"name": Catalog.disciple(gains.leader).name, "qi": gains.qi, "share": roundi(gains.qi * Balance.number("qi.sister_share"))})))
 	for id: String in gains.get("stages", {}):
-		facts.add_child(note(Text.format("gains_stage", {"name": Catalog.disciple(id).name, "stage": Text.label("stage_%d" % int(gains.stages[id])), "realm": Catalog.realms()[run.realm_of(id)].name}), Style.palette.accent))
+		facts.add_child(note(Text.format("gains_stage", {"name": Catalog.disciple(id).name, "stage": Cultivation.stage_name(run.realm_of(id), int(gains.stages[id])), "realm": Catalog.realms()[run.realm_of(id)].name}), Style.palette.accent))
 	if not gains.won:
 		_tell_wounds(facts)
 		facts.add_child(note(Text.label("gains_lost_note"), Style.palette.muted))

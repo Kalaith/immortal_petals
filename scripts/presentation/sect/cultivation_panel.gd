@@ -2,6 +2,8 @@ extends "res://scripts/presentation/sect/panel.gd"
 ## The meditation hall: each disciple's realm, her qi and her own path. A
 ## breakthrough leaves the page: the screen shows it in the courtyard.
 
+const Cultivation = preload("res://scripts/rules/cultivation.gd")
+
 signal breaking(id: String, dao: String)
 
 var who: String = ""
@@ -62,7 +64,7 @@ func _facts(column: VBoxContainer) -> void:
 	column.add_child(Style.ui.heading(info.name, 38))
 	column.add_child(note(Text.format("age_line", {"title": info.title, "age": int(info.age)}), Style.palette.muted, 22))
 	column.add_child(note(info.story, null, 22))
-	column.add_child(Style.ui.label(Text.format("realm_now", {"realm": Catalog.realms()[int(mine.realm)].name, "stage": Text.label("stage_%d" % run.stage_of(who))}), 30, Color(info.look.glow)))
+	column.add_child(Style.ui.label(Text.format("realm_now", {"realm": Catalog.realms()[int(mine.realm)].name, "stage": Cultivation.stage_name(int(mine.realm), run.stage_of(who))}), 30, Color(info.look.glow)))
 	column.add_child(note(Text.format("stats_line", {"hp": roundi(stats.hp), "power": roundi(stats.power), "kos": int(mine.kos)}), null, 22))
 	if not str(mine.dao).is_empty():
 		var dao: Dictionary = Catalog.dao(who, mine.dao)
@@ -94,8 +96,11 @@ func _facts(column: VBoxContainer) -> void:
 ## What the next stage of her realm will bring, and when.
 func _next_stage(column: VBoxContainer, stats: Dictionary) -> void:
 	var stage: int = run.stage_of(who)
-	var marks: Array = run.stage_marks(who)
+	var marks: Array = Cultivation.marks(run, who)
+	if marks.is_empty():
+		return
 	if stage >= marks.size():
+		column.add_child(note(Text.label("stage_last" if run.next_realm(who).is_empty() else "stage_full"), Style.palette.muted, 21))
 		return
 	var then: Dictionary = run.stats_at(who, int(marks[stage]))
-	column.add_child(note(Text.format("stage_next", {"need": int(marks[stage]), "stage": Text.label("stage_%d" % (stage + 1)), "hp": "+%d" % (roundi(then.hp) - roundi(stats.hp)), "power": "+%d" % (roundi(then.power) - roundi(stats.power))}), Style.palette.muted, 21))
+	column.add_child(note(Text.format("stage_next", {"need": int(marks[stage]), "stage": Cultivation.stage_name(run.realm_of(who), stage + 1), "hp": roundi((then.hp / stats.hp - 1.0) * 100.0), "power": roundi((then.power / stats.power - 1.0) * 100.0)}), Style.palette.muted, 21))

@@ -1,0 +1,53 @@
+extends RefCounted
+## The steps within a realm: nine layers of Qi Condensation, and an early, a
+## middle, a late stage and perfection in each realm after it. Each realm in
+## balance.json holds the qi its `marks` ask for, what one step is worth
+## (`gain`) and how its steps are named (`steps`). A step is read from her qi;
+## the roster keeps only the highest she has stood on in this realm (`stage`),
+## so that no later change of the marks takes back what she has reached.
+const Catalog = preload("res://scripts/core/catalog.gd")
+const Text = preload("res://scripts/core/text.gd")
+
+
+## The qi at which she enters each step of her realm after the first. Empty at
+## the top of a campaign too short for the realm above.
+static func marks(run: RefCounted, id: String) -> Array:
+	var realm: int = run.realm_of(id)
+	if realm < Catalog.realms().size() - 1 and run.next_realm(id).is_empty():
+		return []
+	return Catalog.realms()[realm].marks
+
+
+## How many steps she has gone in her realm: 0 is where she entered it.
+static func stage_of(run: RefCounted, id: String) -> int:
+	if not run.roster.has(id):
+		return 0
+	var qi: int = int(run.roster[id].qi)
+	var steps: Array = marks(run, id)
+	var reached: int = steps.filter(func(mark: int) -> bool: return qi >= mark).size()
+	return mini(maxi(reached, int(run.roster[id].stage)), steps.size())
+
+
+## Writes down the step she stands on. True when it is a new one.
+static func settle(run: RefCounted, id: String) -> bool:
+	var stage: int = stage_of(run, id)
+	var risen: bool = stage > int(run.roster[id].stage)
+	run.roster[id].stage = maxi(stage, int(run.roster[id].stage))
+	return risen
+
+
+## Her realm's `key` ("hp" or "power") with what her steps add: each a share of
+## the way to the next realm, so breaking through is always more. In the last
+## realm, a share of its own.
+static func strength(run: RefCounted, id: String, key: String) -> float:
+	var realm: Dictionary = Catalog.realms()[run.realm_of(id)]
+	var steps: float = stage_of(run, id) * float(realm.gain)
+	var next: Dictionary = run.next_realm(id)
+	if next.is_empty():
+		return float(realm[key]) * (1.0 + steps)
+	return lerpf(float(realm[key]), float(next[key]), steps)
+
+
+static func stage_name(realm: int, stage: int) -> String:
+	var steps: String = Catalog.realms()[realm].steps
+	return Text.format("stage_layer", {"number": stage + 1}) if steps == "layers" else Text.label("stage_%d" % stage)

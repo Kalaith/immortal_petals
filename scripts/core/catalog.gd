@@ -162,6 +162,7 @@ static func problems() -> Array[String]:
 	_check_territories(errors)
 	_check_scenes(errors)
 	_check_works(errors)
+	_check_realms(errors)
 	_check_training(errors)
 	_check_temper(errors)
 	_check_teahouse(errors)
@@ -226,6 +227,30 @@ static func _check_works(errors: Array[String]) -> void:
 		at.integer_between(entry, "captured", 0, territories().size())
 		if at.object(entry, "cost"):
 			at.integer_between(entry.cost, "stones", 1, 100000)
+
+
+static func _check_realms(errors: Array[String]) -> void:
+	var rules := DataRules.new(errors, "balance.json realms")
+	for index in realms().size():
+		var realm: Dictionary = realms()[index]
+		var at: RefCounted = rules.at("realms[%s]" % realm.get("id", "?"))
+		at.one_of(realm, "steps", ["layers", "stages"])
+		at.number_between(realm, "gain", 0.0, 1.0)
+		if not at.list(realm, "marks", false):
+			continue
+		var last: int = 0
+		for mark: Variant in realm.marks:
+			if int(mark) <= last:
+				at.fail("marks must rise")
+			last = int(mark)
+		if index < realms().size() - 1:
+			if last > int(realms()[index + 1].qi):
+				at.fail("the last mark lies beyond the next realm's price")
+			if realm.marks.size() * float(realm.gain) >= 1.0:
+				at.fail("its steps are worth more than breaking through")
+		for stage in realm.marks.size() + 1 if realm.get("steps") == "stages" else 0:
+			if not Text.has("stage_%d" % stage):
+				at.fail("step %d has no name" % stage)
 
 
 static func _check_temper(errors: Array[String]) -> void:

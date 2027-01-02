@@ -13,10 +13,10 @@ const Migrations = preload("res://addons/hatchery/storage/migrations.gd")
 const Run = preload("res://scripts/rules/run.gd")
 
 const PATH: String = "user://save.json"
-const VERSION: int = 7
+const VERSION: int = 8
 const KEY: String = "schema_version"
 ## schema -> Callable(data: Dictionary) -> Variant, upgrading it to schema + 1.
-static var STEPS: Dictionary = {1: _add_works, 2: _add_returns, 3: _add_heaven, 4: _add_bowed, 5: _add_training, 6: _add_forms}
+static var STEPS: Dictionary = {1: _add_works, 2: _add_returns, 3: _add_heaven, 4: _add_bowed, 5: _add_training, 6: _add_forms, 7: _add_steps}
 
 ## Checks and captures set this false: nothing is read or written.
 static var enabled: bool = true
@@ -108,6 +108,21 @@ static func _add_training(data: Dictionary) -> Variant:
 ## 6 -> 7: whose forms the soldiers know. Any their rank has earned is still to choose.
 static func _add_forms(data: Dictionary) -> Variant:
 	data["forms"] = []
+	return data
+
+
+## 7 -> 8: the step each has reached in her realm. Every realm had three stages,
+## at a third and two thirds of these prices, each a fifth of the way to the
+## next realm. Nine layers go by half as much, so one stage is worth four.
+static func _add_steps(data: Dictionary) -> Variant:
+	if data.get("roster") is Dictionary:
+		for id: String in data.roster:
+			if not data.roster[id] is Dictionary:
+				continue
+			var realm: int = clampi(int(data.roster[id].get("realm", 0)), 0, 3)
+			var marks: Array = [[34, 67], [107, 214], [834, 1667], [1500, 3000]][realm]
+			var stage: int = marks.filter(func(mark: int) -> bool: return int(data.roster[id].get("qi", 0)) >= mark).size()
+			data.roster[id]["stage"] = stage * 4 if realm == 0 else stage
 	return data
 
 

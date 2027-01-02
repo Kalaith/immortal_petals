@@ -4,6 +4,7 @@ extends "res://addons/hatchery/testing/check_module.gd"
 ## one asks for.
 const Run = preload("res://scripts/rules/run.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const Cultivation = preload("res://scripts/rules/cultivation.gd")
 const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
 const Works = preload("res://scripts/presentation/world/sect_works.gd")
 
@@ -198,48 +199,55 @@ func check_stages():
 	var run: RefCounted = Run.new_game(1)
 	var realms: Array = Catalog.realms()
 	var mine: Dictionary = run.roster.lian
-	_check("she begins early", run.stage_of("lian") == 0 and run.stats("lian").power == float(Catalog.disciple("lian").power))
-	for realm in realms.size() - 1:
-		mine.realm = realm
-		var need: int = int(realms[realm + 1].qi)
-		var last: float = 0.0
-		for row: Array in [[0, 0], [ceili(need / 3.0) - 1, 0], [ceili(need / 3.0), 1], [ceili(need * 2 / 3.0) - 1, 1], [ceili(need * 2 / 3.0), 2], [need, 2], [need * 5, 2]]:
-			mine.qi = row[0]
+	var body: float = float(Catalog.disciple("lian").hp)
+	_check("she begins at the first layer", run.stage_of("lian") == 0 and run.stats("lian").power == float(Catalog.disciple("lian").power) and Cultivation.stage_name(0, 0) == "Layer 1")
+	_check("nine layers, and four stages after them", realms.map(func(realm: Dictionary) -> int: return realm.marks.size() + 1) == [9, 4, 4, 4])
+	_check("each with its name", Cultivation.stage_name(0, 8) == "Layer 9" and range(4).map(func(stage: int) -> String: return Cultivation.stage_name(2, stage)) == ["Early", "Middle", "Late", "Perfection"])
+	for realm in realms.size():
+		mine.merge({"realm": realm, "qi": 0, "stage": 0}, true)
+		var last: Dictionary = run.stats("lian")
+		for step in realms[realm].marks.size():
+			mine.qi = int(realms[realm].marks[step]) - 1
+			_check("not a qi too soon", run.stage_of("lian") == step and is_equal_approx(run.stats("lian").power, last.power))
+			mine.qi += 1
 			var now: Dictionary = run.stats("lian")
-			_check("%d qi in realm %d" % [row[0], realm], run.stage_of("lian") == row[1] and now.power >= last)
-			last = now.power
-		var late: Dictionary = run.stats("lian")
-		var step: float = float(realms[realm + 1].hp) - float(realms[realm].hp)
-		_check("two fifths of the way by the late stage", is_equal_approx(late.hp, float(Catalog.disciple("lian").hp) * (float(realms[realm].hp) + 0.4 * step)))
-		mine.realm = realm + 1
-		mine.qi = 0
+			_check("step %d of realm %d" % [step + 1, realm], run.stage_of("lian") == step + 1 and now.power > last.power and now.hp > last.hp)
+			last = now
+		mine.qi = 90000
+		_check("and no more", run.stage_of("lian") == realms[realm].marks.size() and run.stats("lian").power == last.power)
+		if realm == realms.size() - 1:
+			_check("four in a hundred for each at the top", is_equal_approx(last.hp, body * float(realms[realm].hp) * 1.12))
+			break
+		var way: float = [0.4, 0.6, 0.6][realm]
+		_check("part of the way by the last step", is_equal_approx(last.hp, body * lerpf(float(realms[realm].hp), float(realms[realm + 1].hp), way)))
+		mine.merge({"realm": realm + 1, "qi": 0, "stage": 0}, true)
 		var through: Dictionary = run.stats("lian")
-		_check("breaking through with nothing left is still more", through.hp > late.hp and through.power > late.power)
-	# The last realm has marks of its own.
-	for row: Array in [[1499, 0], [1500, 1], [2999, 1], [3000, 2], [90000, 2]]:
-		mine.qi = row[0]
-		_check("%d qi at the top" % row[0], run.stage_of("lian") == row[1])
-	_check("four in a hundred for each", is_equal_approx(run.stats("lian").power, float(Catalog.disciple("lian").power) * 2.6 * 1.08))
+		_check("breaking through with nothing left is still more", through.hp > last.hp and through.power > last.power)
+	# What she has reached she keeps, whatever her qi; a breakthrough begins anew.
+	mine.merge({"realm": 1, "qi": 0, "stage": 2}, true)
+	_check("a step once reached is hers", run.stage_of("lian") == 2)
+	run.captured = Catalog.territories().map(func(land: Dictionary) -> String: return land.id)
+	mine.merge({"realm": 0, "qi": int(realms[1].qi), "stage": 8}, true)
+	run.pills = 5
+	_check("the next realm is entered at its beginning", run.breakthrough("lian", "still_lake") and run.stage_of("lian") == 0 and mine.stage == 0)
+	run.captured.clear()
 	# A campaign too short for the realm above says nothing of it.
 	var lands: Array = Catalog.territories().duplicate()
 	Catalog.territories().resize(3)
-	mine.realm = Catalog.highest_realm()
-	_check("no stage leads to a realm out of reach", mine.realm == 2 and run.stage_marks("lian").is_empty() and run.stage_of("lian") == 0)
+	mine.merge({"realm": Catalog.highest_realm(), "qi": 90000, "stage": 0}, true)
+	_check("no step leads to a realm out of reach", mine.realm == 2 and Cultivation.marks(run, "lian").is_empty() and run.stage_of("lian") == 0)
 	Catalog.territories().assign(lands)
 	# Only the realm is asked for.
 	mine.realm = 0
-	mine.qi = 5000
 	run.captured.assign(["willow_ford", "mist_vale"])
-	_check("a late stage opens no gate", run.stage_of("lian") == 2 and run.territory_block("crimson_gate", "lian") == "realm")
+	_check("a last layer opens no gate", run.stage_of("lian") == 8 and run.territory_block("crimson_gate", "lian") == "realm")
 	run.captured.assign(Catalog.territories().map(func(land: Dictionary) -> String: return land.id))
-	mine.realm = 3
-	mine.qi = 0
+	mine.merge({"realm": 3, "qi": 0}, true)
 	_check("heaven asks for the realm alone", run.territory_block(Catalog.trial().id, "lian").is_empty(), run.territory_block(Catalog.trial().id, "lian"))
-	# Told once, as it happens, and nothing new in the save.
+	# Told once, as it happens.
 	run = Run.new_game(1)
 	var gains: Dictionary = run.finish_battle(_won("willow_ford", "lian", "hong", 115, 3))
-	_check("the first land brings a stage", gains.get("stages", {}) == {"lian": run.stage_of("lian")} and run.stage_of("lian") > 0, str(gains.get("stages")))
+	_check("the first land brings a step", gains.get("stages", {}) == {"lian": run.stage_of("lian")} and run.stage_of("lian") > 0, str(gains.get("stages")))
 	gains = run.finish_battle({"territory": "willow_ford", "leader": "lian", "won": false, "kos": 1, "officers": 0, "treasures": [], "recruit": ""})
 	_check("and is not told again", not gains.get("stages", {}).has("lian"))
-	_check("nothing new is saved", run.snapshot().roster.lian.keys().size() == 5)
 	return verdict()

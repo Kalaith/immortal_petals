@@ -42,7 +42,7 @@ The opening progression below describes the implemented baseline. The revised cu
 
 ## Growth across the campaign
 
-Built so far: the ranks of training, bought at the striking post in the yard, and the bout that follows, with everyone who is free gathered round (the rank is saved when it is paid for, so the bout can be skipped). The soldiers and the outer disciples show their training. All four forms can be learned. The original three-stage realms are implemented. Mortal and spirit steel can be tempered. Still planned: expanded cultivation milestones, immortal steel and the looks of the grades, and the rise in the lands' levels.
+Built so far: the ranks of training, bought at the striking post in the yard, and the bout that follows, with everyone who is free gathered round (the rank is saved when it is paid for, so the bout can be skipped). The soldiers and the outer disciples show their training. All four forms can be learned. Weapons take nine temperings in three grades. Qi Condensation has nine layers and every later realm four stages, still at the old prices. Still planned: the campaign's pace for them (C2 to C5), and the rise in the lands' levels.
 
 Growth was made for three lands and now has to last fifteen. The original stage system fills too quickly in the opening lands; the original balance reached Core Formation early and left most progress between Core Formation and Nascent Soul. Soldier training and longer tempering now extend sect growth, so personal cultivation needs a comparable arc rather than a larger grind.
 
@@ -81,13 +81,15 @@ Nine temperings in three grades instead of three in one. The first three keep th
 | Spirit steel | 4, 5, 6 | 4, 5, 7 | 6, 7, 8 | 60, 70, 80 | 5% |
 | Immortal steel | 7, 8, 9 | 9, 11, 13 | 10, 11, 12 | 100, 115, 130 | 5% |
 
-A finished weapon strikes at 1.66 of its base, where it is 1.36 now. The choice of an edge stays at the third tempering. Each grade changes the look of the weapon.
+A finished weapon strikes at 1.66 of its base, where it is 1.36 now. The choice of an edge stays at the third tempering. Each grade changes the look of the weapon (`weapon_grades.gd`): spirit steel has a line of her own light laid into the blade and a collar below it, immortal steel gold edges, a second collar and a jewel between small wings. It shows at the forge, in the sect and in battle.
 
 ### Stages within a realm
 
 **Implemented before this revision:** every realm has early, middle and late stages, at one third and two thirds of the next realm's qi cost; Nascent Soul has marks of its own. Each of the first two stage advances gives a fifth of the difference in health and power to the next realm. This is derived from qi and shown in the meditation hall and on battle results. Current breakthrough costs are 100, 320 and 2500 qi, with minimums of one, three and eight lands held. A first Willow Ford win can grant over 100 qi from ordinary kills and officers alone; even before the meditation bonus that can fill all Qi Refining stages immediately. The realm gate still prevents reaching Nascent Soul on the second land, but the early cultivation journey is too compressed.
 
-**New direction (planned for the solo campaign):** keep four major realms, with substantially more minor stages and meaningful pacing across all fifteen lands. A disciple's own progress, not just the sect's wallet, matters. The following is the target design, not yet implemented. The lifespan column is flavour from the cultivation setting; this campaign does not simulate centuries or ageing.
+The steps are data (`marks`, `gain` and `steps` of each realm in `balance.json`, rules in `cultivation.gd`). The roster keeps the highest step she has stood on in her realm (`stage`), so a change of the marks never takes one back; a breakthrough begins anew. Saves from before the layers keep at least the strength they had.
+
+**New direction (layers and stages built, pace still planned):** keep four major realms, with substantially more minor stages and meaningful pacing across all fifteen lands. A disciple's own progress, not just the sect's wallet, matters. The lifespan column is flavour from the cultivation setting; this campaign does not simulate centuries or ageing.
 
 | Realm | Stages | Cultivation fantasy / gameplay identity | Approximate lifespan (lore) |
 | --- | --- | --- | --- |
@@ -124,7 +126,7 @@ Every future growth/battle balance task must use this pace, not the old goal of 
 
 ### What it does to the balance
 
-- **Stores.** Summed over the thirteen lands that exist, first wins only and without what is found on the roads, this pays for every hall and every work, all twelve ranks, nine temperings for the leader, six for Hong and Su and two for Yulan. Iron is what runs short until the end. The rest is what going back to held lands is for.
+- **Stores.** Summed over the thirteen lands that exist, first wins only and without what is found on the roads, this pays for every hall and every work, all twelve ranks, nine temperings for the leader, six for Hong and Su and two for Yulan. Iron is what runs short until the end. The rest is what going back to held lands is for. `check_growth_pace` plays this through: on first wins alone all of it is bought by the thirteenth land, and after every land before that something open is still too dear.
 - **Strength.** At the end a leader is about a third stronger than today, and the lands from Chapter Three on are already on the easy side. The land levels of Chapters Two to Four therefore rise with it, chapter by chapter. Chapter One stays as it is.
 - **No trap.** Each land must still be winnable by a sect that spent nothing on training, with the temperings of the chapter before.
 

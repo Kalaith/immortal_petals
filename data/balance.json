@@ -2,12 +2,15 @@
 	"schema_version": 1,
 	"start": {"stones": 40, "herbs": 2, "iron": 0},
 	"realms": [
-		{"id": "qi", "name": "Qi Refining", "qi": 0, "pills": 0, "captured": 0, "hp": 1.0, "power": 1.0},
-		{"id": "foundation", "name": "Foundation Establishment", "qi": 100, "pills": 1, "captured": 1, "hp": 1.4, "power": 1.45},
-		{"id": "core", "name": "Core Formation", "qi": 320, "pills": 2, "captured": 3, "hp": 1.9, "power": 2.0},
-		{"id": "nascent", "name": "Nascent Soul", "qi": 2500, "pills": 3, "captured": 8, "hp": 2.4, "power": 2.6, "stages": [1500, 3000], "stage_gain": 0.04}
+		{"id": "qi", "name": "Qi Condensation", "qi": 0, "pills": 0, "captured": 0, "hp": 1.0, "power": 1.0,
+			"steps": "layers", "gain": 0.05, "marks": [12, 23, 34, 45, 56, 67, 78, 89]},
+		{"id": "foundation", "name": "Foundation Establishment", "qi": 100, "pills": 1, "captured": 1, "hp": 1.4, "power": 1.45,
+			"steps": "stages", "gain": 0.2, "marks": [80, 160, 240]},
+		{"id": "core", "name": "Core Formation", "qi": 320, "pills": 2, "captured": 3, "hp": 1.9, "power": 2.0,
+			"steps": "stages", "gain": 0.2, "marks": [625, 1250, 1875]},
+		{"id": "nascent", "name": "Nascent Soul", "qi": 2500, "pills": 3, "captured": 8, "hp": 2.4, "power": 2.6,
+			"steps": "stages", "gain": 0.04, "marks": [1500, 3000, 4500]}
 	],
-	"stage_share": 0.2,
 	"buildings": {
 		"meditation": {"max": 2, "start": 1, "costs": [{}, {"stones": 90}]},
 		"alchemy": {"max": 1, "start": 0, "costs": [{"stones": 60}]},
