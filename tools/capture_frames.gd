@@ -6,6 +6,7 @@ extends "res://addons/hatchery/testing/capture_runner.gd"
 ## Run: .\tools\Capture.ps1 -Tour res://tools/capture_frames.gd -GameArgs '--land=crimson_gate','--leader=hong'
 ## [--at=6,20,40] the moments, in seconds of the battle
 ## [--companies=3] [--juniors=6] a land already held, by several roads and with pupils
+## [--simple] with the simpler graphics of the settings page
 ## [--still] the same instant of the same battle every run, held and pictured
 ## (battle_still_*.png): what a change to the drawing costs or saves, and shows.
 const Sects = preload("res://tools/checks/checks_battle.gd")
@@ -24,6 +25,9 @@ func tour() -> void:
 		land = "willow_ford"
 	var main: Node = await open_scene("res://scenes/main.tscn")
 	main.run = Sects.sect_for(land, 21)
+	if "--simple" in OS.get_cmdline_user_args():
+		main.settings.store.values.simple_graphics = true
+		main.settings.apply("simple_graphics")
 	var split: int = int(LaunchArgs.value("companies", "1"))
 	if split > 1 or LaunchArgs.value("juniors", "0") != "0":
 		main.run.captured.append(land)

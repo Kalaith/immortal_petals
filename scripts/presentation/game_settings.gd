@@ -9,17 +9,18 @@ const KeyBindings = preload("res://addons/hatchery/input/key_bindings.gd")
 const MouseBindings = preload("res://addons/hatchery/input/mouse_bindings.gd")
 const PadBindings = preload("res://addons/hatchery/input/pad_bindings.gd")
 const SignalsClient = preload("res://addons/hatchery/telemetry/signals_client.gd")
+const Detail = preload("res://scripts/presentation/world/detail.gd")
 const Text = preload("res://scripts/core/text.gd")
 
 const DEFAULTS: Dictionary = {
 	"master": 0.8, "music": 0.7, "effects": 0.8, "muted": false, "fullscreen": false,
-	"camera_speed": 0.4, "shake": true, "damage_numbers": true,
+	"camera_speed": 0.4, "shake": true, "damage_numbers": true, "simple_graphics": false,
 	SignalsClient.SETTING_KEY: true,
 }
 const BUSES: Dictionary = {"Master": "master", "Music": "music", "Effects": "effects"}
 const SECTIONS: Array = [
 	{"title": "settings_sound", "sliders": ["master", "music", "effects"], "toggles": ["muted"]},
-	{"title": "settings_display", "toggles": ["fullscreen", "shake", "damage_numbers"]},
+	{"title": "settings_display", "toggles": ["fullscreen", "simple_graphics", "shake", "damage_numbers"]},
 	{"title": "settings_camera", "sliders": ["camera_speed"]},
 	{"title": "settings_privacy", "toggles": [SignalsClient.SETTING_KEY]},
 ]
@@ -52,6 +53,13 @@ func _init(scene_tree: SceneTree, path: String = "user://settings.json") -> void
 	sections = SECTIONS
 	panel_size = Vector2(1120, 860)
 	text = _word
+	engine.extra = _show_plainly.bind(weakref(store), scene_tree)
+
+
+## The engine keeps this, so it holds the store only weakly.
+static func _show_plainly(key: String, values_of: WeakRef, scene_tree: SceneTree) -> void:
+	if key == "simple_graphics" and scene_tree != null and values_of.get_ref() != null:
+		Detail.apply(scene_tree, bool(values_of.get_ref().values.simple_graphics))
 
 
 ## Whether the player lets anonymous play stats go out.

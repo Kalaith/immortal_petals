@@ -3,6 +3,7 @@ extends "res://addons/hatchery/testing/check_module.gd"
 ## the player starts with can be saved and rebound.
 const GameSettings = preload("res://scripts/presentation/game_settings.gd")
 const InputFeed = preload("res://addons/hatchery/testing/input_feed.gd")
+const Detail = preload("res://scripts/presentation/world/detail.gd")
 const Text = preload("res://scripts/core/text.gd")
 
 
@@ -53,4 +54,38 @@ func check_default_controls_can_be_saved():
 	_check("settings save", settings.store.save_settings(), settings.store.last_error)
 	_check("hints name the mouse and the key", Text.label("battle_controls").contains("Left click / J "), Text.label("battle_controls"))
 	settings.release()
+	return verdict()
+
+
+## Simpler graphics come and go in the middle of a fight, hide only what is there
+## to be looked at, and are still chosen the next time the game is opened.
+func check_simpler_graphics():
+	var tree := Engine.get_main_loop() as SceneTree
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	tree.root.add_child(main)
+	main.new_game()
+	_check("the world is drawn in full at first", not Detail.simple and tree.root.scaling_3d_scale == 1.0)
+	main.start_battle("willow_ford", "lian")
+	var fine: Array = tree.get_nodes_in_group(Detail.FINE)
+	_check("grass grows", not fine.is_empty() and fine.all(func(one: Node3D) -> bool: return one.visible), "%d patches" % fine.size())
+	main.settings.store.values.simple_graphics = true
+	main.settings.apply("simple_graphics")
+	_check("it goes in the middle of a fight", fine.all(func(one: Node3D) -> bool: return not one.visible) and tree.root.scaling_3d_scale < 1.0)
+	_check("soldiers turn plain nearer", Detail.reach(17.0, Detail.SOLDIERS) < 17.0)
+	main.start_battle("mist_vale", "lian")
+	_check("and none grows in the next land", tree.get_nodes_in_group(Detail.FINE).all(func(one: Node3D) -> bool: return not one.visible))
+	main.settings.store.values.simple_graphics = false
+	main.settings.apply("simple_graphics")
+	_check("and comes back", tree.get_nodes_in_group(Detail.FINE).all(func(one: Node3D) -> bool: return one.visible) and tree.root.scaling_3d_scale == 1.0)
+	main.queue_free()
+	var path: String = "user://checks/graphics.json"
+	var chosen := GameSettings.new(null, path)
+	chosen.store.use_defaults()
+	chosen.store.values.simple_graphics = true
+	_check("the choice is saved", chosen.store.save_settings(), chosen.store.last_error)
+	var again := GameSettings.new(null, path)
+	again.store.load_settings()
+	_check("and read again", again.store.values.simple_graphics == true)
+	chosen.release()
+	again.release()
 	return verdict()

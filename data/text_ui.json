@@ -32,6 +32,7 @@
 		"action_interact": "Interact",
 		"setting_music": "Music",
 		"setting_effects": "Effects",
+		"setting_simple_graphics": "Simpler graphics, for slower computers",
 		"setting_shake": "Screen shake",
 		"setting_damage_numbers": "Damage numbers",
 		"setting_camera_speed": "Camera speed",

@@ -7,6 +7,7 @@ const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 const TroopMesh = preload("res://scripts/presentation/battle/troop_mesh.gd")
 const CompanyLook = preload("res://scripts/presentation/world/company_look.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
+const Detail = preload("res://scripts/presentation/world/detail.gd")
 const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
 const SOLDIER: Shader = preload("res://scripts/presentation/shaders/soldier.gdshader")
 const MOST: int = 640
@@ -181,6 +182,8 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 	var eye := Vector2(camera.position.x, camera.position.z)
 	var ahead := -Vector2(camera.basis.z.x, camera.basis.z.z).normalized()
 	var resting: int = sim.troops.size()
+	var plain: float = Detail.reach(PLAIN, Detail.SOLDIERS)
+	var unshaded: float = Detail.reach(FAR, Detail.SOLDIERS)
 	for place in resting + sim.folk.size():
 		# Villagers out of the fight lie where they fell, or sit.
 		var still: bool = place >= resting
@@ -215,9 +218,9 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 		if not fallen and won <= 0.0 and not (one.state == Trooper.WINDUP and one.target == sim.hero) and ClearView.soldier_covers(hero, camera.position, at, IN_REACH):
 			continue
 		var far: float = out.length_squared()
-		if far > FAR * FAR:
+		if far > unshaded * unshaded:
 			group += MODELS * 2
-		elif far > PLAIN * PLAIN:
+		elif far > plain * plain:
 			group += MODELS
 		if counts[group] >= MOST:
 			continue

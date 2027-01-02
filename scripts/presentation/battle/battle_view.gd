@@ -12,6 +12,7 @@ const Landmarks = preload("res://scripts/presentation/world/landmarks.gd")
 const Plants = preload("res://scripts/presentation/world/plants.gd")
 const Figure = preload("res://scripts/presentation/world/figure.gd")
 const CrowdView = preload("res://scripts/presentation/battle/crowd_view.gd")
+const Detail = preload("res://scripts/presentation/world/detail.gd")
 const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
 const Warnings = preload("res://scripts/presentation/battle/warnings.gd")
 const Drums = preload("res://scripts/presentation/battle/drums.gd")
@@ -578,7 +579,7 @@ func _aim_camera(blend: float, delta: float) -> void:
 	camera.position.y = maxf(camera.position.y, 0.5 if _lie == null else 0.6 + _lie.rise(Vector2(camera.position.x, camera.position.z)))
 	camera.h_offset = shake.offset.x * 0.02
 	camera.v_offset = shake.offset.y * 0.02
-	_sun.directional_shadow_max_distance = 42.0 + far
+	_sun.directional_shadow_max_distance = Detail.reach(42.0) + far
 
 
 ## A steering push (right, down) turned into a battlefield direction.

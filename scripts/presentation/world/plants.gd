@@ -3,6 +3,7 @@ extends RefCounted
 ## placed many at a time through the toolkit's Instances.
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
+const Detail = preload("res://scripts/presentation/world/detail.gd")
 const Instances = preload("res://addons/hatchery/draw/instances.gd")
 
 const BARK := Color("5b4036")
@@ -69,6 +70,7 @@ static func plant(kind: String, places: Array, shadows: bool = true) -> MultiMes
 		many.lod_bias = 0.42 if shadows else 0.15
 	if not shadows:
 		many.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Detail.note(kind, many)
 	return many
 
 
