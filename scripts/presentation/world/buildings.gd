@@ -169,12 +169,14 @@ static func wall(from: Vector3, to: Vector3, tall: float, colour: Color = PLASTE
 
 static func lantern(tall: float = 1.5, glow := Color("ffcf7a")) -> MeshInstance3D:
 	var parts := PartMesh.new()
+	parts.grain = PartMesh.LANTERN_STONE
 	parts.block(Vector3(0, 0.1, 0), Vector3(0.6, 0.2, 0.6), STONE)
 	parts.rod(Vector3(0, 0.1, 0), Vector3(0, tall * 0.65, 0), 0.12, STONE)
 	# The paper pattern follows the panel centre on both short and tall posts.
 	parts.mark = Vector2(0.0, 9.0 + tall * 0.75)
 	parts.block(Vector3(0, tall * 0.75, 0), Vector3(0.42, 0.36, 0.42), glow, 1.0)
 	parts.mark = null
+	parts.grain = PartMesh.LANTERN_TILES
 	parts.add(roof_mesh(0.95, 0.95, 0.3, 0.0, 0.12), Transform3D(Basis.IDENTITY, Vector3(0, tall * 0.75 + 0.18, 0)), STONE.darkened(0.25))
 	return node(parts)
 

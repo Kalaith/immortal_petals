@@ -36,6 +36,27 @@ float lantern_paper(float centre) {
 float painted(float grain) {
 	vec3 face = abs(side);
 	float along = face.x > face.z ? spot.z : spot.x;
+	if (grain < -1.5) {
+		// Small slate tiles follow the four slopes up to the peak.
+		vec2 span = abs(spot.xz);
+		float depth = max(span.x, span.y);
+		float rib = min(span.x, span.y) * 10.5;
+		float row = depth * 8.4;
+		float ridge = seam((span.x - span.y) * 1.5, 0.035);
+		float tile = 0.87 + 0.15 * seam(rib - 0.1, 0.1) - 0.29 * seam(rib, 0.08);
+		tile += 0.12 * seam(row + 0.09, 0.06) - 0.28 * seam(row, 0.055);
+		return mix(tile, 0.57, ridge);
+	}
+	if (grain < -0.5) {
+		// Mottled granite with a recessed border around the foot.
+		vec3 p = spot * 48.0;
+		float vein = sin(p.y + 0.65 * p.x + sin(p.z + sin(p.x)));
+		float fleck = sin(p.x * 2.7 + p.z) * sin(p.y * 3.1 - p.z * 2.4);
+		float fade = 1.0 - smoothstep(0.35, 1.6, length(fwidth(p)));
+		float border = face.y > 0.7 ? max(abs(spot.x), abs(spot.z)) - 0.25 : spot.y - 0.15;
+		float trim = spot.y <= 0.201 ? seam(border * 2.0, 0.022) : 0.0;
+		return 0.89 + fade * (0.095 * vein + 0.16 * fleck) - 0.32 * trim;
+	}
 	if (grain > 7.5) {
 		// Hammer marks; the sheen is added where the eye is known.
 		float marks = sin(spot.x * 31.0 + 2.0 * sin(spot.y * 19.0)) * sin(spot.z * 29.0 + 2.0 * sin(spot.y * 23.0));
@@ -95,7 +116,7 @@ void fragment() {
 	// A leaf is lit the same from either side.
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 	float paper = UV.y > 8.5 ? lantern_paper(UV.y - 9.0) : 1.0;
-	ALBEDO = COLOR.rgb * (UV.y > 0.5 && UV.y < 8.5 ? painted(UV.y) : paper);
+	ALBEDO = COLOR.rgb * (abs(UV.y) > 0.5 && UV.y < 8.5 ? painted(UV.y) : paper);
 	if (UV.y > 7.5 && UV.y < 8.5) {
 		// Metal keeps a hard streak of sky that moves as one walks by.
 		vec3 back = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;
