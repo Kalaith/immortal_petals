@@ -254,11 +254,14 @@ func _draw_hero() -> void:
 	_words(_plain, Vector2(left + 400, low + 86), secret, 22, Color(Color("ffe08a"), ready) if sim.can_cast("secret") else Color(1, 1, 1, 0.5))
 
 
-## The juniors near her by name, each in her mentor's colour.
+## The juniors near her by name, each with a mark in her mentor's colour.
 func _draw_juniors() -> void:
 	for one: RefCounted in sim.novices:
 		if one.pos.distance_to(sim.hero.pos) < NAMED:
-			_words(_plain, _on_screen(one.pos) + Vector2(-80, -4), Catalog.junior(one.junior).short, 17, Color(one.mentor.info.look.trim).lightened(0.35), HORIZONTAL_ALIGNMENT_CENTER, 160)
+			var at: Vector2 = _on_screen(one.pos)
+			var name_of: String = Catalog.junior(one.junior).short
+			CompanyList.mark(self, at + Vector2(-_plain.get_string_size(name_of, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x * 0.5 - 10, -10), CompanyList.tone_of(one.mentor), 4.0)
+			_words(_plain, at + Vector2(-80, -4), name_of, 17, CompanyList.tone_of(one.mentor), HORIZONTAL_ALIGNMENT_CENTER, 160)
 
 
 func _draw_goals() -> void:

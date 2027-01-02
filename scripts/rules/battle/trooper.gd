@@ -32,8 +32,10 @@ var mentor: RefCounted = null
 ## Whom one of ours follows when it is not whoever is played (companies.gd).
 var lead: RefCounted = null
 var blow: float = 0.0
-## "sword", "guard" or "bow" for a junior, and what balance.json says of it.
+## "sword", "guard" or "bow" for a junior, her grade, and what balance.json says
+## of the role.
 var role: String = ""
+var grade: int = 0
 var rule: Dictionary = {}
 var full: float = 0.0
 ## Which band from another land it came with, or -1 (friends.gd).

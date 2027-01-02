@@ -20,7 +20,7 @@ static func ready_sect() -> RefCounted:
 	Chapters.hold_all(run)
 	run.treasures = Catalog.treasure_ids()
 	for one: Dictionary in Catalog.juniors():
-		run.juniors[one.id] = {"mentor": "lian", "active": true, "grade": 0, "served": 0}
+		run.Juniors.join(run, one.id, "lian")
 	run.join("yulan")
 	for id: String in run.roster:
 		run.roster[id].realm = Catalog.highest_realm()

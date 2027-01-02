@@ -5,6 +5,7 @@ extends "res://addons/hatchery/testing/capture_runner.gd"
 ## still holds the slow frames of that run: never quote it.
 ## Run: .\tools\Capture.ps1 -Tour res://tools/capture_frames.gd -GameArgs '--land=crimson_gate','--leader=hong'
 ## [--at=6,20,40] the moments, in seconds of the battle
+## [--companies=3] [--juniors=6] a land already held, by several roads and with pupils
 ## [--still] the same instant of the same battle every run, held and pictured
 ## (battle_still_*.png): what a change to the drawing costs or saves, and shows.
 const Sects = preload("res://tools/checks/checks_battle.gd")
@@ -23,9 +24,18 @@ func tour() -> void:
 		land = "willow_ford"
 	var main: Node = await open_scene("res://scenes/main.tscn")
 	main.run = Sects.sect_for(land, 21)
+	var split: int = int(LaunchArgs.value("companies", "1"))
+	if split > 1 or LaunchArgs.value("juniors", "0") != "0":
+		main.run.captured.append(land)
+		for id: String in ["hong", "su"]:
+			main.run.join(id)
+		var count: int = int(LaunchArgs.value("juniors", "0"))
+		load("res://tools/checks/checks_juniors.gd").stand_in(count)
+		for index in count:
+			main.run.Juniors.join(main.run, "junior_%d" % index, ["lian", "hong", "su"][index % 3])
 	var still: bool = "--still" in OS.get_cmdline_user_args()
 	var began: int = Time.get_ticks_usec()
-	main.start_battle(land, LaunchArgs.value("leader", "hong"))
+	main.start_battle(land, LaunchArgs.value("leader", "hong"), [], split)
 	var screen: Node = main.screens.current
 	screen.set_physics_process(not still)
 	print("%s: built in %d ms" % [land, (Time.get_ticks_usec() - began) / 1000])

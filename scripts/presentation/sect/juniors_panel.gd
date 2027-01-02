@@ -1,12 +1,12 @@
 extends "res://scripts/presentation/sect/panel.gd"
-## The juniors, each on a line of her own: how far she has come, whom she learns
+## The juniors, each on a line of her own: what she carries, how far she has come, whom she learns
 ## from and whether she goes along. Opened from the training yard.
 const Juniors = preload("res://scripts/rules/juniors.gd")
 ## A junior has another mentor, whose colour she wears from now on.
 signal reassigned(id: String)
 
 ## More than this, and the lines roll.
-const ON_A_PAGE: int = 3
+const ON_A_PAGE: int = 6
 ## Mentors side by side.
 const ACROSS: int = 5
 
@@ -18,8 +18,8 @@ func _init(owner_main: Node) -> void:
 
 
 func fill() -> void:
-	body.add_child(note(Text.label("juniors_text"), Style.palette.muted, 23))
-	var lines: Container = long_list(body, run.juniors.size() > ON_A_PAGE, 22)
+	body.add_child(note(Text.label("juniors_text"), Style.palette.muted, 21))
+	var lines: Container = long_list(body, run.juniors.size() > (ON_A_PAGE if run.roster.size() <= ACROSS else ON_A_PAGE - 2), 12)
 	for id: String in run.juniors:
 		lines.add_child(_line(id))
 	close_button()
@@ -28,23 +28,29 @@ func fill() -> void:
 func _line(id: String) -> Control:
 	var info: Dictionary = Catalog.junior(id)
 	var mentor: Dictionary = Catalog.disciple(Juniors.mentor(run, id))
-	var row: HBoxContainer = Style.ui.hbox(22)
-	row.add_child(portrait(id, Vector2(150, 170), true))
-	var about: VBoxContainer = Style.ui.vbox(6)
-	about.custom_minimum_size.x = 520
+	var row: HBoxContainer = Style.ui.hbox(20)
+	row.add_child(portrait(id, Vector2(92, 96), true))
+	var about: VBoxContainer = Style.ui.vbox(2)
+	about.custom_minimum_size.x = 590
 	row.add_child(about)
-	about.add_child(Style.ui.heading(info.name, 30))
-	about.add_child(Style.ui.label(Juniors.grade_name(run, id), 24, Style.palette.accent))
-	about.add_child(note(Text.label("junior_role_" + info.role), null, 21))
-	about.add_child(note(_progress(id, mentor), Style.palette.muted, 21))
-	var choice: VBoxContainer = Style.ui.vbox(8)
+	var called: HBoxContainer = Style.ui.hbox(16)
+	about.add_child(called)
+	called.add_child(Style.ui.heading(info.name, 27))
+	var grade: Label = Style.ui.label(Juniors.grade_name(run, id), 21, Style.palette.accent)
+	grade.size_flags_vertical = Control.SIZE_SHRINK_END
+	called.add_child(grade)
+	about.add_child(note(Text.label("junior_role_" + info.role), null, 19))
+	var far: HBoxContainer = Style.ui.hbox(12)
+	about.add_child(far)
+	far.add_child(_steps(id))
+	far.add_child(Style.ui.label(_progress(id, mentor), 19, Style.palette.muted))
+	var choice: VBoxContainer = Style.ui.vbox(6)
 	choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(choice)
-	choice.add_child(Style.ui.label(Text.label("junior_mentor"), 22, Style.palette.accent))
 	var names := GridContainer.new()
 	names.columns = ACROSS
 	names.add_theme_constant_override("h_separation", 8)
-	names.add_theme_constant_override("v_separation", 8)
+	names.add_theme_constant_override("v_separation", 6)
 	choice.add_child(names)
 	for who: String in run.roster:
 		names.add_child(_toggle("Mentor_%s_%s" % [id, who], Catalog.disciple(who).short, who == mentor.id, func() -> bool: return _give(id, who)))
@@ -56,8 +62,22 @@ func _line(id: String) -> Control:
 	send.disabled = not room
 	along.add_child(send)
 	if not room:
-		along.add_child(Style.ui.label(Text.format("junior_no_room", {"mentor": mentor.short, "most": Juniors.most()}), 21, Style.palette.warn))
+		along.add_child(Style.ui.label(Text.format("junior_no_room", {"mentor": mentor.short, "most": Juniors.most()}), 20, Style.palette.warn))
 	return row
+
+
+## One mark for each expedition her grade takes, filled for those behind her.
+func _steps(id: String) -> Control:
+	var marks: HBoxContainer = Style.ui.hbox(4)
+	marks.name = "Steps_" + id
+	var need: int = Juniors.needed(Juniors.grade(run, id))
+	for index in need:
+		var one := ColorRect.new()
+		one.custom_minimum_size = Vector2(maxf(96.0 / need - 4.0, 6.0), 10)
+		one.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		one.color = Style.palette.accent if index < int(run.juniors[id].served) else Color(Style.palette.muted, 0.3)
+		marks.add_child(one)
+	return marks
 
 
 func _give(id: String, to: String) -> bool:
@@ -84,6 +104,11 @@ func _toggle(called: String, words: String, on: bool, does: Callable) -> Button:
 	button.button_pressed = on
 	if on:
 		button.add_theme_stylebox_override("normal", Style.ui.button_box("pressed", true))
+		# Under the hand it still shows that it is the one chosen.
+		var held: StyleBoxFlat = Style.ui.button_box("pressed", true)
+		held.set_border_width_all(3)
+		held.border_color = Style.palette.accent
+		button.add_theme_stylebox_override("focus", held)
 	button.pressed.connect(func() -> void:
 		main.sound.cue("click")
 		if does.call():

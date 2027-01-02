@@ -49,6 +49,7 @@ static func set_out(sim: RefCounted) -> void:
 		one.full = one.hp
 		one.blow = clampf(float(sim.rules.company.damage) * ABOVE, float(entry.power), maxf(float(entry.power), mentor.power * BELOW))
 		one.role = entry.role
+		one.grade = entry.grade
 		one.rule = entry.rule
 		one.blow *= float(one.rule.get("blow", 1.0))
 		one.bearer = one.role == "guard"

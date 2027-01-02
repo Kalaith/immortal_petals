@@ -437,3 +437,24 @@ func check_junior_roles():
 	_check("with a vow to go alone nobody comes", Juniors.travelling(run, "lian", "willow_ford", ["alone"]).is_empty())
 	_check("and those at the table are told", Juniors.travelling(run, "lian", "willow_ford")[0].role == "guard")
 	return verdict()
+
+
+func check_junior_page():
+	var made: Array = stand_in(6)
+	var run: RefCounted = Run.new_game(5)
+	for id: String in ["hong", "su"]:
+		run.join(id)
+	for index in 6:
+		Juniors.join(run, "junior_%d" % index, ["lian", "hong", "su"][index % 3])
+	run.juniors.junior_0.served = 2
+	var main := PageMain.new()
+	main.run = run
+	var page := JuniorsPanel.new(main)
+	(Engine.get_main_loop() as SceneTree).root.add_child(page)
+	_check("six on a page that does not roll", page.body.find_children("*", "ScrollContainer", true, false).is_empty())
+	var steps: Array = page.body.find_child("Steps_junior_0", true, false).get_children()
+	_check("how far she is, a mark for each expedition", steps.size() == Juniors.needed(0) and steps.filter(func(one: ColorRect) -> bool: return one.color == steps[0].color).size() == 2)
+	page.queue_free()
+	main.free()
+	take_away(made)
+	return verdict()

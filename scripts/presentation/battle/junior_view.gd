@@ -20,10 +20,11 @@ static func look_of(id: String, mentor: String) -> Dictionary:
 	return worn
 
 
-## Her whole figure, with the shield of one whose role it is to carry it.
-static func body(id: String, mentor: String) -> Figure:
+## Her whole figure, with the shield of one whose role it is to carry it. From
+## her first realm on she wears a shawl: that much can be seen of how far she is.
+static func body(id: String, mentor: String, grade: int = 0) -> Figure:
 	var info: Dictionary = Catalog.junior(id)
-	var made := Figure.new(look_of(id, mentor), info.weapon)
+	var made := Figure.new(look_of(id, mentor), info.weapon, mini(grade, 1))
 	if info.role == "guard":
 		made.weapons.append(made._put("fore_l", _shield(Color(info.look.trim), Color(Catalog.disciple(mentor).look.sash))))
 	return made
@@ -42,7 +43,7 @@ static func _shield(rim: Color, middle: Color) -> PartMesh:
 
 func figure_of(one: Trooper) -> Figure:
 	if not _figures.has(one):
-		var made: Figure = body(one.junior, one.mentor.id)
+		var made: Figure = body(one.junior, one.mentor.id, one.grade)
 		made.carry_light()
 		add_child(made)
 		made.rotation.y = atan2(one.dir.x, one.dir.y)

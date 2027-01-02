@@ -4,7 +4,7 @@ Updated 2 January 2027 against master (00846f0). This is the agent work queue, n
 
 ## Current scope
 
-- All 15 lands are implemented; White Jade Registry still wants its special courts and the Registrar's own phases (L15b-L15h). Jiang Yulan is recruitable; Nascent Soul, Heaven's Step, vows, elemental reactions, sister calls and the victory dance already exist.
+- All 15 lands are implemented. Jiang Yulan is recruitable; Nascent Soul, Heaven's Step, vows, elemental reactions, sister calls and the victory dance already exist.
 - Chapter One's three lands all have the road/outpost layout.
 - Keep the existing campaign, recruitment, rewards, save compatibility and cultivation pillars. No new playable characters, generic gear slots, multiplayer, open world or skill tree in the current queue. Three-player drop-in co-op is a separate post-jam stretch goal in GAME_DESIGN.md, not a dependency or task here.
 - Character production and animation are separate work; do not rebuild named models, hands, rigs, or the crowd rig as part of these tasks. At revision time footwork changes were in progress in other files; don't overwrite or commit them.
@@ -59,16 +59,6 @@ Nothing is queued here. Known and open: the first clash at Foot of the Mountain 
 - The sect master as somebody who fights: only in new game plus, or perhaps as a final boss. Not decided which; not part of the first campaign.
 - Human campaign playtest, trailer and jam submission work are tracked separately; agent tests above must not claim they replace human verification.
 
-## 5. Later expansion - Junior disciples and independent companies (in progress)
+## 5. Junior disciples and independent companies
 
-Start only after the current campaign and release-readiness queue (Q2). This is an optional expansion, not a new requirement for the jam build or for reaching the existing ending. The next development sessions should still take earlier milestones first.
-
-**Direction:** the main disciples become mentors and field commanders. Lian, Hong and Su should be able to fight on three separate fronts in suitable missions once recruited; the player leads one, the other two fight independently with small companies. Jiang Yulan remains an existing main disciple and can fill a commander slot on eligible missions; do not remove her or require four simultaneous fronts. Junior (sub-)disciples are named recruits, permanently subordinate to a mentor, not new playable sisters or interchangeable anonymous soldiers. They are optional, live at the sect between battles, earn cultivation through service, and develop simple combat specialties. A trained junior is more effective than an ordinary soldier but always weaker than her mentor, with understated animations/effects. Aim for a cap of two deployed juniors per commander initially; keep other recruits safely at home. Do not add a second skill tree, duplicate resource grind, bespoke high-detail models for every junior or a general equipment inventory.
-
-Keep the current sister calls/swapping, troop forms, ordinary attendants and mandatory story recruits separate. Reuse the existing captive camps, bows, roads, Wayfinding, troop and sect machinery. The current Moonlit Tombs two-side Fronts job is a special challenge; do not change its two-side rules or make every map a multi-front battle. Split companies should be opt-in on authored missions, with normal battles and the ending still fully playable without them. The following tasks are 20-30 minute implementation targets, each with a visible or playable result; use the normal migration, check, capture and commit rules above.
-
-### J12 - Make the growing sect and split battles readable (20-30 min)
-- **Player improvement:** know who is where, which junior has grown and where to intervene; return to a visibly busier sect.
-- **Change:** refine the existing yard/quarters routine and compact roster, show one clear milestone on junior progression, use subdued mentor-coloured sashes and small field markers. Compare same pilot map/seed before and after at max three companies/six active juniors. Fix one measured bottleneck or confusion point, not a global graphics redesign. Add no new compulsory objectives; future compatible lands may opt in via the proven data path only.
-- **Depends / systems:** J8-J11; folk.gd, sect panels, battle HUD/corner_map, crowd/figure LOD, focused checks.
-- **Acceptance / verify:** capture home after several recruits, three-front HUD and a junior upgrade, inspect at 1920x1080; run targeted recruitment, save, calls, Fronts and company-cap checks separately. Record real matched frame timing and peak awake counts; standard campaigns, old saves, practice and final trial still work without the feature. If a follow-up is necessary, record the exact reproducible issue at the bottom instead of postponing completion for a full tour.
+Nothing is queued here: J1 to J12 are in the game and described in GAME_DESIGN.md. Another land of strongholds with roads can be split between companies by giving it `companies` in territories.json, and another junior needs only an entry in juniors.json and her scenes. Neither may become a new compulsory objective.

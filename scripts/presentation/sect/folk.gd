@@ -158,7 +158,7 @@ static func post_of(id: String) -> Dictionary:
 ## a junior with a sash in her mentor's colour.
 func _outer_body(id: String) -> Figure:
 	if _view.run.juniors.has(id):
-		return JuniorView.body(id, Juniors.mentor(_view.run, id))
+		return JuniorView.body(id, Juniors.mentor(_view.run, id), Juniors.grade(_view.run, id))
 	var info: Dictionary = Catalog.attendant(id)
 	var body := Figure.new(CompanyLook.sashed(info.look, _view.run.training), info.weapon)
 	if POSTS[id].task != "drill":
