@@ -64,6 +64,10 @@ func fill() -> void:
 	for id: String in gains.treasures if gains.won else []:
 		var found: Dictionary = Catalog.treasure(id)
 		facts.add_child(note(Text.format("gains_treasure", {"name": found.name, "text": found.text}), Style.palette.accent))
+	for id: String in gains.get("hurt", {}):
+		facts.add_child(note(Text.format("gains_junior_" + gains.hurt[id], {"name": Catalog.junior(id).name, "short": Catalog.junior(id).short}), Style.palette.warn))
+	for id: String in gains.get("well", []):
+		facts.add_child(note(Text.format("gains_junior_well", {"name": Catalog.junior(id).name}), Style.palette.good))
 	for id: String in gains.get("grown", {}):
 		facts.add_child(note(Text.format("gains_junior_through" if gains.grown[id] else "gains_junior_step", {"name": Catalog.junior(id).name, "grade": Juniors.grade_name(run, id)}), Style.palette.accent))
 	for id: String in gains.get("juniors", []) if gains.won else []:

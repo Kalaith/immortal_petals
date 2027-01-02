@@ -1,7 +1,7 @@
 extends RefCounted
 ## Junior disciples: named recruits found on the road (data/juniors.json), each
 ## bound to one of the disciples as her mentor. The campaign's `juniors` keeps
-## them, id -> {mentor, active, grade, served}. They are nobody's sisters: never
+## them, id -> {mentor, active, grade, served, hurt}. They are nobody's sisters: never
 ## in the roster, never led with, never called. Static functions that take the run.
 ##
 ## Those who are `active` go wherever their mentor goes, at most as many for each
@@ -13,6 +13,10 @@ extends RefCounted
 ## one below her mentor's. What she has earned is kept when a new mentor or an
 ## old one stands lower, and counts again later. Her health and blows are shares
 ## of her mentor's own, so she is never more than part of what her mentor is.
+##
+## Whoever comes home hurt (battle/peril.gd) stays there for as many settled
+## expeditions as `hurt` says. She keeps her place beside her mentor and all she
+## has learned.
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Party = preload("res://scripts/rules/party.gd")
@@ -61,7 +65,7 @@ static func welcome(run: RefCounted, land: String, freed: Dictionary, leader: St
 
 ## A new junior, who travels if her mentor has room for her.
 static func join(run: RefCounted, id: String, with: String) -> void:
-	run.juniors[id] = {"mentor": with, "active": has_room(run, with), "grade": 0, "served": 0}
+	run.juniors[id] = {"mentor": with, "active": has_room(run, with), "grade": 0, "served": 0, "hurt": 0}
 
 
 static func mentor(run: RefCounted, id: String) -> String:
@@ -93,7 +97,7 @@ static func assign(run: RefCounted, id: String, to: String) -> bool:
 
 
 static func send(run: RefCounted, id: String, goes: bool) -> bool:
-	if not run.juniors.has(id) or run.juniors[id].active == goes or (goes and not has_room(run, run.juniors[id].mentor)):
+	if not run.juniors.has(id) or run.juniors[id].active == goes or (goes and (is_hurt(run, id) or not has_room(run, run.juniors[id].mentor))):
 		return false
 	run.juniors[id].active = goes
 	return true
@@ -115,8 +119,39 @@ static func travelling(run: RefCounted, leader: String, land: String, vows: Arra
 	if vows.has("alone") or info.has("trial") or info.get("job", "") in WITHOUT:
 		return found
 	for with: String in [leader] + Party.of(run, leader):
-		for id: String in squad(run, with):
+		for id: String in squad(run, with).filter(func(one: String) -> bool: return not is_hurt(run, one)):
 			found.append({"id": id, "mentor": with, "grade": grade(run, id), "role": Catalog.junior(id).role, "rule": Balance.dict("juniors.roles")[Catalog.junior(id).role]}.merged(strength(run, id)))
+	return found
+
+
+# --- Hurt, and well again --------------------------------------------------------
+
+static func is_hurt(run: RefCounted, id: String) -> bool:
+	return int(run.juniors[id].hurt) > 0
+
+
+## Those who would go along with this leader if they were well.
+static func at_home_hurt(run: RefCounted, leader: String) -> Array:
+	var found: Array = []
+	for with: String in [leader] + Party.of(run, leader):
+		found.append_array(squad(run, with).filter(func(id: String) -> bool: return is_hurt(run, id)))
+	return found
+
+
+## After an expedition, won or lost: `went` were on it, and `hurt` says how each
+## of them fared who was hurt. Everyone else has had that much longer to rest.
+## Returns {hurt: id -> how, well: ids}.
+static func settle(run: RefCounted, went: Array, hurt: Dictionary) -> Dictionary:
+	var found: Dictionary = {"hurt": {}, "well": []}
+	for id: String in run.juniors:
+		if went.has(id):
+			if hurt.has(id):
+				run.juniors[id].hurt = Balance.integer("juniors.rest")
+				found.hurt[id] = hurt[id]
+		elif is_hurt(run, id):
+			run.juniors[id].hurt = int(run.juniors[id].hurt) - 1
+			if not is_hurt(run, id):
+				found.well.append(id)
 	return found
 
 
@@ -210,6 +245,7 @@ static func check(rules: RefCounted) -> void:
 static func _check_plan(rules: RefCounted) -> void:
 	var plan: Dictionary = Balance.dict("juniors")
 	rules.integer_between(plan, "active", 1, 9)
+	rules.integer_between(plan, "rest", 1, 3)
 	rules.number_between(plan, "step", 0.0, 0.1)
 	for role: String in ROLES:
 		var at: RefCounted = rules.at("roles.%s" % role)
@@ -245,6 +281,7 @@ static func problems(rules: RefCounted, data: Dictionary) -> void:
 			var at: RefCounted = rules.at("juniors[%s]" % id)
 			at.integer_between(entry, "grade", 0, Balance.list("juniors.next").size() - 1)
 			at.integer_between(entry, "served", 0, needed(clampi(int(entry.get("grade", 0)), 0, Balance.list("juniors.next").size() - 1)))
+			at.integer_between(entry, "hurt", 0, 3)
 			if not entry.get("active") is bool:
 				at.fail("active must be true or false")
 			elif entry.active:

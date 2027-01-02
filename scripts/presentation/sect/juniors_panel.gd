@@ -43,7 +43,8 @@ func _line(id: String) -> Control:
 	var far: HBoxContainer = Style.ui.hbox(12)
 	about.add_child(far)
 	far.add_child(_steps(id))
-	far.add_child(Style.ui.label(_progress(id, mentor), 19, Style.palette.muted))
+	var hurt: bool = Juniors.is_hurt(run, id)
+	far.add_child(Style.ui.label(Text.format("junior_resting", {"count": int(run.juniors[id].hurt)}) if hurt else _progress(id, mentor), 19, Style.palette.warn if hurt else Style.palette.muted))
 	var choice: VBoxContainer = Style.ui.vbox(6)
 	choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(choice)
@@ -58,8 +59,9 @@ func _line(id: String) -> Control:
 	var along: HBoxContainer = Style.ui.hbox(14)
 	choice.add_child(along)
 	var room: bool = goes or Juniors.has_room(run, mentor.id)
-	var send: Button = _toggle("Goes_" + id, Text.label("junior_goes" if goes else "junior_stays"), goes, func() -> bool: return Juniors.send(run, id, not goes))
-	send.disabled = not room
+	var send: Button = _toggle("Goes_" + id, Text.label(("junior_goes_later" if hurt else "junior_goes") if goes else "junior_stays"), goes, func() -> bool: return Juniors.send(run, id, not goes))
+	# Hurt, she may give up her place to another, and takes it again when she is well.
+	send.disabled = not room or (hurt and not goes)
 	along.add_child(send)
 	if not room:
 		along.add_child(Style.ui.label(Text.format("junior_no_room", {"mentor": mentor.short, "most": Juniors.most()}), 20, Style.palette.warn))

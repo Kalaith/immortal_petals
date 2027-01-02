@@ -761,7 +761,7 @@ func result() -> Dictionary:
 		"territory": land.id, "leader": leader, "won": outcome == "won", "kos": kos, "officers": officers_beaten,
 		"treasures": treasures.duplicate(), "recruit": recruit if outcome == "won" else "",
 		"seconds": clock, "best_streak": best_streak, "honour": honour,
-		"vows": vows.duplicate(), "cache": cache, "found": found.duplicate(), "juniors": freed.duplicate(), "served": squad.map(func(one: Dictionary) -> String: return one.id), "bowed": beaten_fairly.duplicate(), "wounds": Jobs.lost_by(self) if outcome == "lost" and hero.standing() else wounds.duplicate(),
+		"vows": vows.duplicate(), "cache": cache, "found": found.duplicate(), "juniors": freed.duplicate(), "hurt": Crowd.Peril.outcomes(self), "served": squad.map(func(one: Dictionary) -> String: return one.id), "bowed": beaten_fairly.duplicate(), "wounds": Jobs.lost_by(self) if outcome == "lost" and hero.standing() else wounds.duplicate(),
 	}
 
 

@@ -83,6 +83,16 @@ static func tick(sim: RefCounted) -> void:
 			sim.emit("junior_missed", {"id": one.junior, "pos": one.pos})
 
 
+## What the campaign needs to know of those who were hurt: id -> "back" (she left
+## in time), "helped", "cut" (down when the battle ended) or "missed".
+static func outcomes(sim: RefCounted) -> Dictionary:
+	var found: Dictionary = {}
+	for one: Trooper in sim.novices:
+		if not one.plight.is_empty():
+			found[one.junior] = "helped" if one.saved else {"down": "cut", "left": "missed"}.get(one.plight, "back")
+	return found
+
+
 ## Seconds left to come to her.
 static func left(sim: RefCounted, one: Trooper) -> float:
 	return maxf(float(sim.rules.peril.window) - one.since, 0.0)

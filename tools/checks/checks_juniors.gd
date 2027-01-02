@@ -107,7 +107,7 @@ func check_junior_save():
 	_check("and can still find her", loaded.finish_battle(_expedition(loaded, "lian", true, "won")).juniors == ["xiaoyu"])
 	var back: RefCounted = Run.from_snapshot(JsonIO.whole_numbers(JSON.parse_string(JSON.stringify(loaded.snapshot()))))
 	_check("she and her mentor are kept", back.juniors == loaded.juniors)
-	for wrong: Dictionary in [{"nobody": {"mentor": "lian"}}, {"xiaoyu": {"mentor": "yulan", "active": true, "grade": 0, "served": 0}}, {"xiaoyu": {}}, {"xiaoyu": {"mentor": "lian", "active": 1, "grade": 0, "served": 0}}, {"xiaoyu": {"mentor": "lian", "active": true, "grade": 4, "served": 0}}, {"xiaoyu": {"mentor": "lian", "active": true, "grade": 0, "served": 4}}, {"xiaoyu": "lian"}, {"lian": {"mentor": "lian"}}]:
+	for wrong: Dictionary in [{"nobody": {"mentor": "lian"}}, {"xiaoyu": {"mentor": "yulan", "active": true, "grade": 0, "served": 0, "hurt": 0}}, {"xiaoyu": {}}, {"xiaoyu": {"mentor": "lian", "active": 1, "grade": 0, "served": 0, "hurt": 0}}, {"xiaoyu": {"mentor": "lian", "active": true, "grade": 4, "served": 0, "hurt": 0}}, {"xiaoyu": {"mentor": "lian", "active": true, "grade": 0, "served": 4, "hurt": 0}}, {"xiaoyu": "lian"}, {"lian": {"mentor": "lian"}}]:
 		var data: Dictionary = saved(loaded)
 		data.juniors = wrong
 		_check("refused: %s" % wrong, not SaveGame.valid(data))
@@ -197,7 +197,7 @@ func check_junior_assignment():
 		_check("within the page", button.focus_mode == Control.FOCUS_ALL)
 	page.body.find_child("Mentor_junior_1_su", true, false).pressed.emit()
 	page.body.find_child("Goes_junior_1", true, false).pressed.emit()
-	_check("the page does it", run.juniors.junior_1 == {"mentor": "su", "active": false, "grade": 0, "served": 0} and given == ["junior_1"], str(run.juniors.junior_1))
+	_check("the page does it", run.juniors.junior_1 == {"mentor": "su", "active": false, "grade": 0, "served": 0, "hurt": 0} and given == ["junior_1"], str(run.juniors.junior_1))
 	page._back_to("Goes_junior_1")
 	var hand: Control = page.get_viewport().gui_get_focus_owner()
 	_check("the hand stays where it was", hand != null and hand.name == "Goes_junior_1", str(hand))
@@ -273,7 +273,7 @@ func check_junior_growth():
 	old.juniors = {"xiaoyu": {"mentor": "lian"}}
 	old[SaveGame.KEY] = 13
 	var now: Dictionary = SaveGame._migrate(old)
-	_check("an older save has her at the start, and going", SaveGame.valid(now) and now.juniors.xiaoyu == {"mentor": "lian", "active": true, "grade": 0, "served": 0})
+	_check("an older save has her at the start, and going", SaveGame.valid(now) and now.juniors.xiaoyu == {"mentor": "lian", "active": true, "grade": 0, "served": 0, "hurt": 0})
 	return verdict()
 
 
@@ -328,7 +328,11 @@ func check_junior_battle():
 	sim.release()
 	_check("and has served all the same", gains.grown.has("xiaoyu"))
 	var next := BattleSim.new(run.battle_setup("willow_ford", "lian"))
-	_check("well again the next time", next.novices.size() == 1 and next.novices[0].hp >= setup.squad[0].hp)
+	_check("and is at home the next time", next.novices.is_empty())
+	next.release()
+	run.finish_battle(_expedition(run, "lian", false, "lost"))
+	next = BattleSim.new(run.battle_setup("willow_ford", "lian"))
+	_check("well again the time after", next.novices.size() == 1 and next.novices[0].hp >= setup.squad[0].hp)
 	next.release()
 	# Where none go.
 	Juniors.send(run, "xiaoyu", false)

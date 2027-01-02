@@ -170,6 +170,9 @@ func _tell() -> void:
 	var along: Array = Juniors.travelling(run, leader, land, vows)
 	if not along.is_empty():
 		_side.add_child(note(Text.format("map_juniors", {"names": ", ".join(along.map(func(one: Dictionary) -> String: return Text.format("junior_with", {"name": Catalog.junior(one.id).short, "role": Text.label("junior_short_" + one.role), "mentor": Catalog.disciple(one.mentor).short})))}), Color("8fb8ff"), 21))
+	var resting: Array = [] if climb or vows.has("alone") else Juniors.at_home_hurt(run, leader)
+	if not resting.is_empty():
+		_side.add_child(note(Text.format("map_juniors_hurt", {"names": ", ".join(resting.map(func(id: String) -> String: return Catalog.junior(id).short))}), Style.palette.warn, 21))
 	if not run.flasks.is_empty() and not climb:
 		_offer_flask()
 	var block: String = run.territory_block(land, leader)

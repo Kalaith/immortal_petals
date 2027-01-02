@@ -13,10 +13,10 @@ const Migrations = preload("res://addons/hatchery/storage/migrations.gd")
 const Run = preload("res://scripts/rules/run.gd")
 
 const PATH: String = "user://save.json"
-const VERSION: int = 14
+const VERSION: int = 15
 const KEY: String = "schema_version"
 ## schema -> Callable(data: Dictionary) -> Variant, upgrading it to schema + 1.
-static var STEPS: Dictionary = {1: _add_works, 2: _add_returns, 3: _add_heaven, 4: _add_bowed, 5: _add_training, 6: _add_forms, 7: _add_steps, 8: _add_party, 9: _add_bonds, 10: _add_flasks, 11: _add_edges, 12: _add_juniors, 13: _add_service}
+static var STEPS: Dictionary = {1: _add_works, 2: _add_returns, 3: _add_heaven, 4: _add_bowed, 5: _add_training, 6: _add_forms, 7: _add_steps, 8: _add_party, 9: _add_bonds, 10: _add_flasks, 11: _add_edges, 12: _add_juniors, 13: _add_service, 14: _add_recovery}
 
 ## Checks and captures set this false: nothing is read or written.
 static var enabled: bool = true
@@ -172,6 +172,15 @@ static func _add_service(data: Dictionary) -> Variant:
 				var mentor: String = str(data.juniors[id].get("mentor", ""))
 				with_her[mentor] = int(with_her.get(mentor, 0)) + 1
 				data.juniors[id].merge({"active": with_her[mentor] <= 2, "grade": 0, "served": 0})
+	return data
+
+
+## 14 -> 15: juniors who came home hurt. Until then they were all well by the next day.
+static func _add_recovery(data: Dictionary) -> Variant:
+	if data.get("juniors") is Dictionary:
+		for id: String in data.juniors:
+			if data.juniors[id] is Dictionary:
+				data.juniors[id]["hurt"] = 0
 	return data
 
 

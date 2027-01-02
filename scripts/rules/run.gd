@@ -419,6 +419,7 @@ func finish_battle(result: Dictionary) -> Dictionary:
 		if not bowed.has(id):
 			bowed.append(id)
 	var qi: float = float(result.kos) * Balance.number("qi.per_ko") + float(result.officers) * Balance.number("qi.per_officer")
+	gains.merge(Juniors.settle(self, result.get("served", []), result.get("hurt", {})))
 	if won:
 		var vows: Array = result.get("vows", [])
 		var share: float = Returns.share(not first, vows)

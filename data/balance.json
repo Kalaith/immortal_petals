@@ -44,7 +44,7 @@
 			"following_thunder": {"by": "yulan", "times": 1.5, "seek": 0.35}
 		}}
 	},
-	"juniors": {"active": 2, "next": [3, 6, 9, 12], "hp": [0.22, 0.28, 0.34, 0.4], "power": [0.25, 0.31, 0.37, 0.43], "step": 0.02,
+	"juniors": {"active": 2, "next": [3, 6, 9, 12], "hp": [0.22, 0.28, 0.34, 0.4], "power": [0.25, 0.31, 0.37, 0.43], "step": 0.02, "rest": 1,
 		"roles": {"sword": {}, "guard": {"harm": 0.65, "blow": 0.7, "draws": 3, "near": 4.5}, "bow": {"blow": 0.9, "rest": 0.5, "sight": 13.0, "leash": 12.0}}},
 	"qi": {"per_ko": 0.26, "per_officer": 14, "sister_share": 0.6},
 	"replay_share": 0.5,

@@ -422,7 +422,7 @@ func talk_to(id: String) -> void:
 func _calling(id: String) -> String:
 	if run.juniors.has(id):
 		var junior: Dictionary = Catalog.junior(id)
-		return Text.format("junior_calling", {"name": junior.name, "title": junior.title, "mentor": Catalog.disciple(run.juniors[id].mentor).short})
+		return Text.format("junior_calling_hurt" if int(run.juniors[id].hurt) > 0 else "junior_calling", {"name": junior.name, "title": junior.title, "mentor": Catalog.disciple(run.juniors[id].mentor).short})
 	var who: Dictionary = Catalog.attendant(id)
 	return Catalog.name_of(id) if who.is_empty() else "%s, %s" % [who.name, who.title]
 

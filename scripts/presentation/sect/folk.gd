@@ -115,7 +115,10 @@ func _arrive() -> void:
 	var id: String = _coming.pop_front()
 	_enter(id, _outer_body(id), Vector2.ZERO)
 	var who: Dictionary = people[id]
-	_work(id, who)
+	if _resting(id):
+		_rest(id, who, "sit")
+	else:
+		_work(id, who)
 	_put_there(who)
 	who.left = _rng.randf_range(5.0, 22.0)
 	# The first bout is under way when everyone is in.
@@ -396,11 +399,11 @@ func _plan(id: String, who: Dictionary) -> void:
 		_tend(who)
 		return
 	# Work and leisure by turns, never more than two stints together.
-	if not post_of(id).is_empty() and (who.doing != "work" or (int(who.stints) < 2 and _rng.randf() < 0.55)):
+	if not post_of(id).is_empty() and not _resting(id) and (who.doing != "work" or (int(who.stints) < 2 and _rng.randf() < 0.55)):
 		who.stints = int(who.stints) + 1 if who.doing == "work" else 1
 		_work(id, who)
 		return
-	if _view.run.guests.has(id):
+	if _resting(id):
 		_rest(id, who, "sit" if _rng.randf() < 0.5 else "stroll")
 		return
 	var roll: float = _rng.randf()
@@ -454,8 +457,13 @@ func _seek_tea(who: Dictionary) -> bool:
 
 # --- Sparring -----------------------------------------------------------------
 
+## Not well enough yet to work or practise.
+func _resting(id: String) -> bool:
+	return _view.run.guests.has(id) or (_view.run.juniors.has(id) and Juniors.is_hurt(_view.run, id))
+
+
 func _may_spar(id: String) -> bool:
-	return not Catalog.hosts().has(id) and not _view.run.guests.has(id) and people[id].doing != "spar" and float(people[id].left) < HELD
+	return not Catalog.hosts().has(id) and not _resting(id) and people[id].doing != "spar" and float(people[id].left) < HELD
 
 
 func _seek_bout(id: String) -> bool:

@@ -3,6 +3,8 @@ extends "res://addons/hatchery/testing/check_module.gd"
 const Run = preload("res://scripts/rules/run.gd")
 const Juniors = preload("res://scripts/rules/juniors.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const SaveGame = preload("res://scripts/core/save_game.gd")
+const JsonIO = preload("res://addons/hatchery/core/json_io.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
@@ -209,4 +211,87 @@ func check_junior_rescue():
 	_check("the time stands still in a duel", Peril.left(sim, she) == window)
 	sim.duel = {}
 	sim.release()
+	return verdict()
+
+
+## The result of an expedition to Willow Ford in which each fared as told:
+## id -> how, as outcomes() has it, or "well".
+static func fared(run: RefCounted, how: Dictionary, outcome: String = "won") -> Dictionary:
+	var sim := BattleSim.new(run.battle_setup("willow_ford", "lian"))
+	for one: Trooper in sim.novices:
+		match how.get(one.junior, "well"):
+			"back":
+				one.hp = one.full * 0.2
+				Peril.leaves(sim, one)
+			"helped":
+				Peril.fall(sim, one)
+				Peril._raise(sim, one, sim.hero)
+			"cut":
+				Peril.fall(sim, one)
+			"missed":
+				Peril.fall(sim, one)
+				one.pos = Vector2(500, 500)
+				one.since = float(sim.rules.peril.window)
+				Peril.tick(sim)
+	sim.outcome = outcome
+	var result: Dictionary = sim.result()
+	sim.release()
+	return result
+
+
+func check_junior_recovery():
+	for how: String in ["back", "helped", "cut"]:
+		for outcome: String in ["won", "lost"]:
+			var run: RefCounted = Run.new_game(5)
+			run.join("hong")
+			Juniors.join(run, "xiaoyu", "lian")
+			Juniors.join(run, "zhen", "hong")
+			Juniors.join(run, "ping", "hong")
+			Juniors.send(run, "ping", false)
+			run.juniors.xiaoyu.merge({"served": 1}, true)
+			var before: Dictionary = run.juniors.duplicate(true)
+			var result: Dictionary = fared(run, {"xiaoyu": how}, outcome)
+			_check("%s: told by the battle" % how, result.hurt == {"xiaoyu": how}, str(result.hurt))
+			_check("%s: nothing before it is settled" % how, run.juniors == before)
+			var gains: Dictionary = run.finish_battle(result)
+			_check("%s, %s: hurt, and it is said" % [how, outcome], gains.hurt == {"xiaoyu": how} and run.juniors.xiaoyu.hurt == 1, str(run.juniors))
+			_check("%s: with the service of a win" % how, run.juniors.xiaoyu.served == (2 if outcome == "won" else 1) and run.juniors.xiaoyu.mentor == "lian" and run.juniors.xiaoyu.grade == 0)
+			_check("nobody else is", run.juniors.zhen.hurt == 0 and run.juniors.ping.hurt == 0)
+			_check("she does not travel", Juniors.travelling(run, "lian", "willow_ford").map(func(one: Dictionary) -> String: return one.id) == ["zhen"] and Juniors.at_home_hurt(run, "lian") == ["xiaoyu"])
+			var data: Dictionary = run.snapshot()
+			data[SaveGame.KEY] = SaveGame.VERSION
+			var back: RefCounted = Run.from_snapshot(JsonIO.whole_numbers(JSON.parse_string(JSON.stringify(data))))
+			_check("kept in a save", SaveGame.valid(data) and back.juniors == run.juniors)
+			var served: int = run.juniors.xiaoyu.served
+			gains = run.finish_battle(fared(run, {}))
+			_check("one expedition later she is well", gains.well == ["xiaoyu"] and gains.hurt.is_empty() and run.juniors.xiaoyu.hurt == 0)
+			_check("and had nothing from it", run.juniors.xiaoyu.served == served and not gains.grown.has("xiaoyu"))
+			_check("she goes again", Juniors.travelling(run, "lian", "willow_ford").size() == 2)
+	# Her place while she rests.
+	var run: RefCounted = Run.new_game(5)
+	for id: String in ["xiaoyu", "zhen", "ping"]:
+		Juniors.join(run, id, "lian")
+	run.juniors.xiaoyu.hurt = 1
+	_check("kept for her", not run.juniors.ping.active and not Juniors.send(run, "ping", true))
+	_check("or given to another, until she is well", Juniors.send(run, "xiaoyu", false) and not Juniors.send(run, "xiaoyu", true) and Juniors.send(run, "ping", true))
+	# One found in the very battle is well.
+	var result: Dictionary = fared(run, {"zhen": "back"})
+	result.juniors = {"sang": "lian"}
+	result.hurt["sang"] = "back"
+	result.territory = "lotus_marsh"
+	run.finish_battle(result)
+	_check("whoever was not on the road is not hurt by it", run.juniors.sang.hurt == 0 and run.juniors.zhen.hurt == 1 and run.juniors.ping.hurt == 0, str(run.juniors))
+	# A bout in the yard and a climb settle nothing.
+	run.finish_battle({"territory": Catalog.trial().id, "won": false, "leader": "lian"})
+	_check("heaven is no expedition", run.juniors.zhen.hurt == 1)
+	# Older saves.
+	var old: Dictionary = run.snapshot()
+	for id: String in old.juniors:
+		old.juniors[id].erase("hurt")
+	old[SaveGame.KEY] = 14
+	var now: Dictionary = SaveGame._migrate(old)
+	_check("everyone in an older save is well", SaveGame.valid(now) and now.juniors.values().all(func(one: Dictionary) -> bool: return one.hurt == 0))
+	for wrong: Variant in [-1, 9, "yes", null]:
+		now.juniors.zhen.hurt = wrong
+		_check("refused: %s" % str(wrong), not SaveGame.valid(now))
 	return verdict()
