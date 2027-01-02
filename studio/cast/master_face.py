@@ -133,6 +133,46 @@ def lip_line(t):
     return 1468.1+.56*bell(abs(t)-.33,.22)+(.88+.84*t)*t*t
 
 
+def refine_profile(o):
+    """Adjust depth on the finished head. Preserve every front-view X and Z."""
+    name = o.name.split(".")[0]
+    if name == "Ear":
+        # Shade the fold inside the helix without enlarging the ear.
+        tint = o.data.color_attributes["Tint"]
+        for v in o.data.vertices:
+            x, y, z = v.co*1000
+            h = (z-1515)/23.4
+            u = (y-3.5*h)/14.5
+            ridge = bell(u-.28+.43*h*h,.21)*bell(h-.08,.58)
+            hollow = bell(u+.18,.36)*bell(h+.12,.34)
+            shade = (.18*ridge-.09*hollow)*ease((abs(x)-62)/5)
+            p = tint.data[v.index]
+            p.color = (*[c+shade for c in p.color[:3]], 1)
+        return
+    if name not in ("Cheek, temple & jaw", "Cupid bow", "Vermilion", "Mouth", "Nostril", "Neck"):
+        return
+    for v in o.data.vertices:
+        x, y, z = v.co*1000
+        if y >= 0 or z > 1514 or z < 1408:
+            continue
+        if name == "Neck":
+            # Round the junction just under the jaw, above the collar.
+            blend = ease((z-1415)/19)*ease((1454-z)/18)
+            v.co.y -= .009*blend*bell(x,25)*ease(-y/30)
+            continue
+        # The face looks towards -Y. Ease the point of the chin back,
+        # filling the hollow below the lower lip instead of moving the jaw.
+        chin = 2.9*bell(z-1435,13)+3.1*bell(z-1425,6)
+        fold = 1.25*bell(z-1455,7)
+        shift = (chin-fold)*bell(x,23)*ease((-y-26)/40)
+        # Move both lips and their lining with the skin, retaining the smile.
+        shift += (1.32*bell(z-1467,5.2)-1.37*bell(z-1481,6))*bell(x,15)
+        # Soften the turn from the bridge onto the tip and support the alae.
+        shift += (1.18*bell(z-1501,4.6)-.83*bell(z-1494,4.8))*bell(x,9)
+        shift -= .64*bell(z-1492,5.2)*bell(abs(x)-10,4)
+        v.co.y += .001*shift*ease((-y-8)/32)*ease((1514-z)/6)
+
+
 def lip_surface(u, t, lower):
     q = 2*u-1
     x = 23.7*q

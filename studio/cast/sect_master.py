@@ -52,7 +52,10 @@ def fit(o):
     mesh = o.data
     mat = mesh.materials[0].name
     if part == "01":
-        return master_face.sculpt(o, name, mats[face_paint])
+        keep = master_face.sculpt(o, name, mats[face_paint])
+        if keep:
+            master_face.refine_profile(o)
+        return keep
     if part in ("02", "04", "07") or name in ("Plum petal", "Seed pearl", "Sash loop", "Pelvis"):
         return False
     if part == "03":
@@ -79,6 +82,8 @@ def fit(o):
                 v.co.y *= 1 + taper*.051*cos(90*x+15*z)
             v.co.x *= 1.19 + .09*exp(-((z-1.14)/.123)**2)
             v.co.y *= 1.15 - .24*exp(-((z-1.246)/.078)**2)
+        if name == "Neck":
+            master_face.refine_profile(o)
     if part == "05":
         if name in ("Fitted stocking", "Silk vamp"):
             mesh.materials[0] = mats[ink]
@@ -148,7 +153,7 @@ def spline(rows, t):
     return b + .5*t*((c-a)+t*((2*a-5*b+4*c-d)+t*(3*(b-c)+d-a)))
 
 
-def cord(name, mat, rows, bone="Head", sides=7, steps=16, flat=1):
+def cord(name, mat, rows, bone="Head", sides=7, steps=16, flat=1, tint=None):
     """A tapered strand with a parallel-transport frame through tight bends."""
     path = [V(row) for row in rows]
     rings = []
@@ -173,10 +178,49 @@ def cord(name, mat, rows, bone="Head", sides=7, steps=16, flat=1):
         sheen = exp(-((t-.32-.05*sin(tau*u))/.13)**2)
         return V((.003, .003, .006)) + V((.017, .019, .031))*(.1+.3*ridge+.62*sheen)
 
-    surface(name, mat, point, sides, steps, bone, shine if mat == locks else None)
+    surface(name, mat, point, sides, steps, bone, shine if mat == locks else tint)
+
+
+def ear_details():
+    """Wrap the hair around the ear root. Leave the rim and inner folds free."""
+    for side in (-1, 1):
+        def strand(name, rows, steps=24):
+            cord(name, locks, [(side*x,y,z,r) for x,y,z,r in rows], steps=steps, sides=8)
+
+        # An underlayer behind the lobe closes the gap to the hanging lengths.
+        strand("Ear root", [(69,-8,1560,9),(63,5,1542,9),(61,6,1516,7),
+                (62,5,1495,10),(61,9,1486,11),(62,28,1465,10),(66,54,1440,3)])
+        for i in range(3):
+            strand("Tucked sweep", [(60,-51,1586+i*5,3),(76,-35,1559+i*6,6),
+                    (79-i,-11,1543+i*7,5.3),(78+i,8+i*3,1543+i*5,5.2),
+                    (75+i,20+i*7,1526+i*5,6.4),(73-i,20+i*8,1500,7.1),
+                    (71,21+i*7,1473,6),(68,37+i*6,1431,2),(69,53+i*7,1412,.09)])
+        strand("Sideburn", [(72,-41,1565,3),(78,-28,1542,7),(76,-18,1521,5),
+                (72,-16,1506,3.4),(67,-20,1489,1.6),(63,-29,1477,.08)])
+        strand("Hair under lobe", [(72,24,1522,6),(71,16,1502,6.5),(69,5,1490,5),
+                (65,-2,1483,4.5),(62,4,1464,2.2),(63,12,1448,.08)])
+        for i in range(3):
+            strand("Ear wisp", [(77,-28-3*i,1549,1.1),(77-i,-14-i*3,1526,1.6),
+                    (73-i,-12-i*4,1508,1.1),(68-i,-14-i*5,1487-4*i,.1)], 16)
+
+        def fold(name, rows, color):
+            def shade(u, t):
+                return rgb(color)*(.86+.14*sin(pi*t))
+            cord(name, face_paint, [(side*(x-.85),y,z,r*.84) for x,y,z,r in rows],
+                 steps=22, sides=9, tint=shade)
+
+        fold("Helix", [(75,-6,1519,.6),(76.7,-9,1526,1.9),(77.1,-5,1533,2.1),
+             (76.7,3,1536,2.2),(76.5,11,1530,2.1),(76,13,1519,1.9),
+             (75,10,1506,1.7),(73,3,1497,.4)], "ffd5bd")
+        fold("Antihelix", [(74,-5,1501,.45),(76,1,1506,1.9),(76.6,5,1514,2.1),
+             (76.2,4,1522,1.8),(76,1,1528,.55)], "eca895")
+        fold("Lower crus", [(76.4,5,1517,1.3),(76,-1,1520,1.4),(76,-6,1523,.3)], "fac3a9")
+        fold("Tragus", [(75,-10,1516,.6),(76.5,-8,1512,2.4),(75,-8,1508,.65)], "ffccb4")
+        fold("Concha", [(74,-6,1510,.25),(74.6,-4,1513,1.8),(74.6,-3,1516,.45)], "b6705e")
 
 
 def hair():
+    ear_details()
     # Tuck the hair behind the ears and sweep it back up into the knot.
     def cap(u, t):
         a = tau*u

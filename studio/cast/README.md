@@ -7,7 +7,7 @@
 | Hong Yanmei | [hong.blend](hong.blend) | [hong.tscn](../../assets/characters/hong/hong.tscn) | 233,416 |
 | Su Qinglan | [su.blend](su.blend) | [su.tscn](../../assets/characters/su/su.tscn) | 219,856 |
 | Mei Yun | [mei.blend](mei.blend) | [mei.tscn](../../assets/characters/mei/mei.tscn) | 203,152 |
-| Sect Master | [master.blend](master.blend) | [master.tscn](../../assets/characters/master/master.tscn) | 239,400 |
+| Sect Master | [master.blend](master.blend) | [master.tscn](../../assets/characters/master/master.tscn) | 249,504 |
 
 Each file starts from [Lian v09](../lian_ruoxue/PRODUCTION.md). Each character has a separate facial shape, painted eyes, costume and hair.
 
