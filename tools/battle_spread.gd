@@ -12,6 +12,7 @@ extends SceneTree
 ##      [--close] everyone close to everyone (bonds.gd)
 ##      [--qi=200] what she has gathered, which sets the stage of her realm
 ##      [--training=3] the rank our soldiers have been trained to, [--forms=still_water,ember_charge] the forms they know
+##      [--juniors] the juniors found in the lands before go along, grown by every land since
 ## [--bow] bows to every captain. [--clear] in a pursuit, takes every shelter first. [--far] takes the furthest strongholds first. [--first=1] [--count=14] the seeds to play, to share them between several runs
 const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
@@ -19,6 +20,8 @@ const Bot = preload("res://tools/battle_bot.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Bonds = preload("res://scripts/rules/bonds.gd")
 const Growth = preload("res://tools/growth.gd")
+const Party = preload("res://scripts/rules/party.gd")
+const Juniors = preload("res://scripts/rules/juniors.gd")
 
 
 func _init() -> void:
@@ -39,6 +42,9 @@ func _init() -> void:
 	var hurt: Dictionary = {"foot": 0.0, "arrows": 0.0, "officers": 0.0, "ground": 0.0}
 	## Strongholds still to take when she fell.
 	var fell: Array[int] = []
+	## With --juniors: how many set out in all, and how those who were hurt fared.
+	var juniors: int = 0
+	var fates: Dictionary = {}
 	while played < count and Time.get_ticks_msec() < 45000:
 		var run: RefCounted = Growth.sect_before(land, leader, first + played, LaunchArgs.has("plain"))
 		if not LaunchArgs.value("realm").is_empty():
@@ -52,6 +58,8 @@ func _init() -> void:
 		if LaunchArgs.has("close"):
 			for pair in Bonds.pairs(run):
 				run.bonds[pair] = Bonds.written(pair)
+		if LaunchArgs.has("juniors"):
+			_bring_juniors(run, land, leader)
 		run.forms = Array(LaunchArgs.value("forms").split(",", false))
 		if played == 0:
 			var mine: Dictionary = run.roster[leader]
@@ -82,6 +90,9 @@ func _init() -> void:
 			hurt[from] += sim.wounds[source] / sim.hero.max_hp
 		if sim.outcome != "won":
 			fell.append(sim.camps_left())
+		juniors += sim.novices.size()
+		for fate: String in sim.result().hurt.values():
+			fates[fate] = int(fates.get(fate, 0)) + 1
 		played += 1
 		wins += 1 if sim.outcome == "won" else 0
 		left.append(roundi(100.0 * maxf(sim.hero.hp, 0.0) / sim.hero.max_hp))
@@ -93,5 +104,21 @@ func _init() -> void:
 	print("  she loses: foot %.2f, arrows %.2f, officers %.2f, fire underfoot %.2f of her health; fell with %s strongholds left" % [hurt.foot / played, hurt.arrows / played, hurt.officers / played, hurt.ground / played, fell])
 	if not passed.is_empty():
 		print("  %s: got by her line %s" % [land, passed])
+	if LaunchArgs.has("juniors"):
+		print("  %s: %d juniors set out, hurt %s" % [land, juniors, fates])
 	print("  + %s blooms %d, at most %d awake" % [land, blooms, awake])
 	quit()
+
+
+## Those found before this land, with the leader while she has room and then with
+## the sisters who go along. None of them was ever hurt on the way here.
+func _bring_juniors(run: RefCounted, land: String, leader: String) -> void:
+	for entry: Dictionary in Catalog.territories():
+		if entry.id == land:
+			return
+		Juniors.serve(run, run.juniors.keys())
+		for one: Dictionary in Juniors.waiting(run, entry.id):
+			for with: String in [leader] + Party.of(run, leader):
+				if Juniors.has_room(run, with):
+					Juniors.join(run, one.id, with)
+					break
