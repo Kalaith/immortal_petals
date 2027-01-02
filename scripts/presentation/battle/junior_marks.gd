@@ -12,6 +12,9 @@ const CompanyList = preload("res://scripts/presentation/battle/company_list.gd")
 ## Metres within which a junior is named, and one who is hurt.
 const NAMED: float = 16.0
 const HURT_NAMED: float = 45.0
+## What there is to say at rest: for one who will be back, and one who will not.
+const LINES: Dictionary = {"junior_rest_": 4, "junior_spent_": 3}
+const SEATED: float = 1.15
 const HURT := Color("ffb37a")
 const DOWN := Color("ff5a46")
 const HELP := Color("a8f0b4")
@@ -37,11 +40,17 @@ static func draw(hud: Control, sim: RefCounted, font: Font) -> void:
 		var at: Vector2 = hud._on_screen(one.pos)
 		if not Rect2(Vector2.ZERO, hud.size).grow(160).has_point(at):
 			continue
-		var words: String = Text.format("junior_away", {"name": short(one)}) if hurt else short(one)
+		var resting: bool = one.plight == "safe"
+		if resting:
+			# Close over her head now that she sits.
+			at = hud.camera.unproject_position(Vector3(one.pos.x, SEATED, one.pos.y))
+		var words: String = Text.format("junior_away" if hurt else "junior_rests", {"name": short(one)}) if hurt or resting else short(one)
 		var big: int = 20 if hurt else 17
 		var wide: float = font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
 		CompanyList.mark(hud, at + Vector2(-wide * 0.5 - 10, -10), CompanyList.tone_of(one.mentor), 4.0)
-		hud._words(font, at + Vector2(-160, -4), words, big, HURT if hurt else CompanyList.tone_of(one.mentor), HORIZONTAL_ALIGNMENT_CENTER, 320)
+		hud._words(font, at + Vector2(-160, -4), words, big, HURT if hurt or resting else CompanyList.tone_of(one.mentor), HORIZONTAL_ALIGNMENT_CENTER, 320)
+		if resting and one.speaking > 0.0:
+			hud._words(font, at + Vector2(-300, -32), line(one), 22, Color("fff3df"), HORIZONTAL_ALIGNMENT_CENTER, 600)
 
 
 	var place: int = 0
@@ -49,6 +58,12 @@ static func draw(hud: Control, sim: RefCounted, font: Font) -> void:
 		if one.plight == "down":
 			_cry(hud, sim, font, one, place)
 			place += 1
+
+
+## What she says now; each her own first, and then the next.
+static func line(one: Trooper) -> String:
+	var kind: String = "junior_rest_" if Peril.comes_back(one) else "junior_spent_"
+	return Text.label(kind + str((one.said + one.slot) % int(LINES[kind]) + 1))
 
 
 ## Over one who is down: a ring that closes as the time runs out, and opens again

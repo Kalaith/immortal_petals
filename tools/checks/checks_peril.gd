@@ -15,6 +15,8 @@ const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Companies = preload("res://scripts/rules/battle/companies.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Bot = preload("res://tools/battle_bot.gd")
+const Marks = preload("res://scripts/presentation/battle/junior_marks.gd")
+const Text = preload("res://scripts/core/text.gd")
 
 
 ## A battle with one junior for each role, all with Lian.
@@ -55,6 +57,9 @@ static func kinds(heard: Array, id: String = "") -> Array:
 
 func check_junior_withdrawal():
 	var sim: RefCounted = battle("nine_bend", ["xiaoyu", "ping", "zhen"], ["hong"])
+	# Where they go is asked here; that they come back, in check_junior_return.
+	sim.rules.peril = sim.rules.peril.duplicate()
+	sim.rules.peril.recover = 0.0
 	_check("one of each role", sim.novices.map(func(one: Trooper) -> String: return one.role) == ["sword", "guard", "bow"])
 	var bot := Bot.new(3)
 	# Into the thick of it, with all of them well.
@@ -94,12 +99,57 @@ func check_junior_withdrawal():
 	_check("and she left only once", kinds(heard).count("junior_leaves") == 3)
 	var she: Trooper = sim.novices[0]
 	var at: Vector2 = she.pos
-	she.hp = she.full
+	var health: float = she.hp
 	wait(sim, 5.0, bot)
-	_check("she does not come back into it", she.plight == "safe" and she.pos == at)
+	_check("she stays there while she is no better", she.plight == "safe" and she.pos == at)
 	Crowd.wound(sim, she, 9999.0, Vector2(9, 0), 4.0, null)
-	_check("nor can anything reach her there", she.hp == she.full)
+	_check("nor can anything reach her there", she.hp == health)
 	sim.release()
+	return verdict()
+
+
+## At rest she gets better, speaks to whoever comes by, and goes back once.
+func check_junior_return():
+	var sim: RefCounted = battle("willow_ford")
+	var she: Trooper = sim.novices[0]
+	var rule: Dictionary = sim.rules.peril
+	strike(sim, she, 0.24)
+	var heard: Array = wait(sim, 10.0, null, func() -> bool: return she.plight == "safe")
+	_check("she rests where it is ours", she.plight == "safe", str(she.plight))
+	var from: float = she.hp
+	sim.hero.pos = she.pos + Vector2(Peril.SPEAKS + 12.0, 0)
+	wait(sim, 2.0)
+	_check("with nobody near she says nothing", she.said == 0 and she.speaking == 0.0)
+	_check("slowly better", absf(she.hp - from - she.full * float(rule.recover) * 2.0) < 0.05 * she.full and she.hp > from, str([from, she.hp]))
+	sim.hero.pos = she.pos + Vector2(3, 0)
+	wait(sim, 1.0)
+	_check("she speaks to one who comes by", she.said == 1 and she.speaking > 0.0)
+	var words: String = Marks.line(she)
+	wait(sim, Peril.WORDS + 1.0)
+	_check("and is quiet for a while", she.said == 1 and she.speaking == 0.0)
+	wait(sim, Peril.QUIET)
+	_check("then something else", she.said == 2 and Marks.line(she) != words)
+	_check("hurt, if it ended now", sim.result().hurt.get("xiaoyu") == "back")
+	# A duel is not the moment to come back.
+	she.hp = she.full * float(rule.again)
+	sim.duel = {"middle": sim.hero.pos, "radius": 9.0, "who": null}
+	_check("not in the middle of a duel", Peril.leaves(sim, she) and she.plight == "safe")
+	sim.duel = {}
+	she.hp = she.full * (float(rule.again) - 0.05)
+	sim.hero.pos = sim.keep_clear(she.pos + Vector2(0, -25), 0.6)
+	heard = wait(sim, 15.0, null, func() -> bool: return she.plight.is_empty() and she.pos.distance_to(sim.hero.pos) < 6.0)
+	_check("well enough, she says so and goes to her mentor", kinds(heard) == ["junior_returns"] and she.pos.distance_to(sim.hero.pos) < 6.0, str([kinds(heard), she.pos, sim.hero.pos]))
+	_check("and is not hurt any more", sim.result().hurt.is_empty() and not Peril.beyond_harm(she))
+	strike(sim, she, 0.24)
+	heard = wait(sim, 30.0, null, func() -> bool: return she.plight == "safe")
+	_check("hurt again, she leaves again", kinds(heard) == ["junior_leaves", "junior_safe"], str(kinds(heard)))
+	she.hp = she.full
+	heard = wait(sim, 5.0)
+	_check("and that was all for today", she.plight == "safe" and heard.is_empty() and sim.result().hurt.get("xiaoyu") == "back")
+	sim.release()
+	for kind: String in Marks.LINES:
+		for index in int(Marks.LINES[kind]):
+			_check("%s%d is written" % [kind, index + 1], Text.has(kind + str(index + 1)))
 	return verdict()
 
 
@@ -179,6 +229,8 @@ func check_junior_rescue():
 	Crowd.wound(sim, she, 9999.0, Vector2(1, 0), 0.0, null)
 	_check("and out of harm's way from then on", she.hp > 0.0 and she.plight in ["away", "safe"])
 	heard.append_array(wait(sim, 20.0))
+	she.hp = she.full
+	heard.append_array(wait(sim, 3.0))
 	_check("she goes back, and does not fight again", she.plight == "safe" and kinds(heard) == ["junior_rescued", "junior_safe"], str(heard))
 	_check("nobody was added and nothing was won by it", sim.novices.size() == 1 and sim.troops.size() <= many and sim.troops.count(she) == 1 and ["treasures", "recruit", "juniors", "officers", "honour", "found", "cache", "served"].all(func(key: String) -> bool: return sim.result()[key] == result[key]))
 	sim.release()

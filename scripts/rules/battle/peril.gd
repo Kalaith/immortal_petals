@@ -2,11 +2,13 @@ extends RefCounted
 ## A junior disciple in danger. Badly hurt, she says so and leaves the fight: she
 ## strikes at nobody, nobody seeks her out, and she runs back along her company's
 ## road to the nearest place that is ours, a camp already taken or where they set
-## out. There she stays until the battle is over.
+## out. There she sits and slowly gets better, says a word to whoever is played
+## when they come by, and once she is well enough runs back to her mentor. That
+## happens once in a battle: hurt again she stays there until it is over.
 ##
 ## Struck down all the same, she lies where she fell for `window` seconds. Whoever
 ## is played, or her own mentor, helps her up by standing by her for a moment, and
-## then she goes back out of harm's way; a mentor left to herself comes for her when
+## then she goes back out of harm's way, and fights no more that day; a mentor left to herself comes for her when
 ## she is near. Time stands still for it in a duel, when nobody could come. Where
 ## the way to her was too long from the start, or shut, for whoever is played and
 ## for her mentor, whom the player could lead instead, she is never lost by it.
@@ -30,6 +32,11 @@ const LONGEST: float = 90.0
 ## The share of the time left that the way to her may take, for it to count as one
 ## that somebody could have gone.
 const ENOUGH: float = 0.6
+## Metres within which she speaks to whoever is played, and seconds for which her
+## words stand over her and before she has something else to say.
+const SPEAKS: float = 8.0
+const WORDS: float = 4.0
+const QUIET: float = 9.0
 
 
 static func set_out(sim: RefCounted) -> void:
@@ -50,6 +57,34 @@ static func leaves(sim: RefCounted, one: Trooper) -> bool:
 		one.velocity = Vector2.ZERO
 		if one.plight == "left":
 			one.since += sim.STEP
+		elif one.plight == "safe":
+			return not _rest(sim, one)
+	return true
+
+
+## Whether this rest ends with her back in the fight.
+static func comes_back(one: Trooper) -> bool:
+	return not one.saved and not one.returned
+
+
+## She gets her breath back. True once she is up and on her way to her mentor.
+static func _rest(sim: RefCounted, one: Trooper) -> bool:
+	one.speaking = maxf(one.speaking - sim.STEP, 0.0)
+	one.quiet = maxf(one.quiet - sim.STEP, 0.0)
+	if one.quiet <= 0.0 and sim.duel.is_empty() and one.pos.distance_to(sim.hero.pos) < SPEAKS:
+		one.said += 1
+		one.speaking = WORDS
+		one.quiet = WORDS + QUIET
+	if not comes_back(one):
+		return false
+	var enough: float = one.full * float(sim.rules.peril.again)
+	one.hp = maxf(one.hp, minf(one.hp + one.full * float(sim.rules.peril.recover) * sim.STEP, enough))
+	if one.hp < enough or not sim.duel.is_empty() or not one.mentor.standing():
+		return false
+	_part(sim, one, "")
+	one.returned = true
+	one.speaking = 0.0
+	sim.emit("junior_returns", {"id": one.junior, "pos": one.pos})
 	return true
 
 

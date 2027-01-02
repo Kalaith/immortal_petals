@@ -48,6 +48,12 @@ var plight: String = ""
 var helped: float = 0.0
 var saved: bool = false
 var fair: bool = false
+## Whether she has once come back into the battle; how many things she has said at
+## rest, seconds her words still stand over her, and until she says another.
+var returned: bool = false
+var said: int = 0
+var speaking: float = 0.0
+var quiet: float = 0.0
 var since: float = 0.0
 var rally := Vector2.ZERO
 var rally_by: int = -1

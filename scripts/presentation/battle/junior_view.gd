@@ -77,7 +77,9 @@ func _draw(sim: RefCounted, one: Trooper, her: Figure, blend: float, delta: floa
 	var pose: String = STROKES[int(_strokes.get(one, 0)) % STROKES.size()] if one.role != "bow" else "draw"
 	if won > 0.0:
 		her.hold_walk(0.0, delta)
-	elif one.plight in ["down", "left", "safe"]:
+	elif one.plight == "safe":
+		her.hold_sit()
+	elif one.plight in ["down", "left"]:
 		her.hold_kneel()
 	elif one.state == Trooper.TUMBLE:
 		her.hold(her.Poses.HURT, 30.0)

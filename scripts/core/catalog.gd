@@ -333,6 +333,9 @@ static func _check_training(errors: Array[String]) -> void:
 	peril.number_between(Balance.dict("battle.peril"), "reach", 2.0, 5.0)
 	peril.number_between(Balance.dict("battle.peril"), "help", 0.2, 3.0)
 	peril.number_between(Balance.dict("battle.peril"), "goes", 4.0, 25.0)
+	peril.number_between(Balance.dict("battle.peril"), "recover", 0.002, 0.1)
+	# Well clear of where she turned back.
+	peril.number_between(Balance.dict("battle.peril"), "again", float(Balance.dict("battle.peril").at) + 0.1, 1.0)
 	# Never certain, and never nothing.
 	peril.number_between(Balance.dict("battle.peril"), "fatal", 0.05, 0.6)
 	var mends := DataRules.new(errors, "balance.json battle.remedies")

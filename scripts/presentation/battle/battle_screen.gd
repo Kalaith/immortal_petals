@@ -456,6 +456,9 @@ func _react(event: Dictionary) -> void:
 		"junior_leaves":
 			sound.cue("danger", 0.8)
 			hud.say(", ".join([Catalog.junior(event.id).name, JuniorMarks.where(sim, event.id)].filter(func(part: String) -> bool: return not part.is_empty())), Text.label("junior_leaves"))
+		"junior_returns":
+			sound.cue("bell", 1.4, -4.0)
+			hud.say(Catalog.junior(event.id).name, Text.label("junior_returns"))
 		"junior_down":
 			sound.cue("gong", 1.2)
 			var there: String = JuniorMarks.where(sim, event.id)
