@@ -27,6 +27,7 @@ static func _held_by(id: String, stats: Dictionary, leader: String, kind: String
 	var rule: Dictionary = Balance.dict("mirror." + kind)
 	var info: Dictionary = Spar.opponent(id, stats[id], stats[leader], rule)
 	info.name = Balance.dict("mirror").name % id.capitalize()
+	info["water"] = true
 	if rule.has("second"):
 		info["second"] = rule.second
 	return {"captain": id, "info": info, "stats": stats[id]}

@@ -286,6 +286,7 @@
 		"spar_leave": "{key:interact}   Bow out and go back to the sect",
 		"spar_leave_pad": "{key:bow}   Bow out and go back to the sect",
 		"battle_won": "Victory",
+		"climb_won_note_mirror": "{land} is open to anyone now, and nobody need cross it alone",
 		"climb_won_note": "{land} is open to the sect, and to anyone else who climbs",
 		"battle_won_note": "{land} belongs to the sect",
 		"battle_lost": "She falls back",

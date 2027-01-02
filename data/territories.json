@@ -625,8 +625,8 @@
 			"commander": {"officer": "stair_meng", "pos": [0, -84], "name": "The Top Step", "radius": 13, "troops": 110, "archers": 5, "shields": 8}
 		},
 		{
-			"id": "mirror_lake", "chapter": "four", "name": "Mirror Lake", "rival": "nobody but her own reflection", "map": [0.6, 0.75], "theme": "lake", "job": "ladder", "mirror": true, "gift": "still_bowl",
-			"look": {"cloth": "7f9fae", "trim": "f4f1e6", "roof": "5f7f8c", "storeys": 1},
+			"id": "mirror_lake", "chapter": "four", "name": "Mirror Lake", "rival": "nobody but her own reflection", "map": [0.6, 0.75], "theme": "mirror", "job": "ladder", "mirror": true, "gift": "still_bowl",
+			"look": {"cloth": "a9bdc8", "trim": "f4f1e6", "roof": "8ba3b2", "storeys": 1},
 			"level": 6.3, "shut": "lake",
 			"blurb": "Flat water, and white stones laid across it. Nobody guards it. Everyone the Court sent for crossed it alone, and it showed them whoever they had brought.",
 			"yields": "A long look at herself",

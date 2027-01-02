@@ -503,7 +503,7 @@ func _react(event: Dictionary) -> void:
 			if not sim.trial.is_empty():
 				hud.announce(Text.label("trial_" + event.kind), Text.format("trial_%s_note" % event.kind, {"name": sim.hero.name}))
 				return
-			hud.announce(Text.label("battle_" + event.kind), Text.label("hold_lost_note") if overrun else Text.label("side_lost_note") if event.kind == "lost" and not sim.sides.is_empty() and sim.hero.standing() else Text.format("climb_won_note" if event.kind == "won" and not sim.climb.is_empty() else "battle_%s_note" % event.kind, {"land": sim.land.name}))
+			hud.announce(Text.label("battle_" + event.kind), Text.label("hold_lost_note") if overrun else Text.label("side_lost_note") if event.kind == "lost" and not sim.sides.is_empty() and sim.hero.standing() else Text.format(_here("climb_won_note") if event.kind == "won" and not sim.climb.is_empty() else "battle_%s_note" % event.kind, {"land": sim.land.name}))
 
 
 ## Explains something in the field the first time it is met.

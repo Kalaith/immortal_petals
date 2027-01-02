@@ -18,6 +18,7 @@ const Drums = preload("res://scripts/presentation/battle/drums.gd")
 const WaveView = preload("res://scripts/presentation/battle/wave_view.gd")
 const Drowned = preload("res://scripts/presentation/world/drowned.gd")
 const BellView = preload("res://scripts/presentation/battle/bell_view.gd")
+const MirrorView = preload("res://scripts/presentation/battle/mirror_view.gd")
 const HoldView = preload("res://scripts/presentation/battle/hold_view.gd")
 const Marsh = preload("res://scripts/presentation/world/marsh.gd")
 const Tombs = preload("res://scripts/presentation/world/tombs.gd")
@@ -61,6 +62,7 @@ var vents := VentView.new()
 var wind := GustView.new()
 var bells := BellView.new()
 var hold := HoldView.new()
+var mirror := MirrorView.new()
 var props := PropView.new()
 var petals := PetalView.new()
 var posts := PostView.new()
@@ -136,6 +138,8 @@ func _ready() -> void:
 	bells.build(sim, clear)
 	add_child(hold)
 	hold.build(sim, clear)
+	add_child(mirror)
+	mirror.build(sim)
 	add_child(props)
 	props.build(sim)
 	add_child(petals)
@@ -348,6 +352,7 @@ func draw_state(blend: float, delta: float) -> void:
 		storm.show_state(sim, fx, delta)
 		for one: Fighter in _figures:
 			_figures[one].visible = sim.fighters.has(one)
+	mirror.show_state(sim, figure_of, delta)
 	if _barrier != null:
 		_barrier.visible = sim.commander.shielded
 		_barrier.global_position = figure_of(sim.commander).global_position + Vector3(0, 1.2, 0)
@@ -412,6 +417,7 @@ func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
 			body.hold_down()
 		_:
 			body.hold_walk(one.velocity.length(), delta, false, false, one.lightness > 0.4)
+	body.position.y += mirror.depth(one)
 	if one.info.has("shade"):
 		body.tint(Color(0.72, 0.74, 1.0, 0.72 + 0.1 * sin(sim.clock * 3.0)))
 	elif one.chill > 0.0:
@@ -421,7 +427,7 @@ func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
 	elif one.turned and one.standing():
 		body.tint(Color(_second_tone(one), 0.2 + 0.1 * sin(sim.clock * 6.0)))
 	else:
-		body.tint(Color(0, 0, 0, 0))
+		body.tint(MirrorView.PALE if one.info.has("water") else Color(0, 0, 0, 0))
 	body.advance(delta)
 	_draw_warning(one, body)
 

@@ -7,6 +7,8 @@ const Text = preload("res://scripts/core/text.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Bot = preload("res://tools/battle_bot.gd")
 
+const BattleView = preload("res://scripts/presentation/battle/battle_view.gd")
+
 const LAKE: String = "mirror_lake"
 
 
@@ -56,6 +58,42 @@ func check_mirror_roster():
 	_check("a vow to go alone leaves their reflections there", _who(vowed).size() == alone.roster.size())
 	for sim: RefCounted in [first, again, other, vowed]:
 		sim.release()
+	return verdict()
+
+
+## What is seen in the water: doubles for the two who fight and nobody else, and
+## a reflection that comes up for her duel and goes down after it. Nothing of it
+## is known to the battle.
+func check_mirror_view():
+	var run: RefCounted = Growth.sect_before(LAKE, "lian", 5)
+	var setup: Dictionary = run.battle_setup(LAKE, "lian")
+	var sim := BattleSim.new(setup)
+	var bare := BattleSim.new(setup)
+	var view: Node3D = BattleView.new(sim)
+	(Engine.get_main_loop() as SceneTree).root.add_child(view)
+	var first: RefCounted = sim.camps[0].captain
+	var count: int = sim.fighters.size()
+	_check("she waits under the water", view.mirror.depth(first) < -2.0 and not view.mirror._doubles[first].root.visible)
+	_check("one on the path has no double", not view.mirror._doubles[sim.hero].root.visible)
+	var bots: Array = [Bot.new(5), Bot.new(5)]
+	var rose: bool = false
+	var both: bool = false
+	while not sim.camps[0].taken and sim.clock < 90.0 and sim.outcome.is_empty():
+		for index in 2:
+			bots[index].act([sim, bare][index])
+			[sim, bare][index].tick()
+		view.draw_state(1.0, sim.STEP)
+		rose = rose or view.mirror.depth(first) == 0.0
+		both = both or (view.mirror._doubles[first].root.visible and view.mirror._doubles[sim.hero].root.visible)
+	_check("she rises for the duel, and both are seen in it", rose and both)
+	_check("the fight is the same without it", sim.hero.pos == bare.hero.pos and sim.hero.hp == bare.hero.hp and sim.fighters.size() == count)
+	for step in 200:
+		view.draw_state(1.0, 0.016)
+	_check("then she is only water again", not view.figure_of(first).visible and not view.mirror._doubles[first].root.visible)
+	_check("nobody else has a double", view.mirror._doubles.size() == sim.camps.size() + 1)
+	view.queue_free()
+	sim.release()
+	bare.release()
 	return verdict()
 
 

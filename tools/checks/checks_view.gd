@@ -10,6 +10,7 @@ const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Run = preload("res://scripts/rules/run.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Plants = preload("res://scripts/presentation/world/plants.gd")
+const Reflections = preload("res://scripts/rules/battle/reflections.gd")
 
 
 func check_clear_view():
@@ -130,7 +131,7 @@ func check_looks():
 	for land: Dictionary in lands:
 		_check("%s has a theme there is" % land.name, Scenery.THEMES.has(land.theme))
 		var setup: Dictionary = Sects.sect_for("willow_ford", 5).battle_setup("willow_ford", "lian")
-		setup["land"] = land
+		setup["land"] = land if not land.has("mirror") else Reflections.lay(land, "lian", {"lian": setup.stats})
 		var sim := BattleSim.new(setup)
 		var view: Node3D = View.new(sim)
 		(Engine.get_main_loop() as SceneTree).root.add_child(view)
@@ -158,6 +159,9 @@ func check_looks_of_the_company():
 		var blue := Color(CompanyLook.LOOKS[look].trim)
 		_check("look %d is blue" % look, blue.b > blue.g and blue.g > blue.r)
 		for land: Dictionary in Catalog.territories():
+			# Nobody at the lake wears its colours.
+			if land.has("mirror"):
+				continue
 			var theirs := Color(land.look.cloth)
 			_check("look %d is not %s's" % [look, land.name], Vector3(blue.r - theirs.r, blue.g - theirs.g, blue.b - theirs.b).length() > 0.2)
 	_check("as many groups to draw for each", groups.min() == groups.max() and groups[0] == CrowdView.MODELS * 3 + 2, str(groups))

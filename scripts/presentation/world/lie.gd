@@ -12,11 +12,17 @@ const COARSE: float = 2.0
 const WIDE: float = 264.0
 ## How far about a road and a water the painted maps tell of.
 const TOLD: float = 5.0
+## The floor under the water of a mirror land's courts (mirror_view.gd), and how
+## wide the stones about it are, under which the ground falls to it.
+const BOWL: float = 2.6
+const RIM: float = 2.2
 
 var ground: Ground
 var half := Vector2.ZERO
 var waters: Array = []
 var roads: Array = []
+## (x, z, radius) of every sunken court.
+var bowls: Array[Vector3] = []
 var _far := PackedFloat32Array()
 var _corner := Vector2.ZERO
 var _across: int = 0
@@ -28,6 +34,8 @@ func _init(land: Dictionary, open: Ground) -> void:
 	half = Balance.vec(land.half)
 	waters = land.get("waters", [])
 	roads = land.get("roads", [])
+	for court: Dictionary in land.strongholds + [land.commander] if land.has("mirror") else []:
+		bowls.append(Vector3(court.pos[0], court.pos[1], float(court.radius)))
 	_corner = -half - Vector2.ONE * MARGIN
 	_across = ceili((half.x + MARGIN) * 2.0 / COARSE) + 1
 	_down = ceili((half.y + MARGIN) * 2.0 / COARSE) + 1
@@ -72,6 +80,10 @@ func to_water(at: Vector2) -> float:
 func rise(at: Vector2) -> float:
 	var off: float = out(at)
 	if off <= 0.0:
+		for bowl: Vector3 in bowls:
+			var inside: float = bowl.z + RIM - at.distance_to(Vector2(bowl.x, bowl.y))
+			if inside > 0.0:
+				return -BOWL * smoothstep(0.0, RIM * 0.6, inside) - 0.1
 		return 0.0
 	var swell: float = 0.5 + 0.28 * sin(at.x * 0.047 + 1.3) + 0.22 * sin(at.y * 0.061 + at.x * 0.023)
 	if ground.shut == "street":

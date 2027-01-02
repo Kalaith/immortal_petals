@@ -45,12 +45,6 @@ The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the
 
 Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all fourteen current territories playable.
 
-### L14c — Give Mirror Lake its own visual language (20–30 min)
-- **Player improvement:** reflection duels feel unlike ordinary combat, with a readable water surface and mirrored figures.
-- **Change:** use water plane, restrained reflection/duplicate only for combatants, distinguishing tint/outline and clear wake or transition between duels; reuse models, no real-time reflection pass for crowds. Add existing warning cues so opponent and real player never become indistinguishable.
-- **Depends / systems:** L14b; battle_view.gd, scenery.gd, fighter view / figure.gd, warnings.gd.
-- **Acceptance / verify:** reflection visible from gameplay angle; telegraphs and health bars legible; different model/moves remain visible, no extra collision or damage from reflected meshes. Inspect targeted capture, compare frames using same seeded scene; check_warnings.
-
 ### L15a — White Jade Registry: a complete playable finale (20–30 min)
 - **Player improvement:** after both Mirror Lake and Cloud Stair, enter the final white hall and end the Court's rule.
 - **Change:** add white_jade_registry with four accessible chapter-themed courts, an existing stronghold job, final commander Registrar Wuyou using existing officer attack/phase schema, a playable victory plus ending_four and post-land dialogue. Can start from a compact layout; subsequent slices extend it. Add final scene consistent with register closed, not destroyed, and the remaining path to Heaven's Step. Start from level 7.0, a little above Cloud Stair (6.8), and measure with battle_spread.gd grown and --plain.
