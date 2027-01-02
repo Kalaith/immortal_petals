@@ -33,19 +33,7 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 ## 1. Growth that lasts the whole campaign
 
-The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. Prioritise C1-C3 before G10-G12, so chapter tuning uses the expanded cultivation system. C4 needs the finale (L15a); leave it queued until that dependency ships. G8-G9 must preserve fair Chapter One battles; G10-G12 settle the rest. Each save change takes the next free version; when each slice ships move its part out of "planned".
-
-### C2 - Slow the first two lands without requiring replays (20-30 min)
-- **Player improvement:** progress across the Ford and Vale, reaching Foundation as a meaningful reward before Crimson Gate instead of filling the first realm immediately.
-- **Change:** use ordered Qi stage marks across a candidate 360-qi breakthrough cost, map-based cap Layer 5 after Ford, Layer 9 after Vale; Foundation requires both lands. Tune first-win qi floors and kill rewards in those maps to let even an objective-focused winner reach Foundation from both first clears, including alchemy/pill access. Bank extra qi without bypassing cap; display the actual next land in cultivation and map hints. Keep the current two early maps beatable in Qi Condensation.
-- **Depends / systems:** C1; Run.finish_battle/breakthrough_block/stage_of, balance.json, territories.json, cultivation_panel, sect_screen.next_aim, map_panel.
-- **Acceptance / verify:** high-kill and repeated Ford wins or losses cannot exceed Layer 5 on a fresh run; low-kill first-clear route reaches Foundation before Crimson Gate with a pill, with or without meditation upgrade. Existing Foundation+ saves retain unlocked access. Add check_qi_pace_first_chapter, update old progression fixtures; run narrow matched Ford/Vale/Crimson tests and capture the capped bar and successful breakthrough.
-
-### C3 - Foundation and Core across Chapters Two and Three (20-30 min)
-- **Player improvement:** foundation and golden core each last a distinct section of the campaign, and minor advances still feel rewarding rather than immediately maxing the next realm.
-- **Change:** candidate Core cost 1200 qi and six lands held (both Chapter Two branch maps before Snow Crane); cap Foundation stages by progress in the GDD table. Core Early/Middle after 7-9, Late/Perfection after 10-11. Budget fixed first-win qi and pills across both chapter-two orders, adjust excess kill contribution if needed. Delay Nascent Soul entry until Foot of the Mountain (11 lands); tune towards a 2300 qi cost, with a clearly visible next breakthrough requirement. Retain already unlocked realm/access in old saves; do not let Yulan's existing catch-up qi skip the new gates or make her useless.
-- **Depends / systems:** C2; balance.json, territories.json, schedule in GAME_DESIGN.md, Run.stage marks/realm gates/recruit catch-up, checks_chapters.gd, map and cultivation panels.
-- **Acceptance / verify:** check_realm_pace uses actual route prerequisites, both parallel orders, ordinary and low-kill wins, with/without meditation; every mandatory next land is legal on first-clear progression with an eligible leader. No C2 regressions or unwanted chapter lock, sisters can catch up at the current cap. Capture pre-Snow Crane Core and late Core. Sample a same-seed battle at each changed major gate; wider spread belongs to G10-G12.
+The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. C4 needs the finale (L15a); leave it queued until that dependency ships. G8-G9 must preserve fair Chapter One battles; G10-G12 settle the rest. Each save change takes the next free version; when each slice ships move its part out of "planned".
 
 ### C4 - Nascent Soul progression lasts through the finale (20-30 min)
 - **Player improvement:** the final four lands still advance the disciple; Nascent Soul Perfection feels like the reward for completing the campaign.

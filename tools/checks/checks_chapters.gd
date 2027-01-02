@@ -4,7 +4,7 @@ extends "res://addons/hatchery/testing/check_module.gd"
 const Run = preload("res://scripts/rules/run.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Chapters = preload("res://scripts/rules/chapters.gd")
-const Training = preload("res://scripts/rules/training.gd")
+const Growth = preload("res://tools/growth.gd")
 const SectScreen = preload("res://scripts/presentation/sect/sect_screen.gd")
 const MapPanel = preload("res://scripts/presentation/sect/map_panel.gd")
 const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
@@ -143,66 +143,115 @@ func check_map_pages():
 	return verdict()
 
 
+## The lands in an order the roads allow, `later` put off as long as it can be.
+func _route(later: Array) -> Array:
+	var left: Array = Catalog.territories().duplicate()
+	var held: Array = []
+	var route: Array = []
+	while not left.is_empty():
+		var open: Array = left.filter(func(land: Dictionary) -> bool: return land.needs.captured.all(func(id: String) -> bool: return held.has(id)))
+		var wanted: Array = open.filter(func(land: Dictionary) -> bool: return not later.has(land.id))
+		var next: Dictionary = (wanted if not wanted.is_empty() else open)[0]
+		route.append(next)
+		held.append(next.id)
+		left.erase(next)
+	return route
+
+
+## Every land won once by sums alone, each as soon as the roads allow. `few`
+## fells only what a victory cannot do without. Returns who reached which realm
+## with how many lands, the steps the leader stood on after each, what was short
+## of pills, and the lands nobody could have led to.
+func _campaign(route: Array, leaders: Array, few: bool, meditation: bool) -> Dictionary:
+	var run: RefCounted = Run.new_game(3)
+	run.stones = 400
+	var told: Dictionary = {"reached": {}, "steps": [], "short": [], "shut": [], "run": run}
+	for land: Dictionary in route:
+		var able: Array = leaders.filter(func(id: String) -> bool: return run.territory_block(land.id, id).is_empty() and run.roster.has(id))
+		if able.is_empty():
+			told.shut.append(land.id)
+			able = ["lian"]
+		var leader: String = able[run.captured.size() % able.size()]
+		run.finish_battle(Growth.victory(land, leader, few))
+		for hall: String in ["alchemy", "lodge"] + (["meditation"] if meditation else []):
+			run.build(hall)
+		for guest: String in run.guests.duplicate():
+			run.heal(guest)
+		var before: Dictionary = {}
+		for who: String in run.roster:
+			before[who] = run.realm_of(who)
+		for who: String in Growth.break_through(run):
+			told.short.append("%s after %s" % [who, land.id])
+		for who: String in run.roster:
+			for realm in range(before[who] + 1, run.realm_of(who) + 1):
+				told.reached["%s %d" % [who, realm]] = run.captured.size()
+		told.steps.append("%d.%d" % [run.realm_of("lian"), run.stage_of("lian") + 1])
+	return told
+
+
 ## Fifteen lands by their sums alone: who stands where, and after which. Lands
 ## still to come are taken to have 750 soldiers and the pass's spoils.
 func check_realm_pace():
 	_check("no realm is spoken of that no land leads to", Catalog.highest_realm() == Catalog.realms().size() - 1 or Catalog.territories().size() < int(Catalog.realms()[-1].captured))
 	var made: Array = stand_in()
 	_check("with fifteen lands the highest is open", Catalog.highest_realm() == 3)
-	var run: RefCounted = Run.new_game(3)
-	run.stones = 400
-	var reached: Dictionary = {}
-	var short: Array = []
-	for land: Dictionary in Catalog.territories().duplicate():
-		var soldiers: int = 0
-		for place: Dictionary in land.strongholds + land.get("outposts", []) + land.get("bands", []) + [land.commander]:
-			soldiers += int(place.troops)
-		if land.strongholds.is_empty():
-			soldiers = 750
-		run.finish_battle({"territory": land.id, "leader": "lian", "won": true, "kos": int(soldiers * 0.85), "officers": maxi(land.strongholds.size(), 4), "treasures": [], "recruit": str(land.get("recruit", {}).get("id", "")), "seconds": 200.0, "best_streak": 40})
-		for hall: String in ["alchemy", "lodge", "meditation"]:
-			if not run.build(hall):
-				pass
-		for guest: String in run.guests.duplicate():
-			run.heal(guest)
-		for who: String in run.roster:
-			while true:
-				var block: String = run.breakthrough_block(who)
-				if block == "pills" and run.brew_pill():
-					continue
-				if block == "pills":
-					short.append("%s after %s" % [who, land.id])
-				if not block.is_empty() or not run.breakthrough(who, Catalog.disciple(who).daos[0].id):
-					break
-				reached["%s %d" % [who, run.realm_of(who)]] = run.captured.size()
-	print("  realms reached after so many lands: %s; herbs left %d" % [reached, run.herbs])
-	_check("the one who leads reaches the last about the ninth land", int(reached.get("lian 3", 99)) in [8, 9, 10], str(reached))
-	for who: String in ["hong", "su"]:
-		_check("%s by the twelfth, after her" % who, int(reached.get(who + " 3", 99)) <= 12 and int(reached.get(who + " 3", 99)) > int(reached.get("lian 3", 99)), str(reached))
-	_check("herbs are enough for it", short.size() <= 2, str(short))
+	for later: Array in [[], ["nine_bend", "drowned_library"], ["lotus_marsh"]]:
+		var route: Array = _route(later)
+		for few: bool in [false, true]:
+			for meditation: bool in [false, true]:
+				var told: Dictionary = _campaign(route, ["lian"], few, meditation)
+				var name: String = "%s%s%s" % [later, " few felled" if few else "", " better hall" if meditation else ""]
+				print("  %s: %s, %s" % [name, " ".join(told.steps), told.reached])
+				_check("every road can be led: " + name, told.shut.is_empty(), str(told.shut))
+				_check("pills are never short: " + name, told.short.size() <= 2, str(told.short))
+				_check("the leader founds with two lands, forms her core with six and her soul with eleven: " + name, [told.reached.get("lian 1"), told.reached.get("lian 2"), told.reached.get("lian 3")] == [2, 6, 11], str(told.reached))
+				for who: String in ["hong", "su"]:
+					_check("%s forms her core in the third chapter: %s" % [who, name], int(told.reached.get(who + " 2", 99)) <= 11, str(told.reached))
+				if not few:
+					_check("and her sisters' souls wake before the end: " + name, int(told.reached.get("hong 3", 99)) <= 15 and int(told.reached.get("su 3", 99)) <= 15, str(told.reached))
+				_check("Yulan can lead in the third chapter: " + name, int(told.reached.get("yulan 1", 99)) == 7 and int(told.reached.get("yulan 2", 99)) in [8, 9, 10], str(told.reached))
+	# Two who take turns from the second land on.
+	var shared: Dictionary = _campaign(_route([]), ["lian", "hong"], false, true)
+	print("  by turns: %s" % shared.reached)
+	_check("two who take turns are never shut out", shared.shut.is_empty(), str(shared.shut))
 	take_away(made)
 	return verdict()
 
 
-## What is open to buy on the side of strength, dearest to the campaign first:
-## halls, the leader's weapon, the soldiers, her sisters' weapons, the grounds.
-## `sisters` is how often each of them is tempered: id -> times.
-func _shopping(run: RefCounted, sisters: Dictionary) -> Array:
-	var wants: Array = []
-	for hall: String in ["alchemy", "lodge", "forge", "meditation"]:
-		if not run.building_cost(hall).is_empty():
-			wants.append([run.building_cost(hall), run.build.bind(hall)])
-	if run.temper_block("lian") in ["", "cost"]:
-		wants.append([run.temper_cost("lian"), run.temper.bind("lian")])
-	if run.roster.has("hong") and Training.block(run, ["lian", "hong"]) in ["", "cost"]:
-		wants.append([Training.cost(run), Training.trade.bind(run, ["lian", "hong"])])
-	for who: String in sisters:
-		if run.roster.has(who) and int(run.roster[who].temper) < int(sisters[who]) and run.temper_block(who) in ["", "cost"]:
-			wants.append([run.temper_cost(who), run.temper.bind(who)])
-	for work: Dictionary in Catalog.works():
-		if run.work_block(work.id) in ["", "cost"]:
-			wants.append([work.cost, run.add_work.bind(work.id)])
-	return wants
+## Fighting over old ground never runs ahead of the campaign, and the first
+## breakthrough is ready for the pass however few were felled.
+func check_qi_pace_first_chapter():
+	for few: bool in [false, true]:
+		for hall: bool in [false, true]:
+			var run: RefCounted = Run.new_game(4)
+			run.stones = 300
+			if hall:
+				run.build("meditation")
+			var lost: Dictionary = {"territory": "willow_ford", "leader": "lian", "won": false, "kos": 400, "officers": 3, "treasures": [], "recruit": ""}
+			for time in 20:
+				run.finish_battle(lost)
+			_check("defeats alone stop at the fifth layer", run.stage_of("lian") == 4 and run.breakthrough_block("lian") == "land", str(run.stage_of("lian")))
+			run = Run.new_game(4)
+			run.stones = 300
+			if hall:
+				run.build("meditation")
+			var ford: Dictionary = {"territory": "willow_ford", "leader": "lian", "won": true, "kos": 115 if few else 460, "officers": 3, "treasures": [], "recruit": "hong"}
+			var vale: Dictionary = {"territory": "mist_vale", "leader": "hong", "won": true, "kos": 130 if few else 620, "officers": 3, "treasures": [], "recruit": "su"}
+			run.finish_battle(ford)
+			_check("the ford brings the fourth layer or the fifth", run.stage_of("lian") in [3, 4], str(run.roster.lian))
+			run.build("alchemy")
+			var again: RefCounted = Run.from_snapshot(run.snapshot())
+			for time in 20:
+				again.finish_battle(ford)
+			_check("and however often it is won, no more", again.stage_of("lian") == 4 and again.breakthrough_block("lian") == "land" and again.roster.lian.qi > 1000)
+			_check("nor is there a pill short", run.pills > 0 or run.brew_pill())
+			# Even when the sister she met leads the next one.
+			var gains: Dictionary = run.finish_battle(vale)
+			_check("the vale opens the rest and is told of", run.stage_of("lian") == 8 and gains.stages.lian == 8, str(run.roster.lian))
+			_check("someone can found before the pass", ["lian", "hong"].any(func(id: String) -> bool: return run.breakthrough_block(id).is_empty()), str(run.roster))
+			_check("the pass lets her lead then", run.breakthrough("lian", "still_lake") and run.territory_block("crimson_gate", "lian").is_empty(), str(run.roster.lian))
+			_check("what was left over is kept and waits for more lands", run.stage_of("lian") == 0)
+	return verdict()
 
 
 ## The stores played through the lands there are, each won once and nothing
@@ -215,17 +264,9 @@ func check_growth_pace():
 		run.finish_battle({"territory": land.id, "leader": "lian", "won": true, "kos": 500, "officers": 4, "treasures": [], "recruit": str(land.get("recruit", {}).get("id", "")), "seconds": 200.0, "best_streak": 40})
 		run.herbs = maxi(run.herbs, 20)
 		var held: int = run.captured.size()
-		var bought: bool = true
-		while bought:
-			bought = false
-			for want: Array in _shopping(run, sisters):
-				if run.can_pay(want[0]) and want[1].call():
-					bought = true
-					break
-			for guest: String in run.guests.duplicate():
-				run.heal(guest)
+		Growth.spend(run, "lian", sisters)
 		# Open to her, though this sect never meant to buy it: her sisters' weapons further.
-		var left: int = _shopping(run, {"hong": 9, "su": 9, "yulan": 9}).size()
+		var left: int = Growth.shopping(run, "lian", {"hong": 9, "su": 9, "yulan": 9}).size()
 		print("  %d lands: weapons %s, training %d, %d works; %d stones and %d iron kept, %d things still wanted" % [held, run.roster.values().map(func(one: Dictionary) -> int: return one.temper), run.training, run.works.size(), run.stones, run.iron, left])
 		if held < 13:
 			_check("the spoils of %d do not pay for all that is open" % held, left > 0)

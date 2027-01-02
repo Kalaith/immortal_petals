@@ -13,9 +13,10 @@ func check_save_round_trip():
 	SaveGame.use_path(path)
 	var run: RefCounted = Run.new_game(11)
 	run.finish_battle({"territory": "willow_ford", "leader": "lian", "won": true, "kos": 90, "officers": 3, "treasures": ["willow_pendant"], "recruit": "hong"})
+	run.finish_battle({"territory": "mist_vale", "leader": "lian", "won": true, "kos": 300, "officers": 3, "treasures": [], "recruit": ""})
 	run.build("alchemy")
 	run.brew_pill()
-	run.breakthrough("lian", "still_lake")
+	_check("she breaks through", run.breakthrough("lian", "still_lake"))
 	run.guests.append("su")
 	run.stones = 500
 	_check("the soldiers are taught", run.Training.trade(run, ["lian", "hong"]))

@@ -12,7 +12,7 @@
 			"blurb": "River bandits tax every cart that crosses. The ford used to belong to us.",
 			"yields": "Trade road: spirit stones",
 			"needs": {"captured": [], "realm": 0},
-			"rewards": {"stones": 130, "herbs": 6, "iron": 4, "qi": 30},
+			"rewards": {"stones": 130, "herbs": 6, "iron": 4, "qi": 125},
 			"half": [70, 95], "start": [0, 84],
 			"roads": [
 				{"width": 14, "points": [[0, 84], [0, 60], [0, 33]]},
@@ -57,7 +57,7 @@
 			"blurb": "The Ashen Bell rings at night and nobody in the vale can say why. Their archivist is missing.",
 			"yields": "Herb terraces: spirit herbs",
 			"needs": {"captured": ["willow_ford"], "realm": 0},
-			"rewards": {"stones": 120, "herbs": 10, "iron": 6, "qi": 45},
+			"rewards": {"stones": 120, "herbs": 10, "iron": 6, "qi": 200},
 			"shut": "thicket",
 			"half": [90, 120], "start": [-20, 108],
 			"roads": [
@@ -115,7 +115,7 @@
 			"blurb": "Whoever holds the pass decides which sects may ascend. The Sovereign has never let one through.",
 			"yields": "The road to heaven",
 			"needs": {"captured": ["willow_ford", "mist_vale"], "realm": 1},
-			"rewards": {"stones": 250, "herbs": 14, "iron": 12, "qi": 120},
+			"rewards": {"stones": 250, "herbs": 14, "iron": 12, "qi": 150},
 			"half": [84, 120], "start": [0, 110],
 			"roads": [
 				{"width": 15, "points": [[0, 110], [0, 84]]},
@@ -184,7 +184,7 @@
 			"blurb": "A town that trades after dark. Half of what it sells came down our own stairs, ten years ago.",
 			"yields": "Trade by lamplight: spirit stones",
 			"needs": {"captured": ["crimson_gate"], "realm": 1},
-			"rewards": {"stones": 220, "herbs": 12, "iron": 10, "qi": 150},
+			"rewards": {"stones": 220, "herbs": 12, "iron": 10, "qi": 200},
 			"half": [72, 96], "start": [0, 86],
 			"roads": [
 				{"width": 14, "points": [[0, 86], [0, 56]]},
@@ -232,7 +232,7 @@
 			"blurb": "One road, folded nine times between cliffs. Whoever rides it can always see where they will be in a minute.",
 			"yields": "Fast horses, and news before anyone else has it",
 			"needs": {"captured": ["lantern_market"], "realm": 1},
-			"rewards": {"stones": 200, "herbs": 14, "iron": 16, "qi": 165},
+			"rewards": {"stones": 200, "herbs": 14, "iron": 16, "qi": 210},
 			"half": [66, 106], "start": [-44, 94],
 			"roads": [
 				{"width": 13, "points": [[-44, 94], [0, 97], [46, 92]]},
@@ -282,7 +282,7 @@
 			"blurb": "White ground to the horizon and nowhere to stand but in plain sight. An old man on the far shore road has something to say, if he lives to say it.",
 			"yields": "Salt, which every town needs",
 			"needs": {"captured": ["lantern_market"], "realm": 1},
-			"rewards": {"stones": 240, "herbs": 12, "iron": 12, "qi": 165},
+			"rewards": {"stones": 240, "herbs": 12, "iron": 12, "qi": 210},
 			"half": [72, 112], "start": [0, 102],
 			"escort": {"who": "qiu", "road": [[0, 99], [-8, 74], [8, 44], [-8, 10], [8, -28], [-4, -58], [0, -98]]},
 			"roads": [
@@ -331,7 +331,7 @@
 				{"id": "abbot", "name": "Abbot's Court", "pos": [12, -16], "radius": 9.5, "troops": 8, "captain": "crane_abbot"}
 			],
 			"commander": {"officer": "masked_guest", "again": "crane_cook", "pos": [0, -56], "name": "Court of First Snow", "radius": 11, "troops": 10},
-			"recruit": {"id": "yulan", "how": "yield", "stronghold": "commander", "qi": 450}
+			"recruit": {"id": "yulan", "how": "yield", "stronghold": "commander", "qi": 1300}
 		},
 		{
 			"id": "drowned_library", "chapter": "three", "name": "Drowned Library", "rival": "the Silent Index", "map": [0.27, 0.68], "theme": "lake", "look": {"cloth": "2f4256", "trim": "e9dfc2", "roof": "4c5f5e", "storeys": 3}, "level": 3.75, "shut": "lake",

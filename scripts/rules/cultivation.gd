@@ -2,20 +2,35 @@ extends RefCounted
 ## The steps within a realm: nine layers of Qi Condensation, and an early, a
 ## middle, a late stage and perfection in each realm after it. Each realm in
 ## balance.json holds the qi its `marks` ask for, what one step is worth
-## (`gain`) and how its steps are named (`steps`). A step is read from her qi;
+## (`gain`) and how its steps are named (`steps`). `lands` is how many must be
+## held for each, so that no amount of fighting over old ground runs ahead of
+## the campaign; qi past a closed step is kept. A step is read from her qi;
 ## the roster keeps only the highest she has stood on in this realm (`stage`),
 ## so that no later change of the marks takes back what she has reached.
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Text = preload("res://scripts/core/text.gd")
 
 
-## The qi at which she enters each step of her realm after the first. Empty at
-## the top of a campaign too short for the realm above.
+## The qi at which she enters each step of her realm after the first, as far as
+## the lands there are can lead. Empty at the top of a campaign too short for
+## the realm above.
 static func marks(run: RefCounted, id: String) -> Array:
 	var realm: int = run.realm_of(id)
 	if realm < Catalog.realms().size() - 1 and run.next_realm(id).is_empty():
 		return []
-	return Catalog.realms()[realm].marks
+	var there_are: int = Catalog.territories().size()
+	var found: Array = Catalog.realms()[realm].marks
+	return found.slice(0, Catalog.realms()[realm].lands.filter(func(count: int) -> bool: return count <= there_are).size())
+
+
+## How many lands must be held for her next step, or 0 when nothing but qi is
+## wanting, or no step is left.
+static func lands_for_next(run: RefCounted, id: String) -> int:
+	var stage: int = stage_of(run, id)
+	if stage >= marks(run, id).size():
+		return 0
+	var needed: int = int(Catalog.realms()[run.realm_of(id)].lands[stage])
+	return needed if needed > run.captured.size() else 0
 
 
 ## How many steps she has gone in her realm: 0 is where she entered it.
@@ -24,8 +39,11 @@ static func stage_of(run: RefCounted, id: String) -> int:
 		return 0
 	var qi: int = int(run.roster[id].qi)
 	var steps: Array = marks(run, id)
-	var reached: int = steps.filter(func(mark: int) -> bool: return qi >= mark).size()
-	return mini(maxi(reached, int(run.roster[id].stage)), steps.size())
+	var lands: Array = Catalog.realms()[run.realm_of(id)].lands
+	var reached: int = 0
+	while reached < steps.size() and qi >= int(steps[reached]) and run.captured.size() >= int(lands[reached]):
+		reached += 1
+	return maxi(reached, int(run.roster[id].stage))
 
 
 ## Writes down the step she stands on. True when it is a new one.

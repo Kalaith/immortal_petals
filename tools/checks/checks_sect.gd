@@ -17,9 +17,10 @@ func check_campaign_can_be_finished():
 	_check("Hong joins at once", gains.recruit == "hong" and run.roster.has("hong"))
 	_check("the ford is enough for the alchemy pavilion", run.build("alchemy"))
 	_check("and a pill", run.brew_pill())
-	_check("and the leader can break through", run.breakthrough_block("lian").is_empty(), run.breakthrough_block("lian") + " qi %d" % run.roster.lian.qi)
-	_check("only with a dao chosen", not run.breakthrough("lian") and run.breakthrough("lian", "still_lake"))
+	_check("but not yet a breakthrough", run.breakthrough_block("lian") == "land")
 	gains = run.finish_battle(_won("mist_vale", "lian", "su", 130, 3))
+	_check("the vale lets the leader break through", run.breakthrough_block("lian").is_empty(), run.breakthrough_block("lian") + " qi %d" % run.roster.lian.qi)
+	_check("only with a dao chosen", not run.breakthrough("lian") and run.breakthrough("lian", "still_lake"))
 	_check("Su comes home as a guest", gains.guest == "su" and not run.roster.has("su"))
 	_check("she waits for a lodge", run.heal_block("su") == "lodge")
 	_check("which can be built", run.build("lodge"))
@@ -33,8 +34,8 @@ func check_campaign_can_be_finished():
 func check_breakthrough_changes_her():
 	var run: RefCounted = Run.new_game(1)
 	var before: Dictionary = run.stats("lian")
-	run.captured.append("willow_ford")
-	run.roster.lian.qi = 100
+	run.captured.append_array(["willow_ford", "mist_vale"])
+	run.roster.lian.qi = 360
 	run.pills = 1
 	_check("breaks through", run.breakthrough("lian", "falling_snow"))
 	var after: Dictionary = run.stats("lian")
@@ -203,6 +204,8 @@ func check_stages():
 	_check("she begins at the first layer", run.stage_of("lian") == 0 and run.stats("lian").power == float(Catalog.disciple("lian").power) and Cultivation.stage_name(0, 0) == "Layer 1")
 	_check("nine layers, and four stages after them", realms.map(func(realm: Dictionary) -> int: return realm.marks.size() + 1) == [9, 4, 4, 4])
 	_check("each with its name", Cultivation.stage_name(0, 8) == "Layer 9" and range(4).map(func(stage: int) -> String: return Cultivation.stage_name(2, stage)) == ["Early", "Middle", "Late", "Perfection"])
+	# Every land there will ever be, so that only qi is wanting.
+	run.captured = range(15).map(func(index: int) -> String: return Catalog.territories()[index % Catalog.territories().size()].id)
 	for realm in realms.size():
 		mine.merge({"realm": realm, "qi": 0, "stage": 0}, true)
 		var last: Dictionary = run.stats("lian")
@@ -235,7 +238,7 @@ func check_stages():
 	var lands: Array = Catalog.territories().duplicate()
 	Catalog.territories().resize(3)
 	mine.merge({"realm": Catalog.highest_realm(), "qi": 90000, "stage": 0}, true)
-	_check("no step leads to a realm out of reach", mine.realm == 2 and Cultivation.marks(run, "lian").is_empty() and run.stage_of("lian") == 0)
+	_check("no step leads to a realm out of reach", mine.realm == 1 and Cultivation.marks(run, "lian").is_empty() and run.stage_of("lian") == 0)
 	Catalog.territories().assign(lands)
 	# Only the realm is asked for.
 	mine.realm = 0

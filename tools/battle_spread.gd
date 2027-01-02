@@ -5,6 +5,9 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tools/battle_spread.gd
 ##      -- --land=crimson_gate --leader=su [--care=0.6] [--realm=1] [--open] (no buildings in the way)
 ##      [--vows=alone,archers] [--held=cache|prisoners|<captain>] (a land gone back to)
+## The sect is as far along as the lands before this one would bring it
+## (growth.gd); [--plain] one that never trained, missed the treasures and has
+## the weapons of the chapter before. These set one thing aside from that:
 ##      [--qi=200] what she has gathered, which sets the stage of her realm
 ##      [--training=3] the rank our soldiers have been trained to, [--forms=still_water,ember_charge] the forms they know
 ## [--bow] bows to every captain. [--clear] in a pursuit, takes every shelter first. [--far] takes the furthest strongholds first. [--first=1] [--count=14] the seeds to play, to share them between several runs
@@ -12,7 +15,7 @@ const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Bot = preload("res://tools/battle_bot.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
-const Checks = preload("res://tools/checks/checks_battle.gd")
+const Growth = preload("res://tools/growth.gd")
 
 
 func _init() -> void:
@@ -32,18 +35,17 @@ func _init() -> void:
 	## Strongholds still to take when she fell.
 	var fell: Array[int] = []
 	while played < count and Time.get_ticks_msec() < 45000:
-		var run: RefCounted = Checks.sect_for(land, first + played)
-		if leader not in run.roster:
-			# One who joins late comes as far along as the others.
-			run.join(leader)
-			var other: Dictionary = run.roster.lian
-			run.roster[leader].merge({"realm": other.realm, "temper": other.temper, "dao": LaunchArgs.value("dao", Catalog.disciple(leader).daos[0].id) if int(other.realm) > 0 else ""}, true)
+		var run: RefCounted = Growth.sect_before(land, leader, first + played, LaunchArgs.has("plain"))
 		if not LaunchArgs.value("realm").is_empty():
-			run.roster[leader].realm = LaunchArgs.int_value("realm")
-			run.roster[leader].dao = Catalog.disciple(leader).daos[0].id
-		run.roster[leader].qi = LaunchArgs.int_value("qi")
-		run.training = LaunchArgs.int_value("training")
+			run.roster[leader].merge({"realm": LaunchArgs.int_value("realm"), "stage": 0, "qi": 0, "dao": Catalog.disciple(leader).daos[0].id}, true)
+		if LaunchArgs.has("qi"):
+			run.roster[leader].merge({"qi": LaunchArgs.int_value("qi"), "stage": 0}, true)
+		if LaunchArgs.has("training"):
+			run.training = LaunchArgs.int_value("training")
 		run.forms = Array(LaunchArgs.value("forms").split(",", false))
+		if played == 0:
+			var mine: Dictionary = run.roster[leader]
+			print("%s sets out: realm %d step %d, tempered %d, soldiers of rank %d, %d treasures, sisters %s" % [leader, mine.realm, run.stage_of(leader) + 1, mine.temper, run.training, run.treasures.size(), run.roster.keys().filter(func(id: String) -> bool: return id != leader).map(func(id: String) -> String: return "%s %d.%d" % [id, run.realm_of(id), run.stage_of(id) + 1])])
 		var vows: PackedStringArray = LaunchArgs.value("vows").split(",", false)
 		if LaunchArgs.has("held") or not vows.is_empty():
 			run.captured.append(land)

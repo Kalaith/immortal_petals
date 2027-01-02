@@ -248,6 +248,8 @@ static func _check_realms(errors: Array[String]) -> void:
 				at.fail("the last mark lies beyond the next realm's price")
 			if realm.marks.size() * float(realm.gain) >= 1.0:
 				at.fail("its steps are worth more than breaking through")
+		if at.list(realm, "lands", false) and realm.lands.size() != realm.marks.size():
+			at.fail("lands must hold a number for every mark")
 		for stage in realm.marks.size() + 1 if realm.get("steps") == "stages" else 0:
 			if not Text.has("stage_%d" % stage):
 				at.fail("step %d has no name" % stage)

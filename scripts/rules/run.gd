@@ -357,12 +357,12 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 	}
 
 
-## Her stats as they would be with `qi` and nothing else changed.
-func stats_at(id: String, qi: int) -> Dictionary:
-	var now: int = int(roster[id].qi)
-	roster[id].qi = qi
+## Her stats as they would be at `stage` of her realm, nothing else changed.
+func stats_at(id: String, stage: int) -> Dictionary:
+	var now: int = int(roster[id].stage)
+	roster[id].stage = stage
 	var result: Dictionary = stats(id)
-	roster[id].qi = now
+	roster[id].stage = now
 	return result
 
 
@@ -411,8 +411,6 @@ func finish_battle(result: Dictionary) -> Dictionary:
 	for id: String in roster:
 		var share: float = 1.0 if id == result.leader else Balance.number("qi.sister_share")
 		roster[id].qi = int(roster[id].qi) + roundi(qi * share)
-		if Cultivation.settle(self, id):
-			gains.get_or_add("stages", {})[id] = stage_of(id)
 	roster[result.leader].kos = int(roster[result.leader].kos) + int(result.kos)
 	if won:
 		for id: String in result.treasures:
@@ -428,11 +426,14 @@ func finish_battle(result: Dictionary) -> Dictionary:
 				join(met)
 				# One who was far along before comes most of the way at once.
 				roster[met].qi = int(land.recruit.get("qi", 0))
-				Cultivation.settle(self, met)
 				gains.recruit = met
 		if first:
 			captured.append(land.id)
 		Returns.choose(self, land.id)
+	# Only now: the land just taken may have opened a step.
+	for id: String in roster:
+		if Cultivation.settle(self, id) and id != gains.recruit:
+			gains.get_or_add("stages", {})[id] = stage_of(id)
 	return gains
 
 
