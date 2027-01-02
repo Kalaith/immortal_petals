@@ -162,9 +162,7 @@ static func _sister(sim: RefCounted, one: Fighter) -> void:
 			spot = leader
 		var haste: float = 1.1 * LightFoot.pace(sim) if sim.ground == null or Ways.walk_to_her(sim, one.pos) < LEFT_BEHIND else 2.0
 		var apart: Vector2 = Ways.round_to_her(sim, one.pos, spot) - one.pos
-		one.velocity = apart.limit_length(1.0) * one.speed * haste if apart.length() > 1.2 else Vector2.ZERO
-		if apart.length() > 1.2:
-			one.dir = sim._turn(one.dir, apart.normalized(), 8.0 * sim.STEP)
+		_keep_up(sim, one, apart, one.speed * haste)
 		return
 	one.dir = sim._turn(one.dir, one.pos.direction_to(mark), 9.0 * sim.STEP)
 	var reach: float = 7.0 if one.info.weapon == "fans" else 2.6
@@ -180,3 +178,18 @@ static func _sister(sim: RefCounted, one: Fighter) -> void:
 		sim.begin_move(one, one.info.heavies[2], "heavy")
 	else:
 		sim.begin_move(one, chain[one.combo % chain.size()], "light")
+
+
+## Runs beside the leader, `apart` being the way to her own place. Near it she
+## takes up the leader's pace, rather than sprinting there and stopping by turns.
+static func _keep_up(sim: RefCounted, one: Fighter, apart: Vector2, most: float) -> void:
+	var hero: Fighter = sim.hero
+	var along: Vector2 = hero.velocity if hero.state == "free" and hero.velocity.length() > 1.0 else Vector2.ZERO
+	var wish := Vector2.ZERO
+	if along != Vector2.ZERO and apart.length() < 6.0:
+		wish = (along + apart * 2.0).limit_length(most)
+	elif apart.length() > 1.2:
+		wish = apart.normalized() * most
+	one.velocity = one.velocity.move_toward(wish, 60.0 * sim.STEP)
+	if wish.length() > 0.5:
+		one.dir = sim._turn(one.dir, wish.normalized(), 8.0 * sim.STEP)

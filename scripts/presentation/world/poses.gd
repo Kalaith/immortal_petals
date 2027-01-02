@@ -16,7 +16,7 @@ const IDLE: Dictionary = {
 	"none": {"arm_r": Vector3(-20, 20, -6), "fore_r": Vector3(-75, 50, 0), "arm_l": Vector3(-20, -20, 6), "fore_l": Vector3(-75, -50, 0)},
 }
 const RUN: Dictionary = {
-	"jian": {"arm_r": Vector3(42, 0, -18), "fore_r": Vector3(-10, 0, 0), "hand_r": Vector3(120, 0, 0), "arm_l": Vector3(38, 0, 18), "fore_l": Vector3(-20, 0, 0)},
+	"jian": {"arm_r": Vector3(42, 0, -18), "fore_r": Vector3(-10, 0, 0), "hand_r": Vector3(120, 0, 0), "arm_l": Vector3(0, 0, 16), "fore_l": Vector3(-72, 0, 0)},
 	"glaive": {"arm_r": Vector3(30, 0, -22), "fore_r": Vector3(-25, 0, 0), "hand_r": Vector3(165, 0, 0), "arm_l": Vector3(-25, 0, 14), "fore_l": Vector3(-60, 0, 0)},
 	"greatsabre": {"arm_r": Vector3(36, 0, -24), "fore_r": Vector3(-14, 0, 0), "hand_r": Vector3(128, 0, 0), "arm_l": Vector3(-30, 0, 16), "fore_l": Vector3(-64, 0, 0)},
 	"fans": {"arm_r": Vector3(46, 0, -26), "fore_r": Vector3(-8, 0, 0), "hand_r": Vector3(90, 0, 0), "arm_l": Vector3(46, 0, 26), "fore_l": Vector3(-8, 0, 0), "hand_l": Vector3(90, 0, 0)},

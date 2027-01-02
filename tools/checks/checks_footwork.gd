@@ -3,6 +3,9 @@ extends "res://addons/hatchery/testing/check_module.gd"
 const Grounds = preload("res://tools/checks/checks_ground.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
+const Gaits = preload("res://scripts/presentation/world/gaits.gd")
+const Sects = preload("res://tools/checks/checks_battle.gd")
+const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const MainScene = preload("res://scenes/main.tscn")
 
 
@@ -79,4 +82,51 @@ func check_camera_comes_round():
 	_check("but not just after the player turned it", screen.view.yaw == before, str(screen.view.yaw - before))
 	Input.action_release("move_right")
 	main.queue_free()
+	return verdict()
+
+
+## A planted foot stays where it was put, on a knee that gives, and the other knee folds.
+func check_strides():
+	for gait: String in Gaits.LENGTH:
+		var slip: float = 0.0
+		var give: float = 0.0
+		var fold: float = 0.0
+		var spots: Array[float] = []
+		for step in 64:
+			var share: float = step / 64.0
+			var turn: Vector3 = Gaits.leg(gait, "r", share + 0.25)
+			fold = maxf(fold, turn.y)
+			if share > {"walk": 0.58, "run": 0.24, "light": 0.18}[gait]:
+				continue
+			give = maxf(give, turn.y)
+			turn *= PI / 180.0
+			var ball: float = Gaits.HALF_LEG * (sin(turn.x) + sin(turn.x - turn.y)) + 0.1 * cos(turn.z) - Gaits.ANKLE * sin(turn.z)
+			spots.append(ball + share * float(Gaits.LENGTH[gait]))
+		slip = spots.max() - spots.min()
+		_check("%s: the planted foot holds" % gait, slip < 0.08, str(slip))
+		_check("%s: the knee gives under her" % gait, give > 30.0, str(give))
+		_check("%s: the other folds" % gait, fold > (60.0 if gait == "walk" else 100.0), str(fold))
+	return verdict()
+
+
+## Sisters following a running leader keep running, rather than starting and stopping.
+func check_sisters_keep_up():
+	var run: RefCounted = Sects.sect_for("willow_ford", 21)
+	for id: String in ["hong", "su"]:
+		if id not in run.roster:
+			run.join(id)
+	var sim := BattleSim.new(run.battle_setup("willow_ford", "lian"))
+	var stops: int = 0
+	var seen: int = 0
+	for step in 180:
+		sim.troops.clear()
+		sim.steer(Vector2.UP)
+		sim.tick()
+		for one: Fighter in sim.fighters:
+			if step > 60 and one.team == Fighter.OURS and not one.is_hero:
+				seen += 1
+				stops += 1 if one.velocity.length() < 4.0 else 0
+	_check("there are sisters", seen > 0)
+	_check("they never break stride", stops == 0, "%d of %d" % [stops, seen])
+	sim.release()
 	return verdict()

@@ -24,6 +24,9 @@ var socket := BoneAttachment3D.new()
 var action := ""
 var phase := 0.0
 var speed := 0.0
+var light := false
+## Seconds she has gone sideways or backwards without a break.
+var _aside := 0.0
 var hit := ""
 var hit_phase := 0.0
 var mood := ""
@@ -170,13 +173,17 @@ func animate(body: Node3D, dt: float) -> void:
 		label = "talk"
 		at = fmod(_time/2.3,1)
 	elif speed>0.3 or absf(rate)>1.4:
-		label = "run" if speed>4 else ("walk" if _armed else "stroll")
+		if Motion.Gaits.of(speed)=="run":
+			label = "light" if light else ("run" if _armed else "jog")
+		else:
+			label = "walk" if _armed else "stroll"
+		# Running through a turn drifts sideways for a moment: that is still a run.
+		var aside := absf(local.x)>absf(local.z) or local.z>0.06
+		_aside = _aside+dt if aside and speed>=0.3 else 0.0
 		if speed<0.3:
 			label = "turn"
-		elif absf(local.x)>absf(local.z):
-			label = "left" if local.x>0 else "right"
-		elif local.z>0.06:
-			label = "back"
+		elif _aside>0.2:
+			label = "back" if absf(local.x)<=absf(local.z) else ("left" if local.x>0 else "right")
 		at = fposmod(body._stride/TAU if speed>0.3 else _time*1.6,1)
 	else:
 		for key: String in ["HURT","STUNNED","DODGE","BOW","PARRY","KNEEL","SIT","CHAIR"]:
@@ -226,12 +233,13 @@ func animate(body: Node3D, dt: float) -> void:
 		silk.set_shader_parameter("tint",tint)
 	hit = ""
 	speed = 0
+	light = false
 
 ## Fit the lower sole to the field. Sample the heel and toe separately so
 ## the foot can roll on its ball during push-off. Preserve deliberate jumps.
 func plant_feet(body: Node3D,dt: float) -> void:
 	var target := 0.0
-	if action in ["walk","stroll","run","turn","left","right","back","thrust","lunge","slash_r","slash_l","overhead","spin","snow","DODGE","PARRY"]:
+	if action in ["walk","stroll","run","jog","light","turn","left","right","back","thrust","lunge","slash_r","slash_l","overhead","spin","snow","DODGE","PARRY"]:
 		var low := INF
 		for p: String in ["LeftFoot","RightFoot"]:
 			var i: int = _bones[p]
@@ -239,12 +247,13 @@ func plant_feet(body: Node3D,dt: float) -> void:
 			var x := skeleton.get_bone_global_rest(i).origin.x
 			low = minf(low,(skin*Vector3(x,0,-.038)).y)
 			low = minf(low,(skin*Vector3(x,0,.13)).y)
-		target = clampf(-low-body._body.position.y,-.16,.08)
+		var air := Motion.Gaits.air("light" if action=="light" else "run",phase) if action in ["run","jog","light"] else 0.0
+		target = clampf(-low+air-body._body.position.y,-.2,.12)
 	_ground = lerpf(_ground,target,1-exp(-48*dt))
 	position.y = _ground
 
 func gesture(dt: float) -> void:
-	var target := .17 if action in ["run","guard","walk"] else .065
+	var target := .17 if action in ["run","jog","light","guard","walk"] else .065
 	if action=="talk":
 		target += .14*sin(phase*TAU)
 	if hit!="":
@@ -333,7 +342,7 @@ func secondary(local: Vector3, rate: float, seat: float, dt: float) -> void:
 		turn_bone(p+"Pin",_sway*.58)
 		var follow := _sleeve if p=="Right" else impulse*.12
 		turn_bone(p+"Sleeve",_sway*.35+Vector3(follow*.68,0,0))
-		var twist := .1*sin(phase*TAU) if action in ["talk","stroll","walk","run"] else 0.0
+		var twist := .1*sin(phase*TAU) if action in ["talk","stroll","walk","run","jog"] else 0.0
 		turn_bone(p+"Twist",Vector3(twist*.75,twist*.6 if p=="Right" else -twist*.6,0))
 	# Push each front panel clear of the knee underneath it, including lunges.
 	var left := skeleton.get_bone_global_pose(_bones.LeftLowerLeg).origin

@@ -12,6 +12,7 @@ const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 const LianModel = preload("res://scripts/presentation/world/lian_model.gd")
 const NamedModel = preload("res://scripts/presentation/world/named_model.gd")
 const Poses = preload("res://scripts/presentation/world/poses.gd")
+const Gaits = preload("res://scripts/presentation/world/gaits.gd")
 const Dances = preload("res://scripts/presentation/world/dances.gd")
 const Implements = preload("res://scripts/presentation/world/implements.gd")
 const Armoury = preload("res://scripts/presentation/world/armoury.gd")
@@ -419,24 +420,31 @@ func hold(pose: Dictionary, rate: float = 12.0) -> void:
 func hold_walk(pace: float, delta: float, calm: bool = false, carrying: bool = false, light: bool = false) -> void:
 	if actor != null:
 		actor.speed = pace
+		actor.light = light
 	_unarmed = calm
 	if pace < 0.3:
 		hold(Poses.idle("none" if calm else weapon), 9.0)
 		return
-	_stride += pace * delta * (1.5 if light else 2.3 if pace > 4.0 else 3.2)
+	var gait: String = Gaits.of(pace, light)
+	_stride = fposmod(_stride + pace * delta * TAU / float(Gaits.LENGTH[gait]), TAU)
+	var at: float = _stride / TAU
 	var swing: float = sin(_stride)
-	var reach: float = clampf(pace * 8.0, 14.0, 62.0 if light else 46.0)
-	var pose: Dictionary = (Poses.LIGHT if light else Poses.run(weapon) if pace > 4.0 else Poses.idle("none" if calm else weapon)).duplicate()
+	var pose: Dictionary = (Poses.LIGHT if light else Poses.run(weapon) if gait == "run" and not calm else Poses.idle("none" if calm else weapon)).duplicate()
 	if carrying and tool != null:
 		pose = Poses.carry(task).duplicate()
-	pose["leg_r"] = Vector3(-swing * reach, 0, 0)
-	pose["leg_l"] = Vector3(swing * reach, 0, 0)
-	pose["shin_r"] = Vector3(maxf(-cos(_stride), 0.0) * reach * 1.3 + 6.0, 0, 0)
-	pose["shin_l"] = Vector3(maxf(cos(_stride), 0.0) * reach * 1.3 + 6.0, 0, 0)
-	pose["torso"] = Vector3(clampf(pace * 2.2, 0.0, 16.0), swing * 5.0, 0)
-	hold(pose, 20.0)
+	elif gait == "run" and not calm:
+		# The free arm swings against the legs; the one with the weapon gives a little.
+		pose["arm_l"] = pose.get("arm_l", Vector3.ZERO) - Vector3(swing * 30.0, 0, 0)
+		pose["arm_r"] = pose.get("arm_r", Vector3.ZERO) + Vector3(swing * 9.0, 0, 0)
+	for side: String in ["r", "l"]:
+		var leg: Vector3 = Gaits.leg(gait, side, at)
+		pose["leg_" + side] = Vector3(-leg.x, 0, 0)
+		pose["shin_" + side] = Vector3(leg.y, 0, 0)
+	if not light:
+		pose["torso"] = Vector3(clampf(pace * 2.2, 0.0, 16.0), swing * -7.0, 0)
+	hold(pose, 34.0)
 	_busy = carrying and tool != null
-	_lift = absf(cos(_stride)) * 0.035
+	_lift = Gaits.rise(gait, at) if actor == null else 0.0
 
 
 ## Gives her the tool for a task, kept from then on.

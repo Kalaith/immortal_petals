@@ -466,7 +466,7 @@ func advance(delta: float, push: Vector2) -> void:
 	if seat >= 0:
 		master.hold_chair()
 	else:
-		master.hold_walk(push.length() * MASTER_PACE * 0.72, delta, true)
+		master.hold_walk(push.length() * MASTER_PACE, delta, true)
 	master.advance(delta)
 	folk.advance(delta)
 	if _pond != null:

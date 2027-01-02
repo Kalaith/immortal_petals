@@ -3,6 +3,7 @@ extends RefCounted
 ## simulation clock and gait to distance, including the accelerated frost dao.
 const P = preload("res://scripts/presentation/world/poses.gd")
 const Dances = preload("res://scripts/presentation/world/dances.gd")
+const Gaits = preload("res://scripts/presentation/world/gaits.gd")
 const CHANNELS := {
 	"torso":"Spine", "head":"Head", "arm_r":"RightUpperArm", "arm_l":"LeftUpperArm",
 	"fore_r":"RightLowerArm", "fore_l":"LeftLowerArm", "hand_l":"LeftHand", "hand_r":"RightHand",
@@ -38,7 +39,7 @@ func build(s: Skeleton3D, style: String = "lian") -> AnimationLibrary:
 	if style!="civilian":
 		dance(style)
 	clip("breakthrough",[0.0,0.44,0.8,1.0],[REST,P.WINDUP.cast,P.STRIKE.cast,REST])
-	for label: String in ["walk","run","back","left","right","turn","stroll"]:
+	for label: String in ["walk","run","light","back","left","right","turn","stroll","jog"]:
 		gait(label)
 	for label: String in ["slash_r","slash_l","thrust","spin","rise","overhead","cast","fans"]:
 		var ready: Dictionary = P.WINDUP[label].duplicate()
@@ -100,41 +101,60 @@ func dance(style: String) -> void:
 		poses.append(Dances.at(style, duration*t).pose)
 	clip("dance",times,poses)
 
+## One stride. Arms and chest swing against the legs: the left arm goes forward
+## with the right leg, which is furthest forward a quarter of the way through.
 func gait(label: String) -> void:
 	var times: Array[float] = []
 	var poses: Array[Dictionary] = []
-	var run := label == "run"
-	for i in 17:
-		var t := i/16.0
+	var calm := label in ["stroll","jog"]
+	var fast := label in ["run","jog","light"]
+	for i in 33:
+		var t := i/32.0
 		var swing := sin(t*TAU)
-		var pose := REST.duplicate() if label=="stroll" else guard.duplicate()
-		pose.torso = Vector3(13 if run else 4,swing*7,cos(t*TAU)*2)
-		pose.arm_l = Vector3((33 if run else 22)*swing-8,0,27)
 		var follow := sin(t * TAU - 0.72)
 		var wrist := sin(t * TAU - 1.22)
-		pose.fore_l = Vector3((-48 if run else -22) + follow * (15 if run else 9), 0, 0)
-		pose.hand_l = Vector3(wrist * 9, follow * 8, -wrist * 5)
-		if label=="stroll":
-			pose.arm_r = Vector3(-22*swing-7,0,-27)
-			pose.fore_r = Vector3(-22 - follow * 9, 0, 0)
-			pose.hand_r = Vector3(-wrist * 9, follow * 8, -wrist * 5)
+		var pose := REST.duplicate() if calm else guard.duplicate()
+		pose.torso = Vector3(24 if label=="light" else (13 if fast else 4),swing*(-11 if fast else -6),cos(t*TAU)*2)
+		pose.head = Vector3(-15 if label=="light" else (-7 if fast else 0),swing*(7 if fast else 4),0)
+		if label=="light":
+			# Both sleeves stream out behind her.
+			pose.arm_l = Vector3(54-6*swing,0,24)
+			pose.fore_l = Vector3(-10-5*follow,0,0)
+		else:
+			pose.arm_l = Vector3((-38 if fast else -22)*swing+(4 if fast else -6),0,22 if fast else 27)
+			pose.fore_l = Vector3((-74 if fast else -22) - follow * (16 if fast else 9), 0, 0)
+		pose.hand_l = Vector3(-wrist * 9, -follow * 8, wrist * 5)
+		if calm:
+			pose.arm_r = Vector3((38 if fast else 22)*swing+(4 if fast else -6),0,-22 if fast else -27)
+			pose.fore_r = Vector3((-74 if fast else -22) + follow * (16 if fast else 9), 0, 0)
+			pose.hand_r = Vector3(wrist * 9, -follow * 8, wrist * 5)
 		elif polearm:
-			pose.arm_r = Vector3(-14+5*swing,-20,-24)
-		elif run:
-			pose.arm_r = Vector3(43+7*swing,0,-25)
+			pose.arm_r = Vector3(-14+(9 if fast else 5)*swing,-20,-24)
+		elif fast:
+			pose.arm_r = Vector3((56 if label=="light" else 40)+11*swing,0,-25)
 		for side: String in ["l","r"]:
-			var sign_side := 1.0 if side=="r" else -1.0
-			var step := sign_side*swing*(40 if run else 22)
-			var bend := maxf(0,cos(t*TAU)*sign_side)*(75 if run else 36)
-			var lateral := label in ["left","right","turn"]
-			var roll := step*0.68*(-1 if label=="left" else 1) if lateral else 0.0
-			var pitch := step*(1 if label=="back" else -1) if not lateral else 0.0
-			pose["leg_"+side] = Vector3(pitch-bend*0.54,0,roll)
-			pose["shin_"+side] = Vector3(bend,0,0)
-			pose["foot_"+side] = Vector3(-pitch-bend*0.2,0,-roll)
+			if label in ["left","right","turn"]:
+				sidestep(pose,label,side,t)
+			else:
+				var kind := "walk" if not fast else ("light" if label=="light" else "run")
+				var leg := Gaits.leg(kind,side,1-t if label=="back" else t)
+				# The bind pose already stands with its knees a little bent.
+				var thigh := 4.5-leg.x
+				var knee := leg.y-9
+				pose["leg_"+side] = Vector3(thigh,0,0)
+				pose["shin_"+side] = Vector3(knee,0,0)
+				pose["foot_"+side] = Vector3(leg.z-thigh-knee,0,0)
 		times.append(t)
 		poses.append(pose)
 	clip(label,times,poses)
+
+func sidestep(pose: Dictionary, label: String, side: String, t: float) -> void:
+	var sign_side := 1.0 if side=="r" else -1.0
+	var bend := 16+maxf(0,cos(t*TAU)*sign_side)*40
+	var roll := sign_side*sin(t*TAU)*15*(-1 if label=="left" else 1)
+	pose["leg_"+side] = Vector3(-bend*0.52,0,roll)
+	pose["shin_"+side] = Vector3(bend,0,0)
+	pose["foot_"+side] = Vector3(-bend*0.44,0,-roll)
 
 func clip(label: String, times: Array, poses: Array) -> void:
 	var anim := Animation.new()

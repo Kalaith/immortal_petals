@@ -62,7 +62,7 @@ func check_snow_crane_won():
 
 
 func check_salt_flats_won():
-	return _play_through("salt_flats", "lian", 25)
+	return _play_through("salt_flats", "lian", 26)
 
 
 func check_lantern_market_won():
