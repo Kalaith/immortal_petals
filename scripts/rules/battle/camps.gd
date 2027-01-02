@@ -14,6 +14,7 @@ const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Friends = preload("res://scripts/rules/battle/friends.gd")
 const Relief = preload("res://scripts/rules/battle/relief.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
+const Companies = preload("res://scripts/rules/battle/companies.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 
 ## Ticks between two looks at whether a camp she has left may sleep.
@@ -33,7 +34,7 @@ static func tick(sim: RefCounted) -> void:
 			if marches:
 				continue
 			# Straight first: it is never further by road than that.
-			if sim.hero.pos.distance_to(camp.pos) < near and Ways.walk_to_camp(sim, index, sim.hero.pos) < near * (1.0 if sim.ground == null else 1.25):
+			if sim.hero.pos.distance_to(camp.pos) < near and Ways.walk_to_camp(sim, index, sim.hero.pos) < near * (1.0 if sim.ground == null else 1.25) or Companies.wakes(sim, index, near):
 				camp.awake = true
 				if camp.kind != "band":
 					sim.emit("camp_seen", {"camp": index})
@@ -64,7 +65,7 @@ static func tick(sim: RefCounted) -> void:
 
 ## Whether she is well away and everyone is back in place.
 static func _left_behind(sim: RefCounted, index: int, near: float) -> bool:
-	if int(sim.camps[index].hold) <= 0 or Ways.walk_to_camp(sim, index, sim.hero.pos) < near * 1.25 + SPARE:
+	if int(sim.camps[index].hold) <= 0 or Ways.walk_to_camp(sim, index, sim.hero.pos) < near * 1.25 + SPARE or Companies.wakes(sim, index, near + SPARE):
 		return false
 	var captain: Fighter = sim.camps[index].captain
 	if captain != null and captain.standing() and captain.pos.distance_to(captain.home) > 3.0:
@@ -88,22 +89,25 @@ static func take(sim: RefCounted, index: int) -> void:
 	Bells.let_go(sim, index)
 	if camp.kind == "band":
 		return
+	var by: Fighter = Companies.taker(sim, camp.pos)
 	if camp.kind == "outpost":
-		sim.emit("captured", {"camp": index})
+		sim.emit("captured", {"camp": index, "by": by})
 		Posts.fall(sim, camp)
 		Fronts.taken(sim, index)
 		return
-	sim.refuge = index
-	sim.heal(float(sim.rules.capture_heal))
-	sim.add_spirit(25.0)
+	# What a stronghold gives whoever takes it, she has who is there.
+	if by == sim.hero:
+		sim.refuge = index
+		sim.heal(float(sim.rules.capture_heal))
+		sim.add_spirit(25.0)
 	# More of the sect come in from the near edge of the field.
 	Crowd.muster_allies(sim, int(sim.rules.capture_allies), Layout.way_in(sim, camp))
 	Crowd.muster_allies(sim, Holdings.lift(sim, camp), camp.pos + Vector2(0, -float(camp.radius) * 0.6))
 	var friends: Array = Friends.come(sim, int(sim.rules.friends.then), Layout.way_in(sim, camp))
 	for one: Dictionary in sim.juniors:
 		if one.camp == camp.id:
-			sim.freed[one.id] = sim.hero.id
-	sim.emit("captured", {"camp": index, "friends": friends, "juniors": sim.juniors.filter(func(one: Dictionary) -> bool: return one.camp == camp.id)})
+			sim.freed[one.id] = by.id
+	sim.emit("captured", {"camp": index, "by": by, "friends": friends, "juniors": sim.juniors.filter(func(one: Dictionary) -> bool: return one.camp == camp.id)})
 	if not str(camp.treasure).is_empty():
 		sim.treasures.append(camp.treasure)
 	if camp.returns == "cache":

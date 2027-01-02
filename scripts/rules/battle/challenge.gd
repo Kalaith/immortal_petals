@@ -6,6 +6,7 @@ extends RefCounted
 ## The simulation's `duel` is empty, or {captain, middle, radius, power, speed}:
 ## the last two are the captain's own, given back when it is over.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
+const Companies = preload("res://scripts/rules/battle/companies.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 
@@ -57,10 +58,12 @@ static func begin(sim: RefCounted, captain: Fighter, middle: Vector2, radius: fl
 	# What others had already sent her way is not part of a fair fight.
 	sim.shots.clear()
 	for one: Fighter in sim.fighters:
-		if one != hero and one != captain and one.state in ["windup", "attack"]:
+		if one != hero and one != captain and one.state in ["windup", "attack"] and not Companies.far(sim, one.pos):
 			one.enter("free")
 		one.call_left = 0.0
 	for one: Trooper in sim.troops:
+		if Companies.far(sim, one.pos):
+			continue
 		if one.state in [Trooper.WINDUP, Trooper.STRIKE]:
 			one.state = Trooper.WALK
 		one.chill = 0.0
@@ -71,7 +74,7 @@ static func begin(sim: RefCounted, captain: Fighter, middle: Vector2, radius: fl
 static func watches(sim: RefCounted, other: Fighter) -> bool:
 	if not sim.climb.is_empty() and sim.duel.is_empty():
 		return other != sim.hero
-	return not sim.duel.is_empty() and other != sim.hero and other != sim.duel.captain
+	return not sim.duel.is_empty() and other != sim.hero and other != sim.duel.captain and not Companies.far(sim, other.pos)
 
 
 ## A blow in the duel has reached those who watch. True when it does them no
@@ -81,7 +84,7 @@ static func spares(sim: RefCounted, by: RefCounted) -> bool:
 	# In a climb nobody else is ever fought.
 	if not sim.climb.is_empty():
 		return true
-	if sim.duel.is_empty():
+	if sim.duel.is_empty() or Companies.far(sim, by.pos):
 		return false
 	if by != sim.hero:
 		return true

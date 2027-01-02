@@ -29,6 +29,8 @@ var helper: bool = false
 ## her whole health (novices.gd); "" for everybody else.
 var junior: String = ""
 var mentor: RefCounted = null
+## Whom one of ours follows when it is not whoever is played (companies.gd).
+var lead: RefCounted = null
 var blow: float = 0.0
 var full: float = 0.0
 ## Which band from another land it came with, or -1 (friends.gd).

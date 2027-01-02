@@ -102,6 +102,11 @@
 				{"kind": "jar", "pos": [-50, 39.4]}, {"kind": "brazier", "pos": [-62.6, 37.6]}, {"kind": "jar", "pos": [50, 3.4]}, {"kind": "brazier", "pos": [37.4, 1.6]},
 				{"kind": "jar", "pos": [-51, -45.5]}, {"kind": "jar", "pos": [21, -84.4]}, {"kind": "jar", "pos": [7, -84.4]}, {"kind": "brazier", "pos": [15.4, -97.7]}
 			],
+			"companies": [
+				{"road": "the east road", "camps": ["lookout", "belfry", "founders"]},
+				{"road": "the west road", "camps": ["terrace", "kiln", "archive"]},
+				{"road": "the middle road", "camps": ["pickers", "sluice", "ropewalk"]}
+			],
 			"strongholds": [
 				{"id": "terrace", "holds": "drive", "name": "Herb Terrace", "pos": [-56, 34], "radius": 12, "troops": 115, "archers": 4, "shields": 12, "captain": "bell_acolyte"},
 				{"id": "belfry", "holds": "alarm", "name": "Lower Belfry", "pos": [44, -2], "radius": 12, "troops": 125, "archers": 4, "shields": 16, "captain": "bell_warden"},

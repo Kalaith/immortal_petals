@@ -139,6 +139,8 @@ var recruit: String = ""
 var juniors: Array = []
 var freed: Dictionary = {}
 ## Juniors who came along, as juniors.gd `travelling` gives them.
+## Those of ours who go by different roads (companies.gd).
+var companies: Array = []
 var squad: Array = []
 var novices: Array = []
 var streak: int = 0
@@ -233,6 +235,7 @@ func _init(setup: Dictionary) -> void:
 	Flask.set_out(self, setup)
 	Camps.Friends.set_out(self, setup, start)
 	Jobs.Fronts.set_out(self)
+	Calls.Companies.set_out(self, int(setup.get("companies", 1)))
 
 
 # --- Setting up ---------------------------------------------------------------
@@ -321,6 +324,7 @@ func tick() -> void:
 	Tribulation.tick(self)
 	Camps.tick(self)
 	Jobs.tick(self)
+	Calls.Companies.tick(self)
 	Finds.tick(self)
 	Crowd.tick(self)
 	Bells.tick(self)
@@ -764,8 +768,11 @@ func release() -> void:
 		one.target = null
 		one.thrown_by = null
 		one.mentor = null
+		one.lead = null
 	for one in fighters:
 		one.quarry = null
+		one.lead = null
+	companies.clear()
 	grid = {}
 	troops.clear()
 	novices.clear()

@@ -11,6 +11,7 @@ const WorkshopPanel = preload("res://scripts/presentation/sect/workshop_panel.gd
 const Party = preload("res://scripts/rules/party.gd")
 const Training = preload("res://scripts/rules/training.gd")
 const Juniors = preload("res://scripts/rules/juniors.gd")
+const Companies = preload("res://scripts/rules/battle/companies.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
 ## To the annals, which lie by the map.
@@ -20,21 +21,26 @@ var land: String = ""
 var leader: String = ""
 ## Taken for the next expedition to a land already held.
 var vows: Array = []
+## Into how many companies they split on a land that allows it.
+var companies: int = 1
 var _leaders: Array[Button] = []
 var _vow_buttons: Dictionary = {}
 var _side: VBoxContainer
+var _foot: VBoxContainer
 var _map: RegionMap
 var _go: Button
 ## Names side by side once there are too many for a line each.
 const ACROSS: int = 5
 ## With more than these to lead, they stand in a grid by their short names.
 const ROOM: int = 3
+## The width of what stands beside the map.
+const SIDE: float = 640.0
 
 
 func _init(owner_main: Node) -> void:
 	super(owner_main)
 	title = Text.label("map_title")
-	wide = Vector2(1560, 880)
+	wide = Vector2(1560, 1000)
 	land = Catalog.territories()[0].id
 	# The newest road; one still to be won before one already held.
 	for entry: Dictionary in Catalog.territories():
@@ -76,15 +82,21 @@ func fill() -> void:
 		_propose()
 		_tell())
 	row.add_child(_map)
-	_side = Style.ui.vbox(12)
-	_side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(_side)
+	var beside: VBoxContainer = Style.ui.vbox(12)
+	beside.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	beside.custom_minimum_size.x = SIDE
+	row.add_child(beside)
+	# What is to be settled may be more than the page holds; setting out never rolls away.
+	_side = long_list(beside, true, 10)
+	_side.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_foot = Style.ui.vbox(12)
+	beside.add_child(_foot)
 	_tell()
 
 
 func _tell() -> void:
-	for child in _side.get_children():
-		_side.remove_child(child)
+	for child in _side.get_children() + _foot.get_children():
+		child.get_parent().remove_child(child)
 		child.queue_free()
 	if land.is_empty():
 		_tell_nothing()
@@ -154,6 +166,7 @@ func _tell() -> void:
 	elif not climb:
 		var lands: int = Friends.of(run, info).size()
 		_side.add_child(note(Text.format(("map_friend" if lands == 1 else "map_friends") if lands > 0 else "map_chosen" if many and not vows.has("alone") else "map_companions" if run.roster.size() > 1 and not held else "map_company", {"count": run.company(), "lands": lands, "rank": run.training, "most": Training.most()}), Color("8fb8ff"), 21))
+	_offer_companies()
 	var along: Array = Juniors.travelling(run, leader, land, vows)
 	if not along.is_empty():
 		_side.add_child(note(Text.format("map_juniors", {"names": ", ".join(along.map(func(one: Dictionary) -> String: return Text.format("junior_with", {"name": Catalog.junior(one.id).short, "mentor": Catalog.disciple(one.mentor).short})))}), Color("8fb8ff"), 21))
@@ -176,7 +189,7 @@ func _tell() -> void:
 	_go = go
 	row.add_child(Style.ui.button(Text.label("map_annals"), func() -> void: to_annals.emit()))
 	row.add_child(Style.ui.button(Text.label("close"), close))
-	_side.add_child(row)
+	_foot.add_child(row)
 	_map.lead_to(_leader_button())
 	go.focus_neighbor_left = go.get_path_to(_map.button_for(land))
 
@@ -198,6 +211,32 @@ func _tell_joint(alone: bool) -> void:
 			names.append("%s (%s)" % [Catalog.pair(pair).name, Catalog.disciple(id).short])
 	if not names.is_empty():
 		_side.add_child(note(Text.format("map_joint", {"names": ", ".join(names)}), Style.palette.good, 21))
+
+
+## Together, or by two or three roads at once.
+func _offer_companies() -> void:
+	var most: int = Companies.most(run, land, leader, vows)
+	if most < 2:
+		return
+	var row: HBoxContainer = Style.ui.hbox(8)
+	_side.add_child(row)
+	var taken: int = mini(companies, most)
+	for count in range(1, most + 1):
+		var button: Button = Style.ui.button(Text.label("map_split_%d" % count), func() -> void:
+			companies = count
+			_tell()
+			_side.find_child("Split_%d" % count, true, false).grab_focus.call_deferred(), false, 19)
+		button.name = "Split_%d" % count
+		button.toggle_mode = true
+		button.button_pressed = taken == count
+		if taken == count:
+			button.add_theme_stylebox_override("normal", Style.ui.button_box("pressed", true))
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(button)
+	if taken > 1:
+		var roads: Array = Catalog.territory(land).companies
+		var who: Array = [leader] + Companies.others(run, land, leader)
+		_side.add_child(note(Text.format("map_split", {"roads": ", ".join(range(taken).map(func(at: int) -> String: return Text.format("map_split_road", {"name": Catalog.disciple(who[at]).short, "road": roads[at].road})))}), Color("8fb8ff"), 20))
 
 
 ## Which of the flasks goes along: pressed again, it stays at home.
@@ -261,7 +300,7 @@ func _tell_nothing() -> void:
 	_side.add_child(Style.ui.spacer())
 	_leaders.clear()
 	_go = Style.ui.button(Text.label("close"), close)
-	_side.add_child(_go)
+	_foot.add_child(_go)
 	_map.lead_to(_go)
 
 
@@ -343,4 +382,4 @@ func _focus_leader() -> void:
 
 func _depart() -> void:
 	main.sound.cue("gong")
-	main.start_battle(land, leader, vows)
+	main.start_battle(land, leader, vows, mini(companies, Companies.most(run, land, leader, vows)))

@@ -16,6 +16,7 @@ const Bonds = preload("res://scripts/rules/bonds.gd")
 const Edges = preload("res://scripts/rules/edges.gd")
 const Flasks = preload("res://scripts/rules/flasks.gd")
 const Party = preload("res://scripts/rules/party.gd")
+const Companies = preload("res://scripts/rules/battle/companies.gd")
 const Juniors = preload("res://scripts/rules/juniors.gd")
 const Cultivation = preload("res://scripts/rules/cultivation.gd")
 
@@ -359,7 +360,7 @@ func company() -> int:
 
 
 ## Everything battle_sim needs to play this expedition.
-func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionary:
+func battle_setup(land: String, leader: String, wanted: Array = [], companies: int = 1) -> Dictionary:
 	var vows: Array = Returns.allowed(self, land, wanted)
 	var sisters: Array = []
 	for id: String in Party.of(self, leader) if not vows.has("alone") else []:
@@ -371,6 +372,7 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 		"allies": company(), "friends": Friends.of(self, Catalog.territory(land)),
 		"meet": met if to_meet else "", "meet_stats": stats(met) if to_meet else {},
 		"vows": vows, "returns": Returns.waiting(self, land), "juniors": Juniors.waiting(self, land), "squad": Juniors.travelling(self, leader, land, vows),
+		"companies": mini(companies, Companies.most(self, land, leader, vows)),
 		"bowed": bowed.duplicate(), "helpers": attendants().size(), "training": training, "forms": forms.duplicate(),
 		"seed": rng.randi(),
 	}

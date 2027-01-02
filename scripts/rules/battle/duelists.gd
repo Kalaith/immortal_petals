@@ -7,6 +7,7 @@ const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Fronts = preload("res://scripts/rules/battle/fronts.gd")
+const Companies = preload("res://scripts/rules/battle/companies.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Struck = preload("res://scripts/rules/battle/struck.gd")
 const Second = preload("res://scripts/rules/battle/second.gd")
@@ -43,10 +44,10 @@ static func tick(sim: RefCounted) -> void:
 
 
 static func _officer(sim: RefCounted, one: Fighter) -> void:
-	var hero: Fighter = sim.hero
+	var hero: Fighter = Companies.foe(sim, one)
 	if Jobs.runs(sim, one):
 		return
-	var far: float = Ways.walk_to_her(sim, one.pos)
+	var far: float = Companies.walk(sim, one.pos, hero)
 	if not one.awake:
 		if far < SIGHT:
 			one.awake = true
@@ -88,7 +89,7 @@ static func _officer(sim: RefCounted, one: Fighter) -> void:
 
 
 static func _stalk(sim: RefCounted, one: Fighter, far: float) -> void:
-	var hero: Fighter = sim.hero
+	var hero: Fighter = Companies.foe(sim, one)
 	# A captain who has been bowed to gives her no time to breathe.
 	one.rest -= sim.STEP * (1.0 if sim.duel.is_empty() else float(sim.rules.duel.haste))
 	var astray: float = hero.pos.distance_to(one.home) if one.camp < 0 else Ways.walk_to_camp(sim, one.camp, hero.pos)
@@ -100,9 +101,9 @@ static func _stalk(sim: RefCounted, one: Fighter, far: float) -> void:
 		else:
 			one.hp = minf(one.hp + one.max_hp * 0.02 * sim.STEP, one.max_hp)
 		return
-	var towards: Vector2 = one.pos.direction_to(Ways.round_to_her(sim, one.pos, hero.pos))
+	var towards: Vector2 = one.pos.direction_to(Ways.round_to_her(sim, one.pos, hero.pos) if hero == sim.hero else hero.pos)
 	one.dir = sim._turn(one.dir, towards, 6.0 * sim.STEP)
-	if Struck.due(sim, one) or Second.special(sim, one):
+	if hero == sim.hero and (Struck.due(sim, one) or Second.special(sim, one)):
 		return
 	if one.rest > 0.0:
 		# Circles at arm's length while it gathers itself.
@@ -156,15 +157,19 @@ static func _sister(sim: RefCounted, one: Fighter) -> void:
 			if home.length() > 1.2:
 				one.dir = sim._turn(one.dir, home.normalized(), 8.0 * sim.STEP)
 			return
-	var leader: Vector2 = sim.hero.pos
-	if not Fronts.away(sim, one.pos) and (mark == null or Ways.walk_to_her(sim, one.pos) > 16.0):
+	if not Companies.of(sim, one).is_empty():
+		if Companies.march(sim, one, mark != null):
+			return
+	var ahead: Fighter = sim.hero if one.lead == null else one.lead
+	var leader: Vector2 = ahead.pos
+	if Companies.of(sim, one).is_empty() and not Fronts.away(sim, one.pos) and (mark == null or Companies.walk(sim, one.pos, ahead) > 16.0):
 		var side: Vector2 = Vector2(3.5, 2.5) if sim.fighters.find(one) % 2 else Vector2(-3.5, 2.5)
 		var spot: Vector2 = leader + side
 		if not Ways.straight(sim, leader, spot):
 			spot = leader
-		var haste: float = 1.1 * LightFoot.pace(sim) if sim.ground == null or Ways.walk_to_her(sim, one.pos) < LEFT_BEHIND else 2.0
-		var apart: Vector2 = Ways.round_to_her(sim, one.pos, spot) - one.pos
-		_keep_up(sim, one, apart, one.speed * haste)
+		var haste: float = 1.1 * LightFoot.pace(sim) if sim.ground == null or Companies.walk(sim, one.pos, ahead) < LEFT_BEHIND else 2.0
+		var apart: Vector2 = (Ways.round_to_her(sim, one.pos, spot) if ahead == sim.hero else spot if Ways.passable(sim, one.pos, spot) else Companies.way(sim, one.pos, ahead)) - one.pos
+		_keep_up(sim, one, ahead, apart, one.speed * haste)
 		return
 	one.dir = sim._turn(one.dir, one.pos.direction_to(mark), 9.0 * sim.STEP)
 	var reach: float = 7.0 if one.info.weapon == "fans" else 2.6
@@ -184,8 +189,7 @@ static func _sister(sim: RefCounted, one: Fighter) -> void:
 
 ## Runs beside the leader, `apart` being the way to her own place. Near it she
 ## takes up the leader's pace, rather than sprinting there and stopping by turns.
-static func _keep_up(sim: RefCounted, one: Fighter, apart: Vector2, most: float) -> void:
-	var hero: Fighter = sim.hero
+static func _keep_up(sim: RefCounted, one: Fighter, hero: Fighter, apart: Vector2, most: float) -> void:
 	var along: Vector2 = hero.velocity if hero.state == "free" and hero.velocity.length() > 1.0 else Vector2.ZERO
 	var wish := Vector2.ZERO
 	if along != Vector2.ZERO and apart.length() < 6.0:

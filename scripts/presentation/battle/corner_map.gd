@@ -1,6 +1,7 @@
 extends Control
 ## The map in the corner of a battle: fifty metres about her, everyone in them,
 ## and at its edge the way to the next goal.
+const CompanyList = preload("res://scripts/presentation/battle/company_list.gd")
 const FieldMap = preload("res://scripts/presentation/ui/field_map.gd")
 const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
@@ -93,6 +94,9 @@ func _draw() -> void:
 	draw_colored_polygon(PackedVector2Array([here, here + ahead.rotated(-0.5) * 40, here + ahead.rotated(0.5) * 40]), Color(FieldMap.INK, 0.2))
 	FieldMap.draw_her(self, here, sim.hero.dir, 9.0)
 	_point_on(here, middle, scale_by)
+	for entry: Dictionary in sim.companies:
+		if entry.who != sim.hero:
+			CompanyList.mark(self, (middle + entry.who.pos * scale_by).clamp(Vector2.ONE * 14.0, size - Vector2.ONE * 14.0), CompanyList.tone_of(entry.who), 7.0)
 	draw_rect(Rect2(Vector2.ZERO, size), FieldMap.INK, false, 6.0)
 	draw_rect(Rect2(Vector2.ZERO, size).grow(-3.0), Color("e3c98f"), false, 2.0)
 

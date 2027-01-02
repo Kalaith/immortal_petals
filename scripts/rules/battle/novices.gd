@@ -12,6 +12,7 @@ extends RefCounted
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
+const Companies = preload("res://scripts/rules/battle/companies.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 
 ## How far from herself, and from her mentor, she looks for somebody to fight.
@@ -40,6 +41,7 @@ static func set_out(sim: RefCounted) -> void:
 		var one: Trooper = Crowd._enlist(sim, Fighter.OURS, mentor.pos + _side(sim.novices.size()), false)
 		one.junior = entry.id
 		one.mentor = mentor
+		one.lead = mentor
 		one.hp = clampf(one.hp * float(sim.rules.company.health) * ABOVE, float(entry.hp), maxf(float(entry.hp), mentor.max_hp * BELOW))
 		one.full = one.hp
 		one.blow = clampf(float(sim.rules.company.damage) * ABOVE, float(entry.power), maxf(float(entry.power), mentor.power * BELOW))
@@ -72,13 +74,13 @@ static func spot(sim: RefCounted, one: Trooper) -> Vector2:
 static func look_round(sim: RefCounted, one: Trooper) -> void:
 	if one.target != null or Ways.straight(sim, one.pos, one.mentor.pos):
 		return
-	one.corner = Ways.round_to_her(sim, one.pos, one.mentor.pos)
+	one.corner = Companies.way(sim, one.pos, one.mentor)
 	one.going_round = one.corner != one.mentor.pos
 
 
-## She runs when she has fallen behind, as fast as her mentor and a little more.
+## Whoever has fallen behind runs, as fast as the one in front and a little more.
 static func haste(one: Trooper, far: float, pace: float) -> float:
-	return maxf(one.mentor.speed * 1.1 / pace, 1.0) if far > 3.0 else 1.0
+	return maxf(one.lead.speed * 1.1 / pace, 1.0) if far > 3.0 else 1.0
 
 
 static func withdraw(sim: RefCounted, one: Trooper) -> void:

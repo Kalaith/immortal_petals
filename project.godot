@@ -92,6 +92,10 @@ field_map={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":77), Object(InputEventJoypadButton,"button_index":4)]
 }
+rally={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":84), Object(InputEventJoypadButton,"button_index":12)]
+}
 bow={
 "deadzone": 0.5,
 "events": [Object(InputEventJoypadButton,"button_index":11)]

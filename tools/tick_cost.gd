@@ -3,7 +3,7 @@ extends SceneTree
 ## it went: the same before and after a change that is only meant to be faster.
 ## The battle is the one of capture_frames.gd, told in stretches of ten seconds.
 ## Run: godot --headless --path . --script res://tools/tick_cost.gd
-##      -- --land=mountain_foot --leader=hong [--until=60] [--juniors=6]
+##      -- --land=mountain_foot --leader=hong [--until=60] [--juniors=6] [--companies=3]
 const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Bot = preload("res://tools/battle_bot.gd")
@@ -20,7 +20,11 @@ func _init() -> void:
 		if index == 0:
 			Juniors.stand_in(8)
 		run.Juniors.join(run, "junior_%d" % index, run.roster.keys()[index % run.roster.size()])
-	var sim := BattleSim.new(run.battle_setup(land, leader))
+	if LaunchArgs.value("companies", "1") != "1":
+		run.captured.append(land)
+		for id: String in ["hong", "su"]:
+			run.join(id)
+	var sim := BattleSim.new(run.battle_setup(land, leader, [], int(LaunchArgs.value("companies", "1"))))
 	var most: int = 0
 	var bot := Bot.new(3)
 	var times: Array[float] = []

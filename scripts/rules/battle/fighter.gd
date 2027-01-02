@@ -22,6 +22,12 @@ var info: Dictionary = {}
 ## A disciple's numbers from run.gd `stats`; empty for enemy officers.
 var stats: Dictionary = {}
 
+## Whom a sister stays with when it is not whoever is played, and whether a
+## leader waits for her soldiers (companies.gd).
+var lead: RefCounted = null
+var waits: bool = false
+## Seconds left of stepping round something small that stands in her road.
+var sidles: float = 0.0
 ## The soldier a sister is after.
 var quarry: RefCounted = null
 var pos := Vector2.ZERO

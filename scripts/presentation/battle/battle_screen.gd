@@ -36,6 +36,9 @@ var autopilot: RefCounted = null
 ## The rank our soldiers gain by watching this bout, or 0.
 var lesson: int = 0
 
+## Into how many companies it set out.
+var companies: int = 1
+
 ## The tick of the last joint technique.
 var _joined: int = -1000
 var _stilled: float = 0.0
@@ -58,6 +61,7 @@ func _init(owner_main: Node, setup: Dictionary) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sim = BattleSim.new(setup)
+	companies = maxi(sim.companies.size(), 1)
 
 
 func _ready() -> void:
@@ -160,6 +164,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif not Ladder.ask(sim) and (Challenge.offer(sim) != null or not Hold.set_down(sim)):
 			Challenge.bow(sim)
 		get_viewport().set_input_as_handled()
+	if event.is_action_pressed("rally") and not sim.companies.is_empty():
+		if not Calls.Companies.rally(sim):
+			main.sound.cue("refuse")
+		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("lock_on"):
 		sim.toggle_lock()
 		hud.learned("lock")
@@ -223,7 +231,7 @@ func _process(delta: float) -> void:
 			if is_spar():
 				main.spar_over()
 			else:
-				main.battle_over(sim.result())
+				main.battle_over(sim.result().merged({"companies": companies}))
 			return
 	view.draw_state(blend, delta)
 	hud.advance(delta)
@@ -241,7 +249,18 @@ func skip(seconds: float) -> void:
 				_react(event)
 
 
+## Whether something happened where another company is, out of her sight and
+## hearing. Whoever of ours is out of the fight is told of all the same.
+func _beyond(event: Dictionary) -> bool:
+	if sim.companies.is_empty() or event.kind == "junior_down":
+		return false
+	var who: Variant = event.get("who")
+	return Calls.Companies.far(sim, event.get("pos", who.pos if who is Fighter and who.team == Fighter.THEIRS and not who.is_commander else sim.hero.pos))
+
+
 func _react(event: Dictionary) -> void:
+	if _beyond(event):
+		return
 	view.react(event)
 	var sound: Node = main.sound
 	match event.kind:
@@ -420,9 +439,15 @@ func _react(event: Dictionary) -> void:
 		"captured":
 			var camp: Dictionary = sim.camps[event.camp]
 			sound.cue("bell")
-			hud.announce(Text.format("battle_taken", {"name": camp.name}), Text.label("post_taken_" + camp.gives) if camp.kind == "outpost" else _taken_note(camp) + ("" if str(camp.holds).is_empty() else ".  " + Text.label("lifted_" + camp.holds)) + _friends_note(event.get("friends", [])) + _juniors_note(event.get("juniors", [])))
+			hud.announce(Text.format("battle_taken" if event.by == sim.hero else "battle_taken_by", {"name": camp.name, "who": event.by.info.get("short", event.by.name)}), Text.label("post_taken_" + camp.gives) if camp.kind == "outpost" else _taken_note(camp) + ("" if str(camp.holds).is_empty() else ".  " + Text.label("lifted_" + camp.holds)) + _friends_note(event.get("friends", [])) + _juniors_note(event.get("juniors", [])))
 			if camp.honour and camp.captain != null:
 				_speak("fair_" + camp.captain.id)
+		"company_joined":
+			sound.cue("bell", 1.2, -4.0)
+			hud.announce(Text.format("company_joined", {"name": event.who.info.short}), Text.label("company_joined_last" if sim.companies.is_empty() else "company_joined_note"))
+		"rallied":
+			sound.cue("drum", 1.1, 2.0)
+			hud.announce(Text.label("company_back" if event.back else "company_on"), Text.label("company_back_note" if event.back else "company_on_note"))
 		"junior_down":
 			hud.say(Catalog.junior(event.id).name, Text.label("junior_withdraws"))
 		"carried":

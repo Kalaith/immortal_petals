@@ -110,6 +110,7 @@
 		"break_share": 0.75,
 		"ally_limit": 44,
 		"companions": 3,
+		"companies": {"power": 1.6},
 		"friends": {"each": 3, "first": 3, "then": 3},
 		"allies": 16,
 		"lodge_allies": 6,

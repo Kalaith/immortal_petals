@@ -95,7 +95,7 @@ func _ways_on() -> void:
 	var row: HBoxContainer = Style.ui.hbox(14)
 	row.alignment = BoxContainer.ALIGNMENT_END
 	body.add_child(row)
-	row.add_child(Style.ui.button(Text.label("gains_again"), func() -> void: main.start_battle(gains.territory, gains.leader, gains.get("vows", [])), true))
+	row.add_child(Style.ui.button(Text.label("gains_again"), func() -> void: main.start_battle(gains.territory, gains.leader, gains.get("vows", []), int(gains.get("companies", 1))), true))
 	row.add_child(Style.ui.button(Text.label("gains_go_on"), close))
 
 

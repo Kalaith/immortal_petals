@@ -4,6 +4,7 @@ extends RefCounted
 ## places with her and leads.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Fronts = preload("res://scripts/rules/battle/fronts.gd")
+const Companies = preload("res://scripts/rules/battle/companies.gd")
 const Pairs = preload("res://scripts/rules/battle/pairs.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
@@ -11,7 +12,7 @@ const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 static func sisters(sim: RefCounted) -> Array[Fighter]:
 	var found: Array[Fighter] = []
 	for one: Fighter in sim.fighters:
-		if one.team == Fighter.OURS and one != sim.hero and not one.friend and one.standing() and not Fronts.away(sim, one.pos):
+		if one.team == Fighter.OURS and one != sim.hero and not one.friend and one.standing() and not Fronts.away(sim, one.pos) and not Companies.away(sim, one):
 			found.append(one)
 	return found
 
@@ -73,7 +74,8 @@ static func strength(sim: RefCounted, one: Fighter, crowd: bool) -> float:
 		return 1.0
 	if one.move_kind == "art":
 		return float(sim.rules.call_power)
-	return sim.SISTER_POWER * (2.0 if crowd else 1.0)
+	# One who leads a company of her own gives more than a hand.
+	return sim.SISTER_POWER * (2.0 if crowd else 1.0) * (float(sim.rules.companies.power) if Companies.away(sim, one) else 1.0)
 
 
 ## Why she cannot change places now: "", "busy", "alone", "duel" or "realm".
@@ -82,6 +84,8 @@ static func change_block(sim: RefCounted) -> String:
 		return "busy"
 	if not sim.sides.is_empty():
 		return "duel" if not sim.duel.is_empty() else "" if Fronts.keeper(sim) != null else "alone"
+	if not sim.companies.is_empty():
+		return "" if sim.duel.is_empty() else "duel"
 	if sisters(sim).is_empty():
 		return "alone"
 	if not sim.duel.is_empty() or not sim.trial.is_empty():
@@ -107,7 +111,7 @@ static func change_places(sim: RefCounted) -> bool:
 		sim.emit("refused", {"what": "change"})
 		return false
 	var old: Fighter = sim.hero
-	var next: Fighter = _next(sim) if sim.sides.is_empty() else Fronts.keeper(sim)
+	var next: Fighter = Companies.next(sim) if not sim.companies.is_empty() else _next(sim) if sim.sides.is_empty() else Fronts.keeper(sim)
 	next.hp = next.max_hp * old.hp / old.max_hp
 	next.spirit = old.spirit
 	next.since_hurt = old.since_hurt
@@ -125,8 +129,9 @@ static func change_places(sim: RefCounted) -> bool:
 		one.rest = 0.4
 	sim.hero = next
 	for one: Trooper in sim.troops:
-		if one.target == old:
+		if one.target == old and sim.companies.is_empty():
 			one.target = next
 	Fronts.changed(sim)
+	Companies.changed(sim)
 	sim.emit("changed", {"who": next, "from": old})
 	return true

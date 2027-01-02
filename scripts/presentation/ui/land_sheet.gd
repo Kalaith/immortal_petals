@@ -1,6 +1,7 @@
 extends Control
 ## The whole of a land on one sheet of paper: in a battle, while the map is
 ## held open, with how things stand; on the map table, as it will be found.
+const CompanyList = preload("res://scripts/presentation/battle/company_list.gd")
 const FieldMap = preload("res://scripts/presentation/ui/field_map.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Style = preload("res://scripts/presentation/ui/style.gd")
@@ -65,6 +66,9 @@ func _draw() -> void:
 		if one.team == Fighter.OURS and not one.is_hero and one.standing():
 			draw_circle(size * 0.5 + one.pos * scale_by, 6.0, FieldMap.INK)
 			draw_circle(size * 0.5 + one.pos * scale_by, 4.5, FieldMap.OURS)
+	for entry: Dictionary in sim.companies:
+		if entry.who != sim.hero:
+			CompanyList.mark(self, size * 0.5 + entry.who.pos * scale_by, CompanyList.tone_of(entry.who), 11.0)
 	if sim.ward != null:
 		draw_circle(size * 0.5 + sim.ward.pos * scale_by, 9.0, FieldMap.INK)
 		draw_circle(size * 0.5 + sim.ward.pos * scale_by, 7.0, FieldMap.PAPER)

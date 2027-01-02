@@ -145,11 +145,11 @@ func show_sect(gains: Dictionary = {}) -> void:
 
 ## An expedition. The sect is saved before it leaves, so a battle left half
 ## way is a battle not yet fought.
-func start_battle(land: String, leader: String, vows: Array = []) -> void:
+func start_battle(land: String, leader: String, vows: Array = [], companies: int = 1) -> void:
 	# The flask is spent before the save, so that no second start has it again.
 	var flask: String = Flasks.take(run, land, leader, vows)
 	save()
-	var setup: Dictionary = run.battle_setup(land, leader, vows)
+	var setup: Dictionary = run.battle_setup(land, leader, vows, companies)
 	setup["flask"] = flask
 	_show_play(BattleScreen.new(self, setup))
 

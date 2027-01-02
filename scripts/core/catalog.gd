@@ -324,6 +324,7 @@ static func _check_temper(errors: Array[String]) -> void:
 
 static func _check_training(errors: Array[String]) -> void:
 	DataRules.new(errors, "balance.json battle").integer_between(Balance.dict("battle"), "companions", 1, 9)
+	DataRules.new(errors, "balance.json battle.companies").number_between(Balance.dict("battle.companies"), "power", 0.5, 2.5)
 	for key in ["each", "first", "then"]:
 		DataRules.new(errors, "balance.json battle.friends").integer_between(Balance.dict("battle.friends"), key, 1, 8)
 	var rules := DataRules.new(errors, "balance.json training")
@@ -650,7 +651,7 @@ static func _check_territories(errors: Array[String]) -> void:
 		at.one_of({"job": Jobs.of(entry)}, "job", Jobs.ALL)
 		if Jobs.of(entry) == "escort" and ward(entry.escort.who).is_empty():
 			at.fail("unknown " + str(entry.escort.who) + " to bring across")
-		for problem: String in Posts.problems(entry) + Jobs.problems(entry) + Gust.problems(entry):
+		for problem: String in Posts.problems(entry) + Jobs.problems(entry) + load("res://scripts/rules/battle/companies.gd").problems(entry) + Gust.problems(entry):
 			at.fail(problem)
 		var names: Array = at.at("strongholds").unique_ids(entry.strongholds)
 		for hold: Dictionary in entry.strongholds:
