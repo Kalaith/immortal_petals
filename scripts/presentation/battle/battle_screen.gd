@@ -33,6 +33,8 @@ var view: BattleView
 var hud: Hud
 ## Something with `act(sim)` that plays instead of the player (captures).
 var autopilot: RefCounted = null
+## The rank our soldiers gain by watching this bout, or 0.
+var lesson: int = 0
 
 var _stilled: float = 0.0
 var _after: float = -1.0
@@ -59,18 +61,23 @@ func _init(owner_main: Node, setup: Dictionary) -> void:
 func _ready() -> void:
 	view = BattleView.new(sim)
 	add_child(view)
-	hud = Hud.new(sim, view.camera, main.run.battles < 2)
+	hud = Hud.new(sim, view.camera, main.run.battles < 2 or is_spar())
 	hud.corner.seen = view.lamps.seen
 	add_child(hud)
 	_follow_settings()
 	main.settings.changed.connect(_follow_settings)
-	hud.announce(sim.land.name, Text.format("battle_goal_" + sim.land.get("job", "strongholds"), {"rival": sim.land.rival, "name": sim.commander.name, "ward": sim.ward.name if sim.ward != null else ""}) if sim.trial.is_empty() else Text.label("trial_goal"))
+	hud.announce(sim.land.name, Text.format("battle_goal_" + ("spar" if is_spar() else sim.land.get("job", "strongholds")), {"rival": sim.land.rival, "name": sim.commander.name, "ward": sim.ward.name if sim.ward != null else ""}) if sim.trial.is_empty() else Text.label("trial_goal"))
 	if not Calls.sisters(sim).is_empty() and main.run.first_time("call_sister"):
 		hud.teach("call")
 	_speak("start")
 	main.sound.set_mood("battle" if sim.trial.is_empty() else "duel")
 	main.sound.cue("gong")
 	_take_mouse()
+
+
+## A bout for practice (spar.gd): it teaches nothing that the run remembers.
+func is_spar() -> bool:
+	return sim.land.has("spar")
 
 
 ## Settings can be changed from the pause menu, in the middle of a fight.
@@ -136,7 +143,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		hud.open_map(event.is_pressed())
 		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("bow") or (event is not InputEventJoypadButton and event.is_action_pressed("interact")):
-		if not Ladder.ask(sim) and (Challenge.offer(sim) != null or not Hold.set_down(sim)):
+		if is_spar():
+			main.spar_over()
+		elif not Ladder.ask(sim) and (Challenge.offer(sim) != null or not Hold.set_down(sim)):
 			Challenge.bow(sim)
 		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("lock_on"):
@@ -199,7 +208,10 @@ func _process(delta: float) -> void:
 		blend = 1.0
 		if _after > (LINGER_WON if sim.outcome == "won" else LINGER) and not _told:
 			_told = true
-			main.battle_over(sim.result())
+			if is_spar():
+				main.spar_over()
+			else:
+				main.battle_over(sim.result())
 			return
 	view.draw_state(blend, delta)
 	hud.advance(delta)
@@ -468,6 +480,12 @@ func _react(event: Dictionary) -> void:
 			if not event.who.is_commander:
 				hud.announce(Text.format("battle_beaten", {"name": event.who.name}))
 		"won", "lost":
+			if is_spar():
+				_after = 0.0
+				sound.cue("bell", 0.9)
+				var words: String = Text.format("spar_%s_note" % event.kind, {"name": sim.hero.name, "foe": sim.commander.name})
+				hud.announce(Text.label("spar_" + event.kind), words if lesson == 0 else Text.format("spar_lesson", {"words": words, "rank": lesson}))
+				return
 			var overrun: bool = event.kind == "lost" and not sim.front.is_empty() and sim.hero.standing()
 			_after = 0.0
 			sound.set_mood("")
@@ -480,7 +498,7 @@ func _react(event: Dictionary) -> void:
 
 ## Explains something in the field the first time it is met.
 func _teach(what: String) -> void:
-	if main.run.first_time(what):
+	if not is_spar() and main.run.first_time(what):
 		hud.announce(Text.label(what), Text.label(what + "_note"))
 
 

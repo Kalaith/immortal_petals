@@ -16,6 +16,7 @@ const Text = preload("res://scripts/core/text.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const SaveGame = preload("res://scripts/core/save_game.gd")
 const Run = preload("res://scripts/rules/run.gd")
+const Spar = preload("res://scripts/rules/battle/spar.gd")
 const GameSettings = preload("res://scripts/presentation/game_settings.gd")
 const Style = preload("res://scripts/presentation/ui/style.gd")
 const TitleScreen = preload("res://scripts/presentation/ui/title_screen.gd")
@@ -157,6 +158,26 @@ func battle_over(result: Dictionary) -> void:
 	show_sect(gains)
 
 
+## A bout for practice. The run is only looked at: nothing is saved, spent or
+## won by it. `rank` is what the soldiers who watch have learned, when it is a
+## lesson, which was paid for and saved before.
+func start_spar(leader: String, foe: String, rank: int = 0) -> void:
+	var screen := BattleScreen.new(self, Spar.setup(run, leader, foe, randi()))
+	screen.lesson = rank
+	_show_play(screen)
+
+
+## Back to the yard, however it went.
+func spar_over() -> void:
+	show_sect()
+
+
+## Out on an expedition, which was saved as it set out and does not count until
+## it is over.
+func _is_away() -> bool:
+	return screens.current is BattleScreen and not screens.current.is_spar()
+
+
 func _show_play(screen: Control) -> void:
 	screen.process_mode = Node.PROCESS_MODE_PAUSABLE
 	screens.show(screen, pause.open)
@@ -172,7 +193,7 @@ func leave_to_title() -> void:
 
 ## Leaves play from the pause menu: "" when it left, else why it could not.
 func _leave_from_pause() -> String:
-	if screens.current is BattleScreen:
+	if _is_away():
 		show_title()
 		return ""
 	if not save():
@@ -223,8 +244,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	# A battle in progress was saved as it set out and is not counted.
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and screens != null and not screens.current is BattleScreen:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and screens != null and not _is_away():
 		save()
 
 

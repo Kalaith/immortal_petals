@@ -7,6 +7,10 @@ const Training = preload("res://scripts/rules/training.gd")
 ## A lesson was paid for: the soldiers have their rank, the bout may be shown.
 ## `form` is what one of them taught with it, or "".
 signal taught(pair: Array, form: String)
+## The two are to spar, `leader` in the player's hands.
+signal sparring(leader: String, foe: String)
+## The same for a lesson just paid for: the player steps in as `leader`.
+signal stepped_in(leader: String, foe: String)
 
 ## The two chosen, the one chosen longest ago first.
 var pair: Array = []
@@ -35,6 +39,7 @@ func fill() -> void:
 		body.add_child(Style.ui.label(Text.format("yard_next", _shares(Training.worth(run.training + 1))), 24, Style.palette.good))
 	_offer_forms()
 	_offer()
+	_offer_spar()
 	close_button()
 
 
@@ -148,12 +153,33 @@ func _offer() -> void:
 	button.custom_minimum_size.x = 340
 	button.disabled = not block.is_empty()
 	row.add_child(button)
+	if pair.all(func(id: String) -> bool: return run.roster.has(id)):
+		for id: String in pair:
+			var step_in: Button = Style.ui.button(Text.format("yard_step_in", {"name": Catalog.name_of(id).get_slice(" ", 0)}), _trade.bind(id), false, 22)
+			step_in.disabled = button.disabled
+			row.add_child(step_in)
 	row.add_child(Style.ui.label(Text.format("cost_line", {"cost": cost_words(cost)}), 23, Style.palette.text if block.is_empty() else Style.palette.bad))
 	body.add_child(row)
 
 
-func _trade() -> void:
+## Practice between the two chosen: the player takes either.
+func _offer_spar() -> void:
+	if pair.size() < Training.SIDES or not pair.all(func(id: String) -> bool: return run.roster.has(id)):
+		return
+	var row: HBoxContainer = Style.ui.hbox(16)
+	for index in Training.SIDES:
+		row.add_child(Style.ui.button(Text.format("yard_spar_as", {"name": Catalog.name_of(pair[index])}), sparring.emit.bind(pair[index], pair[1 - index]), false, 22))
+	row.add_child(Style.ui.label(Text.label("yard_spar"), 22, Style.palette.muted))
+	body.add_child(row)
+
+
+## Pays for the lesson. It is learned from then on, whoever wins the bout:
+## watched, or fought by the player as `playing`.
+func _trade(playing: String = "") -> void:
 	var known: int = run.forms.size()
 	if Training.trade(run, pair, form):
 		changed.emit()
+		if not playing.is_empty():
+			stepped_in.emit(playing, pair[1 - pair.find(playing)])
+			return
 		taught.emit(pair, form if run.forms.size() > known else "")

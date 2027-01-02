@@ -326,6 +326,11 @@ func _draw_foe() -> void:
 	var wide: float = 640.0 if _foe.is_commander else 480.0
 	var at := Rect2((size.x - wide) * 0.5, 84, wide, 18)
 	_words(_display, Vector2(at.position.x, 72), _foe.name, 28, Color("ffe9bd"), HORIZONTAL_ALIGNMENT_CENTER, wide)
+	if sim.land.has("spar"):
+		# Only her guard counts here.
+		_bar(at, 0.0 if _foe.state == "stunned" else _foe.poise / _foe.max_poise, 0.0, Color("ffe08a"))
+		_words(_plain, Vector2(0, size.y * 0.9), Text.label("spar_leave_pad" if Text.on_pad else "spar_leave"), 24, Color("fff0c0"), HORIZONTAL_ALIGNMENT_CENTER, size.x)
+		return
 	_bar(at, _foe.hp / _foe.max_hp, _foe_trail, Color("b9a5d8") if _foe.shielded else Color("e2593b"))
 	if _foe.shielded:
 		_words(_plain, Vector2(at.position.x, 134), Text.format("foe_shielded", {"count": sim.camps_left()}), 21, Color("ffcf8a"), HORIZONTAL_ALIGNMENT_CENTER, wide)

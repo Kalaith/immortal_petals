@@ -164,6 +164,7 @@ static func problems() -> Array[String]:
 	_check_works(errors)
 	_check_realms(errors)
 	_check_training(errors)
+	_check_spar(errors)
 	_check_temper(errors)
 	_check_teahouse(errors)
 	_check_attendants(errors)
@@ -288,6 +289,22 @@ static func _check_training(errors: Array[String]) -> void:
 			for key in ["name", "note"]:
 				if not Text.has("form_%s_%s" % [form, key]):
 					rules.fail("form %s has no %s" % [form, key])
+
+
+## The bout for practice in the yard (spar.gd).
+static func _check_spar(errors: Array[String]) -> void:
+	var rules := DataRules.new(errors, "balance.json").at("spar")
+	var plan: Dictionary = Balance.dict("spar")
+	for key in ["guard", "health", "pace"]:
+		rules.number_between(plan, key, 0.1, 100000.0)
+	for key in ["power_share", "enough"]:
+		rules.number_between(plan, key, 0.01, 0.9)
+	rules.number_between(plan, "spirit", 0.0, 100.0)
+	for kind in ["light", "heavy", "art"]:
+		if rules.object(plan.moves, kind):
+			for key in ["windup", "rest", "most"]:
+				rules.number_between(plan.moves[kind], key, 0.1, 10.0)
+	rules.text(plan.land, "name")
 
 
 static func _check_disciples(errors: Array[String]) -> void:

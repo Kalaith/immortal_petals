@@ -45,24 +45,6 @@ The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the
 
 Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all thirteen current territories playable.
 
-### S3a — A playable spar in the training yard (20–30 min)
-- **Player improvement:** practise Lian against Hong without risking spoils or travelling to a real battlefield.
-- **Change:** add a practice-only setup from the training yard (G1) once Hong is recruited. Practice is free and teaches the troops nothing; only a paid lesson does. Reuse BattleScreen, challenge/ladder and existing Hong move data; small yard, no soldiers, guard break ends spar, exit returns to the same sect. Isolate practice from normal Run.finish_battle, rewards, counters and save writes, including seed consumption.
-- **Depends / systems:** G1; sect_screen.gd, main.gd, battle_sim.gd, challenge.gd, Fighter, officers.json / disciples.json.
-- **Acceptance / verify:** enter, break guard or leave, return to the sect; winning/losing/exiting leaves run.snapshot() identical, even RNG. Add check_spar_isolated; capture one bout and return. Keep normal land entry unchanged.
-
-### S3b — Choose which disciples spar (20–30 min)
-- **Player improvement:** try any recruited disciple and her current dao against another; learn dodge windows and techniques.
-- **Change:** extend the practice picker and shared opponent adapter to all four disciples' existing weapons/moves/elements (use stats from Run.stats and map attack shapes into officer moves; no new model). Distinct rosters, no guests or ascended disciples. Spirit refills in practice only.
-- **Depends / systems:** S3a; disciples.json, run.gd, fighter.gd, duelists.gd, sect picker, battle_screen.gd.
-- **Acceptance / verify:** all available ordered pairs can start and finish; opponent has recognizable attacks, chosen dao matters, controls work with pad, no new permanent event or reward. Add check_spar_pairs with short fixtures rather than playing all full matches. Capture Su versus Yulan.
-
-### S3c — Trade the pointers yourself (20–30 min)
-- **Player improvement:** play one side of a lesson instead of watching it.
-- **Change:** when a lesson is paid for in the yard, offer to step into the ring as either of the two. Uses the S3b bout in place of the G2 scene.
-- **Depends / systems:** G2, S3b; yard panel, sect_screen.gd, main.gd.
-- **Acceptance / verify:** the rank is the same whether she wins, loses or leaves, and is granted once; the bout itself changes nothing else in run.snapshot(). Extend check_spar_isolated; capture the offer.
-
 ### L14a — Mirror Lake: first reflection trial (20–30 min)
 - **Player improvement:** a new optional-order Chapter Four land where she duels her reflection on still water.
 - **Change:** add mirror_lake as a small, playable ladder land unlocked after Moonlit Tombs, parallel to Cloud Stair (use appropriate realm and current difficulty scale near 6.3, not the obsolete level 3.3). Reuse Snow Crane's ladder and water theme, make a complete initial trial against the leader's own adapted fighter. Add rewards, map placement, story for all four and Mei, replay support; no soldiers that can fight. Preserve the existing partial-campaign trial behavior until Registry is implemented; L15a verifies the final fifteen-land unlock.

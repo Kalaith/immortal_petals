@@ -11,6 +11,7 @@ const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
+const Spar = preload("res://scripts/rules/battle/spar.gd")
 
 ## How much of a court's width she has stepped into when its duel begins.
 const INTO: float = 0.72
@@ -21,6 +22,8 @@ const AISLE: float = 26.0
 static func set_out(sim: RefCounted) -> void:
 	sim.climb = {"asked": 0}
 	sim.commander.shielded = false
+	if sim.land.has("spar"):
+		Spar.set_out(sim)
 	# Shoulder to shoulder along the walls, and nobody in the way.
 	for index in sim.camps.size():
 		var camp: Dictionary = sim.camps[index]
@@ -37,6 +40,8 @@ static func set_out(sim: RefCounted) -> void:
 
 
 static func tick(sim: RefCounted) -> void:
+	if sim.land.has("spar"):
+		Spar.tick(sim)
 	var hero: Fighter = sim.hero
 	if not sim.duel.is_empty() or hero.state not in ["free", "attack", "dodge"]:
 		return

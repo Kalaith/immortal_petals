@@ -229,6 +229,8 @@ static func _climb_goals(sim: RefCounted) -> Array[Dictionary]:
 		var who: String = camp.captain.name if camp.captain != null else ""
 		found.append({"key": "goal_court_won" if camp.taken else "goal_court", "name": who, "place": camp.name, "tone": "ours" if camp.taken else "open" if next else "shut", "camp": camp})
 		next = next and camp.taken
+	if sim.land.has("spar"):
+		return found
 	found.append({"key": "goal_honour", "name": "", "place": str(sim.honour), "tone": "open", "camp": {}})
 	return found
 

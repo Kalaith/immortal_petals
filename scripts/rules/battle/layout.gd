@@ -30,7 +30,7 @@ static func add_camp(sim: RefCounted, entry: Dictionary, kind: String = "strongh
 	if not entry.has("captain"):
 		return
 	# A disciple already won over does not stand against you a second time.
-	var info: Dictionary = Catalog.officer(entry.instead if entry.has("instead") and sim.bowed.has(entry.captain) else entry.captain)
+	var info: Dictionary = entry.info if entry.has("info") else Catalog.officer(entry.instead if entry.has("instead") and sim.bowed.has(entry.captain) else entry.captain)
 	if info.has("disciple") and info.disciple != sim._meet:
 		if not entry.has("again"):
 			return

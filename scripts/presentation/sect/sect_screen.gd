@@ -286,6 +286,8 @@ func use_place(id: String) -> void:
 		"yard":
 			var page := YardPanel.new(main)
 			page.taught.connect(_begin_lesson)
+			page.sparring.connect(func(who: String, foe: String) -> void: main.start_spar(who, foe))
+			page.stepped_in.connect(func(who: String, foe: String) -> void: main.start_spar(who, foe, run.training))
 			open(page)
 		"meditation":
 			var page := CultivationPanel.new(main)

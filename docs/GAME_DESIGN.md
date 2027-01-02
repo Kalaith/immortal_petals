@@ -51,6 +51,8 @@ The rule for all growth systems: **every land held opens one more step of someth
 
 Two disciples trade pointers in the training yard while the outer disciples watch and learn. It opens when Hong joins, since it takes two.
 
+The player may step in as either of the two instead of watching: the rank is paid for and learned first, so it is the same however the bout goes. The same two may also **spar** for nothing, as often as wished (`spar.gd`, numbers in `balance.json` `spar`). It is a duel in a small yard, no soldiers, won when the other's guard breaks and lost with a quarter of her health left, so nobody is struck down. The opponent is the disciple herself: her own weapon, element, realm's looks and six of her own moves, slowed to be read; her dao changes their pace and reach. Her blows are weighed against the health of who faces her, so that a bout between unequal realms is still a bout. Spirit comes back by itself, all controls are shown, and bowing out goes back to the sect. Nothing in the run changes, not its dice either (`check_spar_isolated`). The bot's bouts over all pairings last 14 to 29 s and go either way.
+
 - The player picks the pair and pays in stones. Each bout raises the troops' **training** by one rank, at most one rank for each land held and twelve in all. There is no waiting time; a save with many lands may buy several in a row.
 - Each rank gives every soldier of ours 12% more damage and 8% more health, counted from the base. At rank 12 that is 12 damage and 55 health, so a foot soldier takes them 8 to 12 blows in every land after the first two. The numbers on the field do not grow: 44 friends at most, as now.
 - Ranks cost 20, 25, 30, 35, 45, 50, 55, 60, 65, 70, 75 and 80 stones.

@@ -44,6 +44,20 @@
 	"vows": {"alone": 0.25, "unhealed": 0.3, "second": 0.2, "archers": 0.2, "wounded": 0.2},
 	"returns": {"cache": {"herbs": 6, "iron": 6}},
 	"defeat_share": 0.3,
+	"spar": {
+		"guard": 850, "health": 40.0, "power_share": 0.07, "pace": 0.8, "enough": 0.25, "spirit": 9.0,
+		"moves": {
+			"light": {"windup": 0.55, "rest": 0.9, "most": 1.5},
+			"heavy": {"windup": 0.8, "rest": 1.3, "most": 2.3},
+			"art": {"windup": 1.05, "rest": 1.7, "most": 2.8}
+		},
+		"land": {
+			"id": "spar", "name": "The training yard", "rival": "a sister", "theme": "sect", "job": "ladder", "level": 1.0,
+			"look": {"cloth": "c9b48a", "trim": "f4f1e6", "roof": "4a6f8c", "storeys": 1},
+			"needs": {"captured": [], "realm": 0}, "half": [22, 22], "start": [0, 12], "strongholds": [],
+			"commander": {"pos": [0, 0], "name": "The ring", "radius": 9.5, "troops": 0}
+		}
+	},
 	"battle": {
 		"combo_window": 0.55,
 		"input_buffer": 0.28,
