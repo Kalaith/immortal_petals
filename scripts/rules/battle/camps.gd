@@ -12,6 +12,7 @@ const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Layout = preload("res://scripts/rules/battle/layout.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Friends = preload("res://scripts/rules/battle/friends.gd")
+const Relief = preload("res://scripts/rules/battle/relief.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 
@@ -55,7 +56,8 @@ static func tick(sim: RefCounted) -> void:
 			# With it goes whatever kept them there, all but their captain.
 			Bells.let_go(sim, index)
 			camp.hold = 0
-		if camp.kind != "seat" and int(camp.hold) <= 0 and (captain == null or not captain.standing()):
+		Relief.tick(sim, index)
+		if camp.kind != "seat" and int(camp.hold) <= 0 and (captain == null or not captain.standing()) and not Relief.sets_out(sim, index):
 			take(sim, index)
 
 

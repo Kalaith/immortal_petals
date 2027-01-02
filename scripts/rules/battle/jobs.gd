@@ -27,6 +27,7 @@ const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Ground = preload("res://scripts/rules/battle/ground.gd")
 const Escort = preload("res://scripts/rules/battle/escort.gd")
 const Ladder = preload("res://scripts/rules/battle/ladder.gd")
+const Relief = preload("res://scripts/rules/battle/relief.gd")
 const Bells = preload("res://scripts/rules/battle/bells.gd")
 const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Fronts = preload("res://scripts/rules/battle/fronts.gd")
@@ -217,6 +218,8 @@ static func goals(sim: RefCounted) -> Array[Dictionary]:
 			line.tone = "todo" if Hold.out(sim, sim.camps.find(camp)) else "shut"
 		elif camp.holds == "bell" and not Bells.of(sim, sim.camps.find(camp)).broken:
 			line.key = "goal_bell"
+		elif not camp.relief.is_empty() and camp.relief.state != "":
+			line.key = "goal_relief" if camp.relief.state == "coming" else "goal_retake"
 		found.append(line)
 	return found
 
@@ -238,7 +241,7 @@ static func _climb_goals(sim: RefCounted) -> Array[Dictionary]:
 ## Every problem with a land's job. One who runs must be able to come to each of
 ## his places while every gate is still shut.
 static func problems(land: Dictionary) -> Array[String]:
-	var found: Array[String] = Bells.problems(land) + Hold.problems(land) + Fronts.problems(land)
+	var found: Array[String] = Bells.problems(land) + Relief.problems(land) + Hold.problems(land) + Fronts.problems(land)
 	var ground: Ground = Ground.of(land)
 	if of(land) == "escort":
 		var road: Array = land.get("escort", {}).get("road", [])

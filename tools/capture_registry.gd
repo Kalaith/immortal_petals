@@ -52,8 +52,18 @@ func tour() -> void:
 	sim.bells[0].broken = true
 	await seconds(1.2)
 	await shot("registry_bell_broken")
+	var court: Dictionary = sim.camps[3]
+	sim.hero.hp = sim.hero.max_hp
+	sim.hero.pos = court.pos + Vector2(1, 3)
+	await seconds(0.4)
+	court.hold = 0
+	await seconds(2.6)
+	await shot("registry_relief")
+	await seconds(4.5)
+	await shot("registry_relief_near")
 	for index in 4:
-		sim.Camps.take(sim, index)
+		if not sim.camps[index].taken:
+			sim.Camps.take(sim, index)
 	sim.hero.hp = sim.hero.max_hp
 	sim.hero.pos = sim.commander.pos + Vector2(0, 8)
 	await seconds(2.2)

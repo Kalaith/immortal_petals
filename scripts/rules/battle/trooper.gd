@@ -18,6 +18,8 @@ var kind: int = FOOT
 var driven: float = 0.0
 ## Set out from its camp to meet her (holdings.gd).
 var marching: bool = false
+## One of a company that comes back for its stronghold (relief.gd).
+var relief: bool = false
 ## How far along its road it has come, and whether it is over the line (hold.gd).
 var leg: int = 1
 var through: bool = false

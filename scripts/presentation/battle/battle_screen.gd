@@ -459,6 +459,11 @@ func _react(event: Dictionary) -> void:
 			sound.cue("gong", 0.8)
 			hud.announce(Text.format("battle_horn", {"name": camp.name}), Text.label("battle_horn_note"))
 			_speak("horn_" + camp.id)
+		"relief", "relief_in":
+			sound.cue("gong", 0.8 if event.kind == "relief" else 0.6)
+			hud.announce(Text.label("battle_" + event.kind), Text.format("battle_%s_note" % event.kind, {"name": sim.camps[event.camp].name}))
+			if event.kind == "relief":
+				_speak("relief_" + sim.camps[event.camp].id)
 		"breath":
 			sound.cue("bell", 1.1)
 			hud.announce(Text.label("battle_breath"), Text.format("battle_breath_note", {"name": sim.camps[event.camp].name}))

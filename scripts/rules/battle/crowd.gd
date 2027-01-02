@@ -116,10 +116,11 @@ static func _count(sim: RefCounted, team: int) -> int:
 	return found
 
 
-## The garrison of a lost camp throws down its arms.
-static func rout(sim: RefCounted, camp_index: int) -> void:
+## The garrison of a lost camp throws down its arms; `but_relief` spares the
+## company that is still on its way there.
+static func rout(sim: RefCounted, camp_index: int, but_relief: bool = false) -> void:
 	for one: Trooper in sim.troops:
-		if one.camp == camp_index and one.state != Trooper.DEAD and one.kind != Trooper.VILLAGER:
+		if one.camp == camp_index and one.state != Trooper.DEAD and one.kind != Trooper.VILLAGER and not (but_relief and one.relief):
 			_fall(one, (one.pos - sim.hero.pos).normalized() * 4.0, 3.0)
 
 

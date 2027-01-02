@@ -43,12 +43,6 @@ The full game may have about ten playable characters, perhaps the sect master to
 
 Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all fifteen territories playable.
 
-### L15d — Court memories: hold the gate (20–30 min)
-- **Player improvement:** defend a court against one approaching company, recalling Foot of the Mountain.
-- **Change:** one finite, clearly announced company using existing troops/hold movement, short defensive objective only for that court. Reuse hold.gd warning and progress UI in local form; no global failure timer in the other courts, no infinite spawning. If the player misses the defense window, allow retry or win by defeating the same company, without trapping the finale.
-- **Depends / systems:** L15c; hold.gd, jobs.gd, camp goal data, hold_view.gd, battle_bot.gd.
-- **Acceptance / verify:** company begins only when intended, goal clear and ends once; other courts remain viable; no dueling or companion softlock. Add check_registry_hold_court, run check_registry_won once; inspect warning and success.
-
 ### L15e — Court memories: a duel of honour (20–30 min)
 - **Player improvement:** bow to the captain of a third court for an honourable surrender, with the final court offering conventional crowd combat.
 - **Change:** specify distinctive captain and court lines using challenge.gd, no new forced duel system; duel is an alternative to normal capture as elsewhere. Confirm mixed-task progression is understandable.

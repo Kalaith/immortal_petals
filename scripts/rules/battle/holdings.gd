@@ -7,11 +7,13 @@ extends RefCounted
 ##   guard    officers' guards are harder to break
 ##   drive    soldiers strike again sooner
 ##   bell     villagers who fall get up again (bells.gd)
+##   relief   a company up the road comes back for it once (relief.gd)
 ##   captives those held there join the sect when it falls
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
+const Relief = preload("res://scripts/rules/battle/relief.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
-const EFFECTS: Array[String] = ["march", "sight", "alarm", "guard", "drive", "captives", "bell"]
+const EFFECTS: Array[String] = ["march", "sight", "alarm", "guard", "drive", "captives", "bell", "relief"]
 
 
 ## Whether the enemy still has the use of `effect`.
@@ -41,6 +43,7 @@ static func count(sim: RefCounted) -> void:
 ## Before the battle: those who are to march are told off from the garrison.
 static func set_out(sim: RefCounted) -> void:
 	count(sim)
+	Relief.stand(sim)
 	for index in sim.camps.size():
 		if sim.camps[index].holds != "march":
 			continue

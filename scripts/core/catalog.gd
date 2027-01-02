@@ -587,6 +587,10 @@ static func _check_territories(errors: Array[String]) -> void:
 			if hold.has("villagers"):
 				at.integer_between(hold, "villagers", 1, 80)
 			at.optional(hold, "ring", "boolean")
+			if hold.has("relief"):
+				at.at("relief").vec2(hold.relief, "pos")
+				at.at("relief").integer_between(hold.relief, "troops", 10, 80)
+				_check_ranks(at.at("relief"), hold.relief)
 			_check_ranks(at, hold)
 			if Jobs.of(entry) != "ladder" and not hold.has("comes"):
 				at.one_of(hold, "holds", Holdings.EFFECTS)

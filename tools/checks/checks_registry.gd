@@ -155,3 +155,62 @@ func check_registry_bell_court():
 		_check("the other three still stand", sim.camps_left() == 3 and sim.commander.shielded)
 		sim.release()
 	return verdict()
+
+
+## The court whose levy comes back for it: one horn, one company, and nothing
+## lost by being somewhere else when it comes.
+func check_registry_hold_court():
+	var run: RefCounted = Growth.sect_before(HALL, "lian", 5)
+	for stays: bool in [true, false]:
+		var sim := BattleSim.new(run.battle_setup(HALL, "lian"))
+		var index: int = sim.camps.find_custom(func(one: Dictionary) -> bool: return one.holds == "relief")
+		var camp: Dictionary = sim.camps[index]
+		var plan: Dictionary = Catalog.territory(HALL).strongholds[index].relief
+		var goal: Callable = func() -> String: return sim.Jobs.goals(sim).filter(func(line: Dictionary) -> bool: return line.camp == camp)[0].key
+		var relief: Callable = func() -> Array: return sim.Camps.Relief.standing(sim, index)
+		_check("they stand up the road from the start", relief.call().size() == int(plan.troops) and goal.call() == "goal_take")
+		sim.hero.max_hp = 999999.0
+		sim.hero.hp = 999999.0
+		sim.hero.pos = camp.pos + (Vector2(0, 2) if stays else Vector2(6, 34))
+		sim.hero.power = 0.0
+		for other: RefCounted in sim.fighters:
+			other.power = 0.0
+		sim.troops = sim.troops.filter(func(one: RefCounted) -> bool: return one.team == 1 and (one.camp == index))
+		camp.awake = true
+		for step in 60:
+			sim.tick()
+		_check("nobody sets out before the horn", camp.relief.state == "" and relief.call().all(func(one: RefCounted) -> bool: return one.pos.distance_to(camp.relief.pos) < 14.0))
+		camp.hold = 0
+		sim.take_events()
+		sim.tick()
+		_check("the garrison beaten, a horn blows", camp.relief.state == "coming" and not camp.taken and goal.call() == "goal_relief")
+		_check("the garrison is done", sim.troops.all(func(one: RefCounted) -> bool: return one.relief or one.state == one.DEAD))
+		var horns: int = 0
+		for step in 60 * 20:
+			sim.tick()
+			horns += sim.take_events().filter(func(event: Dictionary) -> bool: return event.kind == "relief_in").size()
+		if stays:
+			_check("they come to her, and are not let in", camp.relief.state == "coming" and relief.call().filter(func(one: RefCounted) -> bool: return one.pos.distance_to(sim.hero.pos) < 14.0).size() > int(plan.troops) / 2, camp.relief.state)
+		else:
+			_check("with her gone they sit down in it, once", horns == 1 and camp.relief.state == "in" and goal.call() == "goal_retake", str([horns, camp.relief.state]))
+		_check("and nothing is lost by it", sim.outcome.is_empty() and sim.camps.filter(func(one: Dictionary) -> bool: return one.taken).is_empty())
+		for one: RefCounted in relief.call():
+			sim.hurt_trooper(one, sim.hero, {"dmg": 1.0, "push": 3.0}, sim.hero.pos)
+			one.hp = 0.0
+			sim.Crowd.wound(sim, one, 99999.0, Vector2(1, 0), 0.0, sim.hero)
+		for step in 30:
+			sim.tick()
+		_check("the company beaten, it is hers for good", camp.taken and relief.call().is_empty() and goal.call() == "goal_taken")
+		_check("the other three still stand", sim.camps_left() == 3 and sim.commander.shielded)
+		sim.release()
+	# Few enough left of them, and nobody comes.
+	var sim := BattleSim.new(run.battle_setup(HALL, "lian"))
+	var index: int = sim.camps.find_custom(func(one: Dictionary) -> bool: return one.holds == "relief")
+	for one: RefCounted in sim.Camps.Relief.standing(sim, index).slice(3):
+		one.state = one.DEAD
+	sim.camps[index].hold = 0
+	sim.camps[index].awake = true
+	sim.Camps.tick(sim)
+	_check("beaten on the road beforehand, they never come", sim.camps[index].taken)
+	sim.release()
+	return verdict()

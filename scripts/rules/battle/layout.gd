@@ -4,6 +4,7 @@ extends RefCounted
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Ground = preload("res://scripts/rules/battle/ground.gd")
+const Relief = preload("res://scripts/rules/battle/relief.gd")
 const Returns = preload("res://scripts/rules/returns.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 
@@ -23,7 +24,7 @@ static func add_camp(sim: RefCounted, entry: Dictionary, kind: String = "strongh
 		"hold": ceili(int(entry.troops) * float(sim.rules.break_share)), "archers": int(entry.get("archers", 0)) if not sim.vows.has("archers") else maxi(int(entry.get("archers", 0)) * 2, 3),
 		"shields": int(entry.get("shields", 0)), "drummers": int(entry.get("drummers", 0)), "taken": false, "awake": false,
 		"optional": bool(entry.get("optional", false)), "kind": kind, "rides": float(entry.get("rides", -1.0)), "gives": entry.get("gives", ""), "captain": null,
-		"treasure": entry.get("treasure", ""), "returns": returns, "holds": entry.get("holds", ""), "villagers": int(entry.get("villagers", 0)), "drains": bool(entry.get("drains", false)), "comes": entry.get("comes", ""),
+		"treasure": entry.get("treasure", ""), "returns": returns, "holds": entry.get("holds", ""), "relief": Relief.read(entry), "villagers": int(entry.get("villagers", 0)), "drains": bool(entry.get("drains", false)), "comes": entry.get("comes", ""),
 		# A ring garrison waits round its court, then closes on her from all sides.
 		"ring": bool(entry.get("ring", false)), "sprung": false, "spurned": false, "honour": false, "full": ceili(int(entry.troops) * float(sim.rules.break_share)),
 	})

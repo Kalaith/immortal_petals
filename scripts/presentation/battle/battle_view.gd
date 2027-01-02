@@ -53,6 +53,7 @@ var sim: RefCounted
 var camera := Camera3D.new()
 var fx := Fx.new()
 var crowd: CrowdView
+var relief := preload("res://scripts/presentation/battle/relief_view.gd").new()
 var bands := preload("res://scripts/presentation/battle/band_view.gd").new()
 var _ring: MeshInstance3D
 var _ring_seen: float = 0.0
@@ -141,6 +142,8 @@ func _ready() -> void:
 	bells.build(sim, clear)
 	add_child(hold)
 	hold.build(sim, clear)
+	add_child(relief)
+	relief.build(sim)
 	add_child(mirror)
 	mirror.build(sim)
 	add_child(props)
@@ -369,6 +372,7 @@ func draw_state(blend: float, delta: float) -> void:
 	wind.show_state(sim, delta)
 	bells.show_state(sim, delta)
 	hold.show_state(sim, delta)
+	relief.show_state(sim, delta)
 	props.show_state(sim, delta)
 	petals.show_state(sim, blend, delta)
 	posts.show_state(sim, delta)
