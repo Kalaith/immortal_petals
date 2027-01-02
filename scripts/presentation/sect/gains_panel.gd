@@ -2,6 +2,7 @@ extends "res://scripts/presentation/sect/panel.gd"
 ## What an expedition brought home; or, once the last gate is open, how the
 ## sect stands at the end of its story.
 const Chapters = preload("res://scripts/rules/chapters.gd")
+const Juniors = preload("res://scripts/rules/juniors.gd")
 const Wounds = preload("res://scripts/rules/battle/wounds.gd")
 
 var gains: Dictionary
@@ -63,6 +64,8 @@ func fill() -> void:
 	for id: String in gains.treasures if gains.won else []:
 		var found: Dictionary = Catalog.treasure(id)
 		facts.add_child(note(Text.format("gains_treasure", {"name": found.name, "text": found.text}), Style.palette.accent))
+	for id: String in gains.get("grown", {}):
+		facts.add_child(note(Text.format("gains_junior_through" if gains.grown[id] else "gains_junior_step", {"name": Catalog.junior(id).name, "grade": Juniors.grade_name(run, id)}), Style.palette.accent))
 	for id: String in gains.get("juniors", []) if gains.won else []:
 		facts.add_child(note(Text.format("gains_junior", {"name": Catalog.junior(id).name, "mentor": Catalog.disciple(run.juniors[id].mentor).name}), Style.palette.accent, 28))
 	for key in ["recruit", "guest"]:

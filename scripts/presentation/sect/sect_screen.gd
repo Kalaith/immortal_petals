@@ -18,6 +18,7 @@ const DicePanel = preload("res://scripts/presentation/sect/dice_panel.gd")
 const GroundsPanel = preload("res://scripts/presentation/sect/grounds_panel.gd")
 const TeaPanel = preload("res://scripts/presentation/sect/tea_panel.gd")
 const Bonds = preload("res://scripts/rules/bonds.gd")
+const JuniorsPanel = preload("res://scripts/presentation/sect/juniors_panel.gd")
 const YardPanel = preload("res://scripts/presentation/sect/yard_panel.gd")
 const GainsPanel = preload("res://scripts/presentation/sect/gains_panel.gd")
 const Text = preload("res://scripts/core/text.gd")
@@ -270,6 +271,10 @@ func use_place(id: String) -> void:
 		"yard":
 			var page := YardPanel.new(main)
 			page.taught.connect(_begin_lesson)
+			page.to_juniors.connect(func() -> void:
+				var juniors := JuniorsPanel.new(main)
+				juniors.reassigned.connect(view.folk.rearm)
+				open(juniors))
 			page.sparring.connect(func(who: String, foe: String) -> void: main.start_spar(who, foe))
 			page.stepped_in.connect(func(who: String, foe: String) -> void: main.start_spar(who, foe, run.training))
 			open(page)

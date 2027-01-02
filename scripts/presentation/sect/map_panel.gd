@@ -154,6 +154,9 @@ func _tell() -> void:
 	elif not climb:
 		var lands: int = Friends.of(run, info).size()
 		_side.add_child(note(Text.format(("map_friend" if lands == 1 else "map_friends") if lands > 0 else "map_chosen" if many and not vows.has("alone") else "map_companions" if run.roster.size() > 1 and not held else "map_company", {"count": run.company(), "lands": lands, "rank": run.training, "most": Training.most()}), Color("8fb8ff"), 21))
+	var along: Array = Juniors.travelling(run, leader, land, vows)
+	if not along.is_empty():
+		_side.add_child(note(Text.format("map_juniors", {"names": ", ".join(along.map(func(one: Dictionary) -> String: return Text.format("junior_with", {"name": Catalog.junior(one.id).short, "mentor": Catalog.disciple(one.mentor).short})))}), Color("8fb8ff"), 21))
 	if not run.flasks.is_empty() and not climb:
 		_offer_flask()
 	var block: String = run.territory_block(land, leader)

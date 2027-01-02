@@ -138,6 +138,8 @@ var recruit: String = ""
 ## Juniors held in this land, {id, camp}, and those set free -> who led then.
 var juniors: Array = []
 var freed: Dictionary = {}
+## Juniors who came along, as juniors.gd `travelling` gives them.
+var squad: Array = []
 var streak: int = 0
 var streak_left: float = 0.0
 var best_streak: int = 0
@@ -180,6 +182,7 @@ func _init(setup: Dictionary) -> void:
 	returns = setup.get("returns", "")
 	bowed = setup.get("bowed", [])
 	juniors = setup.get("juniors", [])
+	squad = setup.get("squad", [])
 	var start: Vector2 = Balance.vec(land.start)
 	hero = add_disciple(setup.leader, setup.stats, start)
 	hero.is_hero = true
@@ -750,7 +753,7 @@ func result() -> Dictionary:
 		"territory": land.id, "leader": leader, "won": outcome == "won", "kos": kos, "officers": officers_beaten,
 		"treasures": treasures.duplicate(), "recruit": recruit if outcome == "won" else "",
 		"seconds": clock, "best_streak": best_streak, "honour": honour,
-		"vows": vows.duplicate(), "cache": cache, "found": found.duplicate(), "juniors": freed.duplicate(), "bowed": beaten_fairly.duplicate(), "wounds": Jobs.lost_by(self) if outcome == "lost" and hero.standing() else wounds.duplicate(),
+		"vows": vows.duplicate(), "cache": cache, "found": found.duplicate(), "juniors": freed.duplicate(), "served": squad.map(func(one: Dictionary) -> String: return one.id), "bowed": beaten_fairly.duplicate(), "wounds": Jobs.lost_by(self) if outcome == "lost" and hero.standing() else wounds.duplicate(),
 	}
 
 

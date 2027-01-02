@@ -1,9 +1,27 @@
 extends RefCounted
 ## Junior disciples: named recruits found on the road (data/juniors.json), each
 ## bound to one of the disciples as her mentor. The campaign's `juniors` keeps
-## them, id -> {mentor}. They are nobody's sisters: never in the roster, never
-## led with, never called. Static functions that take the run.
+## them, id -> {mentor, active, grade, served}. They are nobody's sisters: never
+## in the roster, never led with, never called. Static functions that take the run.
+##
+## Those who are `active` go wherever their mentor goes, at most as many for each
+## mentor as balance.json `juniors.active`; the others stay at the sect.
+##
+## They grow by service, not by qi: one step for each expedition won that they
+## went on, `served` counting those within a grade. Grade 0 is a novice, before
+## any realm; each grade after it is a realm, and the highest open to her is the
+## one below her mentor's. What she has earned is kept when a new mentor or an
+## old one stands lower, and counts again later. Her health and blows are shares
+## of her mentor's own, so she is never more than part of what her mentor is.
+const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const Party = preload("res://scripts/rules/party.gd")
+const Text = preload("res://scripts/core/text.gd")
+
+const STAGES: int = 3
+## Roads on which nobody can follow her: one climbs alone, and two sides that
+## cannot reach each other have no line to hold.
+const WITHOUT: Array = ["ladder", "fronts"]
 
 
 ## Those still to be found in a land, as a battle there needs them: {id, camp}.
@@ -26,23 +44,135 @@ static func welcome(run: RefCounted, land: String, freed: Dictionary, leader: St
 	for one: Dictionary in waiting(run, land):
 		if freed.has(one.id):
 			# Someone met only today, and not of the sect yet, can teach nobody.
-			run.juniors[one.id] = {"mentor": freed[one.id] if run.roster.has(freed[one.id]) else leader}
+			join(run, one.id, freed[one.id] if run.roster.has(freed[one.id]) else leader)
 			found.append(one.id)
 	return found
+
+
+## A new junior, who travels if her mentor has room for her.
+static func join(run: RefCounted, id: String, with: String) -> void:
+	run.juniors[id] = {"mentor": with, "active": has_room(run, with), "grade": 0, "served": 0}
 
 
 static func mentor(run: RefCounted, id: String) -> String:
 	return run.juniors[id].mentor
 
 
+# --- Who learns from whom, and who travels ------------------------------------
+
+static func most() -> int:
+	return Balance.integer("juniors.active")
+
+
+## Those who go along with a disciple, in the order they were found.
+static func squad(run: RefCounted, with: String) -> Array:
+	return run.juniors.keys().filter(func(id: String) -> bool: return run.juniors[id].mentor == with and run.juniors[id].active)
+
+
+static func has_room(run: RefCounted, with: String) -> bool:
+	return squad(run, with).size() < most()
+
+
+## Gives a junior another mentor. Where that one has no room, she stays at home.
+static func assign(run: RefCounted, id: String, to: String) -> bool:
+	if not run.juniors.has(id) or not run.roster.has(to) or run.juniors[id].mentor == to:
+		return false
+	run.juniors[id].active = run.juniors[id].active and has_room(run, to)
+	run.juniors[id].mentor = to
+	return true
+
+
+static func send(run: RefCounted, id: String, goes: bool) -> bool:
+	if not run.juniors.has(id) or run.juniors[id].active == goes or (goes and not has_room(run, run.juniors[id].mentor)):
+		return false
+	run.juniors[id].active = goes
+	return true
+
+
 ## Whoever a disciple taught goes on with another when she is gone.
 static func pass_on(run: RefCounted, gone: String) -> void:
 	for id: String in run.juniors:
 		if run.juniors[id].mentor == gone:
-			run.juniors[id].mentor = run.roster.keys()[0]
+			assign(run, id, run.roster.keys()[0])
+
+
+## Who goes along to a land with this leader, for battle_setup:
+## {id, mentor, grade, hp, power}.
+static func travelling(run: RefCounted, leader: String, land: String, vows: Array = []) -> Array:
+	var found: Array = []
+	var info: Dictionary = Catalog.territory(land)
+	if vows.has("alone") or info.has("trial") or info.get("job", "") in WITHOUT:
+		return found
+	for with: String in [leader] + Party.of(run, leader):
+		for id: String in squad(run, with):
+			found.append({"id": id, "mentor": with, "grade": grade(run, id)}.merged(strength(run, id)))
+	return found
+
+
+# --- Growing ------------------------------------------------------------------
+
+## The highest grade open to her: one whole realm below her mentor.
+static func ceiling(run: RefCounted, id: String) -> int:
+	return mini(run.realm_of(mentor(run, id)), Balance.list("juniors.next").size() - 1)
+
+
+static func grade(run: RefCounted, id: String) -> int:
+	return mini(int(run.juniors[id].grade), ceiling(run, id))
+
+
+static func stage(run: RefCounted, id: String) -> int:
+	if int(run.juniors[id].grade) > ceiling(run, id):
+		return STAGES - 1
+	return mini(int(run.juniors[id].served) * STAGES / needed(grade(run, id)), STAGES - 1)
+
+
+## How many expeditions a grade takes.
+static func needed(at: int) -> int:
+	return int(Balance.list("juniors.next")[at])
+
+
+## Nothing more to learn while her mentor stands where she does.
+static func held_back(run: RefCounted, id: String) -> bool:
+	var entry: Dictionary = run.juniors[id]
+	return int(entry.grade) > ceiling(run, id) or (int(entry.grade) == ceiling(run, id) and int(entry.served) >= needed(int(entry.grade)))
+
+
+static func grade_name(run: RefCounted, id: String) -> String:
+	var at: int = grade(run, id)
+	return "%s, %s" % [Text.label("junior_novice") if at == 0 else Catalog.realms()[at - 1].name, Text.label("stage_%d" % stage(run, id))]
+
+
+## Shares of what her mentor is now: {hp, power}.
+static func strength(run: RefCounted, id: String) -> Dictionary:
+	var own: Dictionary = run.stats(mentor(run, id))
+	var found: Dictionary = {}
+	for key: String in ["hp", "power"]:
+		found[key] = float(own[key]) * (float(Balance.list("juniors." + key)[grade(run, id)]) + stage(run, id) * Balance.number("juniors.step"))
+	return found
+
+
+## Counts a won expedition for those who were on it. Returns whoever stands on a
+## new step with it: id -> whether that is a new realm. Never more than one step
+## at a time, however long she was held back.
+static func serve(run: RefCounted, went: Array) -> Dictionary:
+	var risen: Dictionary = {}
+	for id: String in went:
+		if not run.juniors.has(id) or int(run.juniors[id].grade) > ceiling(run, id):
+			continue
+		var entry: Dictionary = run.juniors[id]
+		var before: int = stage(run, id)
+		entry.served = mini(int(entry.served) + 1, needed(int(entry.grade)))
+		var through: bool = int(entry.served) >= needed(int(entry.grade)) and int(entry.grade) < ceiling(run, id)
+		if through:
+			entry.grade = int(entry.grade) + 1
+			entry.served = 0
+		if through or stage(run, id) != before:
+			risen[id] = through
+	return risen
 
 
 static func check(rules: RefCounted) -> void:
+	_check_plan(rules.at("balance.json juniors"))
 	rules.unique_ids(Catalog.juniors())
 	for one: Dictionary in Catalog.juniors():
 		var at: RefCounted = rules.at("people[%s]" % one.get("id", "?"))
@@ -60,12 +190,37 @@ static func check(rules: RefCounted) -> void:
 				at.fail("has nothing to say: scenes.json needs " + key % one.get("id", ""))
 
 
+static func _check_plan(rules: RefCounted) -> void:
+	var plan: Dictionary = Balance.dict("juniors")
+	rules.integer_between(plan, "active", 1, 9)
+	rules.number_between(plan, "step", 0.0, 0.1)
+	for key: String in ["next", "hp", "power"]:
+		if not rules.list(plan, key, false):
+			continue
+		if plan[key].size() != Catalog.realms().size():
+			rules.fail("%s needs one number for each grade" % key)
+		for amount: Variant in plan[key]:
+			if float(amount) <= 0.0 or (key != "next" and float(amount) + (STAGES - 1) * float(plan.step) > 0.6):
+				rules.fail("%s is out of range" % key)
+
+
 static func problems(rules: RefCounted, data: Dictionary) -> void:
 	if not rules.object(data, "juniors"):
 		return
+	var along: Dictionary = {}
 	for id: Variant in data.juniors:
 		var entry: Variant = data.juniors[id]
 		if Catalog.junior(id).is_empty() or not entry is Dictionary:
 			rules.fail("juniors names unknown %s" % str(id))
 		elif not data.get("roster") is Dictionary or not data.roster.has(entry.get("mentor", "")):
 			rules.fail("junior %s has no mentor" % str(id))
+		else:
+			var at: RefCounted = rules.at("juniors[%s]" % id)
+			at.integer_between(entry, "grade", 0, Balance.list("juniors.next").size() - 1)
+			at.integer_between(entry, "served", 0, needed(clampi(int(entry.get("grade", 0)), 0, Balance.list("juniors.next").size() - 1)))
+			if not entry.get("active") is bool:
+				at.fail("active must be true or false")
+			elif entry.active:
+				along[entry.mentor] = int(along.get(entry.mentor, 0)) + 1
+				if along[entry.mentor] > most():
+					at.fail("one too many for her mentor")

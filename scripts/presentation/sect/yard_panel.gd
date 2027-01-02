@@ -14,6 +14,9 @@ signal sparring(leader: String, foe: String)
 ## The same for a lesson just paid for: the player steps in as `leader`.
 signal stepped_in(leader: String, foe: String)
 
+## To the page of the juniors, who train here as well.
+signal to_juniors
+
 ## The two chosen, the one chosen longest ago first.
 var pair: Array = []
 ## The form to be learned, one that the pair can teach, or "".
@@ -42,7 +45,15 @@ func fill() -> void:
 	_offer_forms()
 	_offer()
 	_offer_spar()
-	close_button()
+	if run.juniors.is_empty():
+		close_button()
+		return
+	body.add_child(Style.ui.spacer())
+	var row: HBoxContainer = Style.ui.hbox(14)
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_child(Style.ui.button(Text.label("juniors_title"), func() -> void: to_juniors.emit()))
+	row.add_child(Style.ui.button(Text.label("close"), close))
+	body.add_child(row)
 
 
 static func _shares(worth: Dictionary) -> Dictionary:

@@ -1,5 +1,6 @@
 extends "res://addons/hatchery/testing/check_module.gd"
 ## Junior disciples: how one is found, whose she is, and her days at the sect.
+const JsonIO = preload("res://addons/hatchery/core/json_io.gd")
 const Run = preload("res://scripts/rules/run.gd")
 const Juniors = preload("res://scripts/rules/juniors.gd")
 const Returns = preload("res://scripts/rules/returns.gd")
@@ -10,7 +11,27 @@ const SaveGame = preload("res://scripts/core/save_game.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
 const Folk = preload("res://scripts/presentation/sect/folk.gd")
+const JuniorsPanel = preload("res://scripts/presentation/sect/juniors_panel.gd")
 const BARGE: int = 2
+
+
+## More juniors than have been written yet, for what only shows with several.
+static func stand_in(count: int) -> Array:
+	var all: Array = Catalog.data.entries("juniors", "people")
+	var made: Array = []
+	for index in count:
+		var one: Dictionary = all[0].duplicate(true)
+		one.merge({"id": "junior_%d" % index, "name": "New Junior %d" % index, "short": "Junior %d" % index}, true)
+		made.append(one)
+	all.append_array(made)
+	Catalog.data._index.clear()
+	return made
+
+
+static func take_away(made: Array) -> void:
+	for one: Dictionary in made:
+		Catalog.data.entries("juniors", "people").erase(one)
+	Catalog.data._index.clear()
 
 
 ## The result of an expedition to Willow Ford, as the battle itself tells it.
@@ -80,9 +101,9 @@ func check_junior_save():
 	_check("an older save loads with none", SaveGame.valid(now) and now.juniors.is_empty())
 	var loaded: RefCounted = Run.from_snapshot(now)
 	_check("and can still find her", loaded.finish_battle(_expedition(loaded, "lian", true, "won")).juniors == ["xiaoyu"])
-	var back: RefCounted = Run.from_snapshot(JSON.parse_string(JSON.stringify(loaded.snapshot())))
+	var back: RefCounted = Run.from_snapshot(JsonIO.whole_numbers(JSON.parse_string(JSON.stringify(loaded.snapshot()))))
 	_check("she and her mentor are kept", back.juniors == loaded.juniors)
-	for wrong: Dictionary in [{"nobody": {"mentor": "lian"}}, {"xiaoyu": {"mentor": "yulan"}}, {"xiaoyu": {}}, {"xiaoyu": "lian"}, {"lian": {"mentor": "lian"}}]:
+	for wrong: Dictionary in [{"nobody": {"mentor": "lian"}}, {"xiaoyu": {"mentor": "yulan", "active": true, "grade": 0, "served": 0}}, {"xiaoyu": {}}, {"xiaoyu": {"mentor": "lian", "active": 1, "grade": 0, "served": 0}}, {"xiaoyu": {"mentor": "lian", "active": true, "grade": 4, "served": 0}}, {"xiaoyu": {"mentor": "lian", "active": true, "grade": 0, "served": 4}}, {"xiaoyu": "lian"}, {"lian": {"mentor": "lian"}}]:
 		var data: Dictionary = saved(loaded)
 		data.juniors = wrong
 		_check("refused: %s" % wrong, not SaveGame.valid(data))
@@ -99,7 +120,7 @@ func check_junior_folk():
 	_check("nobody new before she is found", not before.folk.people.has("xiaoyu"))
 	var there: int = before.folk.people.size()
 	before.queue_free()
-	run.juniors["xiaoyu"] = {"mentor": "lian"}
+	Juniors.join(run, "xiaoyu", "lian")
 	# With the quarters' rows drilling beside her, and without.
 	for quarters: bool in [false, true]:
 		if quarters:
@@ -129,4 +150,124 @@ func check_junior_folk():
 				_check("never through a wall", false, str(folk.people.xiaoyu.pos))
 		_check("she does other things as well", did.size() > 2, str(did.keys()))
 		view.queue_free()
+	return verdict()
+
+
+func check_junior_assignment():
+	var made: Array = stand_in(3)
+	var run: RefCounted = Run.new_game(5)
+	for id: String in ["xiaoyu", "junior_0", "junior_1"]:
+		Juniors.join(run, id, "lian")
+	_check("two travel, the third stays", Juniors.squad(run, "lian") == ["xiaoyu", "junior_0"] and not run.juniors.junior_1.active)
+	_check("no third", not Juniors.send(run, "junior_1", true))
+	_check("nobody who is not of the sect", not Juniors.assign(run, "xiaoyu", "hong") and not Juniors.assign(run, "junior_2", "lian"))
+	_check("one may stay", Juniors.send(run, "xiaoyu", false) and Juniors.squad(run, "lian") == ["junior_0"])
+	_check("and another go", Juniors.send(run, "junior_1", true) and not Juniors.send(run, "xiaoyu", true))
+	run.join("hong")
+	_check("to Hong, once she is here", Juniors.assign(run, "junior_0", "hong") and Juniors.squad(run, "hong") == ["junior_0"] and Juniors.squad(run, "lian") == ["junior_1"])
+	_check("xiaoyu may go again", Juniors.send(run, "xiaoyu", true))
+	Juniors.join(run, "junior_2", "hong")
+	_check("no room at Hong's: she goes there and stays home", Juniors.assign(run, "xiaoyu", "hong") and not run.juniors.xiaoyu.active)
+	var back: RefCounted = Run.from_snapshot(JsonIO.whole_numbers(JSON.parse_string(JSON.stringify(run.snapshot()))))
+	_check("kept in a save", back.juniors == run.juniors and SaveGame.valid(saved(run)))
+	var data: Dictionary = saved(run)
+	data.juniors.xiaoyu.active = true
+	_check("a save with three to a mentor is refused", not SaveGame.valid(data))
+	var along: Callable = func(land: String, vows: Array) -> Array: return Juniors.travelling(run, "lian", land, vows).map(func(one: Dictionary) -> String: return one.id)
+	_check("everyone's go", along.call("willow_ford", []) == ["junior_1", "junior_0", "junior_2"], str(along.call("willow_ford", [])))
+	for land: String in ["snow_crane", "mirror_lake", "moonlit_tombs", "heaven_step"]:
+		_check("none to %s" % land, along.call(land, []).is_empty())
+	_check("none with one who goes alone", along.call("willow_ford", ["alone"]).is_empty())
+	# Only those whose mentor goes.
+	for id: String in Catalog.disciple_ids():
+		run.join(id)
+	_check("the setup tells the same", run.battle_setup("willow_ford", "lian").squad == Juniors.travelling(run, "lian", "willow_ford"))
+	# The page: every button under the hand, and it stays there.
+	var main := PageMain.new()
+	main.run = run
+	var page := JuniorsPanel.new(main)
+	(Engine.get_main_loop() as SceneTree).root.add_child(page)
+	var given: Array = []
+	page.reassigned.connect(func(id: String) -> void: given.append(id))
+	for button: Button in page.body.find_children("*", "Button", true, false):
+		_check("within the page", button.focus_mode == Control.FOCUS_ALL)
+	page.body.find_child("Mentor_junior_1_su", true, false).pressed.emit()
+	page.body.find_child("Goes_junior_1", true, false).pressed.emit()
+	_check("the page does it", run.juniors.junior_1 == {"mentor": "su", "active": false, "grade": 0, "served": 0} and given == ["junior_1"], str(run.juniors.junior_1))
+	page._back_to("Goes_junior_1")
+	var hand: Control = page.get_viewport().gui_get_focus_owner()
+	_check("the hand stays where it was", hand != null and hand.name == "Goes_junior_1", str(hand))
+	_check("no button for one with no room", page.body.find_child("Goes_xiaoyu", true, false).disabled)
+	page.queue_free()
+	main.free()
+	take_away(made)
+	return verdict()
+
+
+class PageMain:
+	extends Node
+	var run: RefCounted
+	var sound := Quiet.new()
+	func save() -> void:
+		pass
+
+
+class Quiet:
+	func cue(_name: String, _pitch: float = 1.0, _volume: float = 0.0) -> void:
+		pass
+
+
+func check_junior_growth():
+	var run: RefCounted = Run.new_game(5)
+	Juniors.join(run, "xiaoyu", "lian")
+	var plain: RefCounted = Run.new_game(5)
+	var win: Callable = func(from: RefCounted, leader: String, outcome: String, vows: Array = []) -> Dictionary:
+		var sim := BattleSim.new(from.battle_setup("willow_ford", leader, vows))
+		sim.outcome = outcome
+		var result: Dictionary = sim.result()
+		sim.release()
+		return from.finish_battle(result)
+	_check("nothing for a loss", win.call(run, "lian", "lost").get("grown", {}).is_empty() and run.juniors.xiaoyu.served == 0)
+	win.call(plain, "lian", "lost")
+	var at_first: Dictionary = Juniors.strength(run, "xiaoyu")
+	var told: Dictionary = win.call(run, "lian", "won")
+	win.call(plain, "lian", "won")
+	_check("a step for a win", run.juniors.xiaoyu.served == 1 and told.grown == {"xiaoyu": false} and Juniors.stage(run, "xiaoyu") == 1)
+	_check("and the better for it", Juniors.strength(run, "xiaoyu").hp > at_first.hp and Juniors.strength(run, "xiaoyu").power > at_first.power)
+	_check("nobody else is changed by her", run.roster == plain.roster and run.stones == plain.stones and run.stats("lian") == plain.stats("lian"))
+	for more in 5:
+		win.call(run, "lian", "won")
+	_check("a novice while her mentor is in the first realm", Juniors.grade(run, "xiaoyu") == 0 and run.juniors.xiaoyu.served == 3 and Juniors.held_back(run, "xiaoyu"))
+	run.roster.lian.merge({"realm": 2, "stage": 0}, true)
+	_check("no step without an expedition", Juniors.grade(run, "xiaoyu") == 0 and not Juniors.held_back(run, "xiaoyu"))
+	_check("one realm at the next, not two", win.call(run, "lian", "won").grown == {"xiaoyu": true} and run.juniors.xiaoyu.grade == 1 and run.juniors.xiaoyu.served == 0)
+	_check("home: nothing", Juniors.send(run, "xiaoyu", false) and win.call(run, "lian", "won").grown.is_empty() and run.juniors.xiaoyu.served == 0)
+	Juniors.send(run, "xiaoyu", true)
+	run.join("hong")
+	_check("alone: nothing", win.call(run, "lian", "won", ["alone"]).grown.is_empty() and run.juniors.xiaoyu.served == 0)
+	var with_lian: Dictionary = Juniors.strength(run, "xiaoyu")
+	Juniors.assign(run, "xiaoyu", "hong")
+	run.roster.hong.realm = 0
+	_check("beneath a lower mentor she is a novice", Juniors.grade(run, "xiaoyu") == 0 and run.juniors.xiaoyu.grade == 1)
+	win.call(run, "hong", "won")
+	_check("and keeps what she had", run.juniors.xiaoyu.grade == 1 and run.juniors.xiaoyu.served == 0)
+	Juniors.assign(run, "xiaoyu", "lian")
+	_check("for when she goes back", Juniors.grade(run, "xiaoyu") == 1 and Juniors.strength(run, "xiaoyu") == with_lian)
+	# At the very top, under every mentor at every realm.
+	for id: String in Catalog.disciple_ids():
+		run.join(id)
+		Juniors.assign(run, "xiaoyu", id)
+		for realm in Catalog.realms().size():
+			run.roster[id].merge({"realm": realm, "stage": 0}, true)
+			run.juniors.xiaoyu.merge({"grade": 3, "served": 12}, true)
+			var own: Dictionary = run.stats(id)
+			var hers: Dictionary = Juniors.strength(run, "xiaoyu")
+			_check("%s in realm %d is twice what she is" % [id, realm], hers.hp < own.hp * 0.5 and hers.power < own.power * 0.5 and Juniors.grade(run, "xiaoyu") <= realm)
+	_check("no further than the last", win.call(run, "yulan", "won").grown.is_empty() and run.juniors.xiaoyu.served == 12 and SaveGame.valid(saved(run)))
+	# A save from when nobody served.
+	var old: Dictionary = run.snapshot()
+	old.juniors = {"xiaoyu": {"mentor": "lian"}}
+	old[SaveGame.KEY] = 13
+	var now: Dictionary = SaveGame._migrate(old)
+	_check("an older save has her at the start, and going", SaveGame.valid(now) and now.juniors.xiaoyu == {"mentor": "lian", "active": true, "grade": 0, "served": 0})
 	return verdict()

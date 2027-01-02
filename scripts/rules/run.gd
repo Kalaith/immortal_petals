@@ -370,7 +370,7 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 		"territory": land, "leader": leader, "stats": _with_friends(leader), "sisters": sisters,
 		"allies": company(), "friends": Friends.of(self, Catalog.territory(land)),
 		"meet": met if to_meet else "", "meet_stats": stats(met) if to_meet else {},
-		"vows": vows, "returns": Returns.waiting(self, land), "juniors": Juniors.waiting(self, land),
+		"vows": vows, "returns": Returns.waiting(self, land), "juniors": Juniors.waiting(self, land), "squad": Juniors.travelling(self, leader, land, vows),
 		"bowed": bowed.duplicate(), "helpers": attendants().size(), "training": training, "forms": forms.duplicate(),
 		"seed": rng.randi(),
 	}
@@ -461,6 +461,7 @@ func finish_battle(result: Dictionary) -> Dictionary:
 				# One who was far along before comes most of the way at once.
 				roster[met].qi = int(land.recruit.get("qi", 0))
 				gains.recruit = met
+		gains["grown"] = Juniors.serve(self, result.get("served", []))
 		gains.juniors = Juniors.welcome(self, land.id, result.get("juniors", {}), result.leader)
 		if first:
 			captured.append(land.id)
