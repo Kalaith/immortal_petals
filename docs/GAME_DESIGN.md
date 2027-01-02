@@ -292,6 +292,45 @@ The current shipped behaviour above returns fallen juniors automatically for the
 These changes are planned, not yet implemented; tune retreat and rescue reliability before enabling permanent casualty risk.
 
 
+## Future playable disciples and weapon styles
+
+**Status: planned character expansion, not part of the current implementation queue or a requirement for the jam.** Lian Ruoxue (jian/frost), Hong Yanmei (glaive/fire), Su Qinglan (fans/wind) and Jiang Yulan (greatsabre/thunder) remain the established four. The five new weapon choices below bring the intended main roster to nine, with room for another from the candidate list if the game grows towards ten. The sect master remains a separate possible post-game unlock. These are adult female main disciples, not extra junior roles. Names, ages, origins, exact elements, recipes and final designs are to be decided; proposed affinities below are flavour, not a commitment to introduce new element systems.
+
+### Planned additions
+
+| Weapon | Character and visual identity | Combat identity | Cultivation fantasy / signature art |
+| --- | --- | --- | --- |
+| **Two-handed axe (fu)** | Tall, visibly muscular woman, broad shoulders, powerful arms, strong back and legs, sturdy stance. Unmistakably feminine and attractive with a distinct face, short practical sleeves, wrapped forearms and a heavy travel robe or armour. Not merely Hong with a different weapon or an exaggerated male body underneath. | Body cultivator and frontline protector. Slow, committed chops, pronounced weight and recovery, high guard-breaking power, close-range ground impacts; less sweeping reach than Hong's glaive. | Mountain/earth affinity: **Mountain-Splitting Axe**, a powerful downward strike that fractures the ground, clears space and protects allies. Dao paths could favour unyielding defence or decisive armour-breaking. |
+| **Twin daggers** | Compact, agile cultivator in dark plum or charcoal robes, split skirt panels, light foot wraps, contrasting jade ornaments. | Fast short-range combo strings, evasive repositioning and burst against isolated officers; weak sustained crowd reach unless she uses an art. | Shadow/afterimage theme: **Ten Thousand Falling Petals**, dashes through a marked group with short-lived afterimages. Dao choices for mobility or precision. |
+| **Bow** | Poised archer, fitted sleeves, bracer, long hair bound out of the way, a clearly readable spiritual bow silhouette. | Deliberate ranged damage, piercing lines, charged shots and volleys; vulnerable when surrounded. Make aiming comfortable with keyboard/mouse and controller. Distinct from Su's fan-based wind gathering and healing. | Moon/metal theme: **Rain of the Silver Moon**, a bounded rain of spirit arrows or a single powerful piercing shot. Dao paths for volleys or precision. |
+| **Harp (konghou-inspired)** | Graceful musician with an ornate, portable crescent-shaped spiritual harp; it can float at her side when moving and settle into a stable playing pose. Layered cream, gold and blue robes. | Resonant broad area pulses, sustained zones, protective barriers and spirit support. She commits to brief playing phrases but can move and defend between them; still effective as the sole player-controlled leader. | Harmony/water theme: **Thousand Strings of the Celestial River**, expanding resonance waves and a brief protective field. Dao paths for offensive resonance or support. |
+| **Flute (bamboo dizi or jade flute)** | Wandering musician, elegant travelling robes, jade or bamboo flute, ribbon and a calm, mischievous expression. Distinct from the harp player's silhouette. | Mobile ranged control; directed sound waves, stagger, brief enemy misdirection or silence effects. More precise and mobile than the harp rather than duplicating its beneficial zones. | Breath/illusion theme: **Song of the Hidden Valley**, a winding wave that disrupts enemy formations and opens an attack window. Dao paths for crowd control or focused sonic damage. |
+
+Recruitment should reveal each woman's personality and cultivation path: for example, win the axe cultivator's trust through a test of strength or protecting villagers, settle a dagger wielder's rivalry, prove marksmanship to the archer, restore the harp player's sanctuary, or follow a mysterious flute melody to its source. These are optional story hooks, not fixed mission requirements. Do not make every recruit a defeated boss or rescued prisoner.
+
+### Further candidates (select rather than promise all)
+
+| Weapon | Possible niche and theme |
+| --- | --- |
+| **Fists / spiritual gauntlets** (knuckle dusters) | Barehanded body cultivator with close-range palm, fist and stance techniques; fast precise counters and explosive qi releases. |
+| **Claws / tiger-claw gauntlets** | Pouncing, raking martial artist with fluid short-range combos, marked enemies and flowing repositioning; distinct from disciplined fist strikes. Could be an alternate concept for the gauntlet slot, not automatically two recruits. |
+| **Tonfa / paired side-handle batons** | Defensive martial artist: flowing blocks, spinning counters, redirects and short crowd-clearing sweeps. Reimagine to fit the sect's fantasy aesthetic instead of modern policing gear. |
+| **Nunchaku / paired linked batons** | Momentum-driven martial artist with quick sweeps and rotating strikes. A wider East Asian martial-arts-inspired option; requires credible linked-weapon animation. |
+| **Staff (gun)** | Mobile monk-like disciple, long sweeping combos, vaulting and defensive redirection. Good theme fit and a simpler rigid-prop animation target. |
+| **Hook swords** | Paired hooked blades, crowd pulls and control through stylised qi tethers; distinctive silhouette and sister combos. |
+| **Spear (qiang)** | Long-range thrusts, straight-line charges and precise officer control, instead of the glaive's wide arcs. |
+| **Silk ribbon / flying sash** | Ethereal cultivator attacks with floating enchanted silk, binding foes and sweeping elegant loops. Strong visual fantasy, but cloth motion and hit readability need a separate prototype. |
+| **Ring blades / wind-and-fire wheels** | Mid-range throwing arcs that return to their wielder; a distinctive circular silhouette and timing-based catching combos. |
+
+Prioritise weapons that add genuinely different play rather than only new skins. The staff or gauntlets would be a good tenth disciple; the harp and flute are the strongest differentiators for a cultivation game. Flexible/linked weapons and detailed hand playing animations have higher production risk, so prototype their poses and silhouettes before a full character art pass.
+
+### Character production rules
+
+- Each new main disciple gets her own body silhouette, face, hair, outfit, idle/run and combat animations, light/heavy/dash/finishing attacks, technique, Secret Art, two dao choices, weapon tempering visuals, voice/personality, victory dance, cultivation and recruitment scenes. Distinct body builds are desirable; the axe disciple must retain visible muscle definition throughout realm outfit changes.
+- Every style must feel good in solo horde combat and against officers, not depend on another human player. Retain the existing party size, independent companies, junior assignment, main-disciple survival and data-driven roster. Use the existing element/reaction system where appropriate; any new affinity needs a separate balanced design decision.
+- Add one complete recruit at a time once the core campaign is polished. Check reference sheets and posed views, gameplay readability at normal camera distance, weapon grips and hand/animation clipping. Test recruitment, save migration, party switching, training, breakthroughs, sister calls, junior mentorship and a representative battle. Keep roster growth optional and avoid inflating active troop counts.
+- Future roster additions should be planned as individual testable milestones when selected; do not alter the current campaign or queue solely to implement these ideas.
+
 ## Post-jam stretch goal: three-player drop-in co-op
 
 **Status: planned for after the January 2027 game jam.** Not a requirement for the end-of-month release, the campaign ending, or any current backlog milestone. Finish and polish the solo campaign first. Do not begin networking implementation merely because this section exists.
