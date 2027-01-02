@@ -84,6 +84,21 @@ func tour() -> void:
 	await shot("registry_duel")
 	screen.autopilot = null
 	sim.hero.hp = sim.hero.max_hp
+	var wuyou: RefCounted = sim.commander
+	wuyou.hp = wuyou.max_hp * 0.45
+	wuyou.enter("free")
+	wuyou.pos = wuyou.home
+	sim.hero.pos = wuyou.home + Vector2(0, 9)
+	await seconds(1.0)
+	await shot("registry_second")
+	for step in 200:
+		if sim.Waves.Strokes.coming(wuyou).size() == 3 and wuyou.time > 1.2:
+			break
+		await seconds(0.02)
+	await shot("registry_brush")
+	await seconds(1.0)
+	await shot("registry_strokes")
+	sim.hero.hp = sim.hero.max_hp
 	sim._wound_officer(sim.commander, 99999.0)
 	await seconds(1.4)
 	await shot("registry_won")

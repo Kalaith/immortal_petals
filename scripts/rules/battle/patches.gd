@@ -5,6 +5,7 @@ extends RefCounted
 ## and clears it. Ink, from a hit with `ink`, holds her feet and lets her gather
 ## no spirit; any element of ours washes it off and pays for it. Fire from a jar or a brazier (`both`) burns either side.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
+const Strokes = preload("res://scripts/rules/battle/strokes.gd")
 const Reactions = preload("res://scripts/rules/battle/reactions.gd")
 
 
@@ -32,15 +33,24 @@ static func leave(sim: RefCounted, one: Fighter, hit: Dictionary) -> void:
 ## Ink wherever the brush came down: along a line, or in the middle of a round.
 static func _blot(sim: RefCounted, one: Fighter, hit: Dictionary) -> void:
 	var rule: Dictionary = sim.rules.patches
+	if hit.shape == "stroke":
+		for share in Strokes.BLOTS:
+			_drop(sim, Strokes.from(one, hit).lerp(Strokes.to(one, hit), share), Strokes.BLOT)
+		return
 	var spots: Array = [float(hit.get("ahead", 0.0))]
 	if hit.shape == "line":
 		spots = [float(hit.range) * 0.35, float(hit.range) * 0.85]
 	for far: float in spots:
-		if sim.patches.size() >= int(rule.most):
-			sim.patches.remove_at(0)
-		var at: Vector2 = sim.keep_clear(one.pos + one.dir * far, 0.5)
-		sim.patches.append({"pos": at, "radius": float(rule.radius), "element": "ink", "left": float(rule.seconds), "age": 0.0})
-		sim.emit("patch", {"pos": at, "element": "ink"})
+		_drop(sim, one.pos + one.dir * far, float(rule.radius))
+
+
+static func _drop(sim: RefCounted, at: Vector2, radius: float) -> void:
+	var rule: Dictionary = sim.rules.patches
+	if sim.patches.size() >= int(rule.most):
+		sim.patches.remove_at(0)
+	at = sim.keep_clear(at, 0.5)
+	sim.patches.append({"pos": at, "radius": radius, "element": "ink", "left": float(rule.seconds), "age": 0.0})
+	sim.emit("patch", {"pos": at, "element": "ink"})
 
 
 ## An elemental blow of ours over the ground it covers.

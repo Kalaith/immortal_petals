@@ -60,6 +60,8 @@ var turned: bool = false
 var chain: int = 0
 var picked: Array[Dictionary] = []
 var special_in: float = 0.0
+# Where the character being written lies (strokes.gd).
+var spot := Vector2.ZERO
 
 # A sister only: seconds until she can be called again, seconds she has left to
 # run in once called, and where and which way she casts.

@@ -442,6 +442,10 @@ static func _check_move(at: RefCounted, move: Dictionary) -> void:
 			"circle":
 				at.number_between(hit, "radius", 0.5, 40.0)
 				at.number(hit, "ahead")
+			"stroke":
+				at.vec2(hit, "from")
+				at.vec2(hit, "to")
+				at.number_between(hit, "width", 0.5, 6.0)
 			"wave":
 				at.integer_between(hit, "gaps", 1, 6)
 				at.number_between(hit, "gap", 15.0, 120.0)

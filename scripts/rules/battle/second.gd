@@ -96,6 +96,7 @@ static func special(sim: RefCounted, one: Fighter) -> bool:
 	one.special_in = float(plan.every)
 	one.velocity = Vector2.ZERO
 	one.move = plan
+	one.spot = sim.hero.pos
 	one.enter("windup")
 	sim.emit("windup", {"who": one, "move": plan})
 	return true

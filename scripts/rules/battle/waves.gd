@@ -8,10 +8,16 @@ extends RefCounted
 ## of each.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
+const Strokes = preload("res://scripts/rules/battle/strokes.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 
 
+## A blow that is not struck from where its owner stands: a ring, or a stroke of
+## the brush.
 static func ring(sim: RefCounted, one: Fighter, hit: Dictionary) -> void:
+	if hit.shape == "stroke":
+		Strokes.land(sim, one, hit)
+		return
 	var gaps: Array[float] = []
 	var first: float = sim.rng.randf() * TAU
 	for index in int(hit.gaps):

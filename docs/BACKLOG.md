@@ -43,12 +43,6 @@ The full game may have about ten playable characters, perhaps the sect master to
 
 Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all fifteen territories playable.
 
-### L15f — Registrar Wuyou: brush and names (20–30 min)
-- **Player improvement:** the commander draws dangerous markings in the air and on the floor, announcing the coming strike.
-- **Change:** use existing ink/patches, waves/warnings and data phase system to give Wuyou unique brush attack and visible transition. Keep existing winner/ending and avoid wholesale second.gd changes.
-- **Depends / systems:** L15a; officers.json, second.gd, patches.gd, warnings.gd, fx.gd.
-- **Acceptance / verify:** telegraph precedes damage, one predictable dodge route, any element can erase ink as elsewhere, boss still winnable alone. check_registrar_ink, check_warnings, one registry spread and phase capture.
-
 ### L15g — Registrar Wuyou: a sister struck from the register (20–30 min)
 - **Player improvement:** Wuyou briefly removes a companion from the fight; reach the marked sister to restore her, then face a final direct-combat phase.
 - **Change:** local boss phase component using bounded state and marked position; if no eligible sister, use simpler evadable marking on the ground instead. Never delete roster entries, bypass tier restrictions or make companion recovery mandatory for victory. Phase ends on timer/recovery, boss fights directly.

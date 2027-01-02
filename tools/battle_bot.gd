@@ -7,6 +7,7 @@ const Openings = preload("res://scripts/rules/battle/openings.gd")
 const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
+const Strokes = preload("res://scripts/rules/battle/strokes.gd")
 const Waves = preload("res://scripts/rules/battle/waves.gd")
 const Vents = preload("res://scripts/rules/battle/vents.gd")
 const Gust = preload("res://scripts/rules/battle/gust.gd")
@@ -69,6 +70,16 @@ func act(sim: RefCounted) -> void:
 			if rng.randf() < care and not Waves.in_gap(wave, hero.pos):
 				sim.steer(hero.pos.direction_to(wave.middle))
 				sim.press("dodge")
+				return
+	# Out from under what is being written, to wherever near by is left blank.
+	if Strokes.threatens(sim, hero.pos) and hero.state in ["free", "attack"]:
+		var key: String = "strokes:%d" % sim.commander.swings
+		if not _read.has(key):
+			_read[key] = rng.randf() < care
+		for step in 16 if _read[key] else 0:
+			var way: Vector2 = Vector2.from_angle(step * TAU / 8.0)
+			if not Strokes.threatens(sim, hero.pos + way * (2.0 + 2.0 * (step / 8))):
+				sim.steer(way)
 				return
 	# Out of a vent's mark, or through the burst when it is too late for that.
 	var vent: Dictionary = Vents.under(sim, hero.pos)

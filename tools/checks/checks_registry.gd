@@ -6,6 +6,9 @@ const Run = preload("res://scripts/rules/run.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Chapters = preload("res://scripts/rules/chapters.gd")
 const Friends = preload("res://scripts/rules/battle/friends.gd")
+const Strokes = preload("res://scripts/rules/battle/strokes.gd")
+const Patches = preload("res://scripts/rules/battle/patches.gd")
+const Warnings = preload("res://scripts/presentation/battle/warnings.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 
 const HALL: String = "white_jade_registry"
@@ -269,3 +272,59 @@ func _fell(sim: RefCounted, index: int, bows: bool) -> void:
 		sim.Camps.tick(sim)
 		if camp.holds == "relief" and not camp.taken:
 			camp.hold = 0
+
+
+## The character Wuyou writes: seen long before it lands, blank in one place
+## that is always the same, and its ink washed off like any other.
+func check_registrar_ink():
+	for stays: bool in [true, false]:
+		var sim := BattleSim.new(Growth.sect_before(HALL, "lian", 5).battle_setup(HALL, "lian"))
+		for index in 4:
+			sim.camps[index].taken = true
+		var wuyou: RefCounted = sim.commander
+		sim.troops.clear()
+		sim.fighters = [sim.hero, wuyou] as Array[BattleSim.Fighter]
+		sim.camps[wuyou.camp].awake = true
+		wuyou.awake = true
+		wuyou.shielded = false
+		wuyou.turned = true
+		wuyou.special_in = 0.0
+		wuyou.rest = 0.0
+		sim.hero.max_hp = 99999.0
+		sim.hero.hp = 99999.0
+		sim.hero.pos = wuyou.home + Vector2(0, 9)
+		var at: Vector2 = sim.hero.pos
+		for step in 30:
+			if wuyou.state == "windup":
+				break
+			sim.tick()
+		_check("he lifts the brush", Strokes.coming(wuyou).size() == 3 and wuyou.spot.distance_to(at) < 0.5)
+		_check("all three strokes are marked before any lands", Warnings.marks(wuyou).size() == 3 and float(wuyou.move.windup) >= 1.2)
+		var blank: Vector2 = wuyou.spot + Vector2(0, 4.2)
+		_check("where she stood is not safe", Strokes.threatens(sim, at))
+		_check("between the legs is, and she can walk there", not Strokes.threatens(sim, blank) and blank.distance_to(at) / sim.hero.speed < float(wuyou.move.windup))
+		if not stays:
+			sim.hero.pos = blank
+			sim.hero.prev = blank
+		var struck: int = 0
+		var early: bool = false
+		for step in 60 * 4:
+			if Strokes.coming(wuyou).is_empty():
+				break
+			var writing: bool = wuyou.state == "windup"
+			var before: float = sim.hero.hp
+			if stays:
+				sim.hero.pos = at
+			sim.hero.push = Vector2.ZERO
+			sim.tick()
+			if sim.hero.hp < before:
+				struck += 1
+				early = early or writing
+		_check("nothing lands while he writes in the air", not early)
+		_check("it strikes one who stays" if stays else "and spares one who steps between", (struck > 0) == stays, str(struck))
+		_check("its ink stays, two blots a stroke", sim.patches.size() == 6 and sim.patches.all(func(patch: Dictionary) -> bool: return patch.element == "ink"), str(sim.patches.size()))
+		_check("and not in the blank", Patches.under(sim, blank).is_empty())
+		Patches.sweep(sim, sim.hero, {"shape": "circle", "radius": 30.0, "ahead": 0.0, "element": true}, 1.0)
+		_check("any element washes it off", sim.patches.is_empty())
+		sim.release()
+	return verdict()

@@ -306,6 +306,8 @@ func warning(hit: Dictionary) -> MeshInstance3D:
 			node.mesh = strip(float(hit.range), float(hit.width))
 		"circle":
 			node.mesh = sector(0.01, float(hit.radius), 360.0)
+		"stroke":
+			node.mesh = strip(Vector2(hit.from[0], hit.from[1]).distance_to(Vector2(hit.to[0], hit.to[1])), float(hit.width))
 		"wave":
 			node.mesh = sector(0.01, 2.4, 360.0)
 		"bolt":

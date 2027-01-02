@@ -483,7 +483,7 @@ func run_move(one: Fighter, rate: float) -> void:
 			Shots.clear(self, one, hit, reach)
 		if hit.shape == "bolt":
 			Shots.loose(self, one, hit)
-		elif hit.shape == "wave":
+		elif hit.shape in ["wave", "stroke"]:
 			Waves.ring(self, one, hit)
 		else:
 			_strike(one, hit, reach)

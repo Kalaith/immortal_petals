@@ -15,6 +15,7 @@ const CrowdView = preload("res://scripts/presentation/battle/crowd_view.gd")
 const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
 const Warnings = preload("res://scripts/presentation/battle/warnings.gd")
 const Drums = preload("res://scripts/presentation/battle/drums.gd")
+const Strokes = preload("res://scripts/rules/battle/strokes.gd")
 const WaveView = preload("res://scripts/presentation/battle/wave_view.gd")
 const Drowned = preload("res://scripts/presentation/world/drowned.gd")
 const BellView = preload("res://scripts/presentation/battle/bell_view.gd")
@@ -59,6 +60,7 @@ var _ring: MeshInstance3D
 var _ring_seen: float = 0.0
 var drums := Drums.new()
 var waves := WaveView.new()
+var brush := preload("res://scripts/presentation/battle/brush_view.gd").new()
 var patches := PatchView.new()
 var vents := VentView.new()
 var wind := GustView.new()
@@ -133,6 +135,7 @@ func _ready() -> void:
 	add_child(fx)
 	add_child(drums)
 	add_child(waves)
+	add_child(brush)
 	add_child(patches)
 	add_child(vents)
 	vents.build(sim)
@@ -367,6 +370,7 @@ func draw_state(blend: float, delta: float) -> void:
 	_draw_ring(delta)
 	drums.show_state(sim, blend, delta)
 	waves.show_state(sim)
+	brush.show_state(sim, camera)
 	patches.show_state(sim, fx, delta)
 	vents.show_state(sim, delta)
 	wind.show_state(sim, delta)
@@ -521,7 +525,7 @@ func _draw_warning(one: Fighter, body: Figure) -> void:
 		var node: MeshInstance3D = shown[mark.index].node
 		var at: Vector2 = mark.pos - one.pos
 		node.position = body.position + Vector3(at.x, 0.07 + 0.01 * int(mark.index), at.y)
-		node.rotation.y = atan2(one.dir.x, one.dir.y)
+		node.rotation.y = atan2(mark.dir.x, mark.dir.y)
 		var paint: ShaderMaterial = node.material_override
 		paint.set_shader_parameter("fill", mark.fill)
 		paint.set_shader_parameter("alpha", mark.alpha)
@@ -765,6 +769,11 @@ func _show_hit(event: Dictionary) -> void:
 				fx.burst(middle, wide, element)
 			if event.what != "light" and one.is_hero:
 				shake.add(0.3 if event.what == "secret" else 0.16)
+		"stroke":
+			var from: Vector2 = Strokes.from(one, hit)
+			var to: Vector2 = Strokes.to(one, hit)
+			fx.thrust(from, from.direction_to(to), from.distance_to(to), float(hit.width) * 1.6, "ink")
+			shake.add(0.2)
 		"bolt":
 			if event.pose in ["slash_r", "slash_l"]:
 				fx.slash(one.pos, one.dir, 1.9, 130.0, event.pose, one.element if one.team == Fighter.OURS else "none")
