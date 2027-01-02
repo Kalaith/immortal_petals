@@ -49,6 +49,9 @@ static func _mend(sim: RefCounted, one: Trooper) -> void:
 	one.driven = 0.0
 	one.height = 0.0
 	one.rise = 0.0
+	one.lean = 0.0
+	one.lean_was = 0.0
+	one.lean_to = 0.0
 	one.velocity = Vector2.ZERO
 	one.target = null
 	one.thrown_by = null

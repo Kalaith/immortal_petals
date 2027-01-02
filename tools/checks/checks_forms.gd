@@ -266,3 +266,39 @@ func _harm(sim: BattleSim, one: Trooper, way: float) -> float:
 	Crowd.wound(sim, one, 10.0, one.dir * way, 0.0, null)
 	one.state = state
 	return 1000.0 - one.hp
+
+
+## In the first land no blow of a plain string fells a soldier by itself; one
+## who lives gets up again, and those who fall together do not fall alike.
+func check_falling():
+	var sim: BattleSim = _battle([])
+	var hero: Fighter = sim.hero
+	var standing: Array = sim.troops.filter(func(one: Trooper) -> bool: return one.team == Fighter.THEIRS and one.kind == Trooper.FOOT)
+	var strongest: float = 0.0
+	for heavy: Dictionary in preload("res://scripts/core/catalog.gd").disciple("lian").heavies:
+		for hit: Dictionary in heavy.hits:
+			strongest = maxf(strongest, float(hit.dmg) * 20.0)
+	_check("a soldier of the first land outlives her hardest plain blow", strongest > 0.0 and standing[0].hp > strongest, "%s of %s" % [strongest, standing[0].hp])
+	sim.troops.assign(standing.slice(0, 12))
+	var ends: Dictionary = {}
+	for one: Trooper in sim.troops:
+		one.pos = hero.pos
+		one.prev = one.pos
+		one.dir = Vector2(0, 1)
+	var risen: Trooper = sim.troops[0]
+	Crowd.wound(sim, risen, 1.0, Vector2(0, -5), 4.0, hero)
+	for one: Trooper in sim.troops.slice(1):
+		Crowd.wound(sim, one, 999.0, Vector2(0, -5), 4.0, hero)
+	var flat: bool = false
+	for tick in 75:
+		sim.ticks += 1
+		Crowd.tick(sim)
+		flat = flat or (risen.state == Trooper.TUMBLE and is_equal_approx(risen.lean, PI * 0.5))
+	_check("one who lives is laid flat and gets up", flat and risen.state != Trooper.TUMBLE and risen.lean == 0.0, str([flat, risen.state, risen.lean]))
+	var fallen: Array = sim.troops.filter(func(one: Trooper) -> bool: return one.state == Trooper.DEAD)
+	for one: Trooper in fallen:
+		ends[Vector2i((one.pos * 5.0).round())] = true
+	_check("the rest all lie flat", fallen.size() == 11 and fallen.all(func(one: Trooper) -> bool: return is_equal_approx(fmod(one.lean, TAU), PI * 0.5)))
+	_check("in places of their own", ends.size() >= 8, "%d places" % ends.size())
+	sim.release()
+	return verdict()

@@ -1,7 +1,9 @@
 shader_type spatial;
 render_mode cull_back;
 // UV.x matches the joint enum in troop_mesh.gd, UV.y is the side.
-// INSTANCE_CUSTOM: stride, attack phase (2 seated, -1 fallen), flash, frost or drum boost.
+// INSTANCE_CUSTOM: stride, attack phase (2 seated), flash, frost or drum boost.
+// Knocked over, the phase is how limp it is, 0 to -1, and the stride its make (the
+// whole part) and how hard its limbs are flung (the rest).
 #include "res://scripts/presentation/shaders/lamplight.gdshaderinc"
 uniform vec3 cloth : source_color = vec3(0.5);
 uniform vec3 trim : source_color = vec3(0.3);
@@ -19,6 +21,15 @@ mat3 yaw(float a) {
 	return mat3(vec3(cos(a), 0.0, -sin(a)), vec3(0.0, 1.0, 0.0), vec3(sin(a), 0.0, cos(a)));
 }
 
+mat3 roll(float a) {
+	return mat3(vec3(cos(a), sin(a), 0.0), vec3(-sin(a), cos(a), 0.0), vec3(0.0, 0.0, 1.0));
+}
+
+// A number from -1 to 1 for each make and joint.
+float chance(float make, float joint) {
+	return fract(sin(make * 12.9898 + joint * 78.233) * 43758.5453) * 2.0 - 1.0;
+}
+
 void vertex() {
 	lit_here = lamplit(MODEL_MATRIX[3].xz);
 	int part = int(UV.x + 0.5);
@@ -26,6 +37,14 @@ void vertex() {
 	float stride = INSTANCE_CUSTOM.x;
 	float swing = INSTANCE_CUSTOM.y;
 	bool sits = swing > 1.5;
+	float down = clamp(-swing, 0.0, 1.0);
+	float make = 0.0;
+	float fling = 0.0;
+	if (down > 0.0) {
+		make = floor(stride);
+		fling = fract(stride) * down;
+		stride = 0.0;
+	}
 	float moving = step(0.001, abs(stride));
 	float walk = sin(stride);
 	float draw = smoothstep(0.05, 0.55, swing);
@@ -49,9 +68,19 @@ void vertex() {
 			thigh = -1.53;
 			knee = 0.09;
 		}
-		mat3 hip = pitch(thigh);
-		mat3 shin = pitch(thigh + knee);
-		vec3 knee_at = vec3(0.0, 0.84, 0.0) + hip * vec3(0.0, -0.38, 0.0);
+		// Lying: one leg folded out to the side, the other trailing. Never both straight.
+		bool folded = chance(make, 30.0) * side > 0.0;
+		float drawn = folded ? 0.3 + 0.2 * chance(make, side + 2.0) : 0.08;
+		thigh = mix(thigh, -drawn - fling * (0.5 + 0.8 * chance(make, side + 5.0)), down);
+		knee = mix(knee, 2.0 * drawn + fling * 1.1, down);
+		float out_by = folded ? 0.85 + 0.3 * chance(make, side + 8.0) : 0.3 + 0.2 * chance(make, side + 8.0);
+		float back_by = folded ? 1.35 + 0.35 * chance(make, side + 9.0) : 0.35 + 0.35 * chance(make, side + 9.0);
+		mat3 apart = roll(side * down * (out_by - back_by));
+		mat3 hip = roll(side * down * out_by) * pitch(thigh);
+		mat3 shin = apart * pitch(thigh + knee);
+		vec3 hip_at = vec3(side * 0.1 * down, 0.0, 0.0);
+		VERTEX -= hip_at;
+		vec3 knee_at = vec3(0.0, 0.84, 0.0) + hip_at + hip * vec3(0.0, -0.38, 0.0);
 		if (part == 3) {
 			VERTEX = knee_at + hip * (VERTEX - vec3(0.0, 0.46, 0.0));
 			NORMAL = hip * NORMAL;
@@ -59,7 +88,7 @@ void vertex() {
 			VERTEX = knee_at + shin * (VERTEX - vec3(0.0, 0.46, 0.0));
 			NORMAL = shin * NORMAL;
 		} else {
-			mat3 foot = pitch(sits ? -1.2 : max(0.0, -stride_side) * 0.63);
+			mat3 foot = apart * pitch(sits ? -1.2 : max(0.0, -stride_side) * 0.63);
 			VERTEX = knee_at + shin * vec3(0.0, -0.37, 0.0) + foot * (VERTEX - vec3(0.0, 0.09, 0.0));
 			NORMAL = foot * NORMAL;
 		}
@@ -71,7 +100,8 @@ void vertex() {
 		mat3 drape = pitch(lean * (1.0 - hem)) * yaw(twist * (1.0 - hem));
 		VERTEX = belt + drape * (VERTEX - belt);
 		NORMAL = drape * NORMAL;
-		VERTEX.x *= 1.0 + 0.12 * hem;
+		VERTEX.x *= 1.0 + (0.12 + 0.3 * down) * hem;
+		VERTEX.x += down * hem * 0.1 * sign(chance(make, 30.0));
 		VERTEX.z *= 1.0 + hem * (0.15 + 0.16 * moving);
 		VERTEX.z += hem * (0.177 * walk * across + 0.055 + 0.044 * across * (1.0 - moving + reach));
 		VERTEX.y += hem * (sits ? 0.25 : 0.086 * abs(walk) + 0.042 * reach);
@@ -100,16 +130,23 @@ void vertex() {
 				forearm += -0.73 * ready + 0.63 * reach;
 			}
 			// Let the arms drop and lay the spear alongside the body.
-			float down = max(-swing, 0.0);
-			shoulder = mix(shoulder, 0.1, down);
-			forearm = mix(forearm, -0.27, down);
-			if (part == 9) grip = mix(grip, -1.57, down);
-			vec3 elbow = vec3(0.0, 1.32, 0.0) + pitch(shoulder) * vec3(0.0, -0.25, 0.0);
-			mat3 bend = pitch(part == 6 ? shoulder : forearm);
+			shoulder = mix(shoulder, 0.05 + fling * 1.4 * chance(make, side + 11.0), down);
+			forearm = mix(forearm, -0.1 - fling * 1.2, down);
+			if (part == 9 || part == 10) grip = mix(grip, -1.57, down);
+			// Thrown wide, each arm its own way, the forearm bent at the elbow.
+			bool holds = rank == 2 && !right;
+			bool above = chance(make, 31.0) * side > 0.0;
+			float wide = holds ? 0.0 : side * down * ((above ? 2.1 : 0.95) + 0.4 * chance(make, side + 14.0) + 0.3 * fling);
+			float crook = 0.9 + 0.5 * chance(make, side + 17.0);
+			float bent = holds ? 0.0 : wide + side * down * (chance(make, side + 18.0) > 0.0 ? crook : -crook);
+			vec3 joint = vec3(side * 0.22 * down, 0.0, 0.0);
+			VERTEX -= joint;
+			vec3 elbow = vec3(0.0, 1.32, 0.0) + joint + roll(wide) * pitch(shoulder) * vec3(0.0, -0.25, 0.0);
+			mat3 bend = part == 6 ? roll(wide) * pitch(shoulder) : roll(bent) * pitch(forearm);
 			if (part >= 8) {
 				vec3 fist = vec3(0.0, 0.8, 0.0);
 				vec3 hand_at = elbow + bend * vec3(0.0, -0.27, 0.0);
-				bend = pitch(part == 8 ? forearm : grip - lean);
+				bend = roll(bent) * pitch(part == 8 ? forearm : grip - lean);
 				if (part == 9) bend = yaw(-twist + 0.15 * reach) * bend;
 				VERTEX = hand_at + bend * (VERTEX - fist);
 			} else {
@@ -120,12 +157,12 @@ void vertex() {
 		if (part == 13) VERTEX.x -= VERTEX.z * (0.38 * walk + 0.3 * ready);
 		if (part == 1 || part == 13) {
 			vec3 neck = vec3(0.0, 1.43, 0.0);
-			mat3 look = yaw(-0.8 * twist) * pitch(-0.6 * lean);
+			mat3 look = yaw(-0.8 * twist + down * 0.9 * chance(make, 20.0)) * roll(down * 0.35 * chance(make, 21.0)) * pitch(-0.6 * lean);
 			VERTEX = neck + look * (VERTEX - neck);
 			NORMAL = look * NORMAL;
 		}
 		vec3 waist = vec3(0.0, 0.96, 0.0);
-		mat3 spine = pitch(lean) * yaw(twist);
+		mat3 spine = roll(down * 0.38 * chance(make, 23.0)) * pitch(lean - fling * 0.5) * yaw(twist + down * 0.4 * chance(make, 24.0));
 		VERTEX = waist + spine * (VERTEX - waist);
 		NORMAL = spine * NORMAL;
 	}

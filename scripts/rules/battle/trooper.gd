@@ -42,6 +42,14 @@ var height: float = 0.0
 var rise: float = 0.0
 ## The direction of the fatal blow outlasts the slide across the ground.
 var fall_dir := Vector2.DOWN
+## How far it has been knocked over, and was a tick ago: upright at 0, lying at
+## a quarter turn. `spin` carries it towards `lean_to` while it is in the air.
+var lean: float = 0.0
+var lean_was: float = 0.0
+var lean_to: float = 0.0
+var spin: float = 0.0
+## What sets this one apart from the next: how it is thrown, and how it lies.
+var make: int = 0
 var grounded_for: float = 0.0
 ## Distance walked, for the legs.
 var stride: float = 0.0

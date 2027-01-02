@@ -28,6 +28,10 @@ const THINK_TICKS: int = 24
 const RUN: float = 2.4
 ## Metres of road after which a ring that has closed lets her go.
 const GIVE_UP: float = 45.0
+const DOWNFALL: float = 24.0
+## Seconds one who was knocked off his feet lies there, then takes to get up.
+const DOWN: float = 0.3
+const UP: float = 0.4
 
 
 # --- Coming and going ---------------------------------------------------------
@@ -49,7 +53,8 @@ static func garrison(sim: RefCounted, camp_index: int) -> void:
 		var at: Vector2 = camp.pos + Vector2.from_angle(i * 2.39996 + sim.rng.randf_range(-0.12, 0.12)) * out
 		var one: Trooper = _enlist(sim, Fighter.THEIRS, at, archer)
 		one.camp = camp_index
-		one.hp *= sim.level
+		# The same again in every land, so that one blow is not enough in the first.
+		one.hp = one.hp * sim.level + float(sim.rules.troop[Trooper.NAMES[one.kind]].grit)
 		standing.append(one)
 	Ranks.arm(sim, standing, camp)
 
@@ -93,6 +98,8 @@ static func _enlist(sim: RefCounted, team: int, at: Vector2, archer: bool) -> Tr
 	one.dir = Vector2(0, 1) if team == Fighter.THEIRS else Vector2(0, -1)
 	one.slot = sim.rng.randi() % THINK_TICKS
 	one.rest = sim.rng.randf() * 1.5
+	# Told from where it stands, not drawn, so that the seed's battle stays as it was.
+	one.make = absi(hash(Vector2i(one.pos * 100.0))) % 64
 	sim.troops.append(one)
 	return one
 
@@ -139,6 +146,9 @@ static func wound(sim: RefCounted, one: Trooper, amount: float, shove: Vector2, 
 		one.velocity = shove
 		one.rise = lift
 		one.thrown_by = by
+		one.grounded_for = 0.0
+		if lift > 0.0:
+			_knock(one, shove)
 	elif one.state != Trooper.TUMBLE:
 		one.state = Trooper.WALK
 		one.velocity = shove
@@ -146,9 +156,10 @@ static func wound(sim: RefCounted, one: Trooper, amount: float, shove: Vector2, 
 
 
 static func _fall(one: Trooper, shove: Vector2, lift: float) -> void:
-	one.fall_dir = shove.normalized() if not shove.is_zero_approx() else -one.dir
-	if one.fall_dir.is_zero_approx():
-		one.fall_dir = Vector2.DOWN
+	if one.kind != Trooper.VILLAGER:
+		# No two are thrown quite the same way, or as far.
+		shove = shove.rotated(((one.make * 7) % 16 / 15.0 - 0.5) * 1.1) * (0.7 + (one.make * 5) % 11 * 0.09)
+		lift *= 0.85 + (one.make * 3) % 13 * 0.055
 	one.grounded_for = 0.0
 	one.state = Trooper.DEAD
 	one.time = 0.0
@@ -156,6 +167,33 @@ static func _fall(one: Trooper, shove: Vector2, lift: float) -> void:
 	one.rise = lift
 	one.target = null
 	one.thrown_by = null
+	_knock(one, shove)
+
+
+## Sends a body over, away from the blow, at the pace that lays it flat as it
+## lands. Struck again in the air it goes on from where it is.
+static func _knock(one: Trooper, shove: Vector2) -> void:
+	if one.lean < 0.3:
+		one.fall_dir = shove.normalized() if not shove.is_zero_approx() else -one.dir
+		if one.fall_dir.is_zero_approx():
+			one.fall_dir = Vector2.DOWN
+	var air: float = (one.rise + sqrt(one.rise * one.rise + 2.0 * DOWNFALL * one.height)) / DOWNFALL
+	one.lean_to = PI * 0.5
+	if one.lean > one.lean_to + 0.01 or (one.state == Trooper.DEAD and air > 0.42 and one.make % 3 == 0 and one.kind != Trooper.VILLAGER):
+		# Head over heels, once round.
+		one.lean_to += TAU
+	one.spin = (one.lean_to - one.lean) / maxf(air, 0.1)
+
+
+static func _turn(one: Trooper, step: float) -> void:
+	one.lean_was = one.lean
+	if one.height <= 0.0 and one.state == Trooper.TUMBLE and one.grounded_for > DOWN:
+		if one.lean > PI:
+			one.lean -= TAU
+			one.lean_was = one.lean
+		one.lean_to = 0.0
+		one.spin = PI * 0.5 / UP
+	one.lean = move_toward(one.lean, one.lean_to, (one.spin if one.height > 0.0 or one.lean_to == 0.0 else maxf(one.spin, 14.0)) * step)
 
 
 static func _finished_fall(one: Trooper) -> bool:
@@ -200,6 +238,7 @@ static func tick(sim: RefCounted) -> void:
 		if one.state == Trooper.DEAD:
 			if one.grounded_for == 0.0:
 				_tumble(sim, one, step)
+			_turn(one, step)
 			if one.height == 0.0 and one.rise == 0.0 and one.velocity.is_zero_approx():
 				one.grounded_for += step
 			gone = gone or _finished_fall(one)
@@ -212,8 +251,12 @@ static func tick(sim: RefCounted) -> void:
 				continue
 		if one.state == Trooper.TUMBLE:
 			_tumble(sim, one, step)
-			if one.height <= 0.0 and one.time > 0.55:
+			if one.height == 0.0 and one.rise == 0.0:
+				one.grounded_for += step
+			_turn(one, step)
+			if one.height <= 0.0 and one.time > 0.55 and one.lean == 0.0:
 				one.state = Trooper.WALK
+				one.lean_was = 0.0
 				one.rest = maxf(one.rest, 0.5)
 			continue
 		if one.chill > 0.0:
@@ -259,7 +302,7 @@ static func _alive(target: RefCounted) -> bool:
 
 
 static func _tumble(sim: RefCounted, one: Trooper, step: float) -> void:
-	one.rise -= 24.0 * step
+	one.rise -= DOWNFALL * step
 	one.height += one.rise * step
 	if one.height <= 0.0:
 		one.height = 0.0

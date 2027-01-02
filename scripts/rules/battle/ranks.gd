@@ -26,7 +26,8 @@ static func arm(sim: RefCounted, garrison: Array[Trooper], camp: Dictionary) -> 
 
 static func _become(sim: RefCounted, one: Trooper, kind: int) -> void:
 	one.kind = kind
-	one.hp = float(sim.rules.troop[Trooper.NAMES[kind]].hp) * sim.level
+	var rule: Dictionary = sim.rules.troop[Trooper.NAMES[kind]]
+	one.hp = float(rule.hp) * sim.level + float(rule.grit)
 
 
 ## Whether a light blow only rings on this soldier's shield.

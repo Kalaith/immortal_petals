@@ -71,10 +71,10 @@
 		"attackers": 6,
 		"shooters": 3,
 		"troop": {
-			"foot": {"hp": 28, "speed": 4.1, "damage": 9, "reach": 1.9, "windup": 0.65, "rest": 1.5},
-			"archer": {"hp": 18, "speed": 3.6, "damage": 7, "reach": 15.0, "windup": 1.1, "rest": 3.2},
-			"shield": {"hp": 30, "speed": 3.5, "damage": 9, "reach": 1.9, "windup": 0.8, "rest": 2.0},
-			"drummer": {"hp": 34, "speed": 3.4, "damage": 0, "reach": 8.0, "windup": 1.0, "rest": 1.0},
+			"foot": {"hp": 28, "grit": 32, "speed": 4.1, "damage": 9, "reach": 1.9, "windup": 0.65, "rest": 1.5},
+			"archer": {"hp": 18, "grit": 16, "speed": 3.6, "damage": 7, "reach": 15.0, "windup": 1.1, "rest": 3.2},
+			"shield": {"hp": 30, "grit": 32, "speed": 3.5, "damage": 9, "reach": 1.9, "windup": 0.8, "rest": 2.0},
+			"drummer": {"hp": 34, "grit": 32, "speed": 3.4, "damage": 0, "reach": 8.0, "windup": 1.0, "rest": 1.0},
 			"villager": {"hp": 14, "speed": 2.5, "damage": 4, "reach": 1.5, "windup": 0.9, "rest": 2.4}
 		},
 		"fronts": {"first": 14.0, "every": 15.0, "band": 10, "more": 3, "near": 15.0, "drain": 0.0017, "mend": 0.003, "led": 0.1, "calls": 0.5},

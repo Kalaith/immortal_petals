@@ -55,7 +55,7 @@ The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the
 
 ### G10 — Settle Chapters One and Two (20–30 min)
 - **Player improvement:** Chapter Two stays a challenge for a sect that grows, and fair for one that does not.
-- **Change:** first let the checks' sect_for and battle_spread equip a sect as the stores would allow at that land (training, tempering, stage), with a switch for an untrained one. Measure, each form as well (over several seeds: Following Thunder reaches only 2 to 9% of blows, and Lian won Crimson Gate at rank 6, seed 2, with no health left), then raise `level` or named officers in Lantern Market, Nine Bend, Salt Flats and Snow Crane. Chapter One's numbers change only if training spoils its order.
+- **Change:** first let the checks' sect_for and battle_spread equip a sect as the stores would allow at that land (training, tempering, stage), with a switch for an untrained one. Measure, each form as well (over several seeds: Following Thunder reaches only 2 to 9% of blows, and Lian won Crimson Gate at rank 6, seed 2, with no health left), and our soldiers against the new `grit` of theirs, then raise `level` or named officers in Lantern Market, Nine Bend, Salt Flats and Snow Crane. Chapter One's numbers change only if training spoils its order.
 - **Depends / systems:** G1, G4, G5, G7, G8; territories.json, officers.json, checks_battle.gd, battle_spread.gd.
 - **Acceptance / verify:** same seeds before and after, each leader: the bot wins most battles, usually ends under three quarters of her health, and still wins more than half untrained. Crimson Gate stays harder than the Vale. Record results in GAME_DESIGN.md. If one sitting does not cover every land, finish one and record the rest here.
 

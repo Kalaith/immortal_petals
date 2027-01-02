@@ -24,6 +24,9 @@ const IN_REACH: float = 2.6
 ## wider than the camera stands off, and the seconds they take to clear it.
 const ROUND: float = 7.5
 const CLEARING: float = 0.9
+## Metres to a soldier's waist, and how high it lies when he is flat.
+const WAIST: float = 0.95
+const LYING: float = 0.17
 ## Over the dark of the enemy's arrows: pale blue. Hers sent back are gold.
 const OUR_ARROW := Color(2.6, 4.6, 7.4)
 
@@ -112,6 +115,31 @@ func _shot_mesh(mesh: Mesh, colour: Color) -> MultiMesh:
 	return many
 
 
+## A body knocked `fall` of the way over. It rolls as it goes, so that it comes
+## down on its back or its face and not on its weapon, and no two lie in line.
+static func _thrown(one: Trooper, facing: Vector2, fall: float, limp: float) -> Basis:
+	var along := Vector3(one.fall_dir.y, 0, -one.fall_dir.x)
+	var yaw: float = atan2(facing.x, facing.y)
+	var aside: float = 0.0
+	if one.kind != Trooper.VILLAGER:
+		var lies: float = atan2(-one.fall_dir.x, -one.fall_dir.y) + ((one.make * 11) % 9 - 4) * 0.09
+		if on_face(one, facing):
+			lies += PI
+		yaw = lerp_angle(yaw, lies, limp)
+		aside = ((one.make * 5) % 13 - 6) * 0.14 * limp
+	return Basis(Vector3.UP, aside) * Basis(along.normalized(), fall) * Basis(Vector3.UP, yaw)
+
+
+## Whether it ends up face down: struck from behind, or turned over in the air.
+## Never with a shield beneath it, and never on a drum.
+static func on_face(one: Trooper, facing: Vector2) -> bool:
+	if one.kind == Trooper.DRUMMER:
+		return true
+	if one.bearer or one.kind == Trooper.SHIELD:
+		return false
+	return (facing.dot(one.fall_dir) > 0.3) != (one.make % 4 == 1)
+
+
 static func _arrow() -> Mesh:
 	var parts := PartMesh.new()
 	parts.rod(Vector3(0, 0, -0.5), Vector3(0, 0, 0.4), 0.025, Color.WHITE)
@@ -173,18 +201,24 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 			continue
 		var turn := Basis(Vector3.UP, atan2(facing.x, facing.y))
 		var high: float = one.height
-		if fallen or (one.state == Trooper.TUMBLE and one.height > 0.05):
-			var fall: float = minf(one.time * 4.5, PI * 0.5)
-			var direction: Vector2 = one.fall_dir if fallen else one.velocity
-			var along := Vector3(direction.y, 0, -direction.x)
+		var size: float = 0.95 + (one.slot % 5) * 0.03
+		var limp: float = 0.0
+		if fallen or one.state == Trooper.TUMBLE:
+			var fall: float = lerpf(one.lean_was, one.lean, blend)
 			if still:
 				# Half up already as the sound comes to them.
 				fall = PI * 0.5 * (smoothstep(0.0, 0.5, one.rest) if one.driven > 0.0 else 1.0)
-			if along.length() > 0.1:
-				turn = Basis(along.normalized(), fall) * turn
-			high += 0.15 * sin(fall)
-		turn = turn.scaled(Vector3.ONE * (0.95 + (one.slot % 5) * 0.03))
-		_many[group].set_instance_transform(counts[group], Transform3D(turn, Vector3(at.x, high, at.y)))
+			limp = clampf(fall / (PI * 0.5), 0.0, 1.0)
+			turn = _thrown(one, facing, fall, limp)
+			# Turned about the waist, which comes down to the ground with the rest.
+			high += size * WAIST * absf(cos(fall)) + LYING * absf(sin(fall))
+		turn = turn.scaled(Vector3.ONE * size)
+		var foot := Vector3(at.x, high, at.y)
+		if limp > 0.0:
+			foot -= turn.y * WAIST
+		elif fallen or one.state == Trooper.TUMBLE:
+			foot.y -= size * WAIST
+		_many[group].set_instance_transform(counts[group], Transform3D(turn, foot))
 		var swing: float = 0.0
 		if one.state == Trooper.WINDUP:
 			swing = 0.05 + minf(one.time / float(sim.rules.troop[Trooper.NAMES[one.kind]].windup), 1.0) * 0.64
@@ -196,11 +230,14 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 		if still:
 			stride = 0.0
 			swing = 2.0 if one.state != Trooper.DEAD and one.time > one.rest else 0.0
-		elif fallen:
-			swing = -smoothstep(0.0, 0.35, one.time)
 		elif won > 0.0:
 			stride = won * 11.0 if stepping else 0.0
 			swing = 0.0
+		if limp > 0.0:
+			# The shader lays the limbs out by its make, and flings them while it flies.
+			stride = one.make + minf(one.height * 0.5 + absf(one.rise) * 0.07, 0.95)
+			# Limp well before he is down.
+			swing = -minf(limp * 2.5, 1.0)
 		var heat: float = one.flash * 5.0 + (0.25 if one.burn > 0.0 else 0.0)
 		_many[group].set_instance_custom_data(counts[group], Color(stride, swing, heat, 1.0 if one.chill > 0.0 else (-1.0 if one.driven > 0.0 else 0.0)))
 		counts[group] += 1
