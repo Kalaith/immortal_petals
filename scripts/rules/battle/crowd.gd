@@ -19,6 +19,8 @@ const Ways = preload("res://scripts/rules/battle/ways.gd")
 
 const CELL: float = 1.7
 const BODY: float = 1.15
+## The room a soldier leaves about a fighter, besides the fighter's own.
+const ELBOW: float = 0.45
 ## The open circle the crowd leaves about the disciple: only those whose turn
 ## it is step inside CIRCLE, the rest stand round it with their spears levelled.
 const CIRCLE: float = 3.5
@@ -217,8 +219,20 @@ static func tick(sim: RefCounted) -> void:
 	# How many are striking at the hero now: [on foot, with bows].
 	var busy: Array[int] = [0, 0]
 	var inside: int = 0
+	var dozing: Array = sim.camps.map(func(camp: Dictionary) -> bool: return not camp.awake)
+	# Everyone there is anything to work out for: most of a great garrison only
+	# stands in its camp, and looking each of them over costs as much as a fight.
+	var up: Array[Trooper] = []
 	for one: Trooper in sim.troops:
-		if one.state == Trooper.DEAD or _asleep(sim, one):
+		if one.camp >= 0 and dozing[one.camp] and not one.marching:
+			if one.state == Trooper.WALK and one.flash <= 0.0 and one.swept <= 0.0 and one.burn <= 0.0 and one.chill <= 0.0:
+				one.prev = one.pos
+				one.time += step
+			else:
+				up.append(one)
+			continue
+		up.append(one)
+		if one.state == Trooper.DEAD:
 			continue
 		# Nobody of ours lifts a hand against a villager.
 		if one.kind != Trooper.VILLAGER:
@@ -234,8 +248,9 @@ static func tick(sim: RefCounted) -> void:
 			inside += 1
 	sim.inside = inside
 	Ranks.beat(sim)
+	var bodies: Dictionary = _bodies(sim)
 	var gone: bool = false
-	for one: Trooper in sim.troops:
+	for one: Trooper in up:
 		one.prev = one.pos
 		one.time += step
 		one.flash = maxf(one.flash - step, 0.0)
@@ -271,15 +286,15 @@ static func tick(sim: RefCounted) -> void:
 			continue
 		if not sim.climb.is_empty():
 			Ladder.attend(sim, one)
-			_jostle(sim, one, grid, step)
+			_jostle(sim, one, grid, bodies, step)
 			continue
 		if not sim.duel.is_empty() and not Fronts.away(sim, one.pos):
 			Challenge.watch(sim, one)
-			_jostle(sim, one, grid, step)
+			_jostle(sim, one, grid, bodies, step)
 			continue
 		if one.kind == Trooper.DRUMMER and not (one.marching and not sim.front.is_empty()):
 			Ranks.drum(sim, one)
-			_jostle(sim, one, grid, step)
+			_jostle(sim, one, grid, bodies, step)
 			continue
 		if (sim.ticks + one.slot) % THINK_TICKS == 0 or (one.target != null and not _alive(one.target)):
 			one.target = _choose(sim, one, sides[1 - one.team])
@@ -289,7 +304,7 @@ static func tick(sim: RefCounted) -> void:
 			busy[int(one.kind == Trooper.ARCHER)] += 1
 		# One who stands at ease in place needs no elbow room worked out.
 		if one.target != null or one.team == Fighter.OURS or one.velocity.length_squared() > 0.04:
-			_jostle(sim, one, grid, step)
+			_jostle(sim, one, grid, bodies, step)
 	if gone:
 		var still: Array = sim.troops.filter(func(one: Trooper) -> bool: return one.kind == Trooper.VILLAGER and one.state == Trooper.DEAD and _finished_fall(one))
 		sim.troops = sim.troops.filter(func(one: Trooper) -> bool: return one.state != Trooper.DEAD or not _finished_fall(one))
@@ -546,8 +561,19 @@ static func _marked(other: RefCounted) -> bool:
 	return other.chill > 0.0 or other.burn > 0.0 or other.swept > 0.0
 
 
+## The fighters a soldier in each cell of the grid could be touching.
+static func _bodies(sim: RefCounted) -> Dictionary:
+	var found: Dictionary = {}
+	for one: Fighter in sim.fighters:
+		var room: float = ELBOW + one.radius
+		for x in range(floori((one.pos.x - room) / CELL), floori((one.pos.x + room) / CELL) + 1):
+			for y in range(floori((one.pos.y - room) / CELL), floori((one.pos.y + room) / CELL) + 1):
+				found.get_or_add(Vector2i(x, y), []).append(one)
+	return found
+
+
 ## Shoulders neighbours and fighters apart, then takes the step.
-static func _jostle(sim: RefCounted, one: Trooper, grid: Dictionary, step: float) -> void:
+static func _jostle(sim: RefCounted, one: Trooper, grid: Dictionary, bodies: Dictionary, step: float) -> void:
 	var out := Vector2.ZERO
 	var cell := Vector2i(floori(one.pos.x / CELL), floori(one.pos.y / CELL))
 	for x in range(cell.x - 1, cell.x + 2):
@@ -562,9 +588,9 @@ static func _jostle(sim: RefCounted, one: Trooper, grid: Dictionary, step: float
 				var gap: float = apart.length()
 				if gap < BODY:
 					out += (apart / gap if gap > 0.01 else Vector2.from_angle(one.slot)) * (BODY - gap)
-	for other: Fighter in sim.fighters:
+	for other: Fighter in bodies.get(cell, []):
 		var apart: Vector2 = one.pos - other.pos
-		var room: float = 0.45 + other.radius
+		var room: float = ELBOW + other.radius
 		if absf(apart.x) < room and apart.length() < room and apart != Vector2.ZERO:
 			out += apart.normalized() * (room - apart.length()) * 2.0
 	one.pos = sim.keep_clear(one.pos + one.velocity * step + out.limit_length(0.8) * 6.0 * step, 0.4)

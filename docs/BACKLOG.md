@@ -49,11 +49,7 @@ Do not change cosmetic grounds into mandatory power upgrades or add busywork. Ex
 
 ## 4. Targeted release-readiness follow-through
 
-### Q2 — Protect crowded battle performance (20–30 min)
-- **Player improvement:** large late-game battles remain responsive and readable without sacrificing important character detail.
-- **Change:** compare same still and moving moments on a developed crowded field; identify one actual bottleneck and fix it using existing crowd LOD, visible-region batches or effect lifetimes (do not redo rigs/assets, do not simply strip enemies). If the sample already meets the previous frame budget and preserves warning visibility, record the matched evidence and close this check without a speculative rewrite.
-- **Depends / systems:** L15h; capture_frames.gd, crowd_view.gd, fx.gd, battle_view.gd, PartMesh.
-- **Acceptance / verify:** compare actual frame times on matching seed/leader/camera/renderer; show no visual loss of attack indicators or active enemies. No unmeasured FPS claims; capture before/after, run focused affected check and verify export startup locally if changed rendering path. No publish.
+Nothing is queued here. Known and open: the first clash at Foot of the Mountain (630 soldiers) still has frames over 16.7 ms; the figures are in GAME_DESIGN.md.
 
 ## Parked deliberately
 

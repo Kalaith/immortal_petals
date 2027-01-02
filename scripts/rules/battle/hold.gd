@@ -129,8 +129,9 @@ static func tick(sim: RefCounted) -> void:
 			_send(sim, coming)
 	front.near = 0
 	var gone: bool = false
+	var sent: Array = range(sim.camps.size()).map(func(camp: int) -> bool: return out(sim, camp))
 	for one: Trooper in sim.troops:
-		if one.team != Fighter.THEIRS or one.state == Trooper.DEAD or not out(sim, one.camp):
+		if one.team != Fighter.THEIRS or one.camp < 0 or not sent[one.camp] or one.state == Trooper.DEAD:
 			continue
 		front.near += 1 if one.target == sim.hero else 0
 		if one.through:
