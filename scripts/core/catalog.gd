@@ -239,6 +239,14 @@ static func _check_training(errors: Array[String]) -> void:
 		for price: Variant in plan.stones:
 			if int(price) < 1:
 				rules.fail("every rank must cost something")
+	if rules.object(plan, "forms") and rules.object(plan.forms, "kinds"):
+		rules.integer_between(plan.forms, "every", 1, int(plan.most))
+		for form: String in plan.forms.kinds:
+			if disciple(str(plan.forms.kinds[form].get("by", ""))).is_empty():
+				rules.fail("form %s has no teacher" % form)
+			for key in ["name", "note"]:
+				if not Text.has("form_%s_%s" % [form, key]):
+					rules.fail("form %s has no %s" % [form, key])
 
 
 static func _check_disciples(errors: Array[String]) -> void:

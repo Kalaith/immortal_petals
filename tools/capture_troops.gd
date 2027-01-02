@@ -46,7 +46,7 @@ func tour() -> void:
 		stage.free()
 		return
 	var foot: MultiMesh = crowd._many[0]
-	var ally: MultiMesh = crowd._many[Crowd.MODELS - 1]
+	var ally: MultiMesh = crowd._many[Crowd.OURS]
 	_pose(foot, -2.03, 21, 0, 0)
 	_pose(ally, -.85, 150, 1.17, 0)
 	_pose(foot, .33, 43, 0, .55)

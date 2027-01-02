@@ -151,7 +151,7 @@ func check_looks_of_the_company():
 		var crowd := CrowdView.new(Color("7d5a3c"), Color("3f3128"), look * CompanyLook.SPAN)
 		groups.append(crowd.get_child_count())
 		for tier in 2:
-			var mesh: Mesh = crowd._many[tier * CrowdView.MODELS + CrowdView.MODELS - 1].mesh
+			var mesh: Mesh = crowd._many[tier * CrowdView.MODELS + CrowdView.OURS].mesh
 			shapes["%d %d %s" % [tier, mesh.surface_get_array_len(0), CompanyLook.LOOKS[look].trim]] = true
 			_check("one surface", mesh.get_surface_count() == 1)
 		crowd.free()

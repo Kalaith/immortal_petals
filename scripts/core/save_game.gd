@@ -13,10 +13,10 @@ const Migrations = preload("res://addons/hatchery/storage/migrations.gd")
 const Run = preload("res://scripts/rules/run.gd")
 
 const PATH: String = "user://save.json"
-const VERSION: int = 6
+const VERSION: int = 7
 const KEY: String = "schema_version"
 ## schema -> Callable(data: Dictionary) -> Variant, upgrading it to schema + 1.
-static var STEPS: Dictionary = {1: _add_works, 2: _add_returns, 3: _add_heaven, 4: _add_bowed, 5: _add_training}
+static var STEPS: Dictionary = {1: _add_works, 2: _add_returns, 3: _add_heaven, 4: _add_bowed, 5: _add_training, 6: _add_forms}
 
 ## Checks and captures set this false: nothing is read or written.
 static var enabled: bool = true
@@ -102,6 +102,12 @@ static func _add_bowed(data: Dictionary) -> Variant:
 ## 5 -> 6: what the soldiers have been taught.
 static func _add_training(data: Dictionary) -> Variant:
 	data["training"] = 0
+	return data
+
+
+## 6 -> 7: whose forms the soldiers know. Any their rank has earned is still to choose.
+static func _add_forms(data: Dictionary) -> Variant:
+	data["forms"] = []
 	return data
 
 

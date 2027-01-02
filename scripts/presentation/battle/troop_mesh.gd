@@ -245,8 +245,15 @@ func _gear() -> void:
 	if kind == Trooper.SHIELD:
 		parts.mark = Vector2(SHIELD, 1)
 		# A door of a shield, held square before the body.
-		parts.block(Vector3(0.1, 0.84, 0.36), Vector3(0.74, 1.36, 0.06), TRIM)
-		parts.block(Vector3(0.1, 0.84, 0.385), Vector3(0.62, 1.24, 0.05), CLOTH)
+		# Ours is blue with a pale rim and the sect's blossom, held clear of the hand.
+		var clear: float = 0.06 if ours else 0.0
+		parts.block(Vector3(0.1, 0.84, 0.36 + clear), Vector3(0.74, 1.36, 0.06), CLOTH if ours else TRIM)
+		parts.block(Vector3(0.1, 0.84, 0.385 + clear), Vector3(0.62, 1.24, 0.05), TRIM if ours else CLOTH)
+		if ours:
+			for i in 5:
+				var a: float = i * TAU / 5
+				parts.ball(Vector3(0.1 + sin(a) * 0.13, 0.9 + cos(a) * 0.13, 0.415 + clear), Vector3(0.065, 0.12, 0.02), CLOTH, 0, Vector3(0, 0, -a))
+			return
 		parts.ball(Vector3(0.1, 0.92, 0.42), Vector3(0.13, 0.13, 0.06), Color("d8dfe6"))
 		for high: float in [0.42, 1.3]:
 			parts.block(Vector3(0.1, high, 0.41), Vector3(0.62, 0.07, 0.03), Color("d8dfe6"))

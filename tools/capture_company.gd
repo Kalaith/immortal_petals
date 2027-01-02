@@ -1,7 +1,7 @@
 extends "res://addons/hatchery/testing/capture_runner.gd"
 ## Our soldiers as their training shows: the four looks from before and behind,
 ## beside one of the enemy, or with --rank=<n> in battle, from its own camera.
-## Run: .\tools\Capture.ps1 -Tour res://tools/capture_company.gd [-GameArgs '--rank=9','--land=lantern_market'] -TimeoutSeconds 60
+## Run: .\tools\Capture.ps1 -Tour res://tools/capture_company.gd [-GameArgs '--rank=9','--forms=still_water','--land=lantern_market'] -TimeoutSeconds 60
 const Crowd = preload("res://scripts/presentation/battle/crowd_view.gd")
 const CompanyLook = preload("res://scripts/presentation/world/company_look.gd")
 const Sects = preload("res://tools/checks/checks_battle.gd")
@@ -20,6 +20,7 @@ func _in_battle(rank: int, land: String) -> void:
 	var main: Node = await open_scene("res://scenes/main.tscn")
 	main.run = Sects.sect_for(land, 21)
 	main.run.training = rank
+	main.run.forms = Array(LaunchArgs.value("forms").split(",", false))
 	main.start_battle(land, "lian")
 	var screen: Node = main.screens.current
 	screen.set_physics_process(false)
@@ -34,7 +35,7 @@ func _in_battle(rank: int, land: String) -> void:
 			sum += (one.pos - screen.sim.hero.pos).limit_length(12.0)
 	screen.view.yaw = atan2(-sum.x, -sum.y)
 	await seconds(1.0)
-	await shot("company_%s_%d" % [land, rank])
+	await shot("company_%s_%d%s" % [land, rank, "" if main.run.forms.is_empty() else "_forms"])
 
 
 func _line_up() -> void:
@@ -62,9 +63,10 @@ func _line_up() -> void:
 		var crowd := Crowd.new(Color("a8323a"), Color("e3b653"), look * CompanyLook.SPAN)
 		stage.add_child(crowd)
 		# Near ones from before and behind, and the plain model behind them.
-		_stand(crowd._many[Crowd.MODELS - 1], Vector3(-3.6 + look * 1.9, 0, 0), 25.0)
-		_stand(crowd._many[Crowd.MODELS - 1], Vector3(-2.75 + look * 1.9, 0, 0), 200.0)
-		_stand(crowd._many[Crowd.MODELS * 2 - 1], Vector3(-3.1 + look * 1.9, 1.75, -3), 200.0)
+		_stand(crowd._many[Crowd.OURS], Vector3(-3.6 + look * 1.9, 0, 0), 25.0)
+		_stand(crowd._many[Crowd.OURS], Vector3(-2.75 + look * 1.9, 0, 0), 200.0)
+		_stand(crowd._many[Crowd.MODELS + Crowd.OURS], Vector3(-3.1 + look * 1.9, 1.75, -3), 200.0)
+		_stand(crowd._many[Crowd.BEARER], Vector3(-2.2 + look * 1.9, 1.75, -3), 25.0)
 		if look == 0:
 			_stand(crowd._many[0], Vector3(3.85, 0, 0), 25.0)
 	await frames(5)

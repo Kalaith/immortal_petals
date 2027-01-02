@@ -159,7 +159,7 @@ var _meet_stats: Dictionary = {}
 
 
 func _init(setup: Dictionary) -> void:
-	rules = Training.equip(Balance.dict("battle"), int(setup.get("training", 0)))
+	rules = Training.equip(Balance.dict("battle"), int(setup.get("training", 0)), setup.get("forms", []))
 	rng.seed = int(setup.seed)
 	# Checks bring a land of their own.
 	land = setup.get("land", Catalog.territory(setup.territory))

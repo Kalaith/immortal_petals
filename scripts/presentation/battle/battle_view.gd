@@ -652,6 +652,8 @@ func react(event: Dictionary) -> void:
 			fx.pillar(event.who.pos, Color(event.who.info.look.glow), 0.9, 0.8)
 		"warded":
 			fx.spark(event.pos, "none", false)
+		"charge":
+			fx.spark(event.pos, "none", true)
 		"drum_silenced":
 			fx.ring(event.pos, float(sim.rules.drum.radius), Drums.TONE, 0.6)
 		"turned":

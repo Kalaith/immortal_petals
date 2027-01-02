@@ -5,10 +5,13 @@ extends "res://scripts/presentation/sect/panel.gd"
 const Training = preload("res://scripts/rules/training.gd")
 
 ## A lesson was paid for: the soldiers have their rank, the bout may be shown.
-signal taught(pair: Array)
+## `form` is what one of them taught with it, or "".
+signal taught(pair: Array, form: String)
 
 ## The two chosen, the one chosen longest ago first.
 var pair: Array = []
+## The form to be learned, one that the pair can teach, or "".
+var form: String = ""
 
 
 func _init(owner_main: Node) -> void:
@@ -30,6 +33,7 @@ func fill() -> void:
 	body.add_child(Style.ui.label(Text.format("yard_now", _shares(now)), 24))
 	if run.training < Training.most():
 		body.add_child(Style.ui.label(Text.format("yard_next", _shares(Training.worth(run.training + 1))), 24, Style.palette.good))
+	_offer_forms()
 	_offer()
 	close_button()
 
@@ -40,7 +44,7 @@ static func _shares(worth: Dictionary) -> Dictionary:
 
 func _card(id: String) -> Control:
 	var column: VBoxContainer = Style.ui.vbox(8)
-	var face: Control = portrait(id, Vector2(300, 300), true)
+	var face: Control = portrait(id, Vector2(230, 230) if _choosing() else Vector2(300, 300), true)
 	# Plain to see even while the button has the focus.
 	face.modulate = Color.WHITE if pair.has(id) else Color(0.42, 0.42, 0.5)
 	column.add_child(face)
@@ -77,6 +81,55 @@ func _tally() -> Control:
 	return row
 
 
+## Whether there is a form to choose: one they have trained for already, or one
+## that comes with the next lesson.
+func _choosing() -> bool:
+	return Training.owed(run) > 0 or (run.training < Training.most() and Training.owed(run, run.training + 1) > 0)
+
+
+## The forms the soldiers know, and the choice of the next one.
+func _offer_forms() -> void:
+	if not run.forms.is_empty():
+		body.add_child(note(Text.format("yard_forms", {"forms": ", ".join(run.forms.map(func(id: String) -> String: return Text.label("form_%s_name" % id)))}), Color("8fb8ff"), 23))
+	if not _choosing():
+		form = ""
+		return
+	var able: Array[String] = Training.teachable(run, pair)
+	if not able.has(form):
+		form = "" if able.is_empty() else able[0]
+	var ready: bool = Training.owed(run) > 0
+	if able.is_empty():
+		body.add_child(note(Text.label("yard_no_form"), Style.palette.warn, 23))
+		return
+	body.add_child(note(Text.label("yard_form_ready" if ready else "yard_form_next"), Style.palette.accent, 23))
+	var row: HBoxContainer = Style.ui.hbox(16)
+	for id: String in able:
+		var button: Button = Style.ui.button(Text.format("yard_form", {"who": Catalog.name_of(Training.forms()[id].by), "form": Text.label("form_%s_name" % id)}), _pick.bind(id), false, 22)
+		button.toggle_mode = true
+		button.button_pressed = form == id
+		if form == id:
+			button.add_theme_stylebox_override("normal", Style.ui.button_box("pressed", true))
+		row.add_child(button)
+	if ready:
+		row.add_child(Style.ui.button(Text.label("yard_learn"), _learn, true, 22))
+	body.add_child(row)
+	body.add_child(note(Text.label("form_%s_note" % form), Style.palette.text, 22))
+
+
+func _pick(id: String) -> void:
+	main.sound.cue("click")
+	form = id
+	refresh()
+
+
+## Learns a form they had already trained for: no bout and no price.
+func _learn() -> void:
+	if Training.teach(run, pair, form):
+		main.sound.cue("bell", 1.2, -6.0)
+		changed.emit()
+		refresh()
+
+
 func _offer() -> void:
 	var block: String = Training.block(run, pair)
 	match block:
@@ -100,6 +153,7 @@ func _offer() -> void:
 
 
 func _trade() -> void:
-	if Training.trade(run, pair):
+	var known: int = run.forms.size()
+	if Training.trade(run, pair, form):
 		changed.emit()
-		taught.emit(pair)
+		taught.emit(pair, form if run.forms.size() > known else "")

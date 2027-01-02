@@ -3,6 +3,7 @@ extends Control
 ## and uses its halls. Pages, conversations and breakthroughs take turns over
 ## the same view; only one of them is open at a time.
 const CompanyLook = preload("res://scripts/presentation/world/company_look.gd")
+const Training = preload("res://scripts/rules/training.gd")
 const Chapters = preload("res://scripts/rules/chapters.gd")
 const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
 const Panel_ = preload("res://scripts/presentation/sect/panel.gd")
@@ -303,13 +304,15 @@ func use_place(id: String) -> void:
 
 ## The two meet in the ring. Their lesson is already paid for, learned and
 ## saved: what follows is only to be seen.
-func _begin_lesson(pair: Array) -> void:
+func _begin_lesson(pair: Array, form: String) -> void:
 	shut()
 	_lesson = 0.0
 	view.master_dir = view.master_at.direction_to(view.folk.ring_middle())
 	_lesson_over = view.folk.trade_pointers(pair)
 	_card_title.text = Text.format("yard_gained", {"rank": run.training})
 	_card_note.text = Text.format("yard_gained_note", {"one": Catalog.name_of(pair[0]), "other": Catalog.name_of(pair[1])})
+	if not form.is_empty():
+		_card_note.text = Text.format("yard_gained_form", {"who": Catalog.name_of(Training.forms()[form].by), "form": Text.label("form_%s_name" % form)})
 	_watch_lesson()
 	view._eye = view.gaze.from
 

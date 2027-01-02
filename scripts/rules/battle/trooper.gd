@@ -23,6 +23,11 @@ var leg: int = 1
 var through: bool = false
 ## One who lives at the sect: knocked down, never lost.
 var helper: bool = false
+## One of ours who was taught to carry a shield (Still Water).
+var bearer: bool = false
+## Metres run since its last blow, and the id of whoever it last struck (Ember Charge).
+var run_up: float = 0.0
+var struck_last: int = 0
 ## Whoever last threw it through the air.
 var thrown_by: RefCounted = null
 var hp: float = 20.0

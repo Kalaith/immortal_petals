@@ -40,7 +40,7 @@ Losing costs nothing but the spoils. A land already held can be fought again for
 
 ## Growth across the campaign
 
-Built so far: the ranks of training, bought at the striking post in the yard, and the bout that follows, with everyone who is free gathered round (the rank is saved when it is paid for, so the bout can be skipped). The soldiers and the outer disciples show their training. Still planned: the forms, longer tempering, the stages, and the rise in the lands' levels.
+Built so far: the ranks of training, bought at the striking post in the yard, and the bout that follows, with everyone who is free gathered round (the rank is saved when it is paid for, so the bout can be skipped). The soldiers and the outer disciples show their training. The first two forms, Still Water and Ember Charge, can be learned. Still planned: the forms of Su and Yulan, longer tempering, the stages, and the rise in the lands' levels.
 
 Growth was made for three lands and now has to last fifteen. Today a weapon is finished after three temperings, which Chapter One nearly pays for; nothing about a disciple changes between two realms, and most of the campaign lies between Core Formation and Nascent Soul; and our soldiers never improve at all. They have 28 health and strike for 5 in every land, while the enemy's health is multiplied by the land's level: one of ours fells a foot soldier in 6 blows at Willow Ford and in 23 at Cloud Stair.
 
@@ -53,7 +53,7 @@ Two disciples trade pointers in the training yard while the outer disciples watc
 - The player picks the pair and pays in stones. Each bout raises the troops' **training** by one rank, at most one rank for each land held and twelve in all. There is no waiting time; a save with many lands may buy several in a row.
 - Each rank gives every soldier of ours 12% more damage and 8% more health, counted from the base. At rank 12 that is 12 damage and 55 health, so a foot soldier takes them 8 to 12 blows in every land after the first two. The numbers on the field do not grow: 44 friends at most, as now.
 - Ranks cost 20, 25, 30, 35, 45, 50, 55, 60, 65, 70, 75 and 80 stones.
-- At ranks 3, 6, 9 and 12 one of the two who trade pointers also teaches her **form**, which the soldiers keep for good. The player chooses whose. This is why the pair matters.
+- At ranks 3, 6, 9 and 12 one of the two who trade pointers also teaches her **form**, which the soldiers keep for good. The player chooses whose. This is why the pair matters. If the two have none left to teach, the rank is gained all the same and the form can be learned later for nothing; so can the forms of a save that had trained before there were any.
 - The bout gives the two disciples nothing themselves. If ascension leaves only one disciple, an attendant takes the other side.
 
 | Teacher | Form | What the soldiers do |
@@ -62,6 +62,8 @@ Two disciples trade pointers in the training yard while the outer disciples watc
 | Hong | Ember Charge | The first blow after a run strikes twice as hard and throws its target back |
 | Su | Rising Wind | One in five carries a bow instead of a sword |
 | Yulan | Following Thunder | Blows on anyone chilled, burning or windblown do half as much again |
+
+The numbers are in `balance.json` `training.forms`. A run counts from 3.5 metres, and a charge is made once at each enemy. Helpers from the halls know no forms. Measured at rank 3 in Crimson Gate, Lian with seed 1 and Hong with seed 2: all six battles won, without a form in 158 s and 143 s, with Still Water in 153 s and 144 s, with Ember Charge in 141 s and 148 s. Her health at the end varied too much between so few battles to tell the forms apart.
 
 Training shows in four looks, a new one at ranks 3, 6 and 9 (`company_look.gd`): washed-out tunics, then blue coats with shoulder guards, then a steel breastplate, then white and gold armour with a crest. All are blue, and `check_looks` keeps each apart from every land's cloth. The outer disciples change their sashes at the same ranks, when the bell ends the bout. The map table says how many soldiers set out and their rank. Soldiers remain support. They hold a line and finish the wounded; they never take a stronghold without her.
 

@@ -14,7 +14,7 @@ func tour() -> void:
 	for id: String in ["hong", "su", "yulan"]:
 		run.join(id)
 	run.stones = 400
-	run.training = 3
+	run.training = 2
 	for work: String in ["garden", "quarters"]:
 		run.works.append(work)
 	run.buildings.forge = 1
@@ -30,6 +30,12 @@ func tour() -> void:
 	sect.use_place("yard")
 	await seconds(0.5)
 	await shot("sect_yard_page")
+	sect.panel.pair = ["su", "yulan"]
+	sect.panel.refresh()
+	await seconds(0.3)
+	await shot("sect_yard_no_form")
+	sect.panel.pair = ["lian", "hong"]
+	sect.panel.refresh()
 	sect.panel._trade()
 	await seconds(0.7)
 	await shot("sect_yard_bow")

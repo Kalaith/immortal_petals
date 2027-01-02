@@ -14,7 +14,7 @@ Updated 2 January 2027 against master (00846f0). This is the agent work queue, n
 Take the first unfinished milestone whose dependencies are complete. If a dependency has been removed from the queue, confirm it shipped in the design or Git history rather than recreating it. Each is a **20–30 minute target**, not a promise to implement an entire subsystem in one session. Keep changes playable, use existing assets and APIs first, and defer extra polish to the next listed slice. If the time budget is nearly spent, finish the smallest working slice, run its check, commit it, and record the residual task here. Do not substitute a full-project review or tour for implementation. No human playtest prerequisites; agent evidence is explicitly not human validation.
 
 - Read only relevant design/code, then implement. All checks referenced below without an existing definition are proposed new focused checks, registered in tools/sim_checks.gd.
-- Preserve master and unrelated changes. Follow AGENTS.md: typed GDScript, files <800 lines and functions <400, data in data/, deterministic sim.rng, compatibility renderer. New persistent fields require versioned migration from the current save version (currently 6), snapshot/from_snapshot/problems and round-trip checks. Never use the user's real save for tests.
+- Preserve master and unrelated changes. Follow AGENTS.md: typed GDScript, files <800 lines and functions <400, data in data/, deterministic sim.rng, compatibility renderer. New persistent fields require versioned migration from the current save version (currently 7), snapshot/from_snapshot/problems and round-trip checks. Never use the user's real save for tests.
 - Each milestone: one meaningful playable change, targeted check, relevant capture if visible, update durable decisions in GAME_DESIGN.md, remove the completed milestone from this queue (see its commit for history). Commit only your own files; no push or publish. If other work is dirty, isolate your own diff, don't reset or stage it. Do not mark an unverified task done.
 - For numerical changes, compare before/after using the same seeds and leader/realm. Do not tune unrelated officers or inflate awake enemy counts. Keep first-time battles fair; Crimson Gate harder than the Vale; guard the existing realm economy. New movement work may change timings, so old measurements are reference only, not fresh baselines.
 - Facts about a simulated win or capture are not claims of human playtesting.
@@ -34,12 +34,6 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 ## 1. Growth that lasts the whole campaign
 
 The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. When a slice ships, move its part of that section out of "planned". G3, G4 and G7–G9 must leave Chapter One's first-time battles close to what they are; G10–G12 settle the rest. Each save change takes the next free version, whichever milestone gets there first.
-
-### G4 — Still Water and Ember Charge: the first two forms (20–30 min)
-- **Player improvement:** at ranks 3, 6, 9 and 12 choose which of the two teaches her form; Lian's gives shields, Hong's a charge.
-- **Change:** `forms` list in Run with migration; choice in the yard panel; form numbers in balance.json. Shields: one in four, half harm from in front (our own rule, since Ranks.wards only answers her light blows). Charge: first blow after a run, once per target sought. A pair with nothing left to teach says so and the rank is still gained; an untaught form can be taken later at no price.
-- **Depends / systems:** G1; run.gd, save_game.gd, crowd.gd, ranks.gd, crowd_view.gd, panel.
-- **Acceptance / verify:** each form does only what it says in a small fixture, none is learned twice, saves that passed rank 3 before this shipped are offered their choice. Add check_forms; one spread of crimson_gate with each form.
 
 ### G5 — Rising Wind: soldiers with bows (20–30 min)
 - **Player improvement:** Su teaches some of the soldiers to shoot, so friends help from behind the line.

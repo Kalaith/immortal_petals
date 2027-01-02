@@ -40,12 +40,41 @@ static func block(run: RefCounted, pair: Array) -> String:
 	return "" if run.can_pay(cost(run)) else "cost"
 
 
-## Pays for a lesson and raises the soldiers' training by one rank.
-static func trade(run: RefCounted, pair: Array) -> bool:
+## The forms there are, each with its teacher (`by`) and its own numbers.
+static func forms() -> Dictionary:
+	return Balance.dict("training.forms.kinds")
+
+
+## How many forms the soldiers have trained for and not yet chosen, at `rank`.
+static func owed(run: RefCounted, rank: int = -1) -> int:
+	return (run.training if rank < 0 else rank) / Balance.integer("training.forms.every") - run.forms.size()
+
+
+## The forms these two could still teach.
+static func teachable(run: RefCounted, pair: Array) -> Array[String]:
+	var found: Array[String] = []
+	for form: String in forms():
+		if pair.has(forms()[form].by) and run.roster.has(forms()[form].by) and not run.forms.has(form):
+			found.append(form)
+	return found
+
+
+## Teaches the soldiers a form they have trained for. It costs nothing more.
+static func teach(run: RefCounted, pair: Array, form: String) -> bool:
+	if owed(run) < 1 or not teachable(run, pair).has(form):
+		return false
+	run.forms.append(form)
+	return true
+
+
+## Pays for a lesson and raises the soldiers' training by one rank. Where the
+## rank brings a form, they learn `form` with it if these two can teach it.
+static func trade(run: RefCounted, pair: Array, form: String = "") -> bool:
 	if not block(run, pair).is_empty():
 		return false
 	run.pay(cost(run))
 	run.training += 1
+	teach(run, pair, form)
 	return true
 
 
@@ -54,13 +83,26 @@ static func worth(rank: int) -> Dictionary:
 	return {"health": 1.0 + rank * Balance.number("training.health"), "damage": 1.0 + rank * Balance.number("training.damage")}
 
 
-## The battle's rules with `company` added: what our soldiers are at this rank.
-static func equip(rules: Dictionary, rank: int) -> Dictionary:
+## The battle's rules with `company` added: what our soldiers are at this rank,
+## and the numbers of each form they know.
+static func equip(rules: Dictionary, rank: int, known: Array = []) -> Dictionary:
 	var with_it: Dictionary = rules.duplicate()
 	var times: Dictionary = worth(rank)
-	with_it["company"] = {"rank": rank, "health": times.health, "damage": float(rules.ally_damage) * float(times.damage)}
+	var taught: Dictionary = {}
+	for form: String in known:
+		taught[form] = forms()[form]
+	with_it["company"] = {"forms": taught, "rank": rank, "health": times.health, "damage": float(rules.ally_damage) * float(times.damage)}
 	return with_it
 
 
 static func problems(rules: RefCounted, data: Dictionary) -> void:
 	rules.integer_between(data, "training", 0, most())
+	if not rules.list(data, "forms"):
+		return
+	var seen: Array = []
+	for form: Variant in data.forms:
+		if not forms().has(form) or seen.has(form):
+			rules.fail("forms names %s, unknown or twice" % str(form))
+		seen.append(form)
+	if seen.size() * Balance.integer("training.forms.every") > int(data.get("training", 0)):
+		rules.fail("more forms than the training allows")

@@ -160,6 +160,36 @@ func check_map_tells_the_company():
 	return verdict()
 
 
+## Soldiers trained past the third rank before there were forms: the yard offers
+## the choice at once, and the button teaches it.
+func check_training_form_waiting():
+	var run: RefCounted = Run.new_game(1)
+	run.join("hong")
+	run.join("su")
+	run.captured.append_array(["willow_ford", "mist_vale", "crimson_gate", "nine_bend"])
+	run.training = 4
+	run.stones = 0
+	var main := FakeMain.new()
+	main.run = run
+	var root: Window = (Engine.get_main_loop() as SceneTree).root
+	root.add_child(main)
+	var page: Control = load("res://scripts/presentation/sect/yard_panel.gd").new(main)
+	root.add_child(page)
+	_check("the first of them is suggested", page.form == "still_water")
+	page._pick("ember_charge")
+	page._learn()
+	_check("learned for nothing", run.forms == ["ember_charge"] and run.training == 4 and run.stones == 0)
+	page._learn()
+	_check("and only one", run.forms.size() == 1 and page.form.is_empty())
+	run.training = 5
+	page.pair = ["hong", "su"]
+	page.refresh()
+	_check("a pair with none left to teach offers none", page.form.is_empty())
+	page.free()
+	main.free()
+	return verdict()
+
+
 ## The third rank gives the outer disciples a new sash, and the fourth does not.
 func check_training_changes_the_sashes():
 	var run: RefCounted = Run.new_game(1)

@@ -24,6 +24,8 @@ const BODY: float = 1.15
 const CIRCLE: float = 3.5
 const STAND_OFF: float = 4.3
 const THINK_TICKS: int = 24
+## Metres a second from which one of ours is running and not stepping about.
+const RUN: float = 2.4
 ## Metres of road after which a ring that has closed lets her go.
 const GIVE_UP: float = 45.0
 
@@ -59,6 +61,21 @@ static func muster_allies(sim: RefCounted, count: int, at: Vector2) -> void:
 	for i in mini(count, room):
 		var one: Trooper = _enlist(sim, Fighter.OURS, at + Vector2(sim.rng.randf_range(-wide, wide), sim.rng.randf_range(0, wide)), false)
 		one.hp *= float(sim.rules.company.health)
+		one.bearer = _wants_bearer(sim)
+
+
+## Whether the next to join should carry a shield, to keep the share taught.
+static func _wants_bearer(sim: RefCounted) -> bool:
+	var rule: Dictionary = sim.rules.company.forms.get("still_water", {})
+	if rule.is_empty():
+		return false
+	var ours: int = 0
+	var bearers: int = 0
+	for one: Trooper in sim.troops:
+		if one.team == Fighter.OURS and not one.helper and one.state != Trooper.DEAD:
+			ours += 1
+			bearers += int(one.bearer)
+	return bearers < floori(ours * float(rule.share))
 
 
 static func _enlist(sim: RefCounted, team: int, at: Vector2, archer: bool) -> Trooper:
@@ -95,6 +112,9 @@ static func wound(sim: RefCounted, one: Trooper, amount: float, shove: Vector2, 
 	# Monks who watch a climb are nobody's enemy.
 	if not sim.climb.is_empty():
 		return
+	if one.bearer and one.state != Trooper.TUMBLE and one.dir.dot(shove.normalized()) < -0.15:
+		# What comes from in front meets the shield first.
+		amount *= float(sim.rules.company.forms.still_water.harm)
 	one.hp = maxf(one.hp - amount, 1.0) if one.helper else one.hp - amount
 	one.flash = 0.16
 	if one.hp <= 0.0:
@@ -427,7 +447,22 @@ static func _land(sim: RefCounted, one: Trooper, kind: Dictionary) -> void:
 		if one.team == Fighter.OURS:
 			# Those who came down from the halls to help were never drilled.
 			amount = float(sim.rules.ally_damage if one.helper else sim.rules.company.damage)
-		wound(sim, one.target, amount, one.dir, 0.0, one)
+		var shove: Vector2 = one.dir
+		if _charges(sim, one):
+			var rule: Dictionary = sim.rules.company.forms.ember_charge
+			amount *= float(rule.times)
+			shove *= float(rule.push)
+			sim.emit("charge", {"pos": one.target.pos})
+		one.run_up = 0.0
+		one.struck_last = one.target.get_instance_id()
+		wound(sim, one.target, amount, shove, 0.0, one)
+
+
+## The first blow at a new enemy after a run, for those taught Ember Charge.
+static func _charges(sim: RefCounted, one: Trooper) -> bool:
+	if one.team != Fighter.OURS or one.helper or not sim.rules.company.forms.has("ember_charge"):
+		return false
+	return one.run_up >= float(sim.rules.company.forms.ember_charge.run) and one.struck_last != one.target.get_instance_id()
 
 
 ## Shoulders neighbours and fighters apart, then takes the step.
@@ -452,4 +487,8 @@ static func _jostle(sim: RefCounted, one: Trooper, grid: Dictionary, step: float
 		if absf(apart.x) < room and apart.length() < room and apart != Vector2.ZERO:
 			out += apart.normalized() * (room - apart.length()) * 2.0
 	one.pos = sim.keep_clear(one.pos + one.velocity * step + out.limit_length(0.8) * 6.0 * step, 0.4)
-	one.stride += one.velocity.length() * step
+	var pace: float = one.velocity.length()
+	one.stride += pace * step
+	# Faster than they circle: a run.
+	if one.team == Fighter.OURS and pace > RUN:
+		one.run_up += pace * step

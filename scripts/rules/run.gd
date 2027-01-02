@@ -25,6 +25,8 @@ var battles: int = 0
 var buildings: Dictionary = {}
 ## How often the soldiers have been taught in the yard (training.gd).
 var training: int = 0
+## The forms they have been taught, by id (balance.json `training.forms`).
+var forms: Array = []
 ## disciple id -> {realm, qi, dao, temper, kos}
 var roster: Dictionary = {}
 ## Rescued women who are not yet well enough to join.
@@ -312,7 +314,7 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 		"allies": company(),
 		"meet": met if to_meet else "", "meet_stats": stats(met) if to_meet else {},
 		"vows": vows, "returns": Returns.waiting(self, land),
-		"bowed": bowed.duplicate(), "helpers": attendants().size(), "training": training,
+		"bowed": bowed.duplicate(), "helpers": attendants().size(), "training": training, "forms": forms.duplicate(),
 		"seed": rng.randi(),
 	}
 
@@ -405,7 +407,7 @@ func first_time(key: String) -> bool:
 ## JSON-safe state. The save adds its own schema_version.
 func snapshot() -> Dictionary:
 	return {
-		"stones": stones, "herbs": herbs, "iron": iron, "pills": pills, "battles": battles, "training": training,
+		"stones": stones, "herbs": herbs, "iron": iron, "pills": pills, "battles": battles, "training": training, "forms": forms.duplicate(),
 		"buildings": buildings.duplicate(), "roster": roster.duplicate(true), "guests": guests.duplicate(),
 		"captured": captured.duplicate(), "treasures": treasures.duplicate(), "works": works.duplicate(), "seen": seen.duplicate(),
 		"vows_kept": vows_kept.duplicate(true), "returns": returns.duplicate(), "heaven": heaven.duplicate(), "bowed": bowed.duplicate(),
@@ -418,7 +420,7 @@ static func from_snapshot(data: Dictionary) -> RefCounted:
 	var run: RefCounted = load("res://scripts/rules/run.gd").new()
 	for key in STORES + ["battles", "training"]:
 		run.set(key, int(data[key]))
-	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns", "heaven", "bowed"]:
+	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns", "heaven", "bowed", "forms"]:
 		run.set(key, data[key].duplicate(true))
 	Det.load_state(run.rng, data.rng)
 	return run
