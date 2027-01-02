@@ -363,6 +363,17 @@ func _react(event: Dictionary) -> void:
 			sound.cue("fire", 0.6)
 			hud.hush()
 			_speak("second_" + event.who.id)
+		"struck":
+			sound.cue("gong", 0.5, 3.0)
+			hud.hush()
+			_speak("struck_" + event.by.id)
+			hud.announce(Text.format("struck", {"name": event.who.name}), Text.label("struck_note"))
+		"restored":
+			sound.cue(event.who.element, 1.1)
+			sound.cue("perfect", 0.8, 2.0)
+			if sim.outcome.is_empty():
+				hud.hush()
+				_speak(("reached_" if event.reached else "dried_") + event.by.id)
 		"bowed":
 			sound.cue("bell", 0.8)
 			hud.hush()

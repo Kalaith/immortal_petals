@@ -608,7 +608,7 @@ func _wound_officer(other: Fighter, amount: float) -> void:
 		other.enter("down")
 		emit("beaten", {"who": other})
 	if other.is_commander:
-		patches.clear()
+		Duelists.Struck.over(self)
 		if Jobs.won_by_commander(self):
 			_finish("won")
 

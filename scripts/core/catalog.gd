@@ -403,6 +403,13 @@ static func _check_second(at: RefCounted, plan: Dictionary) -> void:
 	if plan.has("special"):
 		at.number_between(plan.special, "every", 1.0, 60.0)
 		_check_officer_moves(at, {"moves": [plan.special]})
+	if plan.has("strikes") and at.object(plan, "strikes"):
+		var strikes: RefCounted = at.at("strikes")
+		strikes.number_between(plan.strikes, "at", 0.05, float(plan.at))
+		strikes.number_between(plan.strikes, "seconds", 1.0, 60.0)
+		strikes.number_between(plan.strikes, "near", 0.5, 10.0)
+		strikes.number_between(plan.strikes, "off", float(plan.strikes.near) + 1.0, 30.0)
+		_check_officer_moves(strikes, {"moves": [plan.strikes.alone]})
 	if plan.has("moves"):
 		_check_officer_moves(at, plan)
 

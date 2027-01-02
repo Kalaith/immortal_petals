@@ -328,3 +328,88 @@ func check_registrar_ink():
 		_check("any element washes it off", sim.patches.is_empty())
 		sim.release()
 	return verdict()
+
+
+## Alone with the Registrar below a quarter of his health, everyone else gone.
+func _at_the_last(with_sisters: bool) -> BattleSim:
+	var setup: Dictionary = Growth.sect_before(HALL, "lian", 5).battle_setup(HALL, "lian")
+	if not with_sisters:
+		setup.sisters = []
+	var sim := BattleSim.new(setup)
+	for index in 4:
+		sim.camps[index].taken = true
+	var wuyou: RefCounted = sim.commander
+	sim.troops.clear()
+	sim.camps[wuyou.camp].awake = true
+	wuyou.awake = true
+	wuyou.shielded = false
+	wuyou.turned = true
+	wuyou.rest = 0.0
+	wuyou.hp = wuyou.max_hp * 0.24
+	sim.hero.max_hp = 99999.0
+	sim.hero.hp = 99999.0
+	sim.hero.pos = wuyou.home + Vector2(0, 7)
+	var place: int = 0
+	for one: RefCounted in sim.fighters:
+		if one.team == 0 and not one.is_hero:
+			place += 1
+			one.pos = sim.hero.pos + Vector2(place * 1.5 - 3.0, 2.0)
+	_ticks(sim, 2)
+	return sim
+
+
+## He strikes a sister from the register once: she is out of the fight, not out
+## of the sect, and comes back when she is reached, when the ink dries, or when
+## either side has fallen. Nobody there, he crosses out the ground instead.
+func check_registrar_release():
+	for how: String in ["reached", "dries", "falls", "won"]:
+		var sim := _at_the_last(true)
+		var wuyou: RefCounted = sim.commander
+		var her: RefCounted = wuyou.struck
+		_check("%s: one of hers is struck out" % how, her != null and her.state == "struck" and her.team == 0 and not her.is_hero)
+		if her == null:
+			sim.release()
+			continue
+		var others: int = sim.Duelists.Calls.sisters(sim).size()
+		_check("%s: she cannot be called, the others can" % how, not sim.Duelists.Calls.sisters(sim).has(her) and others == 2, str(others))
+		_check("%s: her place can be walked to" % how, sim.ground.inside(her.pos) > 0.5 and sim.hero.pos.distance_to(her.pos) > 5.0)
+		_check("%s: the goals say so" % how, sim.Jobs.goals(sim)[0].key == "goal_struck")
+		var at: Vector2 = her.pos
+		_ticks(sim, 30)
+		_check("%s: she stays where she is" % how, her.state == "struck" and her.pos.distance_to(at) < 0.1)
+		match how:
+			"reached":
+				sim.hero.pos = at + Vector2(1, 0)
+				_ticks(sim, 1)
+				_check("reached: she can be called at once", her.call_rest <= 0.0)
+			"dries":
+				wuyou.struck_left = 0.01
+				_ticks(sim, 1)
+			"falls":
+				sim.hero.enter("down")
+				_ticks(sim, 1)
+			"won":
+				sim._wound_officer(wuyou, 99999.0)
+				_check("he can be beaten without her", sim.outcome == "won")
+		_check("%s: she is herself again" % how, wuyou.struck == null and her.standing() and sim.Duelists.Calls.sisters(sim).has(her))
+		if how in ["reached", "dries"]:
+			sim.hero.pos = wuyou.home + Vector2(0, 7)
+			wuyou.special_in = 0.0
+			var again: bool = false
+			for step in 60 * 20:
+				sim.tick()
+				again = again or wuyou.struck != null or not Strokes.coming(wuyou).is_empty()
+			_check("%s: once only, and the brush is put down" % how, not again)
+		sim.release()
+	var sim := _at_the_last(false)
+	var wuyou: RefCounted = sim.commander
+	_check("alone: nobody is struck out", wuyou.named and wuyou.struck == null)
+	_check("alone: the ground is marked instead", Strokes.coming(wuyou).size() == 2 and Strokes.threatens(sim, wuyou.spot))
+	_check("alone: a few steps aside is clear", not Strokes.threatens(sim, wuyou.spot + Vector2(4, 0)))
+	sim.release()
+	return verdict()
+
+
+func _ticks(sim: BattleSim, count: int) -> void:
+	for step in count:
+		sim.tick()

@@ -60,6 +60,7 @@ var _ring: MeshInstance3D
 var _ring_seen: float = 0.0
 var drums := Drums.new()
 var waves := WaveView.new()
+var struck := preload("res://scripts/presentation/battle/struck_view.gd").new()
 var brush := preload("res://scripts/presentation/battle/brush_view.gd").new()
 var patches := PatchView.new()
 var vents := VentView.new()
@@ -136,6 +137,7 @@ func _ready() -> void:
 	add_child(drums)
 	add_child(waves)
 	add_child(brush)
+	add_child(struck)
 	add_child(patches)
 	add_child(vents)
 	vents.build(sim)
@@ -371,6 +373,7 @@ func draw_state(blend: float, delta: float) -> void:
 	drums.show_state(sim, blend, delta)
 	waves.show_state(sim)
 	brush.show_state(sim, camera)
+	struck.show_state(sim, fx, delta)
 	patches.show_state(sim, fx, delta)
 	vents.show_state(sim, delta)
 	wind.show_state(sim, delta)
@@ -413,7 +416,7 @@ func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
 		"thrown":
 			body.hold(body.Poses.HURT, 30.0)
 			body.position.y = sin(clampf(one.time / 0.5, 0.0, 1.0) * PI) * 1.1
-		"yielded":
+		"yielded", "struck":
 			body.hold_kneel()
 		"turning":
 			# Drawn in, then thrown wide open.
@@ -432,6 +435,8 @@ func _draw_fighter(one: Fighter, blend: float, delta: float) -> void:
 	body.position.y += mirror.depth(one)
 	if one.info.has("shade"):
 		body.tint(Color(0.72, 0.74, 1.0, 0.72 + 0.1 * sin(sim.clock * 3.0)))
+	elif one.state == "struck":
+		body.tint(Color(Fx.TONES.ink, 0.9))
 	elif one.chill > 0.0:
 		body.tint(Color(0.55, 0.85, 1.0, 0.4))
 	elif one.burn > 0.0:
@@ -667,6 +672,9 @@ func react(event: Dictionary) -> void:
 			for step in 3:
 				fx.ring(event.who.pos, float(sim.rules.second.radius) * (0.6 + step * 0.35), tone, 0.5 + step * 0.25)
 			shake.add(0.8)
+		"struck", "restored":
+			fx.burst(event.who.pos, 2.2, "ink" if event.kind == "struck" else event.who.element)
+			fx.ring(event.who.pos, 4.0, Fx.TONES[event.who.element], 0.6)
 		"bowed":
 			fx.ring(sim.duel.middle, sim.duel.radius, RING_TONE, 0.9)
 		"called":

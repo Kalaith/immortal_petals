@@ -43,12 +43,6 @@ The full game may have about ten playable characters, perhaps the sect master to
 
 Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all fifteen territories playable.
 
-### L15g — Registrar Wuyou: a sister struck from the register (20–30 min)
-- **Player improvement:** Wuyou briefly removes a companion from the fight; reach the marked sister to restore her, then face a final direct-combat phase.
-- **Change:** local boss phase component using bounded state and marked position; if no eligible sister, use simpler evadable marking on the ground instead. Never delete roster entries, bypass tier restrictions or make companion recovery mandatory for victory. Phase ends on timer/recovery, boss fights directly.
-- **Depends / systems:** L15f; second.gd, calls.gd, battle_sim.gd, hud.gd, battle_bot.gd.
-- **Acceptance / verify:** phase fires once, affected sister unavailable but not lost, recovery or timeout restores normal behavior; solo and party victories work; phase cleared on defeat/retry. Add check_registrar_release; use targeted fixture, capture mark and recovery; sample one solo and one party run.
-
 ### L15h — Final chapter pacing and handoff to Heaven's Step (20–30 min)
 - **Player improvement:** a coherent finish of roughly six minutes, followed by understandable ascension choice, not a sudden end or inaccessible trial.
 - **Change:** targeted finale balance and map/story transition polish, compare minimum and completed sect rosters, inspect ending/final ascension labels. Only adjust Registry numbers and finale-specific text. If another leader needs tuning record separate follow-up.

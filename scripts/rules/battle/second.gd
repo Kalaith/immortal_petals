@@ -82,7 +82,7 @@ static func _quicker(move: Dictionary, speed: float) -> Dictionary:
 ## When the special move is due he goes back to his own place to make it. True
 ## while he is about it.
 static func special(sim: RefCounted, one: Fighter) -> bool:
-	if not one.turned or not one.info.second.has("special"):
+	if not one.turned or one.named or not one.info.second.has("special"):
 		return false
 	one.special_in -= sim.STEP
 	if one.special_in > 0.0 or one.rest > 0.0:

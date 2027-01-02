@@ -8,6 +8,7 @@ const Challenge = preload("res://scripts/rules/battle/challenge.gd")
 const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Fronts = preload("res://scripts/rules/battle/fronts.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
+const Struck = preload("res://scripts/rules/battle/struck.gd")
 const Second = preload("res://scripts/rules/battle/second.gd")
 const Tribulation = preload("res://scripts/rules/battle/tribulation.gd")
 const LightFoot = preload("res://scripts/rules/battle/light_foot.gd")
@@ -21,6 +22,7 @@ const LEFT_BEHIND: float = 28.0
 
 
 static func tick(sim: RefCounted) -> void:
+	Struck.tick(sim)
 	for one: Fighter in sim.fighters:
 		if one.is_hero or not one.standing():
 			continue
@@ -100,7 +102,7 @@ static func _stalk(sim: RefCounted, one: Fighter, far: float) -> void:
 		return
 	var towards: Vector2 = one.pos.direction_to(Ways.round_to_her(sim, one.pos, hero.pos))
 	one.dir = sim._turn(one.dir, towards, 6.0 * sim.STEP)
-	if Second.special(sim, one):
+	if Struck.due(sim, one) or Second.special(sim, one):
 		return
 	if one.rest > 0.0:
 		# Circles at arm's length while it gathers itself.

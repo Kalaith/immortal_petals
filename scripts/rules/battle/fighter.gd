@@ -39,7 +39,8 @@ var poise: float = 100.0
 var max_poise: float = 100.0
 
 ## "free", "windup", "attack", "dodge", "hurt", "stunned", "thrown" (by a
-## finishing blow), "bow", "turning" (second.gd), "down", "yielded".
+## finishing blow), "bow", "turning" (second.gd), "struck" (struck.gd), "down",
+## "yielded".
 var state: String = "free"
 ## Seconds in this state.
 var time: float = 0.0
@@ -62,6 +63,11 @@ var picked: Array[Dictionary] = []
 var special_in: float = 0.0
 # Where the character being written lies (strokes.gd).
 var spot := Vector2.ZERO
+# Whether the sister was struck from the register yet, who it is for now, and for
+# how many seconds more (struck.gd).
+var named: bool = false
+var struck: RefCounted = null
+var struck_left: float = 0.0
 
 # A sister only: seconds until she can be called again, seconds she has left to
 # run in once called, and where and which way she casts.
@@ -95,7 +101,7 @@ var burn_rate: float = 0.0
 
 
 func standing() -> bool:
-	return state != "down" and state != "yielded"
+	return state not in ["down", "yielded", "struck"]
 
 
 func enter(next: String) -> void:

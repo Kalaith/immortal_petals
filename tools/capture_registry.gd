@@ -99,6 +99,19 @@ func tour() -> void:
 	await seconds(1.0)
 	await shot("registry_strokes")
 	sim.hero.hp = sim.hero.max_hp
+	wuyou.enter("free")
+	wuyou.rest = 0.0
+	wuyou.hp = wuyou.max_hp * 0.24
+	await seconds(1.2)
+	var her: RefCounted = wuyou.struck
+	sim.hero.dir = sim.hero.pos.direction_to(her.pos)
+	screen.view.yaw = atan2(-sim.hero.dir.x, -sim.hero.dir.y)
+	await seconds(0.5)
+	await shot("registry_struck")
+	sim.hero.pos = her.pos + Vector2(0, 2)
+	await seconds(0.5)
+	await shot("registry_restored")
+	sim.hero.hp = sim.hero.max_hp
 	sim._wound_officer(sim.commander, 99999.0)
 	await seconds(1.4)
 	await shot("registry_won")

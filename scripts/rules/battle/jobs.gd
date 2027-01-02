@@ -190,6 +190,8 @@ static func _escort_errand(sim: RefCounted) -> Dictionary:
 static func goals(sim: RefCounted) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	var hunted: bool = not sim.chase.is_empty()
+	if sim.commander != null and sim.commander.struck != null:
+		found.append({"key": "goal_struck", "name": sim.commander.struck.name, "place": str(ceili(sim.commander.struck_left)), "tone": "open", "camp": {}})
 	if hunted:
 		var how: String = "goal_catch_runs" if sim.chase.running else "goal_catch_last" if cornered(sim) else "goal_catch"
 		found.append({"key": how, "name": sim.commander.name, "place": sim.camps[sim.commander.camp].name, "tone": "open", "camp": {}})

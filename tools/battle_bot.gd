@@ -103,6 +103,13 @@ func act(sim: RefCounted) -> void:
 	if not ground.is_empty() and hero.state == "free" and rng.randf() < care:
 		sim.steer(ground.pos.direction_to(hero.pos) if hero.pos != ground.pos else Vector2.DOWN)
 		return
+	# One of hers written out is fetched, if this seed would think of it.
+	if sim.commander != null and sim.commander.struck != null and hero.state == "free":
+		if not _read.has("struck"):
+			_read["struck"] = rng.randf() < care
+		if _read["struck"]:
+			sim.steer(_around(sim, hero.pos.direction_to(sim.commander.struck.pos)))
+			return
 	if not sim.trial.is_empty() and _heed_the_sky(sim):
 		return
 	# Over to the other side when it is called for, or nothing is left here.
