@@ -186,6 +186,7 @@ func _campaign(route: Array, leaders: Array, few: bool, meditation: bool) -> Dic
 			for realm in range(before[who] + 1, run.realm_of(who) + 1):
 				told.reached["%s %d" % [who, realm]] = run.captured.size()
 		told.steps.append("%d.%d" % [run.realm_of("lian"), run.stage_of("lian") + 1])
+	told["qi"] = run.roster.lian.qi
 	return told
 
 
@@ -205,6 +206,7 @@ func check_realm_pace():
 				_check("every road can be led: " + name, told.shut.is_empty(), str(told.shut))
 				_check("pills are never short: " + name, told.short.size() <= 2, str(told.short))
 				_check("the leader founds with two lands, forms her core with six and her soul with eleven: " + name, [told.reached.get("lian 1"), told.reached.get("lian 2"), told.reached.get("lian 3")] == [2, 6, 11], str(told.reached))
+				_check("her last steps come with the last lands: " + name, told.steps[11] in ["3.1", "3.2"] and told.steps[12] in ["3.1", "3.2"] and told.steps[13] in ["3.2", "3.3"] and told.steps[14] == "3.4", str(told.steps.slice(10) + [told.qi]))
 				for who: String in ["hong", "su"]:
 					_check("%s forms her core in the third chapter: %s" % [who, name], int(told.reached.get(who + " 2", 99)) <= 11, str(told.reached))
 				if not few:
@@ -215,6 +217,26 @@ func check_realm_pace():
 	print("  by turns: %s" % shared.reached)
 	_check("two who take turns are never shut out", shared.shut.is_empty(), str(shared.shut))
 	take_away(made)
+	return verdict()
+
+
+## However much she has gathered, the last realm is not perfected before the
+## last land, and what was closed opens with it.
+func check_last_steps_wait():
+	var run: RefCounted = Growth.sect_before("cloud_stair", "lian", 5)
+	run.roster.lian.merge({"realm": 3, "stage": 0, "qi": 90000}, true)
+	var seen: Array = []
+	for land: Dictionary in _route([]).slice(run.captured.size()):
+		for time in 3:
+			run.finish_battle(Growth.victory(run.Catalog.territory("willow_ford"), "lian"))
+		seen.append(run.stage_of("lian"))
+		run.finish_battle(Growth.victory(land, "lian"))
+	_check("twelve lands, thirteen, fourteen", seen == [1, 1, 2], str(seen))
+	var loaded: RefCounted = Run.from_snapshot(run.snapshot())
+	_check("and with the fifteenth, perfection", run.captured.size() == 15 and loaded.stage_of("lian") == 3)
+	# One who perfected it before there were caps keeps it.
+	run.captured.resize(13)
+	_check("what she has reached is hers", Run.from_snapshot(run.snapshot()).stage_of("lian") == 3)
 	return verdict()
 
 

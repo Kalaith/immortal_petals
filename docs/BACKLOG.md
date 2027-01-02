@@ -33,13 +33,7 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 ## 1. Growth that lasts the whole campaign
 
-The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. C4 needs the finale (L15a); leave it queued until that dependency ships. G8-G9 must preserve fair Chapter One battles; G10-G12 settle the rest. Each save change takes the next free version; when each slice ships move its part out of "planned".
-
-### C4 — Nascent Soul progression lasts through the finale (20-30 min)
-- **Player improvement:** the final four lands still advance the disciple; Nascent Soul Perfection feels like the reward for completing the campaign.
-- **Change:** set explicit final-realm stage thresholds and campaign caps (Early/Middle by 12-13, Late at 14, Perfection at 15); tune the finale cultivation reward once those lands are authored so leading disciple can reach Perfection without grinding. Retain Heaven's Step rules for partial and complete campaigns, no additional gate and no new realm. Visible final-stage state and completion cue.
-- **Depends / systems:** C3 and L15a for actual final land data (if missing, stage cap/partial-campaign behavior may be validated with the existing stand-in fixture; finish the real reward pass when L15a ships); balance.json, run.gd, Catalog.highest_realm, Ascension, cultivation/results UI, checks_chapters and checks_trial.
-- **Acceptance / verify:** massive bank/replay cannot max Nascent Soul before final land in a fresh campaign; legitimate first-clear route reaches highest realm and can achieve Perfection on the finale, sisters can catch up but are not required. Thirteen-land partial build still supports its current trial; old ascended saves load. Update check_realm_pace, check_stages and focused trial access check; capture before/after finale state.
+The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. G8-G9 must preserve fair Chapter One battles; G10-G12 settle the rest. Each save change takes the next free version; when each slice ships move its part out of "planned".
 
 ## 2. Complete the campaign
 

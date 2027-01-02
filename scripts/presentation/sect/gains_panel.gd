@@ -44,6 +44,9 @@ func fill() -> void:
 		risen.append(Text.format("gains_stage", {"name": Catalog.disciple(id).name, "stage": Cultivation.stage_name(run.realm_of(id), int(gains.stages[id])), "realm": Catalog.realms()[run.realm_of(id)].name}))
 	if not risen.is_empty():
 		facts.add_child(note("   ".join(risen), Style.palette.accent))
+	for id: String in gains.get("stages", {}):
+		if run.realm_of(id) == Catalog.realms().size() - 1 and int(gains.stages[id]) == Catalog.realms()[-1].marks.size():
+			facts.add_child(note(Text.format("gains_perfect", {"name": Catalog.disciple(id).name}), Style.palette.accent, 28))
 	if not gains.won:
 		_tell_wounds(facts)
 		facts.add_child(note(Text.label("gains_lost_note"), Style.palette.muted))

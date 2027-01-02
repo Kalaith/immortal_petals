@@ -652,7 +652,7 @@
 			"blurb": "A white hall with the door open. Everything that was ever taken is written down in here, in one hand. The ink is still wet.",
 			"yields": "An end to the tenth",
 			"needs": {"captured": ["cloud_stair", "mirror_lake"], "realm": 2},
-			"rewards": {"stones": 300, "herbs": 20, "iron": 16, "qi": 700},
+			"rewards": {"stones": 300, "herbs": 20, "iron": 16, "qi": 1100},
 			"half": [78, 104],
 			"start": [0, 94],
 			"roads": [

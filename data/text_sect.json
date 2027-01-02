@@ -179,6 +179,7 @@
 		"map_climb": "Climb",
 		"gains_trial_won": "Heaven answered",
 		"gains_trial_lost": "The storm was stronger",
+		"gains_perfect": "{name} has come to the end of the last realm. What is left is Heaven's Step.",
 		"gains_trial_won_note": "{name} stood through all of it. The sky over the mountain is very clear.",
 		"gains_trial_lost_note": "{name} was carried down singed and furious. Nothing was lost but the climb.",
 		"aim_heaven": "Next: someone is ready for Heaven's Step, above the sect on the map table.",
