@@ -16,7 +16,7 @@ Take the first unfinished milestone whose dependencies are complete. If a depend
 - Read only relevant design/code, then implement. All checks referenced below without an existing definition are proposed new focused checks, registered in tools/sim_checks.gd.
 - Preserve master and unrelated changes. Follow AGENTS.md: typed GDScript, files <800 lines and functions <400, data in data/, deterministic sim.rng, compatibility renderer. New persistent fields require versioned migration from the current save version (currently 7), snapshot/from_snapshot/problems and round-trip checks. Never use the user's real save for tests.
 - Each milestone: one meaningful playable change, targeted check, relevant capture if visible, update durable decisions in GAME_DESIGN.md, remove the completed milestone from this queue (see its commit for history). Commit only your own files; no push or publish. If other work is dirty, isolate your own diff, don't reset or stage it. Do not mark an unverified task done.
-- For numerical changes, compare before/after using the same seeds and leader/realm. Do not tune unrelated officers or inflate awake enemy counts. Keep first-time battles fair; Crimson Gate harder than the Vale; guard the existing realm economy. New movement work may change timings, so old measurements are reference only, not fresh baselines.
+- For numerical changes, compare before/after using the same seeds and leader/realm. Do not tune unrelated officers or inflate awake enemy counts. Keep first-time battles fair; Crimson Gate harder than the Vale; guard the updated cultivation pace in GAME_DESIGN.md. New movement work may change timings, so old measurements are reference only, not fresh baselines.
 - Facts about a simulated win or capture are not claims of human playtesting.
 
 ### Focused verification commands (PowerShell)
@@ -33,7 +33,37 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 ## 1. Growth that lasts the whole campaign
 
-The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. When a slice ships, move its part of that section out of "planned". G8 and G9 must leave Chapter One's first-time battles close to what they are; G10–G12 settle the rest. Each save change takes the next free version, whichever milestone gets there first.
+The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. Prioritise C1-C3 before G10-G12, so chapter tuning uses the expanded cultivation system. C4 needs the finale (L15a); leave it queued until that dependency ships. G8-G9 must preserve fair Chapter One battles; G10-G12 settle the rest. Each save change takes the next free version; when each slice ships move its part out of "planned".
+
+### C1 - Nine Qi Condensation layers and four-stage realms (20-30 min)
+- **Player improvement:** see a real Layer 1-9 cultivation path and Early/Middle/Late/Perfection in the meditation hall, instead of every realm having the same three labels.
+- **Change:** generalise Run.stage_marks/stage_of/realm_strength/stats_at to validated per-realm threshold/label and gain data, retain existing major realm IDs and initial breakthrough costs. Show correct next-stage number, qi need, gain and full-stage state in cultivation/results UI. For this slice space the marks within the current costs; the next two tasks set the full pace. Keep existing major breakthrough choices.
+- **Depends / systems:** none; balance.json, Catalog, run.gd, cultivation_panel.gd, gains_panel.gd, text_sect/text_ui, checks_sect.gd. Migrate a realm-specific stage floor if needed to avoid lowering an old save's effective strength.
+- **Acceptance / verify:** fresh Lian starts Layer 1, each of eight marks advances once; other realms have four positions, increases are monotonic, a breakthrough remains stronger than Perfection; old saves preserve realm/dao/qi/effective stats, no invalid stage labels or missing translations. Extend check_stages, check_data_validates, save round-trip; capture Layer 5 and Core Perfection.
+
+### C2 - Slow the first two lands without requiring replays (20-30 min)
+- **Player improvement:** progress across the Ford and Vale, reaching Foundation as a meaningful reward before Crimson Gate instead of filling the first realm immediately.
+- **Change:** use ordered Qi stage marks across a candidate 360-qi breakthrough cost, map-based cap Layer 5 after Ford, Layer 9 after Vale; Foundation requires both lands. Tune first-win qi floors and kill rewards in those maps to let even an objective-focused winner reach Foundation from both first clears, including alchemy/pill access. Bank extra qi without bypassing cap; display the actual next land in cultivation and map hints. Keep the current two early maps beatable in Qi Condensation.
+- **Depends / systems:** C1; Run.finish_battle/breakthrough_block/stage_of, balance.json, territories.json, cultivation_panel, sect_screen.next_aim, map_panel.
+- **Acceptance / verify:** high-kill and repeated Ford wins or losses cannot exceed Layer 5 on a fresh run; low-kill first-clear route reaches Foundation before Crimson Gate with a pill, with or without meditation upgrade. Existing Foundation+ saves retain unlocked access. Add check_qi_pace_first_chapter, update old progression fixtures; run narrow matched Ford/Vale/Crimson tests and capture the capped bar and successful breakthrough.
+
+### C3 - Foundation and Core across Chapters Two and Three (20-30 min)
+- **Player improvement:** foundation and golden core each last a distinct section of the campaign, and minor advances still feel rewarding rather than immediately maxing the next realm.
+- **Change:** candidate Core cost 1200 qi and six lands held (both Chapter Two branch maps before Snow Crane); cap Foundation stages by progress in the GDD table. Core Early/Middle after 7-9, Late/Perfection after 10-11. Budget fixed first-win qi and pills across both chapter-two orders, adjust excess kill contribution if needed. Delay Nascent Soul entry until Foot of the Mountain (11 lands); tune towards a 2300 qi cost, with a clearly visible next breakthrough requirement. Retain already unlocked realm/access in old saves; do not let Yulan's existing catch-up qi skip the new gates or make her useless.
+- **Depends / systems:** C2; balance.json, territories.json, schedule in GAME_DESIGN.md, Run.stage marks/realm gates/recruit catch-up, checks_chapters.gd, map and cultivation panels.
+- **Acceptance / verify:** check_realm_pace uses actual route prerequisites, both parallel orders, ordinary and low-kill wins, with/without meditation; every mandatory next land is legal on first-clear progression with an eligible leader. No C2 regressions or unwanted chapter lock, sisters can catch up at the current cap. Capture pre-Snow Crane Core and late Core. Sample a same-seed battle at each changed major gate; wider spread belongs to G10-G12.
+
+### C4 - Nascent Soul progression lasts through the finale (20-30 min)
+- **Player improvement:** the final four lands still advance the disciple; Nascent Soul Perfection feels like the reward for completing the campaign.
+- **Change:** set explicit final-realm stage thresholds and campaign caps (Early/Middle by 12-13, Late at 14, Perfection at 15); tune the finale cultivation reward once those lands are authored so leading disciple can reach Perfection without grinding. Retain Heaven's Step rules for partial and complete campaigns, no additional gate and no new realm. Visible final-stage state and completion cue.
+- **Depends / systems:** C3 and L15a for actual final land data (if missing, stage cap/partial-campaign behavior may be validated with the existing stand-in fixture; finish the real reward pass when L15a ships); balance.json, run.gd, Catalog.highest_realm, Ascension, cultivation/results UI, checks_chapters and checks_trial.
+- **Acceptance / verify:** massive bank/replay cannot max Nascent Soul before final land in a fresh campaign; legitimate first-clear route reaches highest realm and can achieve Perfection on the finale, sisters can catch up but are not required. Thirteen-land partial build still supports its current trial; old ascended saves load. Update check_realm_pace, check_stages and focused trial access check; capture before/after finale state.
+
+### C5 - Make cultivation milestones visible without new rigs (20-30 min)
+- **Player improvement:** see growth in the meditation hall and on the character, not only a stat increase; recognize major realms and a perfected one at a glance.
+- **Change:** reuse existing character realm robes, glow/halo and breakthrough presentation. Use subtle graduated cues for early/middle/late Qi bands, a restrained perfection accent for the later three realms, and one concise result notification reporting the highest stage reached in a battle. Keep the existing major breakthrough outfit/dao unlocks and no new high-detail models or free-flight mechanics.
+- **Depends / systems:** C1-C3 (and use C4's final cues when it ships); figure/halo presentation, cultivation_panel, gains_panel/text, existing capture_grounds or targeted cultivation capture.
+- **Acceptance / verify:** visually distinguish Qi Layer 1/5/9 and later realm Early vs Perfection at 1920x1080; compare before/after same rig/camera; no per-frame heavy new geometry or repeated result notices, normal player/sister and sect appearances unchanged except intended cues. Add focused stage presentation check; leave broad combat retune to G10-G12.
 
 ### G9 — Immortal steel: temperings seven to nine (20–30 min)
 - **Player improvement:** a last grade for Chapters Three and Four, and weapons that look their grade in hand.
@@ -44,19 +74,19 @@ The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the
 ### G10 — Settle Chapters One and Two (20–30 min)
 - **Player improvement:** Chapter Two stays a challenge for a sect that grows, and fair for one that does not.
 - **Change:** first let the checks' sect_for and battle_spread equip a sect as the stores would allow at that land (training, tempering, stage), with a switch for an untrained one. Measure, each form as well (over several seeds: Following Thunder reaches only 2 to 9% of blows, and Lian won Crimson Gate at rank 6, seed 2, with no health left), and our soldiers against the new `grit` of theirs, then raise `level` or named officers in Lantern Market, Nine Bend, Salt Flats and Snow Crane. Chapter One's numbers change only if training spoils its order.
-- **Depends / systems:** G8; territories.json, officers.json, checks_battle.gd, battle_spread.gd.
+- **Depends / systems:** C2-C3, G8; territories.json, officers.json, checks_battle.gd, battle_spread.gd.
 - **Acceptance / verify:** same seeds before and after, each leader: the bot wins most battles, usually ends under three quarters of her health, and still wins more than half untrained. Crimson Gate stays harder than the Vale. Record results in GAME_DESIGN.md. If one sitting does not cover every land, finish one and record the rest here.
 
 ### G11 — Settle Chapter Three (20–30 min)
 - **Player improvement:** the easy lands of the third chapter ask something of a grown sect.
 - **Change:** as G10, for Drowned Library, Ember Quarry, Lotus Marsh and Foot of the Mountain. Follow what the design already says: Meng before the guards in the marsh, the companies' numbers before the captains at the foot, and watch the frame there.
-- **Depends / systems:** G9, G10; territories.json, officers.json.
+- **Depends / systems:** C3, G9, G10; territories.json, officers.json.
 - **Acceptance / verify:** as G10; trained soldiers alone must not hold the road at the foot.
 
 ### G12 — Settle Chapter Four (20–30 min)
 - **Player improvement:** the last lands are the hardest, for every leader.
 - **Change:** as G10, for Moonlit Tombs and Cloud Stair, minding Su, who has it hardest on the stair. Check what stages and grades do to Heaven's Step. Name the level Mirror Lake and the Registry should start from, and correct L14a and L15a.
-- **Depends / systems:** G11; territories.json, officers.json, trial_spread.gd.
+- **Depends / systems:** C3, G11; territories.json, officers.json, trial_spread.gd. Recheck final-realm pace after C4 ships.
 - **Acceptance / verify:** as G10; at the tombs the side left alone still falls in the end, however well trained. Trial checks still pass.
 
 ## 2. Complete the campaign
@@ -291,7 +321,7 @@ Keep the current sister calls/swapping, troop forms, ordinary attendants and man
 ### J4 - Let a junior cultivate beneath her mentor (20-30 min)
 - **Player improvement:** the junior visibly advances through cultivation after serving, while the mentor remains exceptional.
 - **Change:** keep junior qi/progress and grades separate from Run.roster. Grant modest deterministic cultivation once per normal won expedition in which she is deployed; display realm/stage and next progress on the yard and results. Cap at one whole realm below mentor (use an Outer/Novice grade below the lowest playable realm), with explicit lower health and power ceilings even at late stage. Recompute effective strength when reassigned or mentor advances, preserve earned progress; cap surplus progress instead of granting an immediate chain of breakthroughs.
-- **Depends / systems:** J3; balance.json, Run realm/stage helpers and finish_battle, save migration/validation, gains and yard panels.
+- **Depends / systems:** J3, C1-C4; balance.json, Run realm/stage helpers and finish_battle, save migration/validation, gains and yard panels.
 - **Acceptance / verify:** repeated eligible wins advance a deployed junior; home, loss, practice and trial give no credit; early mentor keeps her novice, a higher mentor permits a later breakthrough; reassignment cannot exceed the new cap. Main disciple qi/stones/pills and realm gates stay unchanged. Add check_junior_growth and round-trip, capture a junior's breakthrough/result.
 
 ### J5 - A junior fights beside her mentor (20-30 min)

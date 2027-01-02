@@ -24,6 +24,8 @@ Losing costs nothing but the spoils. A land already held can be fought again for
 
 ## Progression
 
+The opening progression below describes the implemented baseline. The revised cultivation targets and gates are specified under Stages within a realm.
+
 | Step | Opens |
 | --- | --- |
 | Willow Ford | Hong Yanmei yields and joins; the road to the vale |
@@ -40,11 +42,11 @@ Losing costs nothing but the spoils. A land already held can be fought again for
 
 ## Growth across the campaign
 
-Built so far: the ranks of training, bought at the striking post in the yard, and the bout that follows, with everyone who is free gathered round (the rank is saved when it is paid for, so the bout can be skipped). The soldiers and the outer disciples show their training. All four forms can be learned. Each realm has its three stages. Mortal and spirit steel can be tempered. Still planned: immortal steel and the looks of the grades, and the rise in the lands' levels.
+Built so far: the ranks of training, bought at the striking post in the yard, and the bout that follows, with everyone who is free gathered round (the rank is saved when it is paid for, so the bout can be skipped). The soldiers and the outer disciples show their training. All four forms can be learned. The original three-stage realms are implemented. Mortal and spirit steel can be tempered. Still planned: expanded cultivation milestones, immortal steel and the looks of the grades, and the rise in the lands' levels.
 
-Growth was made for three lands and now has to last fifteen. Today a weapon is finished after three temperings, which Chapter One nearly pays for; nothing about a disciple changes between two realms, and most of the campaign lies between Core Formation and Nascent Soul; and our soldiers never improve at all. They have 28 health and strike for 5 in every land, while the enemy's health is multiplied by the land's level: one of ours fells a foot soldier in 6 blows at Willow Ford and in 23 at Cloud Stair.
+Growth was made for three lands and now has to last fifteen. The original stage system fills too quickly in the opening lands; the original balance reached Core Formation early and left most progress between Core Formation and Nascent Soul. Soldier training and longer tempering now extend sect growth, so personal cultivation needs a comparable arc rather than a larger grind.
 
-The rule for all three: **every land held opens one more step of something, and its spoils pay for only some of what is open.** What the sect holds sets the limit, so replaying an early land never runs ahead of the campaign. All numbers below are starting values, to be settled with `battle_spread.gd`.
+The rule for all growth systems: **every land held opens one more step of something, and its spoils pay for only some of what is open.** What the sect holds sets the limit, so replaying an early land never runs ahead of the campaign. All numbers below are starting values, to be settled with `battle_spread.gd`.
 
 ### Trading pointers trains the troops
 
@@ -83,11 +85,42 @@ A finished weapon strikes at 1.66 of its base, where it is 1.36 now. The choice 
 
 ### Stages within a realm
 
-Each realm has an early, a middle and a late stage. She enters the middle with a third of the qi the next realm asks for, and the late with two thirds. Each stage gives a fifth of the difference in health and power to the next realm, so a breakthrough is still the larger step. It happens by itself, costs nothing and is read from her qi, so nothing new is saved. Nascent Soul has no realm after it: its stages come at 1500 and 3000 qi and give 4% each.
+**Implemented before this revision:** every realm has early, middle and late stages, at one third and two thirds of the next realm's qi cost; Nascent Soul has marks of its own. Each of the first two stage advances gives a fifth of the difference in health and power to the next realm. This is derived from qi and shown in the meditation hall and on battle results. Current breakthrough costs are 100, 320 and 2500 qi, with minimums of one, three and eight lands held. A first Willow Ford win can grant over 100 qi from ordinary kills and officers alone; even before the meditation bonus that can fill all Qi Refining stages immediately. The realm gate still prevents reaching Nascent Soul on the second land, but the early cultivation journey is too compressed.
 
-The prices of the realms stay as they are. Their pace is checked through fifteen lands (`check_realm_pace`) and the stages fill the gaps between them.
+**New direction (planned for the solo campaign):** keep four major realms, with substantially more minor stages and meaningful pacing across all fifteen lands. A disciple's own progress, not just the sect's wallet, matters. The following is the target design, not yet implemented. The lifespan column is flavour from the cultivation setting; this campaign does not simulate centuries or ageing.
 
-A stage is told on the page after the battle that brought it, and the meditation hall names it and says what the next will bring and at how much qi. Where a campaign is too short for the realm above, there are no stages towards it. Only the realm opens a land or calls heaven. In matched battles at the early and the middle stage, two seeds each with Lian, Mist Bamboo Vale took the same time (143 to 146 s) and left her a third more of her health; Crimson Gate Pass took up to 16 s less and left her 10 to 15% less, which is the spread between battles and no trend.
+| Realm | Stages | Cultivation fantasy / gameplay identity | Approximate lifespan (lore) |
+| --- | --- | --- | --- |
+| Qi Condensation (Qi Refining) | Layers 1-9 | Sense, absorb and circulate qi in the dantian; build a mortal body into a cultivator's. Small improvements and visible gathering qi, ordinary weapon and technique. | Slightly above mortal |
+| Foundation Establishment | Early, Middle, Late, Perfection | Stabilise the condensed qi into a foundation; existing dao choice, secret art and enhanced movement become the foundation of her style. Sword flight is setting inspiration, not free flight through maps. | ~200 years |
+| Core Formation (Golden Core) | Early, Middle, Late, Perfection | Form and refine a spiritual core; halo, stronger signature techniques and improved combat efficiency. The existing dao expresses her unique path, not a new generic skill tree. | ~500 years |
+| Nascent Soul | Early, Middle, Late, Perfection | Birth an origin soul; refined aura and powerful secret arts, culminating in Heaven's Step. Soul survival is lore inspiration; any later recovery ability must respect existing defeat and Rise rules. | ~1,000 years |
+
+That is 21 named progression positions, including the starting layer and all three major breakthroughs. Minor progress should happen naturally as qi is earned, with a clear next threshold, actual stat change and a small visual/notification cue. Every major breakthrough still happens deliberately at the meditation hall, uses pills and keeps the existing one-time choice of dao. No new currency, wait timer or repetitive meditation minigame.
+
+#### Target campaign pace
+
+| First clears held | Intended leading disciple progress |
+| --- | --- |
+| 0 | Qi Condensation, Layer 1 |
+| 1 (Willow Ford) | Around Layers 4-5, with room to grow in the Vale |
+| 2 (Mist Bamboo Vale) | Layer 9; Foundation available before Crimson Gate |
+| 3-4 | Foundation Early/Middle; Core not yet available |
+| 5-6 | Foundation Late/Perfection; Core available after both chapter-two branches, before Snow Crane |
+| 7-9 | Core Early/Middle |
+| 10-11 | Core Late/Perfection; Nascent Soul available after Foot of the Mountain |
+| 12-13 | Nascent Soul Early/Middle |
+| 14 | Nascent Soul Late |
+| 15 (White Jade Registry) | Nascent Soul Perfection achievable; Heaven's Step remains the culmination |
+
+The leading disciple gets there first; sisters gain their existing smaller share and catch up naturally. Keep the eligible leader requirements for Crimson Gate (Foundation) and Snow Crane (Core), and account for the order of either parallel branch. Yulan remains a later recruit with catch-up progress but does not immediately skip several realms. Failing to max every sister is not a reason to block the ending. Heaven's Step must remain accessible under its existing highest-realm/land rules while the campaign is incomplete; after all fifteen lands, reward the last stage at the finale without creating a mandatory replay grind or adding a new ascension prerequisite.
+
+- Preserve the four realm IDs and existing base realm multipliers. Store per-realm ordered threshold/label data rather than one hard-coded three-stage formula. A first pass can interpolate the existing 40% of the next realm's strength across eight small Qi layers (5 percentage points of that gap per layer); Foundation/Core can use 20% of the gap per advance, up to 60% at Perfection, so a breakthrough is always the larger step. Nascent can start at 4% per advance, including its final stage. Treat these as initial balance targets, not final performance measurements.
+- Make each stage require qi and a sensible campaign milestone, not simply enemy count. On first win of the Ford cap Qi at Layer 5 and unlock the remaining layers in the Vale; later chapter stage ceilings follow the table. Excess earned qi stays in the character's pool, but does not bypass the next section's stage/realm limit. Replays and defeat can help catch up to the current ceiling, never run ahead of it. Display which land unlocks the next cap; a full bar must not look like a broken button.
+- Candidate breakthrough prices for tuning: around 360 qi for Foundation (after two lands), 1200 for Core (after six), 2300 for Nascent Soul (after eleven). Existing pill costs 1/2/3 are the starting point; adjust the fixed first-win reward/brew supply before adding requirements. Measure normal, low-kill and high-kill first victories, with and without meditation upgrade, so even a low-kill objective-focused route earns enough qi and pills for each mandatory realm gate through ordinary first clears. Adjust fixed rewards versus combat qi if necessary, rather than forcing players to farm hundreds of already defeated enemies. Avoid scaling total power with kill inflation.
+- Existing saves must retain earned qi, major realm, dao, treasures, chapter access and existing effective strength (grandfather already-achieved stages for the current realm if the caps would otherwise demote them; do not grant permanent exemption from future stage gates). Version any new persisted stage floor and test it. Short campaigns or future incomplete builds must not show unreachable bars or soft-lock the trial. Keep the player-facing advancement and results UI accurate when several minor stages arrive together.
+
+Every future growth/battle balance task must use this pace, not the old goal of Nascent Soul around the ninth land. Implement C1-C3 before the wider G10-G12 chapter tuning; C4 settles the final rewards after the Registry is authored and C5 adds restrained stage cues. See BACKLOG.md. For the first release, the numbers, labels, unlocks and stage cues are more important than expensive realm-specific animation, free flight or a new combat system.
 
 ### What it does to the balance
 
@@ -161,7 +194,7 @@ It stands outside the wall, on the road below the gate, and is open from the sta
 - The campaign is told in four chapters (`chapters` in `territories.json`, rules in `chapters.gd`). One is over when all its lands are held, and its ending is told once. A chapter without lands reads "to come". The court stops growing at three lands; each later chapter leaves one keepsake in it: the bell, the stone of names, the lions at the gate. Heaven's Step opens when every land there is has been won, because it is the last page.
 - The map table has a page for each chapter, turned with its two buttons, the shoulder buttons or Page Up and Page Down. It opens on the newest road still to be won. Roads are drawn from a land's `needs`: from the last land before it on the same page, or from the sect. A chapter not reached is a blank sheet with its name.
 - A land's look is data: `look` holds the cloth and trim of its people, its roofs and the storeys of its keep; `theme` names a palette in `scenery.gd`, with its plants and landmarks. Night and salt are ready beside the first three. A theme may name its own plants for the edges (`edges`). `check_looks` builds every land and theme, so a new one cannot fail only when somebody sets out.
-- Nascent Soul is a fourth realm, for eight lands held: 2500 qi and three pills, lotus petals behind the halo and three lights round her. A realm that asks for more lands than the campaign has is not spoken of (`Catalog.highest_realm()`), and Heaven's Step asks for the highest that can be reached. `check_realm_pace` plays the sums through fifteen lands: whoever leads gets there about the ninth, her sisters by the twelfth.
+- Nascent Soul is a fourth realm, for eight lands held: 2500 qi and three pills, lotus petals behind the halo and three lights round her. A realm that asks for more lands than the campaign has is not spoken of (`Catalog.highest_realm()`), and Heaven's Step asks for the highest that can be reached. `check_realm_pace` plays the sums through fifteen lands: whoever leads gets there about the ninth, her sisters by the twelfth (implemented baseline; superseded by the planned Stages within a realm pace above).
 - Lantern Market (`shut`: "street", `dark`) is a town at night: shops and houses are its walls (`town.gd`), and every street belongs to the nearest place. Until that place is ours its lamps and windows are out, soldiers there are shapes in the dark, and the corner map does not tell of them (`lamps.gd`). Darkness is only the picture: nobody fights differently in it, warnings show as ever, and her own side is always lit.
 - Madam Jin's beads come back to her hand (`returns` on a thrown hit) and strike again on the way. Collector Tuo's blows walk forward; Lampwright Ye's two rings of lights fill each other's gaps. Beaten, Madam Jin settles: a commander who `yields` ends the battle on her knees.
 - A chapter ends only when all the `lands` it is meant to have exist and are held. A land's own scene at the sect is `after_<land>` in scenes.json, told once after it is first taken. A camp never pitches a tent in the mouth of a road.
