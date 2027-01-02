@@ -86,9 +86,10 @@ func _fan(one: Fighter, far: float, angle: float, element: String, what: String)
 
 
 func _line(one: Fighter, hit: Dictionary, far: float, pose: String, element: String) -> void:
-	fx.thrust(one.pos, one.dir, far, float(hit.width), element)
+	var brush: String = "ink" if hit.get("ink", false) else element
+	fx.thrust(one.pos, one.dir, far, float(hit.width), brush)
 	if pose == "overhead":
-		fx.slash(one.pos, one.dir, minf(far, 4.0), 170.0, pose, element)
+		fx.slash(one.pos, one.dir, minf(far, 4.0), 170.0, pose, brush)
 	if element in ["none", "foe"]:
 		if pose == "overhead":
 			fx.scar(one.pos + one.dir * far * 0.75, 1.5, element, 1.0)

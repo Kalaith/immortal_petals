@@ -130,8 +130,12 @@ func _shot_mesh(mesh: Mesh, colour: Color, clear: bool = false) -> MultiMesh:
 	paint.vertex_color_use_as_albedo = true
 	paint.albedo_color = colour
 	if clear:
-		paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	node.material_override = paint
+		var fan := ShaderMaterial.new()
+		fan.shader = preload("res://scripts/presentation/shaders/fan.gdshader")
+		fan.set_shader_parameter("thrown_fan", preload("res://assets/textures/spells/thrown_fan.png"))
+		node.material_override = fan
+	else:
+		node.material_override = paint
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 	return many

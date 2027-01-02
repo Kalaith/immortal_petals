@@ -5,15 +5,20 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 // `age` 0..1 plays them all together. `grow` makes copies spring from the ground
 // and sink back (ice) instead of flying (wind, steam). Ice is cut in facets,
 // each of one tone.
+uniform sampler2D ice_facets : repeat_enable, filter_linear_mipmap;
+uniform sampler2D lotus_petal : repeat_disable, filter_linear_mipmap;
 uniform vec3 tone : source_color = vec3(1.0);
 uniform vec3 core : source_color = vec3(1.0);
 uniform vec3 deep : source_color = vec3(0.5);
 uniform float age = 0.0;
 uniform float grow = 0.0;
+uniform bool lotus = false;
+varying vec3 local;
 varying float high;
 varying vec3 face;
 
 void vertex() {
+	local = VERTEX;
 	float seed = INSTANCE_CUSTOM.x;
 	high = clamp(VERTEX.y, 0.0, 1.5) / 1.5;
 	float mine = clamp(age * 1.35 - seed * 0.3, 0.0, 1.0);
@@ -35,7 +40,13 @@ void fragment() {
 		float lit = dot(normalize(face), normalize(vec3(0.5, 0.45, 0.7)));
 		vec3 cut = mix(deep, tone, smoothstep(-0.5, -0.1, lit));
 		cut = mix(cut, core, smoothstep(0.25, 0.5, lit));
-		ALBEDO = mix(cut, core, smoothstep(0.25, 1.0, high) * 0.85);
+		float plane = texture(ice_facets, vec2(local.x + local.z * 0.7, high)).r;
+		cut = mix(cut, mix(deep, core, plane), 0.42);
+		if (lotus) {
+			vec4 petal = texture(lotus_petal, vec2(local.x / 0.88 + 0.5, 1.0 - high));
+			cut = mix(cut, mix(deep, core, petal.r), petal.a * 0.8);
+		}
+		ALBEDO = mix(cut, core, smoothstep(0.5, 1.0, high) * 0.66);
 	} else {
 		float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 		ALBEDO = mix(tone, core, smoothstep(0.35, 0.95, mix(high, facing, 0.8)));

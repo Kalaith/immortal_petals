@@ -201,16 +201,10 @@ static func bird() -> ArrayMesh:
 			_sheet(tool, 14, func(out: float, back: float) -> Vector3:
 				var lead := Vector3(side * 2.1 * out, 0.3 * sin(out * PI), 0.3 + 0.55 * sin(out * PI * 0.72) - out * out * 0.5)
 				return lead + Vector3(side * 0.35 * out * back, -0.12 * back, -back * (0.75 + 0.75 * sin(out * PI * 0.85 + 0.35))), func(out: float) -> float: return out)
-			# Half of the body, from the beak to the root of the tail.
-			for corner: Array in [[Vector3(0, 0.14, 1.3), 0.0], [Vector3(side * 0.2, 0.05, 0.5), 0.1], [Vector3(0, 0.2, -0.8), 0.35]]:
-				tool.set_uv(Vector2(0, corner[1]))
-				tool.set_normal(Vector3.UP)
-				tool.add_vertex(corner[0])
-		for plume: float in [-2.0, -1.0, 0.0, 1.0, 2.0]:
-			var long: float = 2.9 - absf(plume) * 0.45
-			_sheet(tool, 2, func(out: float, back: float) -> Vector3:
-				var wide: float = 0.1 + 0.16 * sin(back * PI * 0.8)
-				return Vector3((out - 0.5) * 2.0 * wide + plume * (0.08 + 0.3 * back * back), 0.05 - 0.2 * back, -0.3 - long * back), func(_out: float) -> float: return -0.05)
+		# Negative U selects the continuous body and tail below the beating wings.
+		_sheet(tool, 6, func(out: float, back: float) -> Vector3:
+			return Vector3((out - 0.5) * 2.1, 0.12 - back * 0.24, 1.35 - back * 4.5),
+			func(out: float) -> float: return -maxf(0.0001, out))
 		return tool.commit())
 
 
@@ -226,30 +220,12 @@ static func _sheet(tool: SurfaceTool, across: int, place: Callable, named: Calla
 				tool.add_vertex(place.call(out, back))
 
 
-## A thrown fan in flight along +Z, a metre from side to side: its cutting edge
-## and the three currents behind it. Its see-through is in the vertex colours.
+## The fan flies along +Z, with the leading edge at the top of the image.
 static func thrown() -> ArrayMesh:
 	return _kept("thrown", func() -> ArrayMesh:
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for step in 16:
-			var ends: Array = []
-			for corner in 2:
-				var share: float = (step + corner) / 16.0
-				var turn: float = deg_to_rad(150.0) * (share - 0.5)
-				var thick: float = 0.5 * pow(sin(clampf(share, 0.02, 0.98) * PI), 0.8)
-				var out := Vector3(sin(turn), 0, cos(turn))
-				ends.append([out * (1.0 - thick), out * (1.0 - thick * 0.25), out])
-			for band in 2:
-				var tones: Array = [Color(0.8, 0.8, 0.8, 0.0), Color(1, 1, 1, 0.85), Color(1.6, 1.6, 1.6, 1.0)]
-				for corner: Array in [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]]:
-					tool.set_color(tones[band + corner[1]])
-					tool.set_normal(Vector3.UP)
-					tool.add_vertex(ends[corner[0]][band + corner[1]])
-		for side: float in [-0.72, 0.0, 0.72]:
-			var root := Vector3(side, 0, 0.55 if side == 0.0 else 0.35)
-			for corner: Array in [[root + Vector3(-0.07, 0, 0), 0.7], [root + Vector3(0.07, 0, 0), 0.7], [root + Vector3(-side * 0.3, 0, -2.3), 0.0]]:
-				tool.set_color(Color(1.2, 1.2, 1.2, corner[1]))
-				tool.set_normal(Vector3.UP)
-				tool.add_vertex(corner[0])
+		_sheet(tool, 1, func(out: float, back: float) -> Vector3:
+			return Vector3(out * 2.0 - 1.0, 0, 1.0 - back * 3.3),
+			func(out: float) -> float: return out)
 		return tool.commit())

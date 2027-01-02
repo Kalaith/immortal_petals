@@ -1,9 +1,9 @@
 # Textures for the attacks
 
-Everything an attack shows is now drawn by shaders, without a single texture. That
-gives clean shapes, but every edge comes from the same smooth noise. Painted
-textures would bring what noise can't: brush hairs, real tongues of flame, ice
-that looks cut. This lists what to supply, best value first.
+All 25 textures live in `assets/textures/spells/`. Godot imports them losslessly.
+The shaders animate and tint the masks. The firebird has its own colours.
+The circles follow the Earlier Heaven arrangement, with Heaven at the top.
+The tables below describe the source assets and their use in battle.
 
 ## Rules for all of them
 
@@ -60,7 +60,7 @@ that looks cut. This lists what to supply, best value first.
 | `noise_erode.png` | 512x512 | Clumpy, high-contrast, painterly cloud. Wears fire, dust and frost away | Both ways |
 | `noise_flow.png` *colour* | 256x256 | Swirling flow map: red is sideways, green is up and down, mid-grey is still | Both ways |
 
-## If only five can be made
+## Most frequently used textures
 
 `slash_brush`, `flame_sheet`, `hit_star`, `dust_puffs` and `noise_erode`.
 Together they touch every attack of every disciple and officer.
@@ -78,4 +78,7 @@ Together they touch every attack of every disciple and officer.
 | `firebird.gdshader` | `firebird_wing`, `firebird_body` |
 | `thrown()` in `spell_shapes.gd` | `thrown_fan` |
 
-They can arrive one at a time: each shader keeps its drawn look until its texture is there.
+The textures are required preloads. `fx.gd` binds shared maps when it creates
+a material and chooses one ground mark or casting circle per effect.
+`crowd_view.gd` binds `fan.gdshader` to the fan batch. Arrows keep their own material.
+The first quad of a hit carries the star index, so the flash and streaks share a draw.

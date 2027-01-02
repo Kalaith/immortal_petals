@@ -11,6 +11,53 @@ const MOTES: Shader = preload("res://scripts/presentation/shaders/motes.gdshader
 const SCAR: Shader = preload("res://scripts/presentation/shaders/scar.gdshader")
 const STREAMER: Shader = preload("res://scripts/presentation/shaders/streamer.gdshader")
 const FIREBIRD: Shader = preload("res://scripts/presentation/shaders/firebird.gdshader")
+const MAPS: Dictionary = {
+	SLASH: {
+		"slash_brush": preload("res://assets/textures/spells/slash_brush.png"),
+		"slash_wisps": preload("res://assets/textures/spells/slash_wisps.png"),
+		"noise_brush": preload("res://assets/textures/spells/noise_brush.png"),
+		"ink_stroke": preload("res://assets/textures/spells/ink_stroke.png"),
+	},
+	FLAMES: {
+		"flame_sheet": preload("res://assets/textures/spells/flame_sheet.png"),
+		"noise_erode": preload("res://assets/textures/spells/noise_erode.png"),
+	},
+	MOTES: {
+		"motes_sheet": preload("res://assets/textures/spells/motes_sheet.png"),
+		"dust_puffs": preload("res://assets/textures/spells/dust_puffs.png"),
+		"hit_star": preload("res://assets/textures/spells/hit_star.png"),
+	},
+	SCAR: {
+		"noise_erode": preload("res://assets/textures/spells/noise_erode.png"),
+	},
+	STREAMER: {
+		"slash_wisps": preload("res://assets/textures/spells/slash_wisps.png"),
+		"lightning_strip": preload("res://assets/textures/spells/lightning_strip.png"),
+		"noise_flow": preload("res://assets/textures/spells/noise_flow.png"),
+	},
+	BURST: {
+		"ice_facets": preload("res://assets/textures/spells/ice_facets.png"),
+		"lotus_petal": preload("res://assets/textures/spells/lotus_petal.png"),
+	},
+	FIREBIRD: {
+		"firebird_body": preload("res://assets/textures/spells/firebird_body.png"),
+		"firebird_wing": preload("res://assets/textures/spells/firebird_wing.png"),
+	},
+}
+const GROUND: Array[Texture2D] = [
+	preload("res://assets/textures/spells/ground_cracks.png"),
+	preload("res://assets/textures/spells/ground_frost.png"),
+	preload("res://assets/textures/spells/ground_scorch.png"),
+	preload("res://assets/textures/spells/ground_wind.png"),
+	preload("res://assets/textures/spells/ground_lightning.png"),
+]
+const CIRCLES: Dictionary = {
+	"frost": preload("res://assets/textures/spells/circle_frost.png"),
+	"fire": preload("res://assets/textures/spells/circle_fire.png"),
+	"wind": preload("res://assets/textures/spells/circle_wind.png"),
+	"thunder": preload("res://assets/textures/spells/circle_thunder.png"),
+}
+
 const Instances = preload("res://addons/hatchery/draw/instances.gd")
 const Shapes = preload("res://scripts/presentation/battle/spell_shapes.gd")
 const Detail = preload("res://scripts/presentation/world/detail.gd")
@@ -68,6 +115,7 @@ func advance(delta: float) -> void:
 static func _paint(shader: Shader, values: Dictionary) -> ShaderMaterial:
 	var made := ShaderMaterial.new()
 	made.shader = shader
+	values.merge(MAPS.get(shader, {}))
 	for key: String in values:
 		made.set_shader_parameter(key, values[key])
 	return made
@@ -152,6 +200,8 @@ func scar(pos: Vector2, radius: float, element: String, life: float = 1.3, dir: 
 func _mark(pos: Vector2, radius: float, values: Dictionary, life: float, dir: Vector2, follow: RefCounted = null) -> void:
 	var node := MeshInstance3D.new()
 	node.mesh = sector(0.0, 1.0, 360.0)
+	if values.kind != CIRCLE:
+		values.mark = GROUND[values.kind]
 	values.merge({"size": radius, "seed": randf()})
 	var paint: ShaderMaterial = _paint(SCAR, values)
 	node.material_override = paint
@@ -168,7 +218,7 @@ func _mark(pos: Vector2, radius: float, values: Dictionary, life: float, dir: Ve
 
 ## The circle a technique is cast from; it goes where its caster goes.
 func circle(one: RefCounted, radius: float, element: String, life: float) -> void:
-	_mark(one.pos, radius, {"tone": TONES[element], "core": CORES[element], "kind": CIRCLE}, life, Vector2.DOWN, one)
+	_mark(one.pos, radius, {"tone": TONES[element], "core": CORES[element], "kind": CIRCLE, "mark": CIRCLES.get(element, CIRCLES.frost)}, life, Vector2.DOWN, one)
 
 
 ## A handful of small things in flight from a circle of `radius` round `at`.
@@ -196,7 +246,7 @@ func scatter(at: Vector3, count: int, shape: int, tone: Color, core: Color, radi
 
 func _fly(at: Vector3, node: MultiMeshInstance3D, shape: int, tone: Color, core: Color, how: Dictionary, reach: float, small: bool = false) -> void:
 	var paint: ShaderMaterial = _paint(MOTES, {
-		"tone": tone, "core": core, "shape": shape, "fall": float(how.get("fall", 0.0)), "swirl": float(how.get("swirl", 0.0)),
+		"tone": tone, "core": core, "shape": shape, "impact": small, "fall": float(how.get("fall", 0.0)), "swirl": float(how.get("swirl", 0.0)),
 		"pull": float(how.get("pull", 0.0)), "long": float(how.get("long", 1.0)), "wait": float(how.get("wait", 0.25)),
 	})
 	node.material_override = paint
@@ -288,7 +338,7 @@ func _pieces(pos: Vector2, where: PackedVector3Array, radius: float, element: St
 ## Solid pieces at `places`, in the colours of `element`.
 func _stand(pos: Vector2, piece: String, places: Array, seeds: PackedColorArray, element: String, life: float) -> void:
 	var node: MultiMeshInstance3D = Instances.build(Shapes.piece(piece), places, [], seeds)
-	var paint: ShaderMaterial = _paint(BURST, {"tone": TONES[element], "core": CORES[element], "deep": DEEP, "grow": 1.0 if element == "frost" else 0.0})
+	var paint: ShaderMaterial = _paint(BURST, {"tone": TONES[element], "core": CORES[element], "deep": DEEP, "lotus": piece == "lotus", "grow": 1.0 if element == "frost" else 0.0})
 	node.material_override = paint
 	node.position = _at(pos, 0.02)
 	_play(node, life, func(share: float) -> void: paint.set_shader_parameter("age", share))
@@ -395,30 +445,28 @@ func leap(path: PackedVector2Array, tone: Color) -> void:
 				next += Vector3(randf_range(-0.45, 0.45), randf_range(-0.4, 0.5), randf_range(-0.45, 0.45))
 			var wide: Vector3 = (next - last).cross(Vector3.UP).normalized() * 0.09
 			for side: Vector3 in [wide, Vector3.UP * 0.09]:
-				for corner: Vector3 in [last - side, last + side, next + side, last - side, next + side, next - side]:
-					tool.add_vertex(corner)
+				for corner: Vector2i in [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(1, 0)]:
+					tool.set_uv(Vector2((step + corner.x) / 5.0, corner.y))
+					tool.add_vertex((last if corner.x == 0 else next) + side * (corner.y * 2 - 1) * 2.0)
 			last = next
 	var node := MeshInstance3D.new()
 	node.mesh = tool.commit()
-	var paint := StandardMaterial3D.new()
-	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	# Laid over and not added: on sand or snow added light is only white.
-	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
-	paint.disable_fog = true
-	paint.albedo_color = tone
+	var paint: ShaderMaterial = _paint(STREAMER, {"tone": tone, "core": Color.WHITE})
 	node.material_override = paint
-	# It flickers twice and is gone.
-	_play(node, 0.3, func(share: float) -> void: paint.albedo_color.a = (1.0 - share) * (0.35 if share > 0.3 and share < 0.5 else 1.0))
+	_play(node, 0.3, func(share: float) -> void: paint.set_shader_parameter("age", share))
 
 
 ## Sparks where a blow meets a body: a handful of streaks in every direction. The
 ## handfuls are kept and turned at random, as dozens may be wanted at once.
 func spark(pos: Vector2, element: String, big: bool) -> void:
-	var key: String = "%s|%d" % [big, randi() % HANDFULS]
+	var variant: int = randi() % HANDFULS
+	var key: String = "%s|%d" % [big, variant]
 	if not _sparks.has(key):
 		var places: Array = []
 		var throws := PackedColorArray()
+		# The first quad flashes at the centre while the rest fly out.
+		places.append(Transform3D(Basis.from_scale(Vector3.ONE * (1.5 if big else 0.9)), Vector3.ZERO))
+		throws.append(Color(variant % 4, 0, 0, 0))
 		for i in 8 if big else 5:
 			var way := Vector3(randfn(0, 1), randfn(0.25, 0.8), randfn(0, 1)).normalized()
 			places.append(Transform3D(Basis.from_scale(Vector3.ONE * (0.14 if big else 0.1) * randf_range(0.6, 1.3)), way * 0.15))
