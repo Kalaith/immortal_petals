@@ -1,9 +1,11 @@
 extends SceneTree
 ## How often the bot stands through the tribulation, and how long it takes.
 ## Run: godot --path . --headless --audio-driver Dummy --script res://tools/trial_spread.gd
+## The sect holds every land; [--grown] as far along as those would have brought it.
 ##      -- [--leader=hong] [--first=1] [--count=3] [--care=0.6]
 const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 const Checks = preload("res://tools/checks/checks_battle.gd")
+const Growth = preload("res://tools/growth.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Bot = preload("res://tools/battle_bot.gd")
@@ -16,7 +18,12 @@ func _init() -> void:
 		var run: RefCounted = Checks.sect_for("crimson_gate", first + index)
 		load("res://tools/checks/checks_chapters.gd").hold_all(run)
 		run.treasures = Catalog.treasure_ids()
-		run.roster[leader].realm = 2
+		if not run.roster.has(leader):
+			run.join(leader)
+		run.roster[leader].realm = Catalog.highest_realm()
+		if LaunchArgs.has("grown"):
+			run = Growth.whole_sect(leader, first + index)
+			print("%s: realm %d step %d, tempered %d" % [leader, run.realm_of(leader), run.stage_of(leader) + 1, run.roster[leader].temper])
 		var sim := BattleSim.new(run.battle_setup(Catalog.trial().id, leader))
 		var bot := Bot.new(first + index)
 		bot.care = float(LaunchArgs.value("care", "0.6"))

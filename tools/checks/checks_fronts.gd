@@ -2,6 +2,8 @@ extends "res://addons/hatchery/testing/check_module.gd"
 ## A field cut in two: who stands where, what a side left alone does, changing
 ## over, winning both, and losing one.
 const Sects = preload("res://tools/checks/checks_battle.gd")
+const Growth = preload("res://tools/growth.gd")
+const Training = preload("res://scripts/rules/training.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
@@ -63,6 +65,18 @@ func check_two_fronts():
 	sim.commander.hp = 99999.0
 	_wait(sim, 24.0)
 	_check("and the other comes to her", next.pos.distance_to(sim.hero.pos) < 30.0, str(next.pos))
+	return verdict()
+
+
+## However well they are trained, a side she never goes to falls in the end.
+func check_two_fronts_need_her():
+	var run: RefCounted = Growth.sect_before("moonlit_tombs", "lian", 7)
+	run.forms.assign(Training.forms().keys())
+	var sim := BattleSim.new(run.battle_setup("moonlit_tombs", "lian"))
+	while sim.outcome.is_empty() and sim.clock < 260.0:
+		_wait(sim, 5.0)
+	print("  the side without her: %s after %d s, steady %.2f" % [sim.outcome, sim.clock, sim.sides[1].steady if sim.sides.size() > 1 else -1.0])
+	_check("trained soldiers alone lose it", sim.outcome == "lost" and sim.result().wounds.has("side"), "rank %d" % run.training)
 	return verdict()
 
 

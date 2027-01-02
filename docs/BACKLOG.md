@@ -47,12 +47,6 @@ The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the
 - **Depends / systems:** C1-C3 (and use C4's final cues when it ships); figure/halo presentation, cultivation_panel, gains_panel/text, existing capture_grounds or targeted cultivation capture.
 - **Acceptance / verify:** visually distinguish Qi Layer 1/5/9 and later realm Early vs Perfection at 1920x1080; compare before/after same rig/camera; no per-frame heavy new geometry or repeated result notices, normal player/sister and sect appearances unchanged except intended cues. Add focused stage presentation check; leave broad combat retune to G10-G12.
 
-### G12 — Settle Chapter Four (20–30 min)
-- **Player improvement:** the last lands are the hardest, for every leader.
-- **Change:** as G10, for Moonlit Tombs and Cloud Stair, minding Su, who has it hardest on the stair. Check what stages and grades do to Heaven's Step. Name the level Mirror Lake and the Registry should start from, and correct L14a and L15a.
-- **Depends / systems:** C3, G11; territories.json, officers.json, trial_spread.gd. Recheck final-realm pace after C4 ships.
-- **Acceptance / verify:** as G10; at the tombs the side left alone still falls in the end, however well trained. Trial checks still pass.
-
 ## 2. Complete the campaign
 
 Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all thirteen current territories playable.
@@ -77,7 +71,7 @@ Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten 
 
 ### L14a — Mirror Lake: first reflection trial (20–30 min)
 - **Player improvement:** a new optional-order Chapter Four land where she duels her reflection on still water.
-- **Change:** add mirror_lake as a small, playable ladder land unlocked after Moonlit Tombs, parallel to Cloud Stair (use appropriate realm and current difficulty scale near 4.1, not the obsolete level 3.3). Reuse Snow Crane's ladder and water theme, make a complete initial trial against the leader's own adapted fighter. Add rewards, map placement, story for all four and Mei, replay support; no soldiers that can fight. Preserve the existing partial-campaign trial behavior until Registry is implemented; L15a verifies the final fifteen-land unlock.
+- **Change:** add mirror_lake as a small, playable ladder land unlocked after Moonlit Tombs, parallel to Cloud Stair (use appropriate realm and current difficulty scale near 6.3, not the obsolete level 3.3). Reuse Snow Crane's ladder and water theme, make a complete initial trial against the leader's own adapted fighter. Add rewards, map placement, story for all four and Mei, replay support; no soldiers that can fight. Preserve the existing partial-campaign trial behavior until Registry is implemented; L15a verifies the final fifteen-land unlock.
 - **Depends / systems:** S3b; territories.json, officers/disciples.json, ladder.gd, jobs.gd, chapters.gd, scenes.json, text_battle.json, checks_chapters.gd.
 - **Acceptance / verify:** each eligible leader sees her own model/moves; win/lose/return/replay works, map offers both branches where intended, no placeholder references. Add check_mirror_lake_won and run check_data_validates/check_chapters separately; capture water court and map page.
 
@@ -95,7 +89,7 @@ Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten 
 
 ### L15a — White Jade Registry: a complete playable finale (20–30 min)
 - **Player improvement:** after both Mirror Lake and Cloud Stair, enter the final white hall and end the Court's rule.
-- **Change:** add white_jade_registry with four accessible chapter-themed courts, an existing stronghold job, final commander Registrar Wuyou using existing officer attack/phase schema, a playable victory plus ending_four and post-land dialogue. Can start from a compact layout; subsequent slices extend it. Add final scene consistent with register closed, not destroyed, and the remaining path to Heaven's Step. Tune near Cloud Stair, not obsolete 3.6.
+- **Change:** add white_jade_registry with four accessible chapter-themed courts, an existing stronghold job, final commander Registrar Wuyou using existing officer attack/phase schema, a playable victory plus ending_four and post-land dialogue. Can start from a compact layout; subsequent slices extend it. Add final scene consistent with register closed, not destroyed, and the remaining path to Heaven's Step. Start from level 7.0, a little above Cloud Stair (6.8), and measure with battle_spread.gd grown and --plain.
 - **Depends / systems:** L14a accepted, Cloud Stair already shipped; territories.json, officers.json, chapters.gd, text_battle.json, scenes.json, Run.finished, ascension.gd.
 - **Acceptance / verify:** unlock requires both lands, four courts can fall in different orders, commander opens and victory records 15th land only once, correct ending and Heaven's Step unlock at highest realm; old 13-land save progresses without reset. Add check_registry_won, check_data_validates, check_chapters, check_realm_pace individually; capture map, boss, return.
 

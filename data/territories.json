@@ -531,7 +531,7 @@
 		{
 			"id": "moonlit_tombs", "chapter": "four", "name": "Moonlit Tombs", "rival": "the Keepers of the Paid", "map": [0.24, 0.72], "theme": "moon", "job": "fronts", "gift": "unpaid_seal",
 			"look": {"cloth": "8a6836", "trim": "f0e2bc", "roof": "46536b", "storeys": 1},
-			"level": 4.0, "shut": "thicket",
+			"level": 6.0, "shut": "thicket",
 			"blurb": "Every sect the Court let through is remembered here. The graves are well kept. There is nobody in any of them.",
 			"yields": "Names, and somebody to read them to",
 			"needs": {"captured": ["mountain_foot"], "realm": 2},
@@ -578,7 +578,7 @@
 		{
 			"id": "cloud_stair", "chapter": "four", "name": "Cloud Stair", "rival": "the Collectors", "map": [0.55, 0.34], "theme": "cloud", "gift": "stair_rope",
 			"look": {"cloth": "8a6bb0", "trim": "efe6d2", "roof": "5d7aa0", "storeys": 2},
-			"level": 4.1, "shut": "cloud",
+			"level": 6.8, "shut": "cloud",
 			"blurb": "The only way up to the Court, and not one rail on it. The Collectors live on the landings. All of them came up it once, and were told to wait.",
 			"yields": "The way up, and the people who were left on it",
 			"needs": {"captured": ["moonlit_tombs"], "realm": 2},
@@ -637,11 +637,11 @@
 				"order": ["storm", "ford_captain", "storm", "heart", "bell_elder", "storm", "heart", "sovereign", "storm", "heart"],
 				"pause": 1.6, "heal": 0.2,
 				"storm": {"seconds": 12.0, "every": 0.8, "pattern": 4, "warn": 1.15, "follow": 0.55, "radius": 2.5, "hurt": 0.17, "spirit": 20},
-				"heart": {"name": "The Storm's Heart", "hp": 4200, "seconds": 10.0, "calm": 0.34},
+				"heart": {"name": "The Storm's Heart", "hp": 12000, "seconds": 10.0, "calm": 0.34},
 				"shades": {
-					"ford_captain": {"name": "Shade of Scarred Peng", "hp": 3.4, "power": 3.0},
-					"bell_elder": {"name": "Shade of Elder Mo", "hp": 1.7, "power": 2.3},
-					"sovereign": {"name": "Shade of Sovereign Tianque", "hp": 1.1, "power": 1.7}
+					"ford_captain": {"name": "Shade of Scarred Peng", "hp": 12.0, "power": 5.4},
+					"bell_elder": {"name": "Shade of Elder Mo", "hp": 5.5, "power": 3.6},
+					"sovereign": {"name": "Shade of Sovereign Tianque", "hp": 3.3, "power": 2.1}
 				}
 			}
 		}

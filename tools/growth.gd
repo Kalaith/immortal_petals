@@ -114,6 +114,17 @@ static func sect_before(land: String, leader: String, seed_value: int, plain: bo
 	return run
 
 
+## The sect once it holds every land there is.
+static func whole_sect(leader: String, seed_value: int) -> RefCounted:
+	var last: Dictionary = Catalog.territories().back()
+	var run: RefCounted = sect_before(last.id, leader, seed_value)
+	run.finish_battle(victory(last, leader, false, 0.7))
+	break_through(run)
+	spend(run, leader, {})
+	break_through(run)
+	return run
+
+
 static func _weapons(run: RefCounted) -> Dictionary:
 	var found: Dictionary = {}
 	for id: String in run.roster:
