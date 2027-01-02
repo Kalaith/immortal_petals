@@ -97,17 +97,17 @@ func _open_day() -> void:
 	elif not Ascension.waiting(run).is_empty():
 		_ask_heaven()
 	elif run.first_time("intro"):
-		view.summon("lian", Vector2(1.2, 12.2), "talk", Vector2(-0.4, 1))
+		view.summon(run.roster.keys()[0], Vector2(1.2, 12.2), "talk", Vector2(-0.4, 1))
 		play_scene("intro")
 
 
 func _tell_news() -> void:
 	if not Ascension.waiting(run).is_empty():
 		_ask_heaven()
-	elif str(_gains.recruit) == "hong" and run.first_time("hong_joined"):
-		play_scene("hong_joined")
-	elif not str(_gains.guest).is_empty() and run.first_time("su_guest"):
-		play_scene("su_guest")
+	elif not str(_gains.recruit).is_empty() and not Catalog.scene(str(_gains.recruit) + "_joined").is_empty() and run.first_time(str(_gains.recruit) + "_joined"):
+		play_scene(str(_gains.recruit) + "_joined")
+	elif not str(_gains.guest).is_empty() and run.first_time(str(_gains.guest) + "_guest"):
+		play_scene(str(_gains.guest) + "_guest")
 	elif _gains.get("first", false) and not Catalog.scene("after_" + _gains.land).is_empty() and run.first_time("after_" + _gains.land):
 		play_scene("after_" + _gains.land, _tell_ending)
 	else:
@@ -395,7 +395,7 @@ func talk_to(id: String) -> void:
 	if not Catalog.scene(id + "_meet").is_empty() and run.first_time(id + "_meet"):
 		play_scene(id + "_meet")
 	elif run.guests.has(id):
-		play_scene("su_guest")
+		play_scene(id + "_guest")
 	elif run.heaven.get(id, "") == Ascension.STAYED:
 		play_scene("talk_%s_stayed" % id)
 	else:

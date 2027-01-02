@@ -94,7 +94,9 @@ static func sect_before(land: String, leader: String, seed_value: int, plain: bo
 		run.finish_battle(won)
 		break_through(run)
 		var main: String = leader if run.roster.has(leader) else "lian"
-		var sisters: Dictionary = {"lian": 6, "hong": 6, "su": 6, "yulan": 2}
+		var sisters: Dictionary = {}
+		for id: String in Catalog.disciple_ids():
+			sisters[id] = 2 if _came_late(id) else 6
 		sisters.erase(main)
 		spend(run, main, sisters)
 		break_through(run)
@@ -123,6 +125,11 @@ static func whole_sect(leader: String, seed_value: int) -> RefCounted:
 	spend(run, leader, {})
 	break_through(run)
 	return run
+
+
+## Whether she was met only after the first chapter.
+static func _came_late(id: String) -> bool:
+	return Catalog.territories().any(func(land: Dictionary) -> bool: return land.chapter != "one" and land.get("recruit", {}).get("id", "") == id)
 
 
 static func _weapons(run: RefCounted) -> Dictionary:

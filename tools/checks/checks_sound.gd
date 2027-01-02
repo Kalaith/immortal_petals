@@ -8,7 +8,7 @@ func check_shouts_come_now_and_then():
 	var sound := Sound.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(sound)
 	for id: String in Catalog.disciple_ids():
-		_check("%s is a disciple with a voice" % id, Catalog.disciple(id).id == id and Sound.VOICES.has(id))
+		_check("%s is a disciple with a voice" % id, Catalog.disciple(id).id == id and Sound.VOICES.has(Catalog.disciple(id).voice.of))
 	var heard: int = 0
 	for blow in 400:
 		sound._process(Sound.SHOUT_GAP)

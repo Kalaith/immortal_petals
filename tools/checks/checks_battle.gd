@@ -110,14 +110,14 @@ func check_commander_waits_behind_shield():
 
 func check_every_disciple_has_a_dance():
 	for id: String in Catalog.disciple_ids():
-		_check("%s dances" % id, Dances.STEPS.has(id))
+		_check("%s dances" % id, Dances.STEPS.has(Catalog.disciple(id).dance))
 		var last: float = -1.0
-		for step: Array in Dances.STEPS[id]:
+		for step: Array in Dances.STEPS[Catalog.disciple(id).dance]:
 			_check("%s keeps time" % id, float(step[0]) > last)
 			last = float(step[0])
-		var end: Dictionary = Dances.at(id, 99.0)
+		var end: Dictionary = Dances.at(Catalog.disciple(id).dance, 99.0)
 		_check("%s ends facing us, on her feet" % id, fmod(end.turn, 360.0) == 0.0 and end.lift == 0.0)
-		_check("%s is done before the field is left" % id, BattleView.DANCE_AT + Dances.length(id) < BattleScreen.LINGER_WON)
+		_check("%s is done before the field is left" % id, BattleView.DANCE_AT + Dances.length(Catalog.disciple(id).dance) < BattleScreen.LINGER_WON)
 	return verdict()
 
 

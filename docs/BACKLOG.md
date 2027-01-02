@@ -35,6 +35,18 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. G8-G9 must preserve fair Chapter One battles; G10-G12 settle the rest. Each save change takes the next free version; when each slice ships move its part out of "planned".
 
+## Room for ten disciples
+
+The full game may have about ten playable characters, perhaps the sect master too. Nothing may name a disciple or count on four: who they are is `disciples.json`, and `checks_ten.gd` / `capture_ten.gd` play with six stand-ins. Rules, saves, voices, dances and joining scenes already hold; the pages and the size of a party do not.
+
+### R1 — Pages that hold ten (20-30 min)
+- **Change:** the map's "Who leads?" list, the forge and the yard run off the 1920x1080 screen with ten; scroll or lay out in columns, by pad as well as mouse. The meditation hall just fits.
+- **Acceptance / verify:** capture_ten.gd shows every button on screen on all four pages; unchanged with four; check_ten, check_controls for the pad.
+
+### R2 — Who goes with her (20-30 min)
+- **Change:** everybody in the sect marches today. Needs the user's decision on the size of a party; proposal: the leader and three chosen on the map, remembered for next time. The sisters' faces in battle then stay clear of the dialogue, and Mirror Lake's three courts are held by those who came (with more than three sisters the later ones are left out now).
+- **Acceptance / verify:** default party equals today's with four; old saves load; capture_ten.gd battle and map.
+
 ## 2. Complete the campaign
 
 Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all fifteen territories playable.

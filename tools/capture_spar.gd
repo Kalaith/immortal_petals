@@ -2,6 +2,7 @@ extends "res://addons/hatchery/testing/capture_runner.gd"
 ## A bout for practice from the yard's page: the ring, blows traded, a broken
 ## guard, and the sect again with nothing changed.
 ## Run: .\tools\Capture.ps1 -Tour res://tools/capture_spar.gd -TimeoutSeconds 55
+const Catalog = preload("res://scripts/core/catalog.gd")
 const Run = preload("res://scripts/rules/run.gd")
 const Bot = preload("res://tools/battle_bot.gd")
 
@@ -11,7 +12,7 @@ func tour() -> void:
 	var run: RefCounted = Run.new_game(4)
 	run.first_time("intro")
 	run.captured.append_array(["willow_ford", "mist_vale", "crimson_gate"])
-	for id: String in ["hong", "su", "yulan"]:
+	for id: String in Catalog.disciple_ids():
 		run.join(id)
 	run.stones = 400
 	run.training = 2

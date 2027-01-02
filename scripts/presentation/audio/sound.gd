@@ -3,6 +3,7 @@ extends Node
 ## (assets/audio, sources in its CREDITS.txt); the rest is made in code at
 ## start: impacts, bells, and a guqin that plays itself. The music is a wandering pentatonic tune
 ## plucked note by note; in battle it quickens over a drum.
+const Catalog = preload("res://scripts/core/catalog.gd")
 const Synth = preload("res://addons/hatchery/audio/synth.gd")
 const VoicePool = preload("res://addons/hatchery/audio/voice_pool.gd")
 const CueBank = preload("res://addons/hatchery/audio/cue_bank.gd")
@@ -21,13 +22,8 @@ const ICE := preload("res://assets/audio/ice.ogg")
 const ICE_STORM := preload("res://assets/audio/ice_storm.ogg")
 const LIAN_SHOUTS: Array = [preload("res://assets/audio/lian_hah_1.ogg"), preload("res://assets/audio/lian_hah_2.ogg"), preload("res://assets/audio/lian_hah_3.ogg")]
 const HONG_SHOUTS: Array = [preload("res://assets/audio/hong_hah_1.ogg"), preload("res://assets/audio/hong_hah_2.ogg"), preload("res://assets/audio/hong_hah_3.ogg")]
-## Disciple -> her shouts and the pitch they are played at.
-const VOICES: Dictionary = {
-	"lian": {"clips": LIAN_SHOUTS, "pitch": 1.0},
-	"hong": {"clips": HONG_SHOUTS, "pitch": 1.0},
-	"su": {"clips": LIAN_SHOUTS, "pitch": 0.9},
-	"yulan": {"clips": HONG_SHOUTS, "pitch": 0.86},
-}
+## The voices recorded. Whose is whose, and how high, is `voice` in disciples.json.
+const VOICES: Dictionary = {"lian": LIAN_SHOUTS, "hong": HONG_SHOUTS}
 ## How often an attack of each kind comes with a shout.
 const SHOUT_CHANCE: Dictionary = {"light": 0.25, "heavy": 0.55, "dash": 0.4, "finish": 1.0, "art": 1.0, "secret": 1.0}
 ## Seconds of quiet after a shout; only a technique breaks it.
@@ -122,11 +118,12 @@ func swing(weapon: String, heavy: bool) -> void:
 ## now and then for a blow, always for a technique. True when she did.
 func shout(who: String, what: String) -> bool:
 	var chance: float = float(SHOUT_CHANCE.get(what, 0.0))
-	if not VOICES.has(who) or (chance < 1.0 and (_shout_wait > 0.0 or randf() >= chance)):
+	var mine: Dictionary = Catalog.disciple(who).get("voice", {})
+	if mine.is_empty() or (chance < 1.0 and (_shout_wait > 0.0 or randf() >= chance)):
 		return false
 	_shout_wait = SHOUT_GAP
-	var mine: Dictionary = VOICES[who]
-	voice.play(mine.clips[_fresh(who, mine.clips.size())], -5.0 if chance < 1.0 else -3.0, float(mine.pitch) * randf_range(0.96, 1.04))
+	var clips: Array = VOICES[mine.of]
+	voice.play(clips[_fresh(who, clips.size())], -5.0 if chance < 1.0 else -3.0, float(mine.pitch) * randf_range(0.96, 1.04))
 	return true
 
 

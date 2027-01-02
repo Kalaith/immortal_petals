@@ -541,7 +541,8 @@ func strike(pose: String, time: float, lands: float, total: float, floats: bool 
 		_lift = sin(clampf(time / total, 0.0, 1.0) * PI) * 1.1
 
 
-## Her dance of victory, `time` seconds in; `who` is the disciple's id.
+## A dance of victory, `time` seconds in; `who` is whose steps they are (`dance`
+## in disciples.json).
 func hold_dance(who: String, time: float) -> void:
 	var step: Dictionary = Dances.at(who, time)
 	hold(step.pose, 20.0)

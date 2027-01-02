@@ -2,7 +2,7 @@
 	"schema_version": 1,
 	"disciples": [
 		{
-			"id": "lian", "gift": {"name": "First Snow", "text": "Every disciple has 15% more health.", "effects": {"hp": 1.15}}, "name": "Lian Ruoxue", "title": "The Last Snow", "age": 26, "element": "frost", "weapon": "jian", "join": "founder",
+			"id": "lian", "short": "Lian", "dance": "lian", "voice": {"of": "lian", "pitch": 1.0}, "gift": {"name": "First Snow", "text": "Every disciple has 15% more health.", "effects": {"hp": 1.15}}, "name": "Lian Ruoxue", "title": "The Last Snow", "age": 26, "element": "frost", "weapon": "jian", "join": "founder",
 			"style": "Quick sword, steady feet. Chills crowds, then breaks them.",
 			"story": "She stayed when the others left. She says it was for the plum tree.",
 			"hp": 300, "power": 20, "speed": 7.4,
@@ -34,7 +34,7 @@
 			]
 		},
 		{
-			"id": "hong", "gift": {"name": "Banked Ember", "text": "Every disciple strikes 12% harder.", "effects": {"power": 1.12}}, "name": "Hong Yanmei", "title": "Ember Blade for Hire", "age": 29, "element": "fire", "weapon": "glaive", "join": "yield",
+			"id": "hong", "short": "Hong", "dance": "hong", "voice": {"of": "hong", "pitch": 1.0}, "gift": {"name": "Banked Ember", "text": "Every disciple strikes 12% harder.", "effects": {"power": 1.12}}, "name": "Hong Yanmei", "title": "Ember Blade for Hire", "age": 29, "element": "fire", "weapon": "glaive", "join": "yield",
 			"style": "Long glaive, wide arcs. Slow to start and hard to stop.",
 			"story": "She sold her glaive to anyone who paid. You beat her, then offered her tea.",
 			"hp": 380, "power": 25, "speed": 6.6,
@@ -67,7 +67,7 @@
 			]
 		},
 		{
-			"id": "su", "gift": {"name": "Wind in the Pages", "text": "Every disciple gathers spirit 25% faster.", "effects": {"spirit_gain": 1.25}}, "name": "Su Qinglan", "title": "Heron of the Vale", "age": 31, "element": "wind", "weapon": "fans", "join": "heal",
+			"id": "su", "short": "Su", "dance": "su", "voice": {"of": "lian", "pitch": 0.9}, "gift": {"name": "Wind in the Pages", "text": "Every disciple gathers spirit 25% faster.", "effects": {"spirit_gain": 1.25}}, "name": "Su Qinglan", "title": "Heron of the Vale", "age": 31, "element": "wind", "weapon": "fans", "join": "heal",
 			"style": "Twin war fans thrown on the wind. Gathers crowds from a distance.",
 			"story": "She kept the vale's archive until the Ashen Bell sealed her inside it.",
 			"hp": 300, "power": 19, "speed": 7.9,
@@ -99,7 +99,7 @@
 			]
 		},
 		{
-			"id": "yulan", "gift": {"name": "The First Seat", "text": "Every disciple strikes 6% harder and has 8% more health.", "effects": {"power": 1.06, "hp": 1.08}}, "name": "Jiang Yulan", "title": "The First Sword", "age": 38, "element": "thunder", "weapon": "greatsabre", "join": "yield",
+			"id": "yulan", "short": "Yulan", "dance": "yulan", "voice": {"of": "hong", "pitch": 0.86}, "gift": {"name": "The First Seat", "text": "Every disciple strikes 6% harder and has 8% more health.", "effects": {"power": 1.06, "hp": 1.08}}, "name": "Jiang Yulan", "title": "The First Sword", "age": 38, "element": "thunder", "weapon": "greatsabre", "join": "yield",
 			"style": "A heavy sabre, one blow at a time. Her thunder leaps from whoever is chilled, burning or windblown.",
 			"story": "She walked down the mountain ten years ago with chains on her wrists. She has walked back up it.",
 			"hp": 350, "power": 28, "speed": 6.8,

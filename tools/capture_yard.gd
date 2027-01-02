@@ -3,6 +3,7 @@ extends "res://addons/hatchery/testing/capture_runner.gd"
 ## two are chosen to trade pointers, their bout with the others
 ## gathered round, and the rank gained.
 ## Run: .\tools\Capture.ps1 -Tour res://tools/capture_yard.gd -TimeoutSeconds 60
+const Catalog = preload("res://scripts/core/catalog.gd")
 const Run = preload("res://scripts/rules/run.gd")
 
 
@@ -11,7 +12,7 @@ func tour() -> void:
 	var run: RefCounted = Run.new_game(4)
 	run.first_time("intro")
 	run.captured.append_array(["willow_ford", "mist_vale", "crimson_gate", "nine_bend", "lantern_market"])
-	for id: String in ["hong", "su", "yulan"]:
+	for id: String in Catalog.disciple_ids():
 		run.join(id)
 	run.stones = 400
 	run.training = 2

@@ -7,6 +7,7 @@ extends RefCounted
 ##
 ## Made once, as she sets out, from everyone's stats as they were then.
 const Balance = preload("res://addons/hatchery/core/balance.gd")
+const Catalog = preload("res://scripts/core/catalog.gd")
 const Spar = preload("res://scripts/rules/battle/spar.gd")
 
 
@@ -26,7 +27,7 @@ static func lay(land: Dictionary, leader: String, stats: Dictionary) -> Dictiona
 static func _held_by(id: String, stats: Dictionary, leader: String, kind: String) -> Dictionary:
 	var rule: Dictionary = Balance.dict("mirror." + kind)
 	var info: Dictionary = Spar.opponent(id, stats[id], stats[leader], rule)
-	info.name = Balance.dict("mirror").name % id.capitalize()
+	info.name = Balance.dict("mirror").name % Catalog.disciple(id).short
 	info["water"] = true
 	if rule.has("second"):
 		info["second"] = rule.second

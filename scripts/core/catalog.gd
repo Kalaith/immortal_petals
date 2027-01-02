@@ -178,6 +178,17 @@ static func _check_scenes(errors: Array[String]) -> void:
 				errors.append("scenes.json: no " + key % id)
 		if not disciple(id).get("gift") is Dictionary or not disciple(id).gift.get("effects") is Dictionary:
 			errors.append("disciples.json: %s leaves no gift" % id)
+		for key: String in ["short", "dance"]:
+			if str(disciple(id).get(key, "")).is_empty():
+				errors.append("disciples.json: %s has no %s" % [id, key])
+		if not disciple(id).get("voice") is Dictionary or not disciple(id).voice.has_all(["of", "pitch"]):
+			errors.append("disciples.json: %s has no voice" % id)
+		if disciple(id).get("join") == "heal" and scene(id + "_guest").is_empty():
+			errors.append("scenes.json: no %s_guest" % id)
+		# What is said of her wherever everyone has a line of their own.
+		for key: String in ["wounds_%s", "answer_%s", "say_moonlit_tombs_calls_%s", "say_mirror_lake_bow_%s", "say_mirror_lake_bow_self_%s", "say_mirror_lake_second_%s", "say_mirror_lake_yielded_%s", "say_mirror_lake_yielded_self_%s"]:
+			if not Text.has(key % id):
+				errors.append("text_battle.json: no " + key % id)
 	var rules := DataRules.new(errors, "scenes.json")
 	rules.unique_ids(data.entries("scenes", "scenes"))
 	for entry: Dictionary in data.entries("scenes", "scenes"):

@@ -114,7 +114,7 @@ func check_mirror_alone():
 	print("  alone, four leaders three times each: won %d of 12" % won)
 	_check("any of them can win it alone", won >= 9, str(won))
 	var run: RefCounted = Growth.sect_before(LAKE, "lian", 5)
-	for id: String in ["hong", "su", "yulan"]:
+	for id: String in run.roster.keys().filter(func(who: String) -> bool: return who != "lian"):
 		run.roster.erase(id)
 	var sim: RefCounted = _sim(run, "lian")
 	_check("only herself", _who(sim) == ["lian"])

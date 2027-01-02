@@ -493,7 +493,7 @@ func _draw_dancer(one: Fighter, body: Figure, delta: float) -> void:
 		body.hold_walk(0.0, delta)
 	else:
 		# Begin blending out of guard on the pickup, before the weight shifts.
-		body.hold_dance(one.disciple, ending - DANCE_AT)
+		body.hold_dance(Catalog.disciple(one.disciple).dance, ending - DANCE_AT)
 	body.rotation.y = lerp_angle(body.rotation.y, facing, 1.0 - exp(-9.0 * delta))
 	body.tint(Color(0, 0, 0, 0))
 	body.advance(delta)

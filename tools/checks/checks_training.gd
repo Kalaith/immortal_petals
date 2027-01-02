@@ -127,7 +127,7 @@ func _blow(sim: BattleSim, helper: bool) -> float:
 ## back to their day after it.
 func check_pointers_bout():
 	var run: RefCounted = Run.new_game(1)
-	for id: String in ["hong", "su", "yulan"]:
+	for id: String in Catalog.disciple_ids():
 		run.join(id)
 	run.captured.append_array(["willow_ford", "mist_vale", "crimson_gate"])
 	run.works.append("quarters")

@@ -88,7 +88,7 @@ func _ready() -> void:
 
 func welcome(id: String) -> void:
 	if not people.has(id):
-		_enter(id, _body(id), _view.SPOTS.stroll[people.size()])
+		_enter(id, _body(id), _view.SPOTS.stroll[people.size() % _view.SPOTS.stroll.size()])
 
 
 ## Sends for everyone the halls and works call for and who isn't here.
