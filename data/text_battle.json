@@ -365,7 +365,7 @@
 		"post_healing": "There is medicine in its stores",
 		"post_taken_gate": "The gate swings open. The road goes on.",
 		"post_taken_allies": "Friends come out of hiding.",
-		"post_taken_healing": "Its medicine is hers.",
+		"post_taken_healing": "Its medicine lies there for her to take.",
 		"goal_ward_walks": "Bring {name} across: {place} m to go",
 		"goal_ward_waits": "{name} is waiting for you: {place} m to go",
 		"goal_ward_blocked": "{name} waits for a clear road: {place} m to go",

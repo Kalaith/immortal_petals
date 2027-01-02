@@ -165,6 +165,11 @@ func act(sim: RefCounted) -> void:
 		mark = sim.duel.captain.pos
 		best = mark.distance_to(hero.pos)
 	if mark == null:
+		# Medicine in a camp that fell, when it would do her good.
+		for jar: Dictionary in sim.remedies:
+			if not jar.taken and hero.hp < hero.max_hp * 0.85 and jar.pos.distance_to(hero.pos) < 30.0 and (sim.ground == null or sim.ground.clear(hero.pos, jar.pos, 0.8)):
+				sim.steer(_around(sim, hero.pos.direction_to(jar.pos)))
+				return
 		for find: Dictionary in sim.finds:
 			# What it sees beside the road it goes and looks at.
 			if find.seen and not find.taken and find.pos.distance_to(hero.pos) < 30.0 and (sim.ground == null or sim.ground.clear(hero.pos, find.pos, 0.8)):

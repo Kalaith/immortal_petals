@@ -26,6 +26,8 @@ static func parts(kind: String) -> PartMesh:
 			_herb_rack(made)
 		"spring":
 			_spring(made)
+		"remedy":
+			_remedy(made)
 	return made
 
 
@@ -164,6 +166,16 @@ static func _spring(parts: PartMesh) -> void:
 	parts.ball(Vector3(0, 0.12, 0), Vector3(0.85, 0.06, 0.85), Color("8fd6ea"), 0.45)
 	parts.ball(Vector3(0, 0.5, -0.95), Vector3(0.5, 0.75, 0.35), Buildings.STONE.darkened(0.1))
 	parts.rod(Vector3(0, 0.72, -0.72), Vector3(0, 0.16, -0.38), 0.05, Color("c9f0fa"), 0.5, 0.09)
+
+
+## A medicine gourd with a red cord, in a soft ring that shows from afar.
+static func _remedy(parts: PartMesh) -> void:
+	var skin := Color("6fc283")
+	parts.ball(Vector3(0, 0.34, 0), Vector3(0.34, 0.32, 0.34), skin, 0.35)
+	parts.ball(Vector3(0, 0.78, 0), Vector3(0.21, 0.21, 0.21), skin.lightened(0.12), 0.35)
+	parts.ring(Vector3(0, 0.6, 0), 0.17, 0.045, Color("c9423a"), 0.2)
+	parts.rod(Vector3(0, 0.95, 0), Vector3(0, 1.1, 0), 0.07, Buildings.DARK_WOOD)
+	parts.ring(Vector3(0, 0.02, 0), 0.62, 0.035, Color("b9f2c4"), 0.8)
 
 
 ## A plank bridge level with the road, its rails along the edge of what can be

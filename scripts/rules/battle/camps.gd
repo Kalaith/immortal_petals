@@ -13,6 +13,7 @@ const Layout = preload("res://scripts/rules/battle/layout.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Friends = preload("res://scripts/rules/battle/friends.gd")
 const Relief = preload("res://scripts/rules/battle/relief.gd")
+const Remedies = preload("res://scripts/rules/battle/remedies.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Companies = preload("res://scripts/rules/battle/companies.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
@@ -89,6 +90,7 @@ static func take(sim: RefCounted, index: int) -> void:
 	Bells.let_go(sim, index)
 	if camp.kind == "band":
 		return
+	Remedies.leave(sim, camp)
 	var by: Fighter = Companies.taker(sim, camp.pos)
 	if camp.kind == "outpost":
 		sim.emit("captured", {"camp": index, "by": by})
@@ -98,7 +100,6 @@ static func take(sim: RefCounted, index: int) -> void:
 	# What a stronghold gives whoever takes it, she has who is there.
 	if by == sim.hero:
 		sim.refuge = index
-		sim.heal(float(sim.rules.capture_heal))
 		sim.add_spirit(25.0)
 	# More of the sect come in from the near edge of the field.
 	Crowd.muster_allies(sim, int(sim.rules.capture_allies), Layout.way_in(sim, camp))
@@ -123,6 +124,4 @@ static func take(sim: RefCounted, index: int) -> void:
 	Fronts.taken(sim, index)
 	if sim.camps_left() == 0 and sim.commander.shielded:
 		sim.commander.shielded = false
-		# She gathers herself before the last duel.
-		sim.heal(float(sim.rules.last_camp_heal))
 		sim.emit("shield_down", {"who": sim.commander})

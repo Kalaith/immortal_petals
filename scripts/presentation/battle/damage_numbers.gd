@@ -10,6 +10,7 @@ const CROWD_LIMIT: int = 12
 const CROWD_ROOM := Vector2(58, 26)
 const CROWD_COLOUR := Color(1.0, 0.96, 0.9, 0.78)
 const OFFICER_COLOUR := Color("fff6e6")
+const MEND_COLOUR := Color("a8e6b0")
 const BIG_COLOUR := Color("ffe08a")
 ## Metres to the side of each number in a chain on one officer.
 const FAN: Array[float] = [0.0, 0.7, -0.7]
@@ -61,6 +62,12 @@ func strike_officer(at: Vector2, amount: float, big: bool, aside: Vector2) -> vo
 		return
 	_chain = 0 if officers.is_empty() else (_chain + 1) % FAN.size()
 	officers.add(at + aside * FAN[_chain], str(roundi(amount)), BIG_COLOUR if big else OFFICER_COLOUR)
+
+
+## Health she got back from a jar of medicine.
+func mend(at: Vector2, amount: float) -> void:
+	if enabled and roundi(amount) > 0:
+		officers.add(at, "+%d" % roundi(amount), MEND_COLOUR)
 
 
 func step(delta: float) -> void:

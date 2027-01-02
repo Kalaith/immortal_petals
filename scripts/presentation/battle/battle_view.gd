@@ -612,7 +612,7 @@ func react(event: Dictionary) -> void:
 			fx.pillar(event.who.pos, Fx.TONES[sim.hero.element], 1.2, 0.9)
 			fx.ring(event.who.pos, 7.0, Color("fff3c9"), 0.5)
 			shake.add(0.6)
-		"mended":
+		"mended", "remedy":
 			fx.pillar(event.pos, Color("a8e6b0"), 1.2, 0.9)
 		"riposte":
 			fx.ring(event.pos, 2.4, Fx.TONES[sim.hero.element], 0.3)

@@ -3,7 +3,7 @@ extends RefCounted
 ## that nobody has to take; each `gives` one thing when it falls:
 ##   gate      a gate that bars a road swings open (`gates`: {at, opens})
 ##   allies    friends who wait nearby join her
-##   healing   she is healed as by a stronghold
+##   healing   its medicine is left for her to take (remedies.gd)
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Ground = preload("res://scripts/rules/battle/ground.gd")
@@ -38,10 +38,9 @@ static func place_gate(land: Dictionary, gate: Dictionary) -> Dictionary:
 	return found
 
 
-## An outpost has fallen: a little of everything, and what it was worth taking for.
+## An outpost has fallen: a little spirit and help, and what it was worth taking for.
 static func fall(sim: RefCounted, camp: Dictionary) -> void:
 	var rule: Dictionary = sim.rules.outpost
-	sim.heal(float(rule.gift_heal if camp.gives == "healing" else rule.heal))
 	sim.add_spirit(float(rule.spirit))
 	Crowd.muster_allies(sim, int(rule.gift_allies if camp.gives == "allies" else rule.allies), Layout.way_in(sim, camp))
 	for gate: Dictionary in sim.gates:

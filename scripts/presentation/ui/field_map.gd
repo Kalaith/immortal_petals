@@ -110,6 +110,9 @@ static func marks(land: Dictionary, sim: RefCounted = null) -> Array[Dictionary]
 				found.append({"kind": "find", "name": "", "pos": find.pos, "held": find.taken})
 			elif find.blind:
 				found.append({"kind": "rumour", "name": "", "pos": find.pos, "held": false})
+		for jar: Dictionary in sim.remedies:
+			if not jar.taken:
+				found.append({"kind": "remedy", "name": "", "pos": jar.pos, "held": false})
 		return found
 	for gate: Dictionary in land.get("gates", []):
 		var made: Dictionary = Posts.place_gate(land, gate)
@@ -152,6 +155,11 @@ static func draw_mark(canvas: CanvasItem, mark: Dictionary, at: Vector2, size: f
 		var from: Vector2 = at + Vector2(-size, size * 0.75)
 		canvas.draw_string_outline(font, from, "?", HORIZONTAL_ALIGNMENT_CENTER, size * 2.0, tall, maxi(roundi(size * 0.5), 3), PAPER)
 		canvas.draw_string(font, from, "?", HORIZONTAL_ALIGNMENT_CENTER, size * 2.0, tall, EITHER.darkened(0.3))
+		return
+	if mark.kind == "remedy":
+		for part: Array in [[INK, 0.0], [Color("7fe09a"), size * 0.14]]:
+			canvas.draw_circle(at + Vector2(0, size * 0.3), size * 0.5 - part[1], part[0])
+			canvas.draw_circle(at - Vector2(0, size * 0.35), size * 0.34 - part[1], part[0])
 		return
 	var tone: Color = OURS if mark.held else EITHER if mark.kind in ["optional", "outpost", "find"] else THEIRS
 	var shape: PackedVector2Array

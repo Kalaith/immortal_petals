@@ -460,6 +460,9 @@ func _react(event: Dictionary) -> void:
 		"mended":
 			sound.cue("bell", 1.2)
 			hud.announce(Text.label("battle_mended"), Text.format("battle_mended_note", {"share": roundi(float(sim.flask.rule.heals) * 100.0)}))
+		"remedy":
+			sound.cue("bell", 1.7, -6.0)
+			hud.numbers.mend(event.pos, event.amount)
 		"risen":
 			sound.cue("bell", 0.9)
 			hud.announce(Text.label("battle_risen"), Text.label("battle_risen_note"))

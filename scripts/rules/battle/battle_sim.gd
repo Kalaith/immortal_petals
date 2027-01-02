@@ -39,6 +39,7 @@ const Finds = preload("res://scripts/rules/battle/finds.gd")
 const Bloom = preload("res://scripts/rules/battle/bloom.gd")
 const Aim = preload("res://scripts/rules/battle/aim.gd")
 const Flask = preload("res://scripts/rules/battle/flask.gd")
+const Remedies = preload("res://scripts/rules/battle/remedies.gd")
 const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
@@ -69,6 +70,8 @@ var returns: String = ""
 var cache: bool = false
 ## The flask they carry, or empty (flask.gd).
 var flask: Dictionary = {}
+## Medicine lying in the camps that fell (remedies.gd).
+var remedies: Array[Dictionary] = []
 var commander: Fighter
 var fighters: Array[Fighter] = []
 var troops: Array[Trooper] = []
@@ -328,6 +331,7 @@ func tick() -> void:
 	Finds.tick(self)
 	Crowd.tick(self)
 	Bells.tick(self)
+	Remedies.tick(self)
 	Flask.tick(self)
 	if locked != null and (not locked.standing() or locked.pos.distance_to(hero.pos) > 32.0):
 		locked = null
@@ -344,8 +348,6 @@ func _drive_hero() -> void:
 		hero.combo_left -= STEP
 		if hero.combo_left <= 0.0:
 			hero.combo = 0
-	if hero.since_hurt > float(rules.heal_seconds) and duel.is_empty() and climb.is_empty():
-		heal(float(rules.heal_rate) * STEP)
 	LightFoot.tick(self)
 	match hero.state:
 		"down":

@@ -324,6 +324,12 @@ static func _check_temper(errors: Array[String]) -> void:
 
 static func _check_training(errors: Array[String]) -> void:
 	DataRules.new(errors, "balance.json battle").integer_between(Balance.dict("battle"), "companions", 1, 9)
+	var mends := DataRules.new(errors, "balance.json battle.remedies")
+	for key in ["heals", "rate", "up_to"]:
+		mends.number_between(Balance.dict("battle.remedies"), key, 0.001, 1.0)
+	mends.number_between(Balance.dict("battle.remedies"), "rest", 1.0, 60.0)
+	for key in ["stronghold", "last", "medicine"]:
+		mends.integer_between(Balance.dict("battle.remedies"), key, 0, 6)
 	DataRules.new(errors, "balance.json battle.companies").number_between(Balance.dict("battle.companies"), "power", 0.5, 2.5)
 	for key in ["each", "first", "then"]:
 		DataRules.new(errors, "balance.json battle.friends").integer_between(Balance.dict("battle.friends"), key, 1, 8)

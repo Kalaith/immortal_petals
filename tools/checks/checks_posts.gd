@@ -25,7 +25,7 @@ func check_outposts():
 	var friends: int = _ours(sim)
 	_fell(sim, toll)
 	_check("it falls without a captain", sim.camps[toll].taken)
-	_check("a little health, a little spirit, a few friends", sim.hero.hp > 100.0 and sim.hero.hp < 100.0 + sim.hero.max_hp * 0.15 and sim.hero.spirit > spirit and _ours(sim) == friends + 3, str([sim.hero.hp, sim.hero.spirit - spirit, _ours(sim) - friends]))
+	_check("no health, a little spirit, a few friends", sim.hero.hp == 100.0 and sim.remedies.is_empty() and sim.hero.spirit > spirit and _ours(sim) == friends + 3, str([sim.hero.hp, sim.hero.spirit - spirit, _ours(sim) - friends]))
 	_check("its gate opens", sim.gates[0].open and sim.ground.inside(Vector2(19, -47)) > 3.0)
 	_check("and it is told of", sim.take_events().any(func(event: Dictionary) -> bool: return event.kind == "gate_open"))
 	for step in 600:

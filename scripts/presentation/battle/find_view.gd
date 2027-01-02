@@ -1,6 +1,7 @@
 extends Node3D
 ## What waits at the ends of blind roads: each thing with a slow glint over it
-## until it is taken, and a traveller who stands up when she comes.
+## until it is taken, and a traveller who stands up when she comes. Also the
+## jars of medicine left in a camp that fell (remedies.gd).
 const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
 const Wayside = preload("res://scripts/presentation/world/wayside.gd")
@@ -11,6 +12,8 @@ const TRAVELLER: Dictionary = {"model": "attendant", "build": "robe", "robe": "8
 
 ## By find: {glint, body (a Figure, or null)}.
 var _shown: Array[Dictionary] = []
+## By jar of medicine.
+var _jars: Array[Node3D] = []
 var _clock: float = 0.0
 
 
@@ -45,8 +48,22 @@ func _glint(at: Vector3) -> MeshInstance3D:
 	return node
 
 
+func _show_jars(sim: RefCounted) -> void:
+	while _jars.size() < sim.remedies.size():
+		var at: Vector2 = sim.remedies[_jars.size()].pos
+		var jar: MeshInstance3D = Buildings.node(Wayside.parts("remedy"))
+		jar.position = Vector3(at.x, 0, at.y)
+		add_child(jar)
+		_jars.append(jar)
+	for index in _jars.size():
+		_jars[index].visible = not sim.remedies[index].taken
+		_jars[index].position.y = 0.16 + 0.07 * sin(_clock * 2.4 + index)
+		_jars[index].rotation.y = _clock * 0.9 + index
+
+
 func show_state(sim: RefCounted, delta: float) -> void:
 	_clock += delta
+	_show_jars(sim)
 	for index in _shown.size():
 		var find: Dictionary = sim.finds[index]
 		var shown: Dictionary = _shown[index]
