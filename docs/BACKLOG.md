@@ -1,6 +1,6 @@
 # Immortal Petals — implementation backlog
 
-Updated 2 January 2027 against master (6d98478). No milestone is queued. This is the agent work queue, not a second design document. See GAME_DESIGN.md for the intended experience and implemented rules.
+Updated 2 January 2027 against master (1847cb6). Two sets are queued: SP1 to SP8 (splitting into companies, section 5) and RC1 to RC4 (recruitment cinematics, section 6). They do not depend on each other. This is the agent work queue, not a second design document. See GAME_DESIGN.md for the intended experience and implemented rules.
 
 ## Current scope
 
@@ -61,8 +61,73 @@ Nothing is queued here. The first clash at Foot of the Mountain (630 soldiers) n
 
 ## 5. Junior disciples and independent companies
 
-J1 to J12 are in the game and described in GAME_DESIGN.md. Their survival rules (JS1 to JS5) are too. Another land of strongholds with roads can be split between companies by giving it `companies` in territories.json, and another junior needs only an entry in juniors.json and her scenes. Neither may become a new compulsory objective.
+J1 to J12 are in the game and described in GAME_DESIGN.md. Their survival rules (JS1 to JS5) are too. Another junior needs only an entry in juniors.json and her scenes. Neither juniors nor companies may become a new compulsory objective.
 
 ### Junior survival, rescue and casualties
 
 JS1 to JS5 are in the game and described in GAME_DESIGN.md (the bullets from "A junior who is hurt" to "In danger on another road"). Nothing is queued here. Three companies in Mist Bamboo Vale for 90 s, seeds 1, 2, 3, 4 and 21, before and after: 492 and 481 felled on average. Before, 7 of 20 juniors fell; now 13 of 20 leave the field hurt, 12 of them by turning back in time and 1 helped up, and none was missed (`tick_cost.gd --seed=`). In ordinary battles it is more: with juniors along (`battle_spread.gd --juniors`, Lian, 24 battles in 11 lands) the bot won 23, and 61 of 69 juniors were hurt: 54 turned back, 2 were helped up, 2 were down at the end and 3 died, all at Drowned Library (6 battles, 18 juniors; the one defeat was there too). Since then whoever turned back recovers and may rejoin once: the same 24 battles were won and lost alike, and 45 of 69 came home hurt (34 turned back, 5 helped up, 3 down at the end, 3 died, again at Drowned Library). The bot never goes to help anybody, so a player should lose fewer. As whoever is hurt sits out the next expedition, a junior travels about every other time. Still open, and only for a person: whether that is too often, and whether the warning, the 18 s and the 30% feel fair in play.
+
+### Splitting into companies on the other lands
+
+Only Mist Bamboo Vale has `companies` in territories.json, so it is the only land that offers a split, and the map says nothing about why the others don't. All the rest of the rule is general: `Companies.most` also asks that the land is already held, that the vow Alone is not taken, and that a companion has the land's realm. Keep those three. Where every land stands:
+
+| Land | Split today | Wanted |
+|---|---|---|
+| Mist Bamboo Vale | three roads | as it is |
+| Willow Ford | no | two roads, SP2 |
+| Crimson Gate Pass | no | three, SP3 |
+| Lantern Market | no | three, SP4 |
+| Drowned Library | no | three, SP5 |
+| Ember Quarry | no | three, SP6 |
+| Cloud Stair | no | three, SP7 |
+| White Jade Registry | no | three, SP8 |
+| Nine Bend Gorge | no | not queued: everyone is after one commander who runs, and the data check refuses a land with a `job` |
+| Salt Pan Flats | no | no: everyone guards one escort |
+| Lotus Marsh | no | no: its strongholds are bells, which cannot be left to a company |
+| Foot of the Mountain | no | no: one line is held together |
+| Moonlit Tombs | no | no: it has its own two fronts |
+| Snow Crane Monastery, Mirror Lake | no | no: a climb is one duel after another |
+
+**SP1. The map says whether a land can be split.** Where the buttons would be (`_offer_companies` in map_panel.gd), one short line when there are none: this land is fought together (and why, by its job), it can be split once it is held, nobody else who goes has the realm for it, or the vow Alone forbids it. The rule that gives the reason belongs in companies.gd beside `most`, so that the two cannot disagree. A land that has no `companies` yet says nothing until its milestone is done. Accept: each reason is checked, every land with a job gives one, and no line shows beside the buttons. `check_split_reason` (new), one capture of the map.
+
+**SP2 to SP8. One land each, in this order.** The roads below are a first proposal from the camps' places; the leader's comes first. Change them if a company has to double back or one road is done long before the others.
+
+| | Land | Roads |
+|---|---|---|
+| SP2 | Willow Ford | east: toll, watch, mill, ferry. West: jetty, barge, reeds |
+| SP3 | Crimson Gate Pass | west: winch, west_tower, armoury, barracks. East: banners, east_tower, kitchens, assay, vault. Middle: drum, stair |
+| SP4 | Lantern Market | middle: lamps, puppets, square, tea. West: pawn, well, auction. East: herbs, scales, ledgers |
+| SP5 | Drowned Library | west: landing, bindery, sluice, glue, closed. East: stacks, drying, keys. Middle: catalogue, lamp |
+| SP6 | Ember Quarry | west: slag, ore, quench, pay. East: tally, moulds, chimney. Middle: bellows, floor, barracks |
+| SP7 | Cloud Stair | west: winch, tollhouse, ledgers, waiting. East: kettle, ropes, cots, scales. Middle: landing, porch, basin |
+| SP8 | White Jade Registry | middle: desk, inkstone, antechamber. West: drum. East: snow. The bell and the mountain's foot stay for everyone together |
+
+For each land:
+
+- Give it `companies` and nothing else, unless the land shows a fault. Who leads the second road with only one companion is the second entry, so the two first roads must be worth taking by themselves.
+- Look at the gates. In SP3, SP5, SP6 and SP7 the straight way to the middle road is shut until another company takes the outpost that opens it; the middle company must go round or wait sensibly, never push against the gate.
+- Look at what is special there: juniors and a treasure may be held on a road the player does not take (SP2: the barge), lamps and darkness (SP4), vents (SP6), gusts at a ledge (SP7), friends who come to help and the relief (SP8). A company nobody plays must not be stuck or thrown about by them.
+- Accept: with two and with three companies (only two in SP2) each company takes every camp of its road within the time of the check, those who are done come back to the player, and the battle can be won. Going together plays as before.
+- Extend checks_companies.gd with a check for the land, kept under 60 s by itself. SP2 also changes `check_detachment_offered`, which uses Willow Ford as the land that cannot be split; use one with a job instead. Run `tick_cost.gd` for the land with three companies, and capture the map's choice and one moment of the battle (`capture_companies.gd`).
+- Add the land to the description of companies in GAME_DESIGN.md.
+
+## 6. Somebody joins: recruitment cinematics
+
+Today it is easy to miss that somebody has joined. A junior gets one line in the news after the battle (`gains_panel.gd`), and her own words (`<id>_meet`) only when the master happens to walk up to her. A disciple gets a line and, for Hong Yanmei and Su Qinglan, a talk (`hong_joined`, `su_guest`, `su_joined`). Jiang Yulan has no `yulan_joined`; only `after_snow_crane` shows that she came home.
+
+Wanted: a short cinematic in the game's own engine, 6 to 12 s, each time a disciple or a junior disciple joins. It plays at the sect after the news of a won battle, not in the battle: until the day is won nobody has joined. For all of them:
+
+- Her own figure, the sect's own grounds, existing gaits, poses and voices, with the camera moved by script. No video files, no new models and no work on rigs or hands.
+- It shows her arriving, then her name, her title and what she is now: "has joined the sect", or "learns from <mentor>" for a junior. The name stays long enough to be read.
+- One press skips it, by keyboard, mouse or gamepad, and skipping changes nothing in the campaign. It works with the sound off.
+- Once for each person in a campaign, kept by `run.first_time`. People who had joined before this existed do not get one when an old save is loaded.
+- Several who join in one battle follow one another, and the scenes that come after the news (`after_<land>`, a chapter's end, heaven's answer) are still told afterwards. `_tell_news` in sect_screen.gd tells only the first that applies, so it has to become a queue.
+- Nobody is named in code: who they are comes from disciples.json and juniors.json, so the full game's ten fit too.
+
+**RC1. The cinematic itself, with one junior.** A new small script under `scripts/presentation/sect/` (sect_screen.gd is near 600 lines) that moves the camera, lets her walk in, shows the title and hands back control; and the queue after the news. First used for Mo Xiaoyu: she comes up the road to the gate, where her mentor meets her, and then says the first lines of `xiaoyu_meet`, which is then counted as told. Accept: a win at Willow Ford that frees her shows it once, a second visit or a reload does not, and skipping at any moment leaves the sect usable. `check_recruit_queue` (new), `capture_joining.gd` (new).
+
+**RC2. Every junior.** The same for Ye Zhen and Cao Ping, who were freed, and Wei Sang, who asked to come after a fair duel: her arrival is her own choice, and she bows to her mentor first. The mentor shown is whoever found her, and one who waits at home for want of room is said to do so. Needs RC1. Accept: all four, each with two different mentors, and two juniors in one queue.
+
+**RC3. The disciples.** Hong Yanmei, who yielded, and Jiang Yulan get a grander one than the juniors: her weapon drawn or her robe and element shown, her name large. Su Qinglan has two moments: carried home as a guest (short, and not called joining), and the real one when the lodge has healed her. The talks there are now follow directly. Write `yulan_joined` so that it agrees with `after_snow_crane`, which is told next. Needs RC1. Accept: each of the three, and Su's two, once each and in the right order with the talks.
+
+**RC4. Seeing it again, and the rest.** The annals let the master watch any cinematic already seen. Check at 1920x1080 that the gate, the trees and the buildings never hide her at any stage of the sect's growth, and that a new campaign, an old save and the six stand-ins of `checks_ten.gd` all hold. Describe the whole in GAME_DESIGN.md. Needs RC2 and RC3.
