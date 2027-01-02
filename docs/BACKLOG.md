@@ -1,13 +1,13 @@
 # Immortal Petals — implementation backlog
 
-Updated 2 January 2027 against master (1847cb6). Two sets are queued: RC1 to RC4 (recruitment cinematics, section 6) and JF1 to JF3 (the juniors' faces, section 7). Neither needs the other, but the cinematics show the juniors up close, so JF1 and JF2 are best done before RC1. This is the agent work queue, not a second design document. See GAME_DESIGN.md for the intended experience and implemented rules.
+Updated 2 January 2027 against master (1847cb6). One set is queued: RC1 to RC4 (recruitment cinematics, section 6). This is the agent work queue, not a second design document. See GAME_DESIGN.md for the intended experience and implemented rules.
 
 ## Current scope
 
 - All 15 lands are implemented. Jiang Yulan is recruitable; Nascent Soul, Heaven's Step, vows, elemental reactions, sister calls and the victory dance already exist.
 - Chapter One's three lands all have the road/outpost layout.
 - Keep the existing campaign, recruitment, rewards, save compatibility and cultivation pillars. No new playable characters, generic gear slots, multiplayer, open world or skill tree in the current queue. Three-player drop-in co-op is a separate post-jam stretch goal in GAME_DESIGN.md, not a dependency or task here.
-- Character production and animation are separate work; do not rebuild named models, hands, rigs, or the crowd rig as part of these tasks. The one exception is section 7, which varies the juniors' faces and nothing else about them. At revision time footwork changes were in progress in other files; don't overwrite or commit them.
+- Character production and animation are separate work; do not rebuild named models, hands, rigs, or the crowd rig as part of these tasks. At revision time footwork changes were in progress in other files; don't overwrite or commit them.
 
 ## How to run the backlog
 
@@ -94,19 +94,4 @@ Wanted: a short cinematic in the game's own engine, 6 to 12 s, each time a disci
 
 ## 7. A face of her own for every junior
 
-All juniors have the same face today. `named_portrait.gd` gives everyone whose look is the `attendant` model one head size, one skin, one shape and slant of eye, one brow and one mouth; only the colour of the eyes, the hair and the robe differ. Two juniors side by side look like one woman in two robes.
-
-Wanted: a small face generator for the junior disciples. Their robes stay basic and may stay alike. The differences are subtle, a matter of proportion: they all belong to the same style, and none becomes a caricature or outshines the disciples.
-
-- **What varies.** The width and length of the head, the jaw and chin, the fullness of the cheeks, the size, spacing, slant and openness of the eyes, the height, angle and thickness of the brows, the nose, the width and fullness of the mouth, and a shade of skin. Now and then one small mark: a mole, a few freckles. Each has a narrow range, in data and not in code.
-- **Hers for good.** The face is worked out from her id, so it is the same in battle, at the sect, on the pages and after loading. It never uses `sim.rng` or changes a battle, and nothing new is saved. An optional `face` in her `look` in juniors.json overrides any part of it by hand, where the generated one doesn't suit her.
-- **Different from each other.** A plain hash can give two people nearly the same face, so the data check compares every pair of juniors and refuses two that are too close.
-- **Nobody else changes.** Lian's approved face, the other disciples, the officers and the master stay exactly as they are. Everything fixed to the face (eyes, brows, mouth, earrings, hair) must follow the head's new shape without gaps or floating.
-
-**JF1. The generator, on the features.** A new small script beside named_portrait.gd that turns an id into a face, and its use for the eyes, brows, mouth, skin and head size of the juniors, which today are fixed numbers there. Accept: the four juniors differ, the same id always gives the same face, and everybody else's figure has the same triangles and colours as before. `check_junior_faces` (new), `capture_faces.gd` (new): all juniors side by side up close, in the same robe and the same hair.
-
-**JF2. The shape of the head.** Jaw, chin, cheeks and nose. `lian_portrait.gd` shapes one head for everybody (`_section`, `_relief`, and `_face_at`, by which the features are laid on it), so it must take a shape, with today's as the default. Needs JF1. Accept: in profile and from the front, no gap between the head and the hair, eyes or ears at either end of any range; Lian's head is the same vertex for vertex.
-
-**JF3. Standing next to each other.** Look at pairs as the player sees them: two juniors beside one mentor at the sect, in a talk, on the juniors' page and in the battle's camera. Widen or narrow the ranges until the two can be told apart in a talk even in one robe, and set by hand whoever needs it. Try 24 made-up ids as well, so that juniors added later need no work. Describe it in GAME_DESIGN.md. Needs JF2. Accept: captures of every pair, and no measurable change in the cost of a frame with six along.
-
-Not in this set: those who work at the sect (`attendants.json`) share the same face and could use the generator later; the soldiers, seen only in a crowd, don't need it.
+JF1 to JF3 are in the game and described in GAME_DESIGN.md ("A face of her own"). Nothing is queued here. Those who work at the sect (`attendants.json`) still share one face and could use the generator; the soldiers, seen only in a crowd, don't need it.

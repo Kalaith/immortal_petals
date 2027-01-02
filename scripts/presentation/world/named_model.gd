@@ -15,6 +15,8 @@ static func dress(figure: Node3D) -> void:
 	line.set_shader_parameter("width",0.003)
 	line.set_shader_parameter("sink",0.022)
 	var skin := Color("dfb49b") if look.model in ["hong","ford_captain","ford_lord","gate_guard"] else Color("f2cfba")
+	if not look.get("face",{}).is_empty():
+		skin = Portrait.skin_of(look.face)
 	var light: bool = look.model in ["hong","su","yulan"]
 	var armour: bool = look.get("build","") == "armour"
 	_torso(figure,skin,armour)

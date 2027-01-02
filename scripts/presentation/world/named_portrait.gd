@@ -5,19 +5,30 @@ extends RefCounted
 const Parts = preload("res://scripts/presentation/world/part_mesh.gd")
 const Face = preload("res://scripts/presentation/world/lian_portrait.gd")
 
+## The shade of somebody with a face of her own, for her neck and hands too.
+static func skin_of(shape: Dictionary) -> Color:
+	return Color("f8dcc9").lerp(Color("dcae8e"),shape.skin)
+
+
 static func build(figure: Node3D) -> void:
 	var look: Dictionary = figure.look
 	var id: String = look.model
 	var male: bool = look.has("build")
 	var older: bool = id in ["bell_elder","sovereign"] or look.has("old")
 	var skin := Color("dfb49b") if id in ["hong","ford_captain","ford_lord","gate_guard"] else Color("f2cfba")
+	# Somebody with a face of her own (rules/faces.gd): every junior.
+	var shape: Dictionary = look.get("face",{})
+	if not shape.is_empty():
+		skin = skin_of(shape)
 	var hair := Color(look.hair)
 	var trim := Color(look.trim)
 	var size := Vector3(1.035,0.98,1.0) if id == "hong" else Vector3(0.94,1.045,0.99)
 	if male:
 		size = Vector3(1.08,1.04,1.04) if look.build == "armour" else Vector3(0.99,1.07,1.01)
+	if not shape.is_empty():
+		size *= Vector3(shape.wide,shape.long,1.0)
 	var head := Parts.new()
-	head.add(Face._head_surface(),Transform3D.IDENTITY,skin)
+	head.add(Face._head_surface(shape),Transform3D.IDENTITY,skin)
 	for side: float in [-1.0,1.0]:
 		head.ball(Vector3(side*0.092,0.101,-0.004),Vector3(0.015,0.029,0.018),skin)
 	figure._put("head",head).scale = size
@@ -26,7 +37,7 @@ static func build(figure: Node3D) -> void:
 	for side: float in [-1.0,1.0]:
 		var expression: float = 0.82 if male or id == "hong" else 0.90 if id == "yulan" else 1.08
 		var slant: float = 0.012 if id in ["hong","ford_lord","bell_warden"] else 0.003
-		Face._eyes(face,side,Color(look.eyes),expression,slant,hair)
+		Face._eyes(face,side,Color(look.eyes),expression,slant,hair,shape)
 		if not male:
 			face.rod(Vector3(side*0.102,0.085,0.009),Vector3(side*0.105,0.045,0.013),0.002,trim)
 			face.ball(Vector3(side*0.105,0.04,0.013),Vector3(0.006,0.013,0.005),trim.lightened(0.22))
@@ -35,8 +46,12 @@ static func build(figure: Node3D) -> void:
 			Face._stroke(face,[Vector2(side*0.066,0.106),Vector2(side*0.074,0.103),Vector2(side*0.079,0.098)],0.0008,skin.darkened(0.16),0.002)
 		elif older:
 			Face._stroke(face,[Vector2(side*0.05,0.110),Vector2(side*0.065,0.102),Vector2(side*0.073,0.096)],0.001,skin.darkened(0.20),0.002)
-	Face._face_ellipse(face,Vector2(0,0.062),Vector2(0.019 if id == "hong" else 0.015,0.004),Color("a76b61") if male else Color("b87972"),0.0018)
-	Face._stroke(face,[Vector2(-0.017,0.064),Vector2(-0.006,0.060),Vector2(0.007,0.060),Vector2(0.017,0.064 if id == "su" else 0.060)],0.0012,Color("784d4d"),0.003)
+	if not shape.is_empty():
+		_mouth(face,shape,skin)
+		_mark(face,shape,skin)
+	else:
+		Face._face_ellipse(face,Vector2(0,0.062),Vector2(0.019 if id == "hong" else 0.015,0.004),Color("a76b61") if male else Color("b87972"),0.0018)
+		Face._stroke(face,[Vector2(-0.017,0.064),Vector2(-0.006,0.060),Vector2(0.007,0.060),Vector2(0.017,0.064 if id == "su" else 0.060)],0.0012,Color("784d4d"),0.003)
 	if id == "hong":
 		Face._face_ellipse(face,Vector2(0,0.165),Vector2(0.006,0.009),Color("b44835"),0.002)
 	elif id == "su":
@@ -58,6 +73,25 @@ static func build(figure: Node3D) -> void:
 	cap.fine = 1.0 if not male else 0.90
 	_hair(cap,look,figure.realm)
 	figure._put("head",cap).scale = size
+
+## Her own mouth: how wide, how full, and whether its corners go up or down.
+static func _mouth(face: Parts, shape: Dictionary, skin: Color) -> void:
+	var wide: float = 0.017*float(shape.mouth_wide)
+	var full: float = 0.0042*float(shape.mouth_full)
+	var lift: float = shape.mouth_lift
+	Face._face_ellipse(face,Vector2(0,0.0615),Vector2(wide*0.9,full),skin.lerp(Color("a8504f"),0.55),0.0018,shape)
+	Face._stroke(face,[Vector2(-wide,0.062+lift),Vector2(-wide*0.38,0.0603),Vector2(wide*0.38,0.0603),Vector2(wide,0.062+lift)],0.0012,Color("784d4d"),0.003,shape)
+
+
+static func _mark(face: Parts, shape: Dictionary, skin: Color) -> void:
+	var side: float = shape.mark_side
+	if shape.mark == "mole":
+		Face._face_ellipse(face,Vector2(side*0.031,0.073),Vector2(0.0022,0.0022),Color("5a3a34"),0.0016,shape)
+	elif shape.mark == "freckles":
+		for spot: Vector2 in [Vector2(0.027,0.103),Vector2(0.036,0.097),Vector2(0.045,0.104),Vector2(0.053,0.098),Vector2(0.040,0.109)]:
+			for over: float in [-1.0,1.0]:
+				Face._face_ellipse(face,Vector2(over*spot.x+side*0.002,spot.y),Vector2(0.0015,0.0015),skin.darkened(0.24),0.0014,shape)
+
 
 static func _hair(parts: Parts, look: Dictionary, realm: int) -> void:
 	var hair := Color(look.hair)

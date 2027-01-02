@@ -2,6 +2,10 @@ extends RefCounted
 ## Hand-shaped portrait in head-local metres, facing +Z. Every facial detail
 ## is fitted against the same head sections so side and three-quarter views
 ## keep the cheek, nose and eye placement coherent.
+##
+## A `shape` (rules/faces.gd) bends the head and what lies on it to somebody else's
+## face. Without one, {}, everything is exactly as it was shaped for her. It never
+## touches the head above the cheeks, where hair and ears are fitted.
 const Parts = preload("res://scripts/presentation/world/part_mesh.gd")
 const SKIN := Color("f2cfba")
 const HAIR := Color("1d2436")
@@ -45,7 +49,12 @@ static func build(figure: Node3D) -> void:
 	figure._put("head", hair)
 
 
-static func _section(y: float) -> Vector4:
+static func _section(y: float, shape: Dictionary = {}) -> Vector4:
+	if not shape.is_empty():
+		var found: Vector4 = _section(y)
+		# The corners of the jaw, and the chin below them.
+		found.x *= 1.0 + float(shape.jaw) * _near(y, 0.056, 0.030) + float(shape.cheek) * 0.5 * _near(y, 0.082, 0.026) - float(shape.chin) * 9.0 * _near(y, 0.022, 0.026)
+		return found
 	for i in SECTIONS.size() - 1:
 		var a: Array = SECTIONS[i]
 		var b: Array = SECTIONS[i + 1]
@@ -56,11 +65,21 @@ static func _section(y: float) -> Vector4:
 	return Vector4(row[1], row[2], row[3], row[4])
 
 
+## 1 at `middle` and nothing from `reach` away.
+static func _near(y: float, middle: float, reach: float) -> float:
+	return smoothstep(0.0, 1.0, clampf(1.0 - absf(y - middle) / reach, 0.0, 1.0))
+
+
 static func _bell(x: float, y: float, cx: float, cy: float, rx: float, ry: float) -> float:
 	return exp(-pow((x - cx) / rx, 2.0) - pow((y - cy) / ry, 2.0))
 
 
-static func _relief(x: float, y: float) -> float:
+static func _relief(x: float, y: float, shape: Dictionary = {}) -> float:
+	if not shape.is_empty():
+		return (_relief(x, y)
+			+ 0.010 * float(shape.bridge) * _bell(x, y, 0.0, 0.119, 0.014, 0.025)
+			+ 0.016 * float(shape.nose) * _bell(x, y, 0.0, 0.096, 0.012, 0.011)
+			+ 0.040 * float(shape.cheek) * _bell(absf(x), y, 0.050, 0.086, 0.024, 0.020))
 	# Compact bridge and nose tip, not an attached bead; slight orbital recess.
 	return (0.010 * _bell(x, y, 0.0, 0.119, 0.014, 0.025)
 		+ 0.016 * _bell(x, y, 0.0, 0.096, 0.010, 0.011)
@@ -68,28 +87,30 @@ static func _relief(x: float, y: float) -> float:
 		+ 0.003 * _bell(absf(x), y, 0.055, 0.096, 0.022, 0.019))
 
 
-static func _face_at(p: Vector2, lift: float = 0.0) -> Vector3:
-	var s := _section(p.y)
+static func _face_at(p: Vector2, lift: float = 0.0, shape: Dictionary = {}) -> Vector3:
+	var s := _section(p.y, shape)
 	var u: float = clampf(p.x / s.x, -0.999, 0.999)
-	return Vector3(p.x, p.y, s.w + s.y * sqrt(1.0 - u * u) + _relief(p.x, p.y) + lift)
+	return Vector3(p.x, p.y, s.w + s.y * sqrt(1.0 - u * u) + _relief(p.x, p.y, shape) + lift)
 
 
-static func _head_surface() -> ArrayMesh:
+static func _head_surface(shape: Dictionary = {}) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rings := 36
 	var sides := 40
 	for j in rings:
 		var y: float = lerpf(0.012, 0.242, float(j) / (rings - 1))
-		var s := _section(y)
+		var s := _section(y, shape)
+		# A longer chin hangs lower; the mouth stays where it is.
+		var drop: float = 0.0 if shape.is_empty() else float(shape.chin) * (1.0 - smoothstep(0.012, 0.055, y))
 		for i in sides:
 			var angle: float = TAU * float(i) / sides
 			var x: float = sin(angle) * s.x
 			var front: float = cos(angle)
 			var depth: float = s.w + front * (s.y if front > 0 else s.z)
 			if front > 0.0:
-				depth += _relief(x, y) * smoothstep(0.0, 0.5, front)
-			tool.add_vertex(Vector3(x, y, depth))
+				depth += _relief(x, y, shape) * smoothstep(0.0, 0.5, front)
+			tool.add_vertex(Vector3(x, y - drop, depth))
 	for j in rings - 1:
 		for i in sides:
 			var a: int = j * sides + i
@@ -100,16 +121,16 @@ static func _head_surface() -> ArrayMesh:
 	return tool.commit()
 
 
-static func _patch(parts: Parts, points: PackedVector2Array, fill: Color, offset: float) -> void:
+static func _patch(parts: Parts, points: PackedVector2Array, fill: Color, offset: float, shape: Dictionary = {}) -> void:
 	var center := Vector2.ZERO
 	for p in points:
 		center += p
 	center /= points.size()
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	tool.add_vertex(_face_at(center, offset))
+	tool.add_vertex(_face_at(center, offset, shape))
 	for p in points:
-		tool.add_vertex(_face_at(p, offset))
+		tool.add_vertex(_face_at(p, offset, shape))
 	for i in points.size():
 		# clockwise when viewed from the front (+Z)
 		tool.add_index(0)
@@ -119,31 +140,37 @@ static func _patch(parts: Parts, points: PackedVector2Array, fill: Color, offset
 	parts.add(tool.commit(), Transform3D.IDENTITY, fill)
 
 
-static func _face_ellipse(parts: Parts, center: Vector2, radius: Vector2, colour: Color, offset: float) -> void:
+static func _face_ellipse(parts: Parts, center: Vector2, radius: Vector2, colour: Color, offset: float, shape: Dictionary = {}) -> void:
 	var contour := PackedVector2Array()
 	for i in 24:
 		var a: float = TAU * i / 24.0
 		contour.append(center + Vector2(cos(a), sin(a)) * radius)
-	_patch(parts, contour, colour, offset)
+	_patch(parts, contour, colour, offset, shape)
 
 
-static func _stroke(parts: Parts, points: Array, width: float, colour: Color, lift: float) -> void:
+static func _stroke(parts: Parts, points: Array, width: float, colour: Color, lift: float, shape: Dictionary = {}) -> void:
 	var path: Array = []
 	var radii: Array = []
 	for p: Vector2 in points:
-		path.append(_face_at(p, lift))
+		path.append(_face_at(p, lift, shape))
 		radii.append(Vector2(width, width * 0.42))
 	parts.tube(path, radii, colour, 0.0, 0.0, null, Vector3.UP)
 
 
-static func _eyes(parts: Parts, side: float, iris: Color, openness: float = 1.0, slant: float = 0.006, brow: Color = HAIR) -> void:
+static func _eyes(parts: Parts, side: float, iris: Color, openness: float = 1.0, slant: float = 0.006, brow: Color = HAIR, shape: Dictionary = {}) -> void:
 	var cy := 0.127
+	var big: float = shape.get("eye_size", 1.0)
+	var out: float = shape.get("eye_apart", 0.0)
+	openness *= float(shape.get("eye_open", 1.0)) * big
+	slant += float(shape.get("eye_slant", 0.0))
 	var contour := PackedVector2Array()
 	var upper: Array = []
 	var lower: Array = []
 	for i in 17:
 		var u: float = float(i) / 16.0
 		var x: float = side * lerpf(0.017, 0.074, u)
+		if not shape.is_empty():
+			x = side * (0.0455 + (absf(x) - 0.0455) * big + out)
 		var y: float = cy + u * slant + sin(PI * u) * 0.014 * openness
 		upper.append(Vector2(x, y))
 		lower.append(Vector2(x, cy + u * slant - sin(PI * u) * 0.009 * openness))
@@ -157,15 +184,19 @@ static func _eyes(parts: Parts, side: float, iris: Color, openness: float = 1.0,
 		lower.reverse()
 		contour.append_array(PackedVector2Array(lower))
 		lower.reverse()
-	_patch(parts, contour, Color("fff3e9"), 0.0014)
-	var center := Vector2(side * 0.044, cy + 0.004 + (slant - 0.006) * 0.48)
-	_face_ellipse(parts, center, Vector2(0.0115, 0.0115 * openness), iris.darkened(0.45), 0.0032)
-	_face_ellipse(parts, center + Vector2(0.0, -0.002), Vector2(0.0105, 0.009 * openness), iris, 0.004)
-	_face_ellipse(parts, center + Vector2(0.0, -0.0025), Vector2(0.0045, 0.0075 * openness), INK, 0.0048)
-	_face_ellipse(parts, center + Vector2(-0.003, 0.0035), Vector2(0.003, 0.0028), Color("fff6ea"), 0.0055)
-	_stroke(parts, upper, 0.0019, INK, 0.005)
-	_stroke(parts, lower, 0.0009, Color("9a6777"), 0.0045)
-	_stroke(parts, [Vector2(side * 0.018, 0.155), Vector2(side * 0.036, 0.164), Vector2(side * 0.056, 0.165), Vector2(side * 0.074, 0.157)], 0.0022, brow, 0.002)
+	_patch(parts, contour, Color("fff3e9"), 0.0014, shape)
+	var center := Vector2(side * (0.044 + out), cy + 0.004 + (slant - 0.006) * 0.48)
+	_face_ellipse(parts, center, Vector2(0.0115 * big, 0.0115 * openness), iris.darkened(0.45), 0.0032, shape)
+	_face_ellipse(parts, center + Vector2(0.0, -0.002), Vector2(0.0105 * big, 0.009 * openness), iris, 0.004, shape)
+	_face_ellipse(parts, center + Vector2(0.0, -0.0025), Vector2(0.0045 * big, 0.0075 * openness), INK, 0.0048, shape)
+	_face_ellipse(parts, center + Vector2(-0.003, 0.0035), Vector2(0.003, 0.0028), Color("fff6ea"), 0.0055, shape)
+	_stroke(parts, upper, 0.0019, INK, 0.005, shape)
+	_stroke(parts, lower, 0.0009, Color("9a6777"), 0.0045, shape)
+	var line: Array = [Vector2(side * 0.018, 0.155), Vector2(side * 0.036, 0.164), Vector2(side * 0.056, 0.165), Vector2(side * 0.074, 0.157)]
+	if not shape.is_empty():
+		for index in line.size():
+			line[index] += Vector2(side * out, float(shape.brow_high) + float(shape.brow_slant) * (index / 1.5 - 1.0))
+	_stroke(parts, line, 0.0022 * float(shape.get("brow_thick", 1.0)), brow, 0.002, shape)
 
 
 static func _hair(parts: Parts, realm: int) -> void:

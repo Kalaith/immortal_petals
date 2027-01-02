@@ -21,6 +21,7 @@ extends RefCounted
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Party = preload("res://scripts/rules/party.gd")
+const Faces = preload("res://scripts/rules/faces.gd")
 const Text = preload("res://scripts/core/text.gd")
 
 const STAGES: int = 3
@@ -227,6 +228,7 @@ static func serve(run: RefCounted, went: Array) -> Dictionary:
 static func check(rules: RefCounted) -> void:
 	_check_plan(rules.at("balance.json juniors"))
 	rules.unique_ids(Catalog.juniors())
+	Faces.check(rules, Catalog.juniors())
 	for one: Dictionary in Catalog.juniors():
 		var at: RefCounted = rules.at("people[%s]" % one.get("id", "?"))
 		for key: String in ["name", "short", "title", "rumour"]:

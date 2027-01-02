@@ -109,7 +109,7 @@ static func held(shaft_radius: float = SHAFT_RADIUS, skin: Color = SKIN, quality
 		var tip: Vector3 = path.back()
 		path.append(tip+Vector3(-0.002,0.002,0))
 		sizes.append(Vector2(0.001,0.001))
-		parts.tube(path,sizes,SKIN,0,0,null,Vector3.BACK)
+		parts.tube(path,sizes,skin,0,0,null,Vector3.BACK)
 		parts.ball(tip+Vector3(0.0035,-0.0025,0),Vector3(0.0012,0.004,w*0.32),NAIL)
 	# Thumb comes around the index end and opposes the fingers over the
 	# top of the handle, with a visible gap before the guard.

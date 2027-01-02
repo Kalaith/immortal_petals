@@ -2,6 +2,7 @@ extends Node3D
 ## Junior disciples in the field: each drawn as herself and not as one of the
 ## crowd, in her mentor's sash, with plain strokes and nothing that shines.
 const Catalog = preload("res://scripts/core/catalog.gd")
+const Faces = preload("res://scripts/rules/faces.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Marks = preload("res://scripts/presentation/battle/junior_marks.gd")
 const Figure = preload("res://scripts/presentation/world/figure.gd")
@@ -14,10 +15,11 @@ var _figures: Dictionary = {}
 var _strokes: Dictionary = {}
 
 
-## Her look with the sash of whoever teaches her.
+## Her look with the sash of whoever teaches her, and her own face.
 static func look_of(id: String, mentor: String) -> Dictionary:
 	var worn: Dictionary = Catalog.junior(id).look.duplicate()
 	worn["sash"] = Catalog.disciple(mentor).look.sash
+	worn["face"] = Faces.of(id, worn.get("face", {}))
 	return worn
 
 
