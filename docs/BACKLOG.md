@@ -1,6 +1,6 @@
 # Immortal Petals — implementation backlog
 
-Updated 2 January 2027 against master (00846f0). This is the agent work queue, not a second design document. See GAME_DESIGN.md for the intended experience and implemented rules.
+Updated 2 January 2027 against master (80e0355). No milestone is queued. This is the agent work queue, not a second design document. See GAME_DESIGN.md for the intended experience and implemented rules.
 
 ## Current scope
 
@@ -49,7 +49,7 @@ Nothing is queued here. Do not change cosmetic grounds into mandatory power upgr
 
 ## 4. Targeted release-readiness follow-through
 
-Nothing is queued here. The first clash at Foot of the Mountain (630 soldiers) now has 99% of its frames under 16.7 ms on an RTX 4080 Super, with a rare one over; the figures are in GAME_DESIGN.md. Known and open: no slower machine has been measured, neither in full nor with the "Simpler graphics" switch. Every check module passed on 2 January 2027, every land was won by the bot, and every land and the main pages were captured and looked at. That is not a human playtest.
+Nothing is queued here. The first clash at Foot of the Mountain (630 soldiers) now has 99% of its frames under 16.7 ms on an RTX 4080 Super, with a rare one over; the figures are in GAME_DESIGN.md. Known and open: no slower machine has been measured, neither in full nor with the "Simpler graphics" switch. Every check module passed again on 2 January 2027, after JS5 (`checks_battle` takes over a minute: run its checks by name). Before the junior survival work every land was won by the bot, and every land and the main pages were captured and looked at. That is not a human playtest.
 
 ## Parked deliberately
 
@@ -65,4 +65,4 @@ J1 to J12 are in the game and described in GAME_DESIGN.md. Their survival rules 
 
 ### Junior survival, rescue and casualties
 
-JS1 to JS5 are in the game and described in GAME_DESIGN.md (the bullets from "A junior who is hurt" to "In danger on another road"). Nothing is queued here. Still open, and only for a person: whether the warning, the 18 s and the 30% feel fair in play.
+JS1 to JS5 are in the game and described in GAME_DESIGN.md (the bullets from "A junior who is hurt" to "In danger on another road"). Nothing is queued here. Three companies in Mist Bamboo Vale for 90 s, seeds 1, 2, 3, 4 and 21, before and after: 492 and 481 felled on average. Before, 7 of 20 juniors fell; now 13 of 20 leave the field hurt, 12 of them by turning back in time and 1 helped up, and none was missed (`tick_cost.gd --seed=`). Still open, and only for a person: whether losing that many to a retreat in one battle is too often, and whether the warning, the 18 s and the 30% feel fair in play.
