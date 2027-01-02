@@ -4,6 +4,7 @@ extends Control
 ## the same view; only one of them is open at a time.
 const CompanyLook = preload("res://scripts/presentation/world/company_look.gd")
 const Training = preload("res://scripts/rules/training.gd")
+const Aims = preload("res://scripts/rules/aims.gd")
 const Chapters = preload("res://scripts/rules/chapters.gd")
 const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
 const Panel_ = preload("res://scripts/presentation/sect/panel.gd")
@@ -22,7 +23,6 @@ const GainsPanel = preload("res://scripts/presentation/sect/gains_panel.gd")
 const Text = preload("res://scripts/core/text.gd")
 const Style = preload("res://scripts/presentation/ui/style.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
-const Balance = preload("res://addons/hatchery/core/balance.gd")
 
 const ALTAR := Vector2(0, -8.2)
 ## Seconds a finished work is looked at.
@@ -218,44 +218,17 @@ func _refresh() -> void:
 	for key in STORES:
 		words.append("%s %d" % [Text.label("store_" + key), run.get(key)])
 	_stores.text = "     ".join(words)
-	var ahead: Array = Chapters.open_lands(run)
-	_aim.text = Text.format("aim_" + next_aim(run), {"name": ahead[0].name if not ahead.is_empty() else ""})
+	_aim.text = aim_words(run)
 
 
-## The next useful thing to do, for the line under the sect's name.
-static func next_aim(campaign: RefCounted) -> String:
-	if campaign.captured.is_empty():
-		return "ford"
-	if campaign.finished():
-		for id: String in campaign.roster:
-			if campaign.realm_of(id) >= Catalog.highest_realm() and not campaign.heaven.has(id):
-				return "heaven"
-		# Nobody has been up there, and nobody could go yet.
-		if campaign.heaven.is_empty():
-			var ready: bool = campaign.roster.keys().any(func(id: String) -> bool: return campaign.breakthrough_block(id).is_empty())
-			return "breakthrough" if ready else "heaven_far"
-		return "done" if campaign.works.size() == Catalog.works().size() else "grounds"
-	for id: String in campaign.roster:
-		if (campaign.realm_of(id) == 0 or Chapters.behind(campaign) > 0) and campaign.breakthrough_block(id).is_empty():
-			return "breakthrough"
-	if campaign.best_realm() == 0:
-		if int(campaign.buildings.alchemy) == 0:
-			return "alchemy"
-		if campaign.pills == 0 and campaign.herbs >= Balance.integer("pill_herbs"):
-			return "pill"
-	if not campaign.guests.is_empty():
-		var block: String = campaign.heal_block(campaign.guests[0])
-		if block.is_empty():
-			return "heal"
-		if block == "lodge":
-			return "lodge"
-	if Chapters.behind(campaign) > 0:
-		return "land" if campaign.territory_block(Chapters.open_lands(campaign)[0].id).is_empty() else "land_realm"
-	if not campaign.captured.has("mist_vale"):
-		return "vale"
-	if campaign.best_realm() == 0:
-		return "qi" if campaign.pills > 0 else "herbs"
-	return "gate"
+## The line under the sect's name, and under it what the nearest of them lacks.
+static func aim_words(campaign: RefCounted) -> String:
+	var aim: Dictionary = Aims.next(campaign)
+	var words: String = Text.format("aim_" + aim.id, {
+		"land": Catalog.territory(aim.land).name if aim.has("land") else "",
+		"who": Catalog.disciple(aim.who).name if aim.has("who") else "",
+		"realm": Catalog.realms()[aim.realm].name if aim.has("realm") else ""})
+	return words + ("\n" + Panel_.lack_words(aim.who, aim.lack) if aim.has("lack") else "")
 
 
 func _changed() -> void:

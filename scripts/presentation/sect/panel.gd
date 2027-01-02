@@ -139,6 +139,11 @@ static func cost_words(cost: Dictionary) -> String:
 	return ", ".join(words)
 
 
+## What someone still lacks for her next realm, as Aims.lack gives it.
+static func lack_words(who: String, lack: Dictionary) -> String:
+	return Text.format("lack_" + lack.id, {"who": Catalog.disciple(who).name, "count": lack.count, "realm": Catalog.realms()[lack.realm].name})
+
+
 func note(words: String, colour: Variant = null, size_px: int = 24) -> Label:
 	var label: Label = Style.ui.wrapped(words, size_px, Style.palette.text if colour == null else colour)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL

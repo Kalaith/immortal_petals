@@ -5,6 +5,7 @@ const Run = preload("res://scripts/rules/run.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Chapters = preload("res://scripts/rules/chapters.gd")
 const Growth = preload("res://tools/growth.gd")
+const Aims = preload("res://scripts/rules/aims.gd")
 const SectScreen = preload("res://scripts/presentation/sect/sect_screen.gd")
 const MapPanel = preload("res://scripts/presentation/sect/map_panel.gd")
 const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
@@ -60,7 +61,7 @@ static func _learn_anew() -> void:
 
 func check_chapters():
 	var run: RefCounted = Run.new_game(2)
-	_check("the first chapter at the start", Chapters.now(run).id == "one" and Chapters.untold(run).is_empty() and SectScreen.next_aim(run) == "ford")
+	_check("the first chapter at the start", Chapters.now(run).id == "one" and Chapters.untold(run).is_empty() and Aims.next(run).id == "ford")
 	run.captured.append_array(["willow_ford", "mist_vale", "crimson_gate"])
 	_check("three lands end it", Chapters.behind(run) == 1 and Chapters.untold(run).ending == "ending" and Chapters.now(run).id == "two")
 	_check("its ending is told once", run.first_time("ending") and Chapters.untold(run).is_empty())
@@ -73,16 +74,16 @@ func check_chapters():
 	loaded.roster.lian.realm = 1
 	var next: Dictionary = Chapters.open_lands(loaded)[0]
 	next.needs.realm = 2
-	_check("a land she is not yet ready for says so", SectScreen.next_aim(loaded) == "land_realm" and Chapters.open_lands(loaded).size() == 1, SectScreen.next_aim(loaded))
+	_check("a land she is not yet ready for says so", Aims.next(loaded).id == "land_realm" and Chapters.open_lands(loaded).size() == 1, Aims.next(loaded).id)
 	next.needs.realm = 1
-	_check("one she is ready for is named", SectScreen.next_aim(loaded) == "land" and Chapters.open_lands(loaded)[0].chapter == "two")
+	_check("one she is ready for is named", Aims.next(loaded).id == "land" and Chapters.open_lands(loaded)[0].chapter == "two")
 	_check("the sky waits for the last of them", not loaded.finished() and loaded.territory_block(Catalog.trial().id) == "land")
 	hold_all(loaded)
 	_check("fifteen lands end them all", Chapters.behind(loaded) == 4 and loaded.finished() and Chapters.now(loaded).id == "four")
 	_check("a later ending waits to be told", Chapters.untold(loaded).ending == "ending_two")
-	_check("the sky is next, but nobody is strong enough", SectScreen.next_aim(loaded) == "heaven_far" and loaded.territory_block(Catalog.trial().id) == "realm", SectScreen.next_aim(loaded))
+	_check("the sky is next, but nobody is strong enough", Aims.next(loaded).id == "heaven_far" and loaded.territory_block(Catalog.trial().id) == "realm", Aims.next(loaded).id)
 	loaded.roster.lian.realm = Catalog.highest_realm()
-	_check("then someone is", SectScreen.next_aim(loaded) == "heaven" and loaded.territory_block(Catalog.trial().id, "lian").is_empty())
+	_check("then someone is", Aims.next(loaded).id == "heaven" and loaded.territory_block(Catalog.trial().id, "lian").is_empty())
 	var main: Control = load("res://scenes/main.tscn").instantiate()
 	(Engine.get_main_loop() as SceneTree).root.add_child(main)
 	main.run = loaded
@@ -91,7 +92,7 @@ func check_chapters():
 	page.free()
 	main.queue_free()
 	loaded.heaven.lian = "stayed"
-	_check("no aim left but the grounds", SectScreen.next_aim(loaded) == "grounds", SectScreen.next_aim(loaded))
+	_check("no aim left but the grounds", Aims.next(loaded).id == "grounds", Aims.next(loaded).id)
 	loaded.heaven.erase("lian")
 	loaded.roster.lian.realm = 1
 	# The court has stopped growing, and there is room round all of it.
@@ -230,6 +231,66 @@ func _campaign(route: Array, leaders: Array, few: bool, meditation: bool) -> Dic
 
 ## Fifteen lands by their sums alone: who stands where, and after which. Lands
 ## still to come are taken to have 750 soldiers and the pass's spoils.
+## At every step of the road, whoever has come how far: the line names something
+## that can be done, and doing what is lacking leads on.
+func check_aims_lead_on():
+	var seen: Dictionary = {}
+	for later: Array in [[], ["nine_bend", "drowned_library", "cloud_stair"]]:
+		var route: Array = _route(later)
+		for held in route.size() + 1:
+			for realm in Catalog.highest_realm() + 1:
+				for qi: int in [0, 9999]:
+					for stock: Array in [[0, 0], [99, 0], [99, 99]]:
+						var run: RefCounted = Run.new_game(3)
+						run.captured.assign(route.slice(0, held).map(func(land: Dictionary) -> String: return land.id))
+						run.roster.lian.realm = realm
+						run.roster.lian.qi = qi
+						run.herbs = stock[0]
+						run.pills = stock[1]
+						run.buildings.alchemy = 1
+						if held >= 1:
+							run.join("hong")
+						if held >= 2:
+							run.guests.append("su")
+							run.buildings.lodge = 1
+						_lead_on(run, seen)
+	_check("each kind of aim was met", ["ford", "pill", "breakthrough", "heal", "land", "land_realm", "heaven", "heaven_far"].all(func(id: String) -> bool: return seen.has(id)), str(seen.keys()))
+	_check("and each kind of lack", ["qi", "pills", "herbs"].all(func(id: String) -> bool: return seen.has("lack " + id)), str(seen.keys()))
+	return verdict()
+
+
+func _lead_on(run: RefCounted, seen: Dictionary) -> void:
+	var aim: Dictionary = Aims.next(run)
+	var at: String = "%d held, realm %d, qi %d, herbs %d, pills %d: %s" % [run.captured.size(), run.realm_of("lian"), run.roster.lian.qi, run.herbs, run.pills, aim]
+	seen[aim.id] = true
+	var words: String = SectScreen.aim_words(run)
+	_check("words for it: " + at, words.length() > 20 and not words.contains("{") and not words.contains("aim_") and not words.contains("lack_"), words)
+	match aim.id:
+		"land":
+			_check("the land is open: " + at, run.territory_block(aim.land).is_empty() and not run.captured.has(aim.land))
+		"breakthrough":
+			_check("she can break through: " + at, run.breakthrough_block(aim.who).is_empty())
+		"heal":
+			_check("she can be healed: " + at, run.heal_block(aim.who).is_empty())
+		"heaven":
+			_check("she can climb: " + at, run.territory_block(Catalog.trial().id, aim.who).is_empty())
+		"land_realm", "heaven_far":
+			seen["lack " + aim.lack.id] = true
+			_check("nobody can lead there yet: " + at, run.territory_block(aim.land) == "realm")
+			_check("what is lacking can be got: " + at, aim.lack.id in ["qi", "pills", "herbs"] and aim.lack.count > 0)
+			# Given exactly that, and no less, she gets further.
+			match aim.lack.id:
+				"qi":
+					run.roster[aim.who].qi += aim.lack.count - 1
+					_check("one short is short: " + at, run.breakthrough_block(aim.who) == "qi")
+					run.roster[aim.who].qi += 1
+				"pills":
+					run.pills += aim.lack.count
+				"herbs":
+					run.herbs += aim.lack.count
+			_check("and then it is not: " + at, Aims.lack(run, aim.who).id != aim.lack.id or aim.lack.id == "pills")
+
+
 func check_realm_pace():
 	_check("no realm is spoken of that no land leads to", Catalog.highest_realm() == Catalog.realms().size() - 1 or Catalog.territories().size() < int(Catalog.realms()[-1].captured))
 	var made: Array = stand_in()

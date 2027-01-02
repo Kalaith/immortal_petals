@@ -1,5 +1,6 @@
 extends "res://scripts/presentation/sect/panel.gd"
 ## The map table: choose a land, choose who leads, set out.
+const Aims = preload("res://scripts/rules/aims.gd")
 const Chapters = preload("res://scripts/rules/chapters.gd")
 const RegionMap = preload("res://scripts/presentation/sect/region_map.gd")
 const Returns = preload("res://scripts/rules/returns.gd")
@@ -43,15 +44,15 @@ func _init(owner_main: Node) -> void:
 	_propose()
 
 
-## The strongest disciple the land would admit, or the strongest of all when it
+## The strongest disciple the land would admit, or whoever is nearest to it when it
 ## admits nobody. One already chosen stays if she may lead there.
 func _propose() -> void:
 	if not leader.is_empty() and (land.is_empty() or run.territory_block(land, leader) != "realm"):
 		return
 	var all: Array = run.roster.keys()
 	var fit: Array = all.filter(func(id: String) -> bool: return land.is_empty() or run.territory_block(land, id) != "realm")
-	var best: String = ""
-	for id: String in all if fit.is_empty() else fit:
+	var best: String = Aims.nearest(run) if fit.is_empty() else ""
+	for id: String in fit:
 		if best.is_empty() or run.stats(id).power * run.stats(id).hp > run.stats(best).power * run.stats(best).hp:
 			best = id
 	leader = best
@@ -155,7 +156,13 @@ func _tell() -> void:
 		_offer_flask()
 	var block: String = run.territory_block(land, leader)
 	if not block.is_empty():
-		_side.add_child(note(Text.format("map_need_" + ("peak" if climb else block), {"name": Catalog.disciple(leader).name, "realm": Catalog.realms()[Catalog.highest_realm() if climb else int(Catalog.territory(land).needs.realm)].name}), Style.palette.bad, 22))
+		var between: PackedStringArray = []
+		for id: String in info.get("needs", {}).get("captured", []):
+			if not run.captured.has(id):
+				between.append(Catalog.territory(id).name)
+		_side.add_child(note(Text.format("map_need_" + ("peak" if climb else block), {"lands": ", ".join(between), "name": Catalog.disciple(leader).name, "realm": Catalog.realms()[Catalog.highest_realm() if climb else int(Catalog.territory(land).needs.realm)].name}), Style.palette.bad, 22))
+		if block == "realm":
+			_side.add_child(note(lack_words(leader, Aims.lack(run, leader)), Style.palette.accent, 21))
 	var row: HBoxContainer = Style.ui.hbox(14)
 	var go: Button = Style.ui.button(Text.format("map_again" if held else "map_climb" if climb else "map_depart", {"share": roundi(Returns.share(held, vows) * 100.0)}), _depart, true)
 	go.disabled = not block.is_empty()
