@@ -692,7 +692,7 @@
 				{"pos": [0, -60], "troops": 16}
 			],
 			"finds": [{"kind": "stones", "pos": [-64, -56], "amount": 60}, {"kind": "traveller", "pos": [7, 66], "says": "find_white_jade_registry", "friends": 8}],
-			"sights": [{"kind": "shrine", "pos": [-69, -60], "turn": 0.9}],
+			"sights": [{"kind": "shrine", "pos": [-69, -60], "turn": 0.9}, {"kind": "shelf", "pos": [-19, -17.4], "turn": -0.7}, {"kind": "shelf", "pos": [19, -17.4], "turn": 0.7}],
 			"props": [
 				{"kind": "jar", "pos": [-54, 46]}, {"kind": "brazier", "pos": [-41, 35]},
 				{"kind": "jar", "pos": [54, 45]}, {"kind": "brazier", "pos": [41, 35]},
