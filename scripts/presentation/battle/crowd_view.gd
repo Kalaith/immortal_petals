@@ -24,12 +24,15 @@ const IN_REACH: float = 2.6
 ## wider than the camera stands off, and the seconds they take to clear it.
 const ROUND: float = 7.5
 const CLEARING: float = 0.9
+## Over the dark of the enemy's arrows: pale blue. Hers sent back are gold.
+const OUR_ARROW := Color(2.6, 4.6, 7.4)
 
 ## Models to a tier: the five kinds of enemy, in the order of Trooper's kinds,
-## then the sect's own with a spear, and with a shield as well.
-const MODELS: int = 7
+## then the sect's own with a spear, with a shield as well, and with a bow.
+const MODELS: int = 8
 const OURS: int = 5
 const BEARER: int = 6
+const BOWMAN: int = 7
 
 var _many: Array[MultiMesh] = []
 var _shots: MultiMesh
@@ -43,7 +46,7 @@ func _init(cloth: Color, trim: Color, rank: int = 0) -> void:
 	for tier in 3:
 		for group in MODELS:
 			var ally: bool = group >= OURS
-			var kind: int = Trooper.SHIELD if group == BEARER else Trooper.FOOT if ally else group
+			var kind: int = _motion(group)
 			# The two distant tiers share geometry. Only the nearer casts a shadow.
 			var mesh: Mesh = _many[MODELS + group].mesh if tier == 2 else TroopMesh.build(kind, ally, tier > 0, taught)
 			if ally:
@@ -83,9 +86,9 @@ func _add(mesh: Mesh, cloth: Color, trim: Color, shadow: bool) -> void:
 	_many.append(many)
 
 
-## Which kind's movements the shader gives a group: ours walk as the enemy's do.
+## The kind a group is: ours carry their arms and move as the enemy's do.
 static func _motion(group: int) -> int:
-	return Trooper.SHIELD if group == BEARER else Trooper.FOOT if group == OURS else group
+	return {OURS: Trooper.FOOT, BEARER: Trooper.SHIELD, BOWMAN: Trooper.ARCHER}.get(group, group)
 
 
 func _shot_mesh(mesh: Mesh, colour: Color) -> MultiMesh:
@@ -135,7 +138,7 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 		# Villagers out of the fight lie where they fell, or sit.
 		var still: bool = place >= resting
 		var one: Trooper = sim.folk[place - resting] if still else sim.troops[place]
-		var group: int = Trooper.VILLAGER if one.helper else (BEARER if one.bearer else OURS) if one.team == 0 else one.kind
+		var group: int = Trooper.VILLAGER if one.helper else (BEARER if one.bearer else BOWMAN if one.kind == Trooper.ARCHER else OURS) if one.team == 0 else one.kind
 		var at: Vector2 = one.prev.lerp(one.pos, blend)
 		var facing: Vector2 = one.dir
 		var stepping: bool = false
@@ -211,7 +214,7 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 		if shot.arrow:
 			if arrows < 90:
 				_shots.set_instance_transform(arrows, Transform3D(turn, Vector3(at.x, 1.15, at.y)))
-				_shots.set_instance_color(arrows, Color.WHITE if shot.owner == null else Color(6.0, 4.6, 2.2))
+				_shots.set_instance_color(arrows, Color(6.0, 4.6, 2.2) if shot.owner != null else OUR_ARROW if shot.team == 0 else Color.WHITE)
 				arrows += 1
 		elif blades < 90:
 			var size: float = float(shot.width) * 0.62

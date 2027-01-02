@@ -29,7 +29,8 @@
 	"training": {"most": 12, "damage": 0.12, "health": 0.08, "stones": [20, 25, 30, 35, 45, 50, 55, 60, 65, 70, 75, 80],
 		"forms": {"every": 3, "kinds": {
 			"still_water": {"by": "lian", "share": 0.25, "harm": 0.5},
-			"ember_charge": {"by": "hong", "run": 3.5, "times": 2.0, "push": 6.0}
+			"ember_charge": {"by": "hong", "run": 3.5, "times": 2.0, "push": 6.0},
+			"rising_wind": {"by": "su", "share": 0.2, "times": 2.0}
 		}}
 	},
 	"qi": {"per_ko": 0.26, "per_officer": 14, "sister_share": 0.6},

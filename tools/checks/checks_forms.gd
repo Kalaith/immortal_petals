@@ -5,6 +5,7 @@ const Run = preload("res://scripts/rules/run.gd")
 const Training = preload("res://scripts/rules/training.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
+const Shots = preload("res://scripts/rules/battle/shots.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 
@@ -19,17 +20,19 @@ func check_forms_are_taught():
 	Training.trade(run, pair, "still_water")
 	_check("not before the third rank", run.forms.is_empty() and Training.owed(run) == 0 and not Training.teach(run, pair, "still_water"))
 	run.training = 2
-	_check("only by her own teacher", Training.teachable(run, ["hong", "su"]) == ["ember_charge"])
+	_check("only by her own teacher", Training.teachable(run, ["hong", "su"]) == ["ember_charge", "rising_wind"])
 	Training.trade(run, pair, "still_water")
 	_check("learned with the lesson", run.training == 3 and run.forms == ["still_water"] and Training.owed(run) == 0)
 	_check("one for each three ranks", not Training.teach(run, pair, "ember_charge"))
 	run.training = 5
 	_check("never twice", Training.teachable(run, pair) == ["ember_charge"])
+	Training.trade(run, ["hong", "su"], "rising_wind")
+	run.training = 8
 	Training.trade(run, ["lian", "su"], "still_water")
-	_check("a pair with nothing to teach still gives the rank", run.training == 6 and run.forms == ["still_water"] and Training.owed(run) == 1)
+	_check("a pair with nothing to teach still gives the rank", run.training == 9 and run.forms == ["still_water", "rising_wind"] and Training.owed(run) == 1)
 	var stones: int = run.stones
-	_check("and the form can be had later for nothing", Training.teach(run, pair, "ember_charge") and run.stones == stones and run.training == 6)
-	_check("it is saved", Run.from_snapshot(run.snapshot()).forms == ["still_water", "ember_charge"] and Run.problems(run.snapshot()).is_empty(), str(Run.problems(run.snapshot())))
+	_check("and the form can be had later for nothing", Training.teach(run, pair, "ember_charge") and run.stones == stones and run.training == 9)
+	_check("it is saved", Run.from_snapshot(run.snapshot()).forms == ["still_water", "rising_wind", "ember_charge"] and Run.problems(run.snapshot()).is_empty(), str(Run.problems(run.snapshot())))
 	_check("and set out with", run.battle_setup("willow_ford", "lian").forms == run.forms)
 	return verdict()
 
@@ -98,6 +101,90 @@ func check_forms_ember_charge():
 	plain.release()
 	sim.release()
 	return verdict()
+
+
+func check_forms_rising_wind():
+	var plain: BattleSim = _battle([])
+	var sim: BattleSim = _battle(["rising_wind", "still_water"])
+	var ours: Array = sim.troops.filter(func(one: Trooper) -> bool: return one.team == Fighter.OURS)
+	var bows: Array = ours.filter(func(one: Trooper) -> bool: return one.kind == Trooper.ARCHER)
+	_check("one in five has a bow, and one in four a shield", ours.size() == 16 and bows.size() == 3 and ours.filter(func(one: Trooper) -> bool: return one.bearer).size() == 4, str(bows.size()))
+	_check("nobody has both", not bows.any(func(one: Trooper) -> bool: return one.bearer))
+	_check("as healthy as the rest", bows.all(func(one: Trooper) -> bool: return one.hp == plain.troops[-1].hp))
+	_check("nobody does who was not taught", not plain.troops.any(func(one: Trooper) -> bool: return one.team == Fighter.OURS and one.kind == Trooper.ARCHER))
+	var one: Trooper = bows[0]
+	var foe: Trooper = _foe(sim, one)
+	sim.troops.assign([one, foe])
+	sim.hero.pos = one.pos + Vector2(30, 0)
+	foe.pos = one.pos + Vector2(0, -8)
+	sim.level = 4.0
+	sim.camps[0].awake = true
+	Crowd._land(sim, one, sim.rules.troop.archer)
+	var arrow: Dictionary = sim.shots[0]
+	_check("its arrow follows the training and not the land", is_equal_approx(float(arrow.damage), float(sim.rules.company.damage) * 2.0), str(arrow.damage))
+	# A villager, one of ours and the disciple herself stand in its way.
+	var villager: Trooper = _bystander(sim, one.pos + Vector2(0, -3), Fighter.THEIRS)
+	villager.kind = Trooper.VILLAGER
+	var friend: Trooper = _bystander(sim, one.pos + Vector2(0, -4), Fighter.OURS)
+	sim.hero.pos = one.pos + Vector2(0, -5)
+	var health: float = sim.hero.hp
+	arrow.dir = Vector2(0, -1)
+	_fly(sim)
+	_check("it passes over those it is not meant for", villager.hp == 500.0 and friend.hp == 500.0 and sim.hero.hp == health)
+	_check("and strikes the enemy behind them", is_equal_approx(1000.0 - foe.hp, float(arrow.damage)) and sim.shots.is_empty(), str(foe.hp))
+	# A camp that sleeps hears nothing and feels nothing.
+	sim.troops.assign([one, foe])
+	sim.camps[0].awake = false
+	foe.hp = 1000.0
+	one.target = foe
+	Crowd._land(sim, one, sim.rules.troop.archer)
+	sim.shots[0].dir = Vector2(0, -1)
+	_fly(sim)
+	_check("nobody asleep is hit or woken", foe.hp == 1000.0 and not sim.camps[0].awake)
+	one.target = null
+	one.rest = 0.0
+	var stood: Vector2 = one.pos
+	sim.hero.pos = one.pos + Vector2(40, 0)
+	for tick in 120:
+		sim.ticks += 1
+		Crowd.tick(sim)
+	_check("nor shot at", one.target == null and sim.shots.is_empty())
+	# Awake, an archer shoots from where they stand and fells them in the end.
+	sim.camps[0].awake = true
+	foe.hp = 30.0
+	foe.chill = 999.0
+	one.pos = stood
+	sim.hero.pos = one.pos + Vector2(6, 2)
+	foe.pos = one.pos + Vector2(0, -7)
+	for tick in 1800:
+		sim.ticks += 1
+		Crowd.tick(sim)
+		Shots.tick(sim)
+	_check("one who is awake is shot from afar", foe.state == Trooper.DEAD or not sim.troops.has(foe), "%s left" % foe.hp)
+	_check("and counted", sim.kos == 1, str(sim.kos))
+	plain.release()
+	sim.release()
+	return verdict()
+
+
+func _bystander(sim: BattleSim, at: Vector2, team: int) -> Trooper:
+	var one: Trooper = Crowd._enlist(sim, team, at, false)
+	one.camp = 0 if team == Fighter.THEIRS else -1
+	one.pos = at
+	one.hp = 500.0
+	return one
+
+
+## Lets every arrow in the air come down, with the crowd standing still.
+func _fly(sim: BattleSim) -> void:
+	sim.grid = {}
+	for one: Trooper in sim.troops:
+		if Crowd._asleep(sim, one):
+			continue
+		var cell := Vector2i(floori(one.pos.x / Crowd.CELL), floori(one.pos.y / Crowd.CELL))
+		sim.grid.get_or_add(cell, []).append(one)
+	for tick in 120:
+		Shots.tick(sim)
 
 
 func _battle(forms: Array) -> BattleSim:

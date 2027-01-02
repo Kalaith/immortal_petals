@@ -133,10 +133,13 @@ static func _lands(sim: RefCounted, shot: Dictionary) -> bool:
 		if Challenge.spares(sim, shot.owner):
 			break
 		if shot.arrow:
+			# Our own archers shoot over the villagers.
+			if shot.owner == null and other.kind == Trooper.VILLAGER:
+				continue
 			# One sent back flies over the rest to the archer who loosed it.
 			if shot.get("mark") != null and shot.mark != other and shot.mark.state != Trooper.DEAD:
 				continue
-			Crowd.wound(sim, other, float(shot.damage), shot.dir, 0.0, shot.owner)
+			Crowd.wound(sim, other, float(shot.damage), shot.dir, 0.0, shot.owner if shot.owner != null else shot.archer)
 			return true
 		if shot.struck.has(other):
 			continue

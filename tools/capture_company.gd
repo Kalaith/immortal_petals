@@ -28,14 +28,21 @@ func _in_battle(rank: int, land: String) -> void:
 	while screen.sim.clock < 6.0:
 		screen.skip(0.5)
 		await frames(1)
+	# With bows, on until an arrow of ours is well on its way near her.
+	var ours: Callable = func(shot: Dictionary) -> bool: return shot.team == 0 and shot.owner == null and shot.left < 18.0 and shot.pos.distance_to(screen.sim.hero.pos) < 9.0
+	while main.run.forms.has("rising_wind") and screen.sim.clock < 90.0 and not screen.sim.shots.any(ours):
+		screen.skip(0.1)
 	# Towards the thick of our own.
 	var sum := Vector2.ZERO
 	for one: RefCounted in screen.sim.troops:
 		if one.team == 0 and not one.helper:
 			sum += (one.pos - screen.sim.hero.pos).limit_length(12.0)
+	var near: Array = screen.sim.shots.filter(ours)
+	if not near.is_empty():
+		sum = near[0].pos - screen.sim.hero.pos
 	screen.view.yaw = atan2(-sum.x, -sum.y)
 	await seconds(1.0)
-	await shot("company_%s_%d%s" % [land, rank, "" if main.run.forms.is_empty() else "_forms"])
+	await shot("company_%s_%d%s" % [land, rank, "" if main.run.forms.is_empty() else "_" + "_".join(main.run.forms)])
 
 
 func _line_up() -> void:
@@ -55,10 +62,10 @@ func _line_up() -> void:
 	stage.add_child(sun)
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 4.9
-	camera.position = Vector3(0, 3.4, 8)
+	camera.size = 7.0
+	camera.position = Vector3(0, 2.5, 8)
 	stage.add_child(camera)
-	camera.look_at(Vector3(0, 1.8, 0))
+	camera.look_at(Vector3(0, 0.9, 0))
 	for look in CompanyLook.LOOKS.size():
 		var crowd := Crowd.new(Color("a8323a"), Color("e3b653"), look * CompanyLook.SPAN)
 		stage.add_child(crowd)
@@ -67,6 +74,7 @@ func _line_up() -> void:
 		_stand(crowd._many[Crowd.OURS], Vector3(-2.75 + look * 1.9, 0, 0), 200.0)
 		_stand(crowd._many[Crowd.MODELS + Crowd.OURS], Vector3(-3.1 + look * 1.9, 1.75, -3), 200.0)
 		_stand(crowd._many[Crowd.BEARER], Vector3(-2.2 + look * 1.9, 1.75, -3), 25.0)
+		_stand(crowd._many[Crowd.BOWMAN], Vector3(-3.4 + look * 1.9, -2.1, 0), 200.0)
 		if look == 0:
 			_stand(crowd._many[0], Vector3(3.85, 0, 0), 25.0)
 	await frames(5)

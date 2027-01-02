@@ -146,7 +146,7 @@ func _head() -> void:
 		_shape([[1.696, .052, .056, -.034], [1.628, .121, .126, -.012], [1.571, .123, .13, -.009]], dark)
 		if not far:
 			parts.ball(Vector3(0, 1.545, -.068), Vector3(.116, .14, .082), dark)
-		if archer:
+		if archer and not ours:
 			_shape([[1.767, .04, .04], [1.66, .164, .164], [1.592, .275, .275]], Color("b88a51"))
 			_shape([[1.604, .268, .268], [1.585, .276, .276]], WOOD)
 		else:
@@ -195,7 +195,7 @@ func _arm(side: float) -> void:
 	parts.mark = Vector2(SLEEVE, side)
 	parts.tube([Vector3(side * .196, 1.347, 0), Vector3(x, 1.171, 0), Vector3(x, 1.022, 0)],
 		[.085, .09, .071], CLOTH if not ours else HAIR)
-	if not (folk or archer or (ours and look == 0)):
+	if not (folk or (archer and not ours) or (ours and look == 0)):
 		parts.tube([Vector3(.168 * side, 1.377, 0), Vector3(.231 * side, 1.338, 0),
 			Vector3(.286 * side, 1.234, 0)], [Vector2(.04, .087), Vector2(.094, .136), Vector2(.099, .128)],
 			(Color(worn.plate) if worn.has("plate") else TRIM) if ours else Color("535469"))
@@ -257,6 +257,11 @@ func _gear() -> void:
 		parts.ball(Vector3(0.1, 0.92, 0.42), Vector3(0.13, 0.13, 0.06), Color("d8dfe6"))
 		for high: float in [0.42, 1.3]:
 			parts.block(Vector3(0.1, high, 0.41), Vector3(0.62, 0.07, 0.03), Color("d8dfe6"))
+	elif archer and ours:
+		# A quiver across the back, pale feathers over the shoulder.
+		parts.rod(Vector3(-0.13, 1.0, -0.2), Vector3(0.15, 1.42, -0.2), 0.06, WOOD)
+		for step in 3:
+			parts.rod(Vector3(0.12 + step * 0.03, 1.4, -0.2), Vector3(0.19 + step * 0.035, 1.58, -0.2 + step * 0.02), 0.022, CLOTH)
 	elif kind == Trooper.DRUMMER:
 		# A tall drum on a frame at the back, over the head.
 		for side: float in [-0.34, 0.34]:

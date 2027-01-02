@@ -35,12 +35,6 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. When a slice ships, move its part of that section out of "planned". G3, G4 and G7–G9 must leave Chapter One's first-time battles close to what they are; G10–G12 settle the rest. Each save change takes the next free version, whichever milestone gets there first.
 
-### G5 — Rising Wind: soldiers with bows (20–30 min)
-- **Player improvement:** Su teaches some of the soldiers to shoot, so friends help from behind the line.
-- **Change:** one in five of our soldiers carries a bow through the existing archer kind; their damage follows training, not the land's level. They keep to the leader as the others do and do not shoot villagers, watchers of a duel or anyone asleep.
-- **Depends / systems:** G4; crowd.gd, shots.gd, crowd_view.gd.
-- **Acceptance / verify:** arrows of ours cannot be mistaken for the enemy's, never harm her, never wake a camp; duels, bells and the cut field still work. Extend check_forms; run check_bells and check_challenge separately; capture.
-
 ### G6 — Following Thunder: soldiers who answer her elements (20–30 min)
 - **Player improvement:** Yulan teaches the soldiers to strike whoever a technique has marked.
 - **Change:** half as much damage again on the chilled, burning or windblown; a small spark when it happens. It uses up no element and sets off no reaction.

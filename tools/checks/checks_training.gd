@@ -181,7 +181,8 @@ func check_training_form_waiting():
 	_check("learned for nothing", run.forms == ["ember_charge"] and run.training == 4 and run.stones == 0)
 	page._learn()
 	_check("and only one", run.forms.size() == 1 and page.form.is_empty())
-	run.training = 5
+	run.training = 8
+	run.forms.append("rising_wind")
 	page.pair = ["hong", "su"]
 	page.refresh()
 	_check("a pair with none left to teach offers none", page.form.is_empty())

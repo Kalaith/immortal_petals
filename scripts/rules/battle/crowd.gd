@@ -61,21 +61,25 @@ static func muster_allies(sim: RefCounted, count: int, at: Vector2) -> void:
 	for i in mini(count, room):
 		var one: Trooper = _enlist(sim, Fighter.OURS, at + Vector2(sim.rng.randf_range(-wide, wide), sim.rng.randf_range(0, wide)), false)
 		one.hp *= float(sim.rules.company.health)
-		one.bearer = _wants_bearer(sim)
+		if _short_of(sim, "rising_wind", func(other: Trooper) -> bool: return other.kind == Trooper.ARCHER):
+			one.kind = Trooper.ARCHER
+		elif _short_of(sim, "still_water", func(other: Trooper) -> bool: return other.bearer):
+			one.bearer = true
 
 
-## Whether the next to join should carry a shield, to keep the share taught.
-static func _wants_bearer(sim: RefCounted) -> bool:
-	var rule: Dictionary = sim.rules.company.forms.get("still_water", {})
+## Whether whoever has just joined should carry what `form` teaches, to keep its
+## share of our soldiers; `has_it` tells who carries it already.
+static func _short_of(sim: RefCounted, form: String, has_it: Callable) -> bool:
+	var rule: Dictionary = sim.rules.company.forms.get(form, {})
 	if rule.is_empty():
 		return false
 	var ours: int = 0
-	var bearers: int = 0
+	var carry: int = 0
 	for one: Trooper in sim.troops:
 		if one.team == Fighter.OURS and not one.helper and one.state != Trooper.DEAD:
 			ours += 1
-			bearers += int(one.bearer)
-	return bearers < floori(ours * float(rule.share))
+			carry += int(has_it.call(one))
+	return carry < floori(ours * float(rule.share))
 
 
 static func _enlist(sim: RefCounted, team: int, at: Vector2, archer: bool) -> Trooper:
@@ -429,9 +433,14 @@ static func _land(sim: RefCounted, one: Trooper, kind: Dictionary) -> void:
 		# Loosed in a hurry from a crowd: the further off, the likelier a miss.
 		var stray: float = deg_to_rad(float(sim.rules.arrow_stray))
 		var aim: Vector2 = one.pos.direction_to(one.target.pos).rotated(sim.rng.randf_range(-stray, stray))
+		var ours: bool = one.team == Fighter.OURS
+		var range_to: float = float(kind.reach) * (1.0 if ours else Holdings.factor(sim, "sight"))
+		var damage: float = float(kind.damage) * sqrt(sim.level)
+		if ours:
+			damage = float(sim.rules.company.damage) * float(sim.rules.company.forms.rising_wind.times)
 		sim.shots.append({
-			"pos": one.pos + aim * 0.7, "prev": one.pos, "dir": aim, "speed": float(sim.rules.arrow_speed), "left": float(kind.reach) * Holdings.factor(sim, "sight") + 5.0,
-			"width": 0.5, "hit": {}, "owner": null, "archer": one, "team": one.team, "arrow": true, "struck": [], "damage": float(kind.damage) * sqrt(sim.level),
+			"pos": one.pos + aim * 0.7, "prev": one.pos, "dir": aim, "speed": float(sim.rules.arrow_speed), "left": range_to + 5.0,
+			"width": 0.5, "hit": {}, "owner": null, "archer": one, "team": one.team, "arrow": true, "struck": [], "damage": damage,
 		})
 		sim.emit("arrow", {"pos": one.pos})
 		return
