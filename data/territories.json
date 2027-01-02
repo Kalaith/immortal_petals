@@ -698,7 +698,7 @@
 			"strongholds": [
 				{"id": "drum", "holds": "drive", "name": "Court of the Gate Drum", "pos": [-48, 40], "radius": 12, "troops": 130, "ring": true, "drummers": 2},
 				{"id": "snow", "holds": "guard", "name": "Court of Copied Snow", "pos": [48, 40], "radius": 11, "troops": 110, "archers": 4, "shields": 8, "captain": "registry_usher"},
-				{"id": "bell", "holds": "alarm", "name": "Court of the Small Bell", "pos": [-48, -30], "radius": 11, "troops": 110, "archers": 5, "captain": "registry_teller"},
+				{"id": "bell", "holds": "bell", "drains": true, "villagers": 20, "name": "Court of the Small Bell", "pos": [-48, -30], "radius": 11, "troops": 90, "archers": 5, "captain": "registry_teller"},
 				{"id": "foot", "holds": "march", "name": "Court of the Mountain's Foot", "pos": [48, -30], "radius": 11, "troops": 120, "archers": 5, "shields": 6}
 			],
 			"commander": {"officer": "registrar_wuyou", "pos": [0, -82], "name": "The Open Register", "radius": 13, "troops": 110, "archers": 5, "shields": 8}

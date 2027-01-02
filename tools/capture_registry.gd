@@ -42,6 +42,16 @@ func tour() -> void:
 	await seconds(0.8)
 	await shot("registry_court")
 	screen.autopilot = null
+	sim.hero.hp = sim.hero.max_hp
+	sim.hero.pos = sim.camps[2].pos + Vector2(3, 9)
+	sim.hero.dir = Vector2(-0.3, -1).normalized()
+	await seconds(1.6)
+	await shot("registry_bell")
+	sim.hero.hp = sim.hero.max_hp
+	sim._events.append({"kind": "bell_broken", "pos": sim.bells[0].pos, "camp": 2})
+	sim.bells[0].broken = true
+	await seconds(1.2)
+	await shot("registry_bell_broken")
 	for index in 4:
 		sim.Camps.take(sim, index)
 	sim.hero.hp = sim.hero.max_hp

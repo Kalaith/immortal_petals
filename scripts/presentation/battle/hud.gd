@@ -265,12 +265,12 @@ func _draw_goals() -> void:
 	for goal: Dictionary in Jobs.goals(sim):
 		var camp: Dictionary = goal.camp
 		var words: String = Text.format(goal.key, {"name": goal.name, "place": goal.place})
-		if goal.tone == "todo" and camp.awake and camp.holds != "bell":
+		if goal.tone == "todo" and camp.awake and goal.key != "goal_bell":
 			var held: bool = camp.captain != null and camp.captain.standing()
 			words += "  " + (Text.format("goal_left", {"count": camp.hold}) if int(camp.hold) > 0 else Text.format("goal_captain", {"name": camp.captain.name}) if held else "")
 		_words(_plain, at, words, 22, {"todo": Color("fff3df"), "open": Color("ffe08a"), "shut": Color(1, 1, 1, 0.6), "ours": Color(OURS, 0.85)}[goal.tone])
 		at.y += 30
-		var key: String = "" if goal.tone != "todo" else Holdings.words(sim.land.id, camp, sim.returns)
+		var key: String = "" if goal.tone != "todo" or (camp.holds == "bell" and goal.key != "goal_bell") else Holdings.words(sim.land.id, camp, sim.returns)
 		if not key.is_empty():
 			var held: String = Text.format(key, {"name": camp.captain.name if camp.captain != null else ""})
 			draw_string_outline(_plain, at + Vector2(16, -5), held, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 4, Color(0.05, 0.04, 0.08, 0.9))

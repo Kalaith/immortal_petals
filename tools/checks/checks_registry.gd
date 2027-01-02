@@ -60,6 +60,8 @@ func check_registry_courts_in_any_order():
 		var sim := BattleSim.new(run.battle_setup(HALL, "lian"))
 		for index in order.size():
 			_check("Wuyou waits while a court stands %s" % [order], sim.commander.shielded)
+			if sim.camps[order[index]].holds == "bell":
+				sim.Camps.Bells.of(sim, order[index]).broken = true
 			sim.Camps.take(sim, order[index])
 			sim.tick()
 		_check("and can be fought when none does %s" % [order], not sim.commander.shielded and sim.outcome.is_empty())
@@ -108,4 +110,48 @@ func check_registry_reinforcements():
 	var bare := BattleSim.new(few.battle_setup(HALL, "lian"))
 	_check("with no friends her company still goes", bare.friends.is_empty() and bare.troops.filter(func(one: RefCounted) -> bool: return one.team == 0 and not one.helper).size() == few.company())
 	bare.release()
+	return verdict()
+
+
+## The bell court falls to the bell and its teller together, in either order,
+## and to nothing else.
+func check_registry_bell_court():
+	var run: RefCounted = Growth.sect_before(HALL, "lian", 5)
+	for teller_first: bool in [true, false]:
+		var sim := BattleSim.new(run.battle_setup(HALL, "lian"))
+		_check("one bell in the hall", sim.bells.size() == 1)
+		var bell: Dictionary = sim.bells[0]
+		var camp: Dictionary = sim.camps[bell.camp]
+		var goal: Callable = func() -> String: return sim.Jobs.goals(sim).filter(func(line: Dictionary) -> bool: return line.camp == camp)[0].key
+		camp.awake = true
+		sim.hero.pos = bell.pos + Vector2(0, 3)
+		sim.hero.spirit = 50.0
+		bell.clock = float(sim.rules.bells.beat)
+		sim.Camps.Bells.tick(sim)
+		_check("a toll draws out spirit", is_equal_approx(sim.hero.spirit, 50.0 * (1.0 - float(sim.rules.bells.drain))), str(sim.hero.spirit))
+		sim.hero.pos = bell.pos + Vector2(0, 40)
+		bell.clock = float(sim.rules.bells.beat)
+		sim.Camps.Bells.tick(sim)
+		_check("but not from far off", is_equal_approx(sim.hero.spirit, 50.0 * (1.0 - float(sim.rules.bells.drain))))
+		camp.hold = 0
+		sim.Camps.tick(sim)
+		_check("its guards gone, it stands", not camp.taken and goal.call() == "goal_bell")
+		sim.take_events()
+		for step in 2:
+			if teller_first == (step == 0):
+				camp.captain.hp = 0.0
+				camp.captain.enter("down")
+			else:
+				sim.hero.pos = bell.pos + Vector2(0, 2)
+				sim.hero.dir = Vector2(0, -1)
+				for blow in 2:
+					sim.Camps.Bells.sweep(sim, sim.hero, {"shape": "circle", "radius": 3.0, "ahead": 1.0, "dmg": 999.0}, 1.0)
+			sim.Camps.tick(sim)
+			_check("half of it is not enough" if step == 0 else "both are", camp.taken == (step == 1), str([teller_first, step]))
+			if step == 0 and not teller_first:
+				_check("then it is the teller's turn", goal.call() == "goal_take")
+		_check("it breaks once", sim.take_events().filter(func(event: Dictionary) -> bool: return event.kind == "bell_broken").size() == 1)
+		_check("nobody of its people fights on", not sim.troops.any(func(one: RefCounted) -> bool: return one.kind == one.VILLAGER) and sim.folk.size() == int(camp.villagers))
+		_check("the other three still stand", sim.camps_left() == 3 and sim.commander.shielded)
+		sim.release()
 	return verdict()

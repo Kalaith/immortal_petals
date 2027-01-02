@@ -628,6 +628,8 @@ func react(event: Dictionary) -> void:
 			bells.broken(event.pos, sim)
 			fx.pillar(event.pos, BellView.TONE, 2.0, 1.4)
 			shake.add(0.7)
+		"drained":
+			fx.ring(event.pos, 2.2, BellView.TONE, 0.6)
 		"tithed":
 			fx.ring(event.who.pos, 2.4, BellView.TONE, 0.5)
 		"washed":

@@ -104,7 +104,7 @@ static func marks(land: Dictionary, sim: RefCounted = null) -> Array[Dictionary]
 			found.append({"kind": "gate", "name": "", "pos": gate.pos, "held": gate.open, "shut": not gate.open, "dir": gate.dir, "width": gate.width})
 		for camp: Dictionary in sim.camps:
 			if camp.kind != "band":
-				found.append({"kind": "optional" if camp.optional else camp.kind, "name": camp.name, "pos": camp.pos, "held": camp.taken})
+				found.append({"kind": "optional" if camp.optional else "bell" if camp.holds == "bell" else camp.kind, "name": camp.name, "pos": camp.pos, "held": camp.taken})
 		for find: Dictionary in sim.finds:
 			if find.seen:
 				found.append({"kind": "find", "name": "", "pos": find.pos, "held": find.taken})
@@ -115,7 +115,7 @@ static func marks(land: Dictionary, sim: RefCounted = null) -> Array[Dictionary]
 		var made: Dictionary = Posts.place_gate(land, gate)
 		found.append({"kind": "gate", "name": "", "pos": made.pos, "held": false, "shut": true, "dir": made.dir, "width": made.width})
 	for hold: Dictionary in land.strongholds:
-		found.append({"kind": "optional" if hold.get("optional", false) else "stronghold", "name": hold.name, "pos": Balance.vec(hold.pos), "held": false})
+		found.append({"kind": "optional" if hold.get("optional", false) else "bell" if hold.get("holds", "") == "bell" else "stronghold", "name": hold.name, "pos": Balance.vec(hold.pos), "held": false})
 	for post: Dictionary in land.get("outposts", []):
 		found.append({"kind": "outpost", "name": post.name, "pos": Balance.vec(post.pos), "held": false})
 	if land.has("commander"):
@@ -163,6 +163,8 @@ static func draw_mark(canvas: CanvasItem, mark: Dictionary, at: Vector2, size: f
 				shape.append(Vector2.from_angle(PI * point / 5.0 - PI * 0.5) * (0.8 if point % 2 == 0 else 0.36))
 		"optional":
 			shape = [Vector2(0, -0.9), Vector2(0.8, 0), Vector2(0, 0.9), Vector2(-0.8, 0)]
+		"bell":
+			shape = [Vector2(-0.95, 0.7), Vector2(-0.6, 0.35), Vector2(-0.55, -0.35), Vector2(-0.25, -0.8), Vector2(0.25, -0.8), Vector2(0.55, -0.35), Vector2(0.6, 0.35), Vector2(0.95, 0.7)]
 		"seat":
 			shape = [Vector2(-1.1, 0.8), Vector2(-1.1, -0.9), Vector2(-0.5, -0.1), Vector2(0, -1.1), Vector2(0.5, -0.1), Vector2(1.1, -0.9), Vector2(1.1, 0.8)]
 		_:

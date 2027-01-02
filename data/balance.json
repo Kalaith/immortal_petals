@@ -120,7 +120,7 @@
 		},
 		"fronts": {"first": 14.0, "every": 15.0, "band": 10, "more": 3, "near": 15.0, "drain": 0.0017, "mend": 0.003, "led": 0.1, "calls": 0.5},
 		"hold": {"first": 16.0, "breath": 15.0, "patience": 75.0, "pace": 5.0, "minds": 5.0, "most": 14, "shy": 9.0, "stock": 2, "friends": 6},
-		"bells": {"hp": 540, "beat": 6.5, "speed": 14.0, "tithe": 0.06},
+		"bells": {"hp": 540, "beat": 6.5, "speed": 14.0, "tithe": 0.06, "drain": 0.3, "hears": 8.0},
 		"drum": {"radius": 9.0, "haste": 0.7, "attackers": 2, "falter": 1.8, "tether": 9.0},
 		"blow_bodies": {"light": 6, "heavy": 10, "dash": 7, "finish": 14, "art": 11, "secret": 32},
 		"blow_glance": 0.12,

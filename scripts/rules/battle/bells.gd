@@ -1,7 +1,9 @@
 extends RefCounted
 ## Bells that hold a village (`holds: "bell"` on a stronghold, `villagers` for
-## how many). They are in place of a captain: the stronghold is held until its
-## bell is broken, however many guards are left.
+## how many). The stronghold is held until its bell is broken, however few
+## guards are left. In a land whose whole job is bells that is all there is to
+## it; elsewhere a bell may have a captain too, who must fall as well. One that
+## `drains` takes a share of her spirit at every toll she stands near.
 ##
 ## Villagers fight for the bell without knowing it. One who falls lies where
 ## they fell and gets up again at the next toll, and counts for nothing: no
@@ -26,7 +28,7 @@ static func stand(sim: RefCounted) -> void:
 		var camp: Dictionary = sim.camps[index]
 		if camp.holds == "bell":
 			var full: float = float(sim.rules.bells.hp) * sim.level
-			sim.bells.append({"camp": index, "pos": camp.pos, "hp": full, "max": full, "clock": 0.0, "broken": false})
+			sim.bells.append({"camp": index, "pos": camp.pos, "hp": full, "max": full, "clock": 0.0, "broken": false, "quiet": false})
 			sim.solids.append(Vector3(camp.pos.x, camp.pos.y, SOLID))
 
 
@@ -105,6 +107,7 @@ static func tick(sim: RefCounted) -> void:
 		if bell.clock >= float(sim.rules.bells.beat):
 			bell.clock = 0.0
 			sim.emit("toll", {"pos": bell.pos, "camp": bell.camp})
+			_drain(sim, bell)
 			for one: Trooper in sim.folk:
 				if one.camp == bell.camp and one.state == Trooper.DEAD and one.driven <= 0.0:
 					# The sound reaches the near ones first.
@@ -128,11 +131,19 @@ static func tick(sim: RefCounted) -> void:
 		sim.emit("risen_folk", {"count": up.size()})
 
 
+static func _drain(sim: RefCounted, bell: Dictionary) -> void:
+	var near: float = float(sim.camps[bell.camp].radius) + float(sim.rules.bells.hears)
+	if not sim.camps[bell.camp].drains or sim.hero.spirit <= 0.0 or sim.hero.pos.distance_to(bell.pos) > near:
+		return
+	sim.hero.spirit *= 1.0 - float(sim.rules.bells.drain)
+	sim.emit("drained", {"pos": sim.hero.pos})
+
+
 ## One who has come to rest where they fell. They stay there, out of reach.
 static func lay(sim: RefCounted, one: Trooper) -> void:
 	_mend(sim, one)
 	sim.folk.append(one)
-	if sim.camps[one.camp].taken:
+	if sim.camps[one.camp].taken or of(sim, one.camp).broken:
 		_sit(sim, one)
 
 
@@ -145,6 +156,10 @@ static func _sit(sim: RefCounted, one: Trooper) -> void:
 
 ## The bell is broken: nobody of theirs has anything left to fight for.
 static func let_go(sim: RefCounted, camp: int) -> void:
+	var bell: Dictionary = of(sim, camp)
+	if bell.is_empty() or bell.quiet:
+		return
+	bell.quiet = true
 	for one: Trooper in sim.folk:
 		if one.camp == camp:
 			_sit(sim, one)
@@ -170,10 +185,11 @@ static func tithe(sim: RefCounted, by: Fighter, hit: Dictionary) -> void:
 static func problems(land: Dictionary) -> Array[String]:
 	var found: Array[String] = []
 	var bells: Array = land.strongholds.filter(func(hold: Dictionary) -> bool: return hold.get("holds", "") == "bell")
-	if (land.get("job", "") == "bells") == bells.is_empty():
-		found.append("a land whose job is bells has bells, and no other does")
+	var only: bool = land.get("job", "") == "bells"
+	if only and bells.is_empty():
+		found.append("a land whose job is bells has bells")
 	for hold: Dictionary in bells:
-		if hold.has("captain") or hold.get("ring", false) or hold.get("optional", false):
+		if (only and hold.has("captain")) or hold.get("ring", false) or hold.get("optional", false):
 			found.append("the bell at %s is in place of a captain, a ring or a choice" % hold.name)
 		if int(hold.get("villagers", 0)) < 1:
 			found.append("nobody lives at " + str(hold.name))

@@ -215,7 +215,7 @@ static func goals(sim: RefCounted) -> Array[Dictionary]:
 				continue
 			line.key = "goal_out" if Hold.out(sim, sim.camps.find(camp)) else "goal_waits"
 			line.tone = "todo" if Hold.out(sim, sim.camps.find(camp)) else "shut"
-		elif camp.holds == "bell":
+		elif camp.holds == "bell" and not Bells.of(sim, sim.camps.find(camp)).broken:
 			line.key = "goal_bell"
 		found.append(line)
 	return found

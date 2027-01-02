@@ -43,12 +43,6 @@ The full game may have about ten playable characters, perhaps the sect master to
 
 Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all fifteen territories playable.
 
-### L15c — Court memories: the bell court (20–30 min)
-- **Player improvement:** one Registry court recalls Lotus Marsh: break a qi-draining bell rather than just defeating its guard.
-- **Change:** extend per-camp goal selection only for this court using existing hold/bell systems. Keep other three normal and don't change Lotus Marsh's whole-land job. Register the bell on the map and goal HUD; barrier falls only after correct mixed goals.
-- **Depends / systems:** L15a; jobs.gd, bells.gd, holdings.gd, hud.gd, bell_view.gd, battle_bot.gd.
-- **Acceptance / verify:** no capture from mere troop defeat while bell intact, bell breaks once, remaining courts work regardless of order. Add check_registry_bell_court on small fixture; check_registry_won and check_bells on affected behavior; capture bell court.
-
 ### L15d — Court memories: hold the gate (20–30 min)
 - **Player improvement:** defend a court against one approaching company, recalling Foot of the Mountain.
 - **Change:** one finite, clearly announced company using existing troops/hold movement, short defensive objective only for that court. Reuse hold.gd warning and progress UI in local form; no global failure timer in the other courts, no infinite spawning. If the player misses the defense window, allow retry or win by defeating the same company, without trapping the finale.

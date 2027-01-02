@@ -328,6 +328,9 @@ func _react(event: Dictionary) -> void:
 		"tithed":
 			sound.cue("bell", 1.7, -4.0)
 			_teach("tithed")
+		"drained":
+			sound.cue("bell", 1.7, -6.0)
+			_teach("drained")
 		"washed":
 			sound.cue(event.element, 1.2, -2.0)
 		"thrown_down":
