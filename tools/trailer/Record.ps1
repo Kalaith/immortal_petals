@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
   Records takes of the trailers with Godot's movie writer, picture and sound: battles and portraits from
-  shots.json (staged by shots.gd), the sect and the dance from shots_second.json (by sect_shots.gd).
+  shots.json (staged by shots.gd), the sect and the dance from shots_second.json (by sect_shots.gd), and with
+  -Into third those of shots_third.json (by third_shots.gd).
 .DESCRIPTION
   Up to four at once, on the hidden desktop of tools/Capture.ps1 (its launcher is read out of that
   file), so no window opens. Writes builds/trailer/raw/<Into>/<name>.avi and <name>.txt with the take's
@@ -16,6 +17,7 @@ $project = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 if (-not $Game) { $Game = $project }
 $fights = Get-Content -Raw (Join-Path $PSScriptRoot 'shots.json') | ConvertFrom-Json
 $sect = Get-Content -Raw (Join-Path $PSScriptRoot 'shots_second.json') | ConvertFrom-Json
+$third = Get-Content -Raw (Join-Path $PSScriptRoot 'shots_third.json') | ConvertFrom-Json
 $launcher = [regex]::Match((Get-Content -Raw (Join-Path $project 'tools\Capture.ps1')), "(?s)Add-Type -TypeDefinition @'\r?\n(.*?)\r?\n'@").Groups[1].Value
 if (-not $launcher) { throw 'tools/Capture.ps1 no longer holds the hidden desktop launcher.' }
 $godot = Get-ChildItem 'C:\Program Files\Godot' -Filter 'Godot_v4.7.*-stable_win64_console.exe' | Sort-Object Name -Descending | Select-Object -First 1
@@ -25,9 +27,9 @@ New-Item -ItemType Directory -Force $raw | Out-Null
 # A process each: the launcher is a type of its own in every one of them.
 $jobs = foreach ($name in $Names) {
     # By property: `count` is a word PowerShell has its own answer to.
-    $script = if ($sect.PSObject.Properties[$name]) { 'sect_shots.gd' } else { 'shots.gd' }
-    $take = if ($sect.PSObject.Properties[$name]) { @($sect.PSObject.Properties[$name].Value) } else { @($fights.PSObject.Properties[$name].Value) }
-    if (-not $take[0]) { throw "Neither list has a take called $name." }
+    $script, $list = if ($Into -eq 'third' -and $third.PSObject.Properties[$name]) { 'third_shots.gd', $third } elseif ($sect.PSObject.Properties[$name]) { 'sect_shots.gd', $sect } else { 'shots.gd', $fights }
+    $take = @($list.PSObject.Properties[$name].Value)
+    if (-not $take[0]) { throw "No list has a take called $name." }
     Start-Job -Name $name -ArgumentList $launcher, $godot.FullName, $Game, $raw, $name, $take, $script, $TimeoutSeconds -ScriptBlock {
         param($launcher, $godot, $project, $raw, $name, $take, $script, $limit)
         Add-Type -TypeDefinition $launcher

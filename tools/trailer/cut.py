@@ -133,7 +133,9 @@ def shot(i, row, texts):
         args = ["-ss", f"{first / FPS:.5f}", "-t", f"{long + 0.1:.4f}", "-i", RAW / f"{take}.avi"]
         chain = f"[0:v]setpts=PTS-STARTPTS,fps={FPS},{GRADES[how.get('grade', '')]},"
         if "closer" in how:
-            chain += f"crop=iw/{how['closer']}:ih/{how['closer']},scale=1920:1080:flags=lanczos,"
+            # Into the middle, or about a place given as shares of the picture.
+            x, y = how.get("about", (0.5, 0.5))
+            chain += f"crop=iw/{how['closer']}:ih/{how['closer']}:(iw-ow)*{x}:(ih-oh)*{y},scale=1920:1080:flags=lanczos,"
     if "in" in how:
         chain += f"fade=t=in:d={how['in']},"
     if "flash" in how:
