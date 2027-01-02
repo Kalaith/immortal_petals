@@ -7,15 +7,15 @@
 | Hong Yanmei | [hong.blend](hong.blend) | [hong.tscn](../../assets/characters/hong/hong.tscn) | 233,416 |
 | Su Qinglan | [su.blend](su.blend) | [su.tscn](../../assets/characters/su/su.tscn) | 219,856 |
 | Mei Yun | [mei.blend](mei.blend) | [mei.tscn](../../assets/characters/mei/mei.tscn) | 203,152 |
-| Sect Master | [master.blend](master.blend) | [master.tscn](../../assets/characters/master/master.tscn) | 236,168 |
+| Sect Master | [master.blend](master.blend) | [master.tscn](../../assets/characters/master/master.tscn) | 239,400 |
 
 Each file starts from [Lian v09](../lian_ruoxue/PRODUCTION.md). Each character has a separate facial shape, painted eyes, costume and hair.
 
 ## Sect Master
 
-[Standing views](../../docs/verification/master_studio.png) · [Portrait](../../docs/verification/master_portrait.png) · [Expressions](../../docs/verification/master_studio_faces.png) · [In motion](../../docs/verification/master_motion.png) · [At the pond](../../docs/verification/master_tea.png)
+[Standing views](../../docs/verification/master_studio.png) · [Portrait](../../docs/verification/master_portrait.png) · [Face angles](../../docs/verification/master_face_angles.png) · [Expressions](../../docs/verification/master_studio_faces.png) · [In motion](../../docs/verification/master_motion.png) · [At the pond](../../docs/verification/master_tea.png)
 
-[sect_master.py](sect_master.py) shapes the face and builds the hair, jade ornaments and embroidered robes. The sheathed jian follows the hips and leaves both hands free. The [Master's controller](../../assets/characters/master/master.gd) gives him his own stance, reply gesture and crooked smile. Seven drifting petals share one extra draw call.
+[master_face.py](master_face.py) shapes the jaw, cheekbones, nose and eyes on the shared facial rig. Check the neutral front, three-quarter and side views together after editing the profile. [sect_master.py](sect_master.py) builds the hair, jade ornaments and embroidered robes. The sheathed jian follows the hips and leaves both hands free. The [Master's controller](../../assets/characters/master/master.gd) gives him his own stance, reply gesture and crooked smile. Seven drifting petals share one extra draw call.
 
 The robe follows the knees and ankles as he walks and folds over his lap when seated. These are fitted poses. Check the flare of the hem at full stride and clearance around the chair after editing the panels or scabbard.
 

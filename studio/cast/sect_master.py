@@ -4,6 +4,8 @@ from math import atan2, cos, exp, pi, sin, tau
 import bpy
 from mathutils import Vector as V
 
+import master_face
+
 rig = bpy.data.objects["Ruoxue"]
 mats = bpy.data.materials
 ivory, lining, ink = "Snow silk", "Ice lining", "Deep water"
@@ -40,58 +42,8 @@ bud = material("First plum", "f5b2b1", "Pearl")
 bark = material("Silver thread", "84a0a3", silver)
 wash = material("Winter wash", "f6f4ea", painted=True)
 locks = material("Ink and silk", "151525", black, painted=True)
-lip = material("Tea rose", "d98a81", "Rosewater")
-upper_lip = material("Persimmon", "ae605c", "Carmine")
 skin = material("Warm ivory", "ffdbc9", "Peach porcelain")
-
-
-def sculpt(o, name):
-    mesh = o.data
-    paint = mesh.color_attributes.get("Tint")
-    if name in ("Filigree", "Frost drop", "Seed pearl", "Lash"):
-        return False
-    if name == "Brow":
-        mesh.materials[0] = mats[black]
-    if name == "Ear":
-        mesh.materials[0] = mats[skin]
-    if name == "Cupid bow":
-        mesh.materials[0] = mats[lip if o.get("lower") else upper_lip]
-    for v in mesh.vertices:
-        x, y, z = v.co * 1000
-        a = abs(x)
-
-        def g(cx, cz, w, h):
-            return exp(-((a-cx)/w)**2 - ((z-cz)/h)**2) if y < 0 else 0
-
-        if name.startswith("Cheek"):
-            tone = rgb("ffe1d2")
-            tone -= V((.07, .155, .13)) * (g(51, 1511, 31, 17) + .65*g(0, 1498, 13, 10))
-            tone -= V((.30, .27, .22)) * g(37, 1539, 28, 10)
-            tone -= V((.12, .18, .16)) * (g(0, 1473, 26, 11) + g(9, 1494, 8, 5))
-            paint.data[v.index].color = (*tone, 1)
-        if name == "Smoky sapphire":
-            r, green, b, _ = paint.data[v.index].color
-            if b > r*2 and green > r*1.5:
-                paint.data[v.index].color = (b*.61, b*.31, b*.17, 1)
-        # Move the eye paint, waterline, folds and cheek together. Keep a
-        # defined bridge and a gently squared jaw below the cheekbones.
-        width = 1.047 + .183*clamp((1510-z)/63) + .085*g(0, 1498, 14, 21)
-        depth = 5*g(0, 1510, 9, 26) + 4*g(0, 1452, 24, 18) + 2*g(32, 1550, 28, 10)
-        height = (a/36-1)*2.3*g(35, 1531, 45, 20) - 5*clamp((1508-z)/65)
-        height += (1.6 + x*.049)*min(1, (a/19)**2)*g(0, 1473, 34, 10)
-        if name == "Brow":
-            height += .42*(z-1549) + .026*(a-30) - .42
-            depth += 1.35
-        if name in ("Cupid bow", "Vermilion", "Mouth"):
-            height -= .32*(z-1473)
-            depth += .48
-        if name in ("Smoky sapphire", "Lash line", "Lid fold", "Catchlight"):
-            if name == "Lash line" and a > 52:
-                x *= 1-.004*(a-52)
-            height -= .13*(z-1531)
-            depth += .37 if name != "Catchlight" else 1
-        v.co = V((x*width, y-depth, z+height))*.001
-    return True
+face_paint = material("Ink and rosewood", "b47969", "Peach porcelain", painted=True)
 
 
 def fit(o):
@@ -100,7 +52,7 @@ def fit(o):
     mesh = o.data
     mat = mesh.materials[0].name
     if part == "01":
-        return sculpt(o, name)
+        return master_face.sculpt(o, name, mats[face_paint])
     if part in ("02", "04", "07") or name in ("Plum petal", "Seed pearl", "Sash loop", "Pelvis"):
         return False
     if part == "03":
@@ -225,38 +177,57 @@ def cord(name, mat, rows, bone="Head", sides=7, steps=16, flat=1):
 
 
 def hair():
-    # Swept-back hairline with a widow's peak and ridges converging on the knot.
+    # Tuck the hair behind the ears and sweep it back up into the knot.
     def cap(u, t):
         a = tau*u
-        b = (1-t)*(1.87-.80*max(0, cos(a))**3+.07*exp(-28*sin(a)**2))
+        angle = min(a,tau-a)
+        hairline = 1.055+.55*master_face.ease((angle-.52)/.64)
+        hairline += .135*exp(-((angle-1.18)/.1)**2)-.105*exp(-((angle-1.55)/.24)**2)
+        hairline += .54*master_face.ease((angle-1.67)/.53)
+        b = (1-t)*hairline
         rib = .7*cos(31*a+2*b)+.4*cos(61*a-3*b)
-        return ((93+rib)*sin(a)*sin(b), 6-(105+rib)*cos(a)*sin(b), 1540+(119+rib)*cos(b))
+        return ((83+rib)*sin(a)*sin(b), 5-(101+rib)*cos(a)*sin(b), 1540+(119+rib)*cos(b))
 
     surface("Brushed crown", black, cap, 112, 32)
     for side in [-1, 1]:
         for i in range(5):
             q = i/4
             cord("Combed wave", locks, [
-                (side*(1+14*q), -88+17*q, 1588+24*q, 4),
-                (side*(30+13*q), -85+19*q, 1605+15*q, 11),
-                (side*(58+6*q), -65+15*q, 1597+14*q, 13),
-                (side*(79-5*q), -38+22*q, 1573+25*q, 13),
-                (side*(82-8*q), 1+24*q, 1569+23*q, 11),
+                (side*(1+14*q), -83+17*q, 1589+24*q, 4),
+                (side*(30+13*q), -82+19*q, 1602+13*q, 9),
+                (side*(56+6*q), -64+16*q, 1590+14*q, 10),
+                (side*(72-5*q), -38+22*q, 1571+25*q, 10),
+                (side*(75-8*q), 1+24*q, 1568+23*q, 9),
                 (side*50, 59, 1597+21*q, 10),
                 (side*12, 52, 1659, 3)], sides=12, steps=29, flat=.8)
         for j in range(3):
-            cord("Temple sheen", glint, [(side*4,-92,1593+j*2,.15),
-                 (side*30,-96+j*4,1606+j*4,.48), (side*56,-77+j*4,1598+j*3,.4),
-                 (side*75,-53,1588+j*3,.12)], sides=4, steps=15)
-        cord("Temple lock", locks, [(side*36,-83,1608,2), (side*61,-71,1584,9),
-             (side*72,-49,1536,7), (side*73,-43,1493,4), (side*68,-57,1454,1.8),
-             (side*76,-57,1434+side*12,.1)], sides=12, steps=32)
-        cord("Loose wisp", glint, [(side*53,-78,1591,.45), (side*69,-59,1552,.8),
-             (side*65,-56,1511,.64), (side*70,-62,1475,.05)])
+            cord("Temple sheen", glint, [(side*4,-87,1593+j*2,.15),
+                 (side*30,-91+j*4,1603+j*4,.48), (side*56,-74+j*4,1591+j*3,.4),
+                 (side*70,-53,1583+j*3,.12)], sides=4, steps=15)
+        cord("Temple lock", locks, [(side*36,-71,1606,2), (side*52,-73,1584,7),
+             (side*63,-58,1536,5.6), (side*65,-51,1493,3.3), (side*60,-57,1454,1.45),
+             (side*67,-57,1434+side*12,.1)], sides=12, steps=32)
+        cord("Cheek wisp", locks, [(side*38,-80,1595,1), (side*57,-70,1560,1.65),
+             (side*60,-63,1527,1.2), (side*57,-69,1496,.05)], sides=6, steps=22)
         for i in range(3):
-            cord("Nape", locks, [(side*80,20,1553,5), (side*(76-i*4),32+i*8,1491,15),
+            cord("Swept temple", locks, [(side*49,-69,1592+4*i,3),
+                 (side*(64+i*3),-48+i*5,1561+i*6,7),
+                 (side*(71+i*2),-30+i*6,1544+i*6,6),
+                 (side*(72+i*2),-21+i*5,1512+i*13,.25)], sides=8, steps=20)
+        cord("Loose wisp", glint, [(side*53,-78,1591,.45), (side*61,-59,1552,.8),
+             (side*59,-56,1511,.64), (side*61,-62,1475,.05)])
+        for i in range(3):
+            cord("Nape", locks, [(side*65,21,1573,5), (side*(70-i*4),32+i*8,1491,12),
                  (side*(75-i*6),58+i*12,1423,14), (side*72,109+i*6,1368,9),
                  (side*65,138,1310,.2)], sides=10, steps=22)
+    # The knot stays bound. One sweep comes loose across his right temple.
+    for i in range(4):
+        cord("Side part", locks, [(14+i*2,-52,1607+i*3,2),
+             (-6-i*4,-92,1595+i*6,7+i), (-34-i*4,-87,1573+i*6,7+i*.6),
+             (-51-i*3,-75+i*3,1548+i*5,4.8+i*.5), (-58-i*2,-67+i*3,1515+i*6,1.7),
+             (-53-i*3,-69+i*4,1482+i*7,.1)], sides=10, steps=32, flat=.6)
+    cord("Temple thread", black, [(-16,-94,1592,1.2),(-39,-83,1560,.85),
+         (-53,-76,1520,.56),(-49,-81,1491,.04)], sides=5, steps=24)
     for j in range(13):
         q = (j-6)/6
         end = 752+124*q*q+36*sin(j*2.1)

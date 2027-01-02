@@ -120,8 +120,17 @@ def expression(name, smile, brow, lids):
     return study
 
 
-instances[1].instance_collection = expression("Amused",.005,.004,.81)
-instances[2].instance_collection = expression("Serious",-.001,-.002,.9)
+camera.location = (0,-4,1.514)
+camera.rotation_euler = (pi/2,0,0)
+camera.data.ortho_scale = .94
+for i, angle in enumerate([0,-.73,pi/2]):
+    instances[i].hide_render = False
+    instances[i].location.x = (i-1)*.314
+    instances[i].rotation_euler.z = angle
+render("master_face_angles")
+
+instances[1].instance_collection = expression("Amused",.004,.003,.87)
+instances[2].instance_collection = expression("Serious",-.001,-.002,.94)
 for i, angle in enumerate([.27,0,-.41]):
     instances[i].hide_render = False
     instances[i].location.x = (i-1)*.314
