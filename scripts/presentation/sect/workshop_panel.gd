@@ -4,6 +4,8 @@ extends "res://scripts/presentation/sect/panel.gd"
 
 const Armoury = preload("res://scripts/presentation/world/armoury.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
+## The marks of a tempering, by grade of steel.
+const GRADE_COLORS: Array[Color] = [Color("ff9a4c"), Color("8fd6ff")]
 ## How far along each weapon the page looks, and from how far away.
 const ON_THE_REST: Dictionary = {"jian": Vector2(0.45, 0.82), "glaive": Vector2(0.95, 1.05), "fans": Vector2(0.44, 1.5), "greatsabre": Vector2(0.5, 1.0)}
 
@@ -68,6 +70,7 @@ func _weapon(id: String) -> void:
 	var cost: Dictionary = run.temper_cost(id)
 	var level: int = int(run.roster[id].temper)
 	var most: int = Balance.integer("temper.max")
+	var per_grade: int = Balance.integer("temper.grade")
 	var row: HBoxContainer = Style.ui.hbox(28)
 	var rest := PanelContainer.new()
 	rest.add_theme_stylebox_override("panel", Style.ui.box(Color("3a2024"), Color("8a5a3a"), 10, 6))
@@ -79,13 +82,18 @@ func _weapon(id: String) -> void:
 	words.add_child(Style.ui.label(Catalog.disciple(id).name, 28, Style.palette.accent))
 	var tally: HBoxContainer = Style.ui.hbox(8)
 	for step in most:
+		if step > 0 and step % per_grade == 0:
+			var gap := Control.new()
+			gap.custom_minimum_size.x = 8
+			tally.add_child(gap)
+		var tone: Color = GRADE_COLORS[step / per_grade]
 		var mark := Panel.new()
 		mark.custom_minimum_size = Vector2(20, 20)
 		mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		mark.add_theme_stylebox_override("panel", Style.ui.box(Color("ff9a4c") if step < level else Color("15121f"), Color("c98a52"), 9, 0))
+		mark.add_theme_stylebox_override("panel", Style.ui.box(tone if step < level else Color("15121f"), tone.darkened(0.25), 9, 0))
 		tally.add_child(mark)
-	tally.add_child(Style.ui.label(Text.format("forge_level", {"level": level, "most": most}), 22))
 	words.add_child(tally)
+	words.add_child(Style.ui.label(Text.label("forge_untempered") if level == 0 else Text.format("forge_level", {"grade": Text.label("forge_grade_%d" % ((level - 1) / per_grade)), "level": level, "most": most}), 22))
 	row.add_child(words)
 	var offer: VBoxContainer = Style.ui.vbox(6)
 	offer.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -97,8 +105,11 @@ func _weapon(id: String) -> void:
 			if run.temper(id):
 				main.sound.cue("clash")
 				_done(), true)
-		button.disabled = not run.can_pay(cost)
+		var block: String = run.temper_block(id)
+		button.disabled = not block.is_empty()
 		offer.add_child(button)
+		var gain: int = roundi(float(Balance.list("temper.power")[level]) * 100.0)
+		offer.add_child(Style.ui.label(Text.format("forge_land", {"count": run.temper_lands(id)}) if block == "land" else Text.format("forge_gain", {"gain": gain}), 21, Style.palette.accent if block == "land" else Style.palette.good))
 		offer.add_child(Style.ui.label(Text.format("cost_line", {"cost": cost_words(cost)}), 21, Style.palette.text if run.can_pay(cost) else Style.palette.bad))
 	row.add_child(offer)
 	body.add_child(row)
@@ -110,7 +121,7 @@ func _on_the_rest(id: String, level: int) -> Control:
 	var stage := ModelStage.new(Vector2(430, 124), 26.0)
 	stage.ambient(Color("c9b4b8"), 0.55)
 	stage.lamp(Vector3(-0.7, 0.5, 0), Color("ffd9a8"), 0.6)
-	var made: Node3D = Buildings.node(Armoury.piece(info.weapon, Color(info.look.glow), Color(info.look.trim), 0.02 + 0.09 * level), false)
+	var made: Node3D = Buildings.node(Armoury.piece(info.weapon, Color(info.look.glow), Color(info.look.trim), 0.02 + 0.07 * level), false)
 	made.rotation.y = PI * 0.5
 	stage.show_model(made)
 	if info.weapon == "fans":

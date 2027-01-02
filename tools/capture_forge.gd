@@ -23,10 +23,12 @@ func tour() -> void:
 	run.join("su")
 	run.stones = 2000
 	run.build("forge")
-	run.iron = 12
-	run.temper("lian")
-	run.temper("hong")
-	run.temper("hong")
+	run.join("yulan")
+	run.captured.append("lantern_market")
+	run.iron = 6
+	run.roster.lian.temper = 4
+	run.roster.hong.temper = 3
+	run.roster.su.temper = 1
 	main.run = run
 	main.show_sect()
 	await seconds(1.0)

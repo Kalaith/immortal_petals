@@ -163,6 +163,7 @@ static func problems() -> Array[String]:
 	_check_scenes(errors)
 	_check_works(errors)
 	_check_training(errors)
+	_check_temper(errors)
 	_check_teahouse(errors)
 	_check_attendants(errors)
 	return errors
@@ -225,6 +226,19 @@ static func _check_works(errors: Array[String]) -> void:
 		at.integer_between(entry, "captured", 0, territories().size())
 		if at.object(entry, "cost"):
 			at.integer_between(entry.cost, "stones", 1, 100000)
+
+
+static func _check_temper(errors: Array[String]) -> void:
+	var rules := DataRules.new(errors, "balance.json temper")
+	var plan: Dictionary = Balance.dict("temper")
+	rules.integer_between(plan, "max", 1, 100)
+	rules.integer_between(plan, "grade", 1, 100)
+	for key in ["power", "captured", "iron", "stones"]:
+		if rules.list(plan, key, false) and plan[key].size() != int(plan.max):
+			rules.fail("%s must hold a number for every tempering" % key)
+	for grade in ceili(float(plan.max) / int(plan.grade)):
+		if not Text.has("forge_grade_%d" % grade):
+			rules.fail("grade %d has no name" % grade)
 
 
 static func _check_training(errors: Array[String]) -> void:

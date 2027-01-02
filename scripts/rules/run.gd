@@ -174,7 +174,7 @@ func stats(id: String) -> Dictionary:
 	var temper: int = int(roster[id].temper) if roster.has(id) else 0
 	var result: Dictionary = {
 		"hp": float(base.hp) * realm_strength(id, "hp"),
-		"power": float(base.power) * realm_strength(id, "power") * (1.0 + temper * Balance.number("temper.power")),
+		"power": float(base.power) * realm_strength(id, "power") * temper_power(temper),
 		"speed": float(base.speed), "realm": realm_of(id),
 		"attack_speed": 1.0, "vs_afflicted": 1.0, "element_time": 1.0, "element_power": 1.0,
 		"lifesteal": 0.0, "art_reach": 1.0, "art_cost": 0.0, "spirit_gain": 1.0,
@@ -258,11 +258,35 @@ func temper_cost(id: String) -> Dictionary:
 	return {"iron": int(Balance.list("temper.iron")[level]), "stones": int(Balance.list("temper.stones")[level])}
 
 
-func temper(id: String) -> bool:
+## What a weapon tempered `steps` times multiplies her attacks by.
+static func temper_power(steps: int) -> float:
+	var total: float = 1.0
+	for step: Variant in Balance.list("temper.power").slice(0, steps):
+		total += float(step)
+	return total
+
+
+## How many lands must be held before her next tempering.
+func temper_lands(id: String) -> int:
+	return int(Balance.list("temper.captured")[int(roster[id].temper)])
+
+
+## Why her weapon cannot be tempered: "", "forge", "done", "land" or "cost".
+func temper_block(id: String) -> String:
+	if int(buildings.forge) < 1:
+		return "forge"
 	var cost: Dictionary = temper_cost(id)
-	if int(buildings.forge) < 1 or cost.is_empty() or not can_pay(cost):
+	if cost.is_empty():
+		return "done"
+	if captured.size() < temper_lands(id):
+		return "land"
+	return "" if can_pay(cost) else "cost"
+
+
+func temper(id: String) -> bool:
+	if not temper_block(id).is_empty():
 		return false
-	pay(cost)
+	pay(temper_cost(id))
 	roster[id].temper = int(roster[id].temper) + 1
 	return true
 

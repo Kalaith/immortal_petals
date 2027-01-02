@@ -26,7 +26,8 @@
 	"meditation_qi": 1.3,
 	"pill_herbs": 4,
 	"heal_herbs": 3,
-	"temper": {"max": 3, "power": 0.12, "iron": [3, 5, 8], "stones": [20, 35, 50]},
+	"temper": {"max": 6, "grade": 3, "power": [0.12, 0.12, 0.12, 0.05, 0.05, 0.05], "captured": [0, 0, 0, 4, 5, 7],
+		"iron": [3, 5, 8, 6, 7, 8], "stones": [20, 35, 50, 60, 70, 80]},
 	"training": {"most": 12, "damage": 0.12, "health": 0.08, "stones": [20, 25, 30, 35, 45, 50, 55, 60, 65, 70, 75, 80],
 		"forms": {"every": 3, "kinds": {
 			"still_water": {"by": "lian", "share": 0.25, "harm": 0.5},

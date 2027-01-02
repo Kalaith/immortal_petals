@@ -45,6 +45,38 @@ func check_training_ranks():
 	return verdict()
 
 
+func check_temper_grades():
+	var run: RefCounted = Run.new_game(1)
+	run.stones = 10000
+	run.iron = 1000
+	_check("no forge, no tempering", run.temper_block("lian") == "forge" and not run.temper("lian"))
+	run.build("forge")
+	run.stones = 10000
+	var base: float = run.stats("lian").power
+	for step in 3:
+		_check("mortal steel waits for no land", run.temper("lian"))
+		_check("each worth 12%", is_equal_approx(run.stats("lian").power, base * (1.0 + 0.12 * (step + 1))), str(run.stats("lian").power / base))
+	_check("at the old price", run.stones == 10000 - 105 and run.iron == 1000 - 16, str([run.stones, run.iron]))
+	var lands: Array = Catalog.territories().map(func(land: Dictionary) -> String: return land.id)
+	run.captured = lands.slice(0, 3)
+	_check("spirit steel waits for the fourth land", run.temper_block("lian") == "land" and run.temper_lands("lian") == 4 and not run.temper("lian") and run.iron == 984)
+	# A save from when three was all there was.
+	run = Run.from_snapshot(run.snapshot())
+	for needed: int in [4, 5, 7]:
+		run.captured = lands.slice(0, needed - 1)
+		_check("not before %d lands" % needed, run.temper_block("lian") == "land")
+		run.captured = lands.slice(0, needed)
+		var power: float = run.stats("lian").power
+		_check("tempered with %d" % needed, run.temper("lian"))
+		_check("for 5% of her base", is_equal_approx(run.stats("lian").power - power, base * 0.05))
+	_check("finer steel at its price", run.stones == 10000 - 315 and run.iron == 1000 - 37, str([run.stones, run.iron]))
+	run.iron = 0
+	run.join("hong")
+	_check("nor on credit", run.temper_block("hong") == "cost" and not run.temper("hong"))
+	_check("the grade is saved", Run.problems(run.snapshot()).is_empty() and Run.from_snapshot(run.snapshot()).roster.lian.temper == 6)
+	return verdict()
+
+
 func check_training_reaches_the_field():
 	var run: RefCounted = Run.new_game(3)
 	var plain := BattleSim.new(run.battle_setup("willow_ford", "lian"))

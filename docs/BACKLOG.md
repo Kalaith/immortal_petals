@@ -35,12 +35,6 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. When a slice ships, move its part of that section out of "planned". G8 and G9 must leave Chapter One's first-time battles close to what they are; G10–G12 settle the rest. Each save change takes the next free version, whichever milestone gets there first.
 
-### G8 — Spirit steel: temperings four to six (20–30 min)
-- **Player improvement:** the forge has something worth saving for through Chapter Two.
-- **Change:** temper.max 6, power per step as a list, `captured` per step; a reason at the forge when land is what is missing. The forge text no longer promises 12% each time. The tally and the weapon's glow must read at the higher steps.
-- **Depends / systems:** none; balance.json, run.gd, workshop_panel.gd, text_sect.json.
-- **Acceptance / verify:** the first three steps keep price and strength, old saves with three are offered the fourth once four lands are held. Add check_temper_grades; capture the forge with four disciples at different steps.
-
 ### G9 — Immortal steel: temperings seven to nine (20–30 min)
 - **Player improvement:** a last grade for Chapters Three and Four, and weapons that look their grade in hand.
 - **Change:** temper.max 9; three weapon looks by grade (trim and restrained glow on the existing models), in the forge, the sect and battle. Write the sums of GAME_DESIGN.md as a check that plays the stores through the lands.
