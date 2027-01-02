@@ -63,7 +63,7 @@ func _init(cloth: Color, trim: Color, rank: int = 0) -> void:
 			else:
 				_add(mesh, cloth.lightened(0.12) if kind == Trooper.ARCHER else cloth, trim, tier < 2)
 	_shots = _shot_mesh(_arrow(), Color("3a2b22"))
-	_blades = _shot_mesh(preload("res://scripts/presentation/battle/fx.gd").sector(0.55, 1.0, 130.0), Color("ffffff"))
+	_blades = _shot_mesh(preload("res://scripts/presentation/battle/spell_shapes.gd").thrown(), Color("ffffff"), true)
 
 
 ## The coat is a soldier's trim: it takes the cloth the banner is made of.
@@ -114,7 +114,7 @@ static func _motion(group: int) -> int:
 	return {OURS: Trooper.FOOT, BEARER: Trooper.SHIELD, BOWMAN: Trooper.ARCHER}.get(group, group)
 
 
-func _shot_mesh(mesh: Mesh, colour: Color) -> MultiMesh:
+func _shot_mesh(mesh: Mesh, colour: Color, clear: bool = false) -> MultiMesh:
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_colors = true
@@ -129,6 +129,8 @@ func _shot_mesh(mesh: Mesh, colour: Color) -> MultiMesh:
 	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
 	paint.vertex_color_use_as_albedo = true
 	paint.albedo_color = colour
+	if clear:
+		paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	node.material_override = paint
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)

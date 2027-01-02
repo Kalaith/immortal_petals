@@ -46,10 +46,12 @@ func _start(radius: float) -> Dictionary:
 	add_child(ring)
 	var wave: ShaderMaterial = Fx._paint(Fx.DECAL, {"tone": TONE})
 	# A steady edge, and the wave that runs out to it.
-	for part: Array in [[Fx.sector(radius - 0.22, radius, 360.0), Fx._paint(Fx.DECAL, {"tone": TONE, "fill": 1.0, "alpha": 0.8})], [Fx.sector(0.01, radius, 360.0), wave]]:
+	for part: Array in [[Fx.sector(radius - 0.22, radius, 360.0), Fx._paint(Fx.DECAL, {"tone": TONE, "fill": 1.0, "alpha": 0.8})], [Fx.sector(0.0, 1.0, 360.0), wave]]:
 		var node := MeshInstance3D.new()
 		node.mesh = part[0]
 		node.material_override = part[1]
+		# The wave is drawn on a disc one metre out.
+		node.scale = Vector3(radius, 1.0, radius) if part[1] == wave else Vector3.ONE
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		ring.add_child(node)
 	var voice := AudioStreamPlayer3D.new()

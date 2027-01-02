@@ -1,36 +1,56 @@
 extends Node3D
-## What the eye gets from a blow: sweeps, rings, ice, fire and wind, warnings
-## on the ground and pillars of light. Each effect is a node that plays itself
-## out and is freed; meshes are built once per shape.
+## What the eye gets from a blow: sweeps, rings, ice, fire, wind and lightning,
+## what flies off and what stays on the ground, warnings and pillars of light.
+## Each effect is a node that plays itself out and is freed. Which attack is shown
+## by which of them is decided in spells.gd; the meshes are in spell_shapes.gd.
 const SLASH: Shader = preload("res://scripts/presentation/shaders/slash.gdshader")
 const DECAL: Shader = preload("res://scripts/presentation/shaders/decal.gdshader")
 const BURST: Shader = preload("res://scripts/presentation/shaders/burst.gdshader")
+const FLAMES: Shader = preload("res://scripts/presentation/shaders/flames.gdshader")
+const MOTES: Shader = preload("res://scripts/presentation/shaders/motes.gdshader")
+const SCAR: Shader = preload("res://scripts/presentation/shaders/scar.gdshader")
+const STREAMER: Shader = preload("res://scripts/presentation/shaders/streamer.gdshader")
+const FIREBIRD: Shader = preload("res://scripts/presentation/shaders/firebird.gdshader")
 const Instances = preload("res://addons/hatchery/draw/instances.gd")
+const Shapes = preload("res://scripts/presentation/battle/spell_shapes.gd")
+const Detail = preload("res://scripts/presentation/world/detail.gd")
 
+## "foe" is a plain blow of theirs: never the colour of one of ours.
 const TONES: Dictionary = {
 	"none": Color("fff1d0"), "frost": Color("86d2ff"), "fire": Color("ff7a2a"), "wind": Color("7df0b4"), "thunder": Color("a882ff"),
-	"steam": Color("dfeef2"), "ink": Color("2a2138"),
+	"steam": Color("dfeef2"), "ink": Color("2a2138"), "foe": Color("ff8660"),
 }
 const CORES: Dictionary = {
 	"none": Color("ffffff"), "frost": Color("f2fbff"), "fire": Color("ffe27a"), "wind": Color("f1ffe6"), "thunder": Color("f8f2ff"),
-	"steam": Color("ffffff"), "ink": Color("6a5f8c"),
+	"steam": Color("ffffff"), "ink": Color("6a5f8c"), "foe": Color("fff0dc"),
 }
-## Never more than this many at once; the oldest give way.
-const MOST: int = 46
+## The side of a piece of ice that is turned from the light.
+const DEEP := Color("62a6e0")
+const DUST := Color("b9a58a")
+## The numbers the shaders know an element's sweep and its mark on the ground by.
+const SWEEPS: Dictionary = {"frost": 1, "fire": 2, "wind": 3, "thunder": 4, "ink": 5}
+const SCARS: Dictionary = {"none": 0, "foe": 0, "frost": 1, "fire": 2, "wind": 3, "thunder": 4}
+const CIRCLE: int = 5
+enum {STREAK, PETAL, SNOW, EMBER, LEAF, PUFF, RAIN}
+## Never more than this many at once; the oldest give way, small ones first.
+const MOST: int = 72
+## Different handfuls of sparks that hits choose from.
+const HANDFULS: int = 5
 
-static var _meshes: Dictionary = {}
+static var _sparks: Dictionary = {}
 var _playing: Array[Dictionary] = []
 
 
 ## Runs `step(share)` on `node` for `life` seconds, then frees it.
-func _play(node: Node3D, life: float, step: Callable) -> void:
+func _play(node: Node3D, life: float, step: Callable, small: bool = false) -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 	step.call(0.0)
-	_playing.append({"node": node, "life": life, "age": 0.0, "step": step})
+	_playing.append({"node": node, "life": life, "age": 0.0, "step": step, "small": small})
 	if _playing.size() > MOST:
-		_playing[0].node.queue_free()
-		_playing.remove_at(0)
+		var gone: int = maxi(_playing.find_custom(func(one: Dictionary) -> bool: return one.small), 0)
+		_playing[gone].node.queue_free()
+		_playing.remove_at(gone)
 
 
 func advance(delta: float) -> void:
@@ -53,42 +73,12 @@ static func _paint(shader: Shader, values: Dictionary) -> ShaderMaterial:
 	return made
 
 
-## A flat fan or ring on the ground plane: from `inner` to `outer`, `angle`
-## degrees wide about +Z. UV.x runs round it, UV.y outwards.
 static func sector(inner: float, outer: float, angle: float) -> ArrayMesh:
-	var key: String = "sector|%.1f|%.1f|%.0f" % [inner, outer, angle]
-	if not _meshes.has(key):
-		var tool := SurfaceTool.new()
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var steps: int = maxi(int(angle / 8.0), 6)
-		for step in steps + 1:
-			var share: float = float(step) / steps
-			var turn: float = deg_to_rad(angle) * (share - 0.5)
-			for edge in 2:
-				tool.set_uv(Vector2(share, edge))
-				tool.set_normal(Vector3.UP)
-				tool.add_vertex(Vector3(sin(turn), 0, cos(turn)) * (outer if edge == 1 else inner))
-		for step in steps:
-			for index: int in [0, 1, 2, 2, 1, 3]:
-				tool.add_index(step * 2 + index)
-		_meshes[key] = tool.commit()
-	return _meshes[key]
+	return Shapes.sector(inner, outer, angle)
 
 
-## A strip from the origin along +Z.
 static func strip(long: float, wide: float) -> ArrayMesh:
-	var key: String = "strip|%.1f|%.1f" % [long, wide]
-	if not _meshes.has(key):
-		var tool := SurfaceTool.new()
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
-			tool.set_uv(corner)
-			tool.set_normal(Vector3.UP)
-			tool.add_vertex(Vector3((corner.x - 0.5) * wide, 0, corner.y * long))
-		for index: int in [0, 2, 1, 1, 2, 3]:
-			tool.add_index(index)
-		_meshes[key] = tool.commit()
-	return _meshes[key]
+	return Shapes.strip(long, wide)
 
 
 static func _at(pos: Vector2, high: float) -> Vector3:
@@ -99,13 +89,14 @@ static func _facing(dir: Vector2) -> float:
 	return atan2(dir.x, dir.y)
 
 
-## A weapon's sweep. `pose` tips and turns it to match the body.
-func slash(pos: Vector2, dir: Vector2, reach: float, angle: float, pose: String, element: String, life: float = 0.24) -> void:
+## A weapon's sweep. `pose` tips and turns it to match the body; `grows` carries
+## it outwards as it goes, for one that leaves the blade.
+func slash(pos: Vector2, dir: Vector2, reach: float, angle: float, pose: String, element: String, life: float = 0.3, high: float = 1.15, grows: float = 0.0) -> void:
 	var node := MeshInstance3D.new()
-	node.mesh = sector(reach * 0.45, reach, angle)
-	var paint: ShaderMaterial = _paint(SLASH, {"tone": TONES[element], "strength": 1.3})
+	node.mesh = sector(reach * 0.36, reach, angle)
+	var paint: ShaderMaterial = _paint(SLASH, {"tone": TONES[element], "core": CORES[element], "kind": SWEEPS.get(element, 0), "strength": 1.25, "stretch": deg_to_rad(angle) * 1.6})
 	node.material_override = paint
-	node.position = _at(pos, 1.15)
+	node.position = _at(pos, high)
 	node.rotation.y = _facing(dir)
 	match pose:
 		"slash_l":
@@ -117,111 +108,277 @@ func slash(pos: Vector2, dir: Vector2, reach: float, angle: float, pose: String,
 			node.rotate_object_local(Vector3.BACK, PI * 0.5)
 			if pose == "overhead":
 				node.scale.x = -1.0
-	_play(node, life, func(share: float) -> void: paint.set_shader_parameter("age", share))
+	var full: Vector3 = node.scale
+	_play(node, life, func(share: float) -> void:
+		paint.set_shader_parameter("age", share)
+		if grows > 0.0:
+			node.scale = full * (1.0 - grows + grows * sqrt(share)))
 
 
-## A thrust: a long bright needle.
+## A thrust: a long bright needle, in two blades that cross.
 func thrust(pos: Vector2, dir: Vector2, reach: float, wide: float, element: String) -> void:
 	for tilt: float in [0.0, PI * 0.5]:
 		var node := MeshInstance3D.new()
-		node.mesh = strip(1.0, 1.0)
-		var paint: ShaderMaterial = _paint(SLASH, {"tone": TONES[element], "strength": 1.2})
+		node.mesh = Shapes.needle()
+		var paint: ShaderMaterial = _paint(SLASH, {"tone": TONES[element], "core": CORES[element], "kind": SWEEPS.get(element, 0), "strength": 1.3, "stretch": reach * 0.6})
 		node.material_override = paint
-		node.position = _at(pos + dir * 0.6, 1.15)
+		node.position = _at(pos + dir * 0.4, 1.15)
 		node.rotation.y = _facing(dir)
 		node.rotate_object_local(Vector3.BACK, tilt)
-		_play(node, 0.2, func(share: float) -> void:
-			node.scale = Vector3(wide * 0.3 * (1.0 - share), 1.0, reach * minf(share * 4.0 + 0.3, 1.0))
-			paint.set_shader_parameter("age", 0.35 + share * 0.6))
+		_play(node, 0.28, func(share: float) -> void:
+			node.scale = Vector3(wide * (0.85 if tilt == 0.0 else 0.5) * (1.0 - share * share), 1.0, reach * minf(share * 4.0 + 0.3, 1.0))
+			paint.set_shader_parameter("age", 0.5 + share * 0.5))
 
 
-## A ring running out along the ground.
-func ring(pos: Vector2, radius: float, tone: Color, life: float = 0.45, high: float = 0.08) -> void:
+## A ring running out along the ground; backwards, it closes in.
+func ring(pos: Vector2, radius: float, tone: Color, life: float = 0.45, high: float = 0.08, inwards: bool = false) -> void:
 	var node := MeshInstance3D.new()
-	node.mesh = sector(0.01, radius, 360.0)
+	node.mesh = sector(0.0, 1.0, 360.0)
 	var paint: ShaderMaterial = _paint(DECAL, {"tone": tone})
 	node.material_override = paint
 	node.position = _at(pos, high)
+	node.scale = Vector3(radius, 1.0, radius)
 	_play(node, life, func(share: float) -> void:
-		paint.set_shader_parameter("wave", 0.15 + 0.85 * sqrt(share))
+		paint.set_shader_parameter("wave", 0.15 + 0.85 * (1.0 - share * share if inwards else 1.0 - pow(1.0 - share, 2.5)))
 		paint.set_shader_parameter("alpha", 1.0 - share * share))
 
 
-## The element itself breaking out over a circle.
-func burst(pos: Vector2, radius: float, element: String) -> void:
-	var count: int = clampi(int(radius * radius * 0.9), 8, 90)
+## What stays on the ground for a moment: cracks, frost, ash, a wind's track or
+## lightning's. `angle` in degrees about `dir` for a blow that did not go all round.
+func scar(pos: Vector2, radius: float, element: String, life: float = 1.3, dir: Vector2 = Vector2.DOWN, angle: float = 360.0) -> void:
+	_mark(pos, radius, {"tone": Color("3b2c22") if SCARS.get(element, 0) == 0 else TONES[element], "core": CORES[element], "kind": SCARS.get(element, 0), "wide": deg_to_rad(angle)}, life, dir)
+
+
+func _mark(pos: Vector2, radius: float, values: Dictionary, life: float, dir: Vector2, follow: RefCounted = null) -> void:
+	var node := MeshInstance3D.new()
+	node.mesh = sector(0.0, 1.0, 360.0)
+	values.merge({"size": radius, "seed": randf()})
+	var paint: ShaderMaterial = _paint(SCAR, values)
+	node.material_override = paint
+	node.position = _at(pos, randf_range(0.045, 0.06))
+	node.scale = Vector3(radius, 1.0, radius)
+	node.rotation.y = _facing(dir)
+	# Under everything else that lies there.
+	paint.render_priority = -1
+	_play(node, life, func(share: float) -> void:
+		paint.set_shader_parameter("age", share)
+		if follow != null:
+			node.position = Vector3(follow.pos.x, node.position.y, follow.pos.y))
+
+
+## The circle a technique is cast from; it goes where its caster goes.
+func circle(one: RefCounted, radius: float, element: String, life: float) -> void:
+	_mark(one.pos, radius, {"tone": TONES[element], "core": CORES[element], "kind": CIRCLE}, life, Vector2.DOWN, one)
+
+
+## A handful of small things in flight from a circle of `radius` round `at`.
+## `how`: speed and rise (metres travelled), fall, size, long, swirl, pull, life,
+## wait, high (how high they start), dir and angle (to throw them one way).
+func scatter(at: Vector3, count: int, shape: int, tone: Color, core: Color, radius: float, how: Dictionary = {}) -> void:
+	if Detail.simple:
+		count = ceili(count * 0.5)
+	var places: Array = []
+	var throws := PackedColorArray()
+	var size: float = how.get("size", 0.16)
+	var speed: float = how.get("speed", 1.5)
+	var dir: Vector2 = how.get("dir", Vector2.DOWN)
+	var half: float = deg_to_rad(float(how.get("angle", 360.0))) * 0.5
+	for i in count:
+		var turn: float = _facing(dir) + half * (fposmod(i * 1.236068, 2.0) - 1.0)
+		var out := Vector3(sin(turn), 0, cos(turn))
+		var far: float = sqrt((i + 0.5) / count)
+		var start: Vector3 = out * radius * far + Vector3.UP * randf() * float(how.get("high", 0.4))
+		places.append(Transform3D(Basis.from_scale(Vector3.ONE * size * randf_range(0.6, 1.3)), start))
+		var thrown: Vector3 = out * speed * randf_range(0.5, 1.2) + Vector3.UP * float(how.get("rise", 0.8)) * randf_range(0.5, 1.3)
+		throws.append(Color(thrown.x, thrown.y, thrown.z, randf()))
+	_fly(at, Instances.build(Shapes.mote(), places, [], throws), shape, tone, core, how, radius + speed + absf(float(how.get("rise", 0.8))) + float(how.get("high", 0.4)) + 1.0)
+
+
+func _fly(at: Vector3, node: MultiMeshInstance3D, shape: int, tone: Color, core: Color, how: Dictionary, reach: float, small: bool = false) -> void:
+	var paint: ShaderMaterial = _paint(MOTES, {
+		"tone": tone, "core": core, "shape": shape, "fall": float(how.get("fall", 0.0)), "swirl": float(how.get("swirl", 0.0)),
+		"pull": float(how.get("pull", 0.0)), "long": float(how.get("long", 1.0)), "wait": float(how.get("wait", 0.25)),
+	})
+	node.material_override = paint
+	# The shader carries them out of the box they start in.
+	node.custom_aabb = AABB(-Vector3.ONE * reach, Vector3.ONE * reach * 2.0)
+	node.position = at
+	_play(node, how.get("life", 0.7), func(share: float) -> void: paint.set_shader_parameter("age", share), small)
+
+
+## Places spread evenly over a circle, or over a fan of `angle` degrees about
+## `dir`: x and y on the ground from the middle, z the share of the way out.
+static func spots(radius: float, count: int, dir: Vector2 = Vector2.DOWN, angle: float = 360.0) -> PackedVector3Array:
+	var found := PackedVector3Array()
+	for i in count:
+		var far: float = sqrt((i + 0.5) / count)
+		var turn: float = _facing(dir) + deg_to_rad(angle) * (fposmod(i * 0.618034, 1.0) - 0.5)
+		found.append(Vector3(sin(turn) * radius * far, cos(turn) * radius * far, far))
+	return found
+
+
+## Places along a line from the middle, a little to either side by turns.
+static func row(dir: Vector2, reach: float, wide: float, count: int) -> PackedVector3Array:
+	var found := PackedVector3Array()
+	for i in count:
+		var share: float = (i + 0.7) / count
+		var at: Vector2 = dir * reach * share + dir.orthogonal() * wide * 0.3 * (1.0 if i % 2 == 0 else -1.0) * randf_range(0.3, 1.0)
+		found.append(Vector3(at.x, at.y, share))
+	return found
+
+
+## The element itself breaking out over a circle. `slight` leaves out what flies
+## off and what stays on the ground.
+func burst(pos: Vector2, radius: float, element: String, slight: bool = false) -> void:
+	var close: float = 1.5 if element == "fire" else 0.9
+	break_out(pos, spots(radius, clampi(int(radius * radius * close), 7, 84)), radius, element)
+	if not slight and SCARS.has(element):
+		scar(pos, radius * 1.1, element)
+	if not slight:
+		fly_off(pos, radius, element)
+
+
+## What an element throws into the air over a circle.
+func fly_off(pos: Vector2, radius: float, element: String, dir: Vector2 = Vector2.DOWN, angle: float = 360.0) -> void:
+	var count: int = clampi(int(radius * 7.0), 8, 60)
+	var how: Dictionary = {"dir": dir, "angle": angle}
+	match element:
+		"frost":
+			scatter(_at(pos, 0.3), count, SNOW, Color("bfe6ff"), Color.WHITE, radius, how.merged({"size": 0.17, "speed": 0.9, "rise": 2.0, "fall": 0.8, "life": 1.2, "high": 1.0}))
+		"fire":
+			scatter(_at(pos, 0.2), count, EMBER, TONES.fire, Color("fff0b0"), radius, how.merged({"size": 0.13, "speed": 0.8, "rise": 3.2, "swirl": 0.5, "life": 1.1, "high": 0.8}))
+		"wind":
+			scatter(_at(pos, 0.3), count, LEAF, TONES.wind, CORES.wind, radius, how.merged({"size": 0.3, "speed": 1.2, "rise": 2.2, "swirl": 2.4, "life": 0.95, "high": 0.8}))
+		"thunder":
+			scatter(_at(pos, 0.3), count, STREAK, TONES.thunder, CORES.thunder, radius * 0.8, how.merged({"size": 0.16, "long": 3.5, "speed": 2.2, "rise": 2.0, "fall": 1.6, "life": 0.5, "high": 0.5}))
+
+
+## The body of an element at each of `where` (see `spots`), nearest first.
+func break_out(pos: Vector2, where: PackedVector3Array, radius: float, element: String) -> void:
+	match element:
+		"fire":
+			_flames(pos, where, radius)
+		"thunder":
+			_bolts(pos, where, radius)
+		"wind":
+			whirl(pos, radius, 1.1 + radius * 0.34, 0.7)
+		_:
+			_pieces(pos, where, radius, element)
+
+
+func _pieces(pos: Vector2, where: PackedVector3Array, radius: float, element: String) -> void:
 	var places: Array = []
 	var seeds := PackedColorArray()
-	for i in count:
-		var angle: float = i * 2.39996
-		var out: float = radius * sqrt((i + 0.5) / count)
-		var at := Vector3(sin(angle) * out, 0, cos(angle) * out)
-		var size: float = randf_range(0.7, 1.25) * clampf(radius / 6.0, 0.6, 1.5)
-		var turn := Basis(Vector3.UP, angle)
-		if element == "frost":
-			turn = turn * Basis(Vector3.RIGHT, randf_range(0.1, 0.5))
-			places.append(Transform3D(turn.scaled(Vector3.ONE * size), at))
-			seeds.append(Color(out / radius, 0, 0, 0))
-		elif element == "thunder":
-			# Jagged forks standing where it struck, gone almost at once.
-			places.append(Transform3D(turn.scaled(Vector3(size, size * randf_range(0.7, 1.5), size)), at))
-			seeds.append(Color(out / radius, 0, 0, 0))
-		elif element == "fire":
-			places.append(Transform3D(turn.scaled(Vector3.ONE * size * 0.95), at))
-			seeds.append(Color(randf(), randf_range(1.2, 3.4), randf_range(0.0, 0.9), randf()))
+	var ice: bool = element == "frost"
+	for spot in where:
+		var turn: float = atan2(spot.x, spot.y)
+		var size: float = randf_range(0.7, 1.25) * clampf(radius / 5.0, 0.55, 1.5)
+		var basis := Basis(Vector3.UP, turn)
+		if ice:
+			# Taller towards the rim, and leaning the way the blow went.
+			size *= 0.65 + 0.55 * spot.z
+			basis = basis * Basis(Vector3.RIGHT, randf_range(0.12, 0.5)) * Basis(Vector3.UP, randf() * TAU)
+			seeds.append(Color(spot.z, 0, 0, 0))
 		else:
-			places.append(Transform3D(turn.scaled(Vector3.ONE * size), at))
 			seeds.append(Color(randf(), randf_range(1.5, 4.2), randf_range(-2.0, 0.5), 1.0))
-	var node: MultiMeshInstance3D = Instances.build(_piece(element), places, [], seeds)
-	var paint: ShaderMaterial = _paint(BURST, {"tone": TONES[element], "core": CORES[element], "grow": 1.0 if element in ["frost", "thunder"] else 0.0})
+		places.append(Transform3D(basis.scaled(Vector3.ONE * size), Vector3(spot.x, 0, spot.y)))
+	_stand(pos, element, places, seeds, element, 1.05 if ice else 0.62)
+
+
+## Solid pieces at `places`, in the colours of `element`.
+func _stand(pos: Vector2, piece: String, places: Array, seeds: PackedColorArray, element: String, life: float) -> void:
+	var node: MultiMeshInstance3D = Instances.build(Shapes.piece(piece), places, [], seeds)
+	var paint: ShaderMaterial = _paint(BURST, {"tone": TONES[element], "core": CORES[element], "deep": DEEP, "grow": 1.0 if element == "frost" else 0.0})
 	node.material_override = paint
 	node.position = _at(pos, 0.02)
-	_play(node, {"frost": 0.95, "thunder": 0.34}.get(element, 0.62), func(share: float) -> void: paint.set_shader_parameter("age", share))
+	_play(node, life, func(share: float) -> void: paint.set_shader_parameter("age", share))
 
 
-static func _piece(element: String) -> Mesh:
-	if not _meshes.has(element):
-		match element:
-			"frost":
-				var shard := CylinderMesh.new()
-				shard.top_radius = 0.0
-				shard.bottom_radius = 0.24
-				shard.height = 1.5
-				shard.radial_segments = 5
-				shard.rings = 1
-				var tool := SurfaceTool.new()
-				tool.append_from(shard, 0, Transform3D(Basis.IDENTITY, Vector3(0, 0.7, 0)))
-				_meshes[element] = tool.commit()
-			"thunder":
-				var tool := SurfaceTool.new()
-				var from := Vector3.ZERO
-				for bend: Vector3 in [Vector3(0.22, 0.55, 0.05), Vector3(-0.12, 0.95, -0.08), Vector3(0.18, 1.6, 0.1), Vector3(0.0, 2.3, 0.0)]:
-					var limb := CylinderMesh.new()
-					limb.top_radius = 0.035
-					limb.bottom_radius = 0.06
-					limb.height = from.distance_to(bend)
-					limb.radial_segments = 4
-					limb.rings = 1
-					tool.append_from(limb, 0, Transform3D(Basis(Quaternion(Vector3.UP, from.direction_to(bend))), (from + bend) * 0.5))
-					from = bend
-				_meshes[element] = tool.commit()
-			"wind":
-				var leaf := SphereMesh.new()
-				leaf.radius = 0.5
-				leaf.height = 0.09
-				leaf.radial_segments = 8
-				leaf.rings = 4
-				var tool := SurfaceTool.new()
-				tool.append_from(leaf, 0, Transform3D(Basis.from_scale(Vector3(0.28, 1, 1.5)), Vector3(0.5, 0.3, 0)))
-				_meshes[element] = tool.commit()
-			_:
-				var flame := SphereMesh.new()
-				flame.radius = 0.42
-				flame.height = 1.0
-				flame.radial_segments = 8
-				flame.rings = 5
-				_meshes[element] = flame
-	return _meshes[element]
+func _flames(pos: Vector2, where: PackedVector3Array, radius: float) -> void:
+	var places: Array = []
+	var seeds := PackedColorArray()
+	for index in where.size():
+		if Detail.simple and index % 2 == 1:
+			continue
+		var spot: Vector3 = where[index]
+		var wide: float = randf_range(0.7, 1.4) * clampf(radius / 5.0, 0.6, 1.15)
+		places.append(Transform3D(Basis.from_scale(Vector3(wide, wide * randf_range(1.4, 2.3), wide)), Vector3(spot.x, 0, spot.y)))
+		var out: Vector2 = Vector2(spot.x, spot.y).normalized() * 0.5
+		seeds.append(Color(spot.z, randf(), out.x, out.y))
+	var node: MultiMeshInstance3D = Instances.build(Shapes.tongue(), places, [], seeds)
+	var paint: ShaderMaterial = _paint(FLAMES, {})
+	node.material_override = paint
+	node.position = _at(pos, 0.02)
+	node.custom_aabb = AABB(Vector3(-1, -0.1, -1) * (radius + 4.0), Vector3(2, 1, 2) * (radius + 4.0))
+	_play(node, 0.85, func(share: float) -> void: paint.set_shader_parameter("age", share))
+
+
+## Bolts out of the sky, fewer than the places there are: one to every seven.
+func _bolts(pos: Vector2, where: PackedVector3Array, radius: float) -> void:
+	var places: Array = []
+	var seeds := PackedColorArray()
+	var every: int = 7 if radius > 1.5 else maxi(where.size(), 1)
+	for index in range(0, where.size(), every):
+		var thick: float = clampf(radius / 5.0, 0.45, 1.2) * randf_range(0.7, 1.1)
+		places.append(Transform3D(Basis(Vector3.UP, randf() * TAU).scaled(Vector3(thick, 1.0 if radius > 1.5 else 0.2, thick)), Vector3(where[index].x, 0, where[index].y)))
+		seeds.append(Color(float(index) / where.size(), 0, 0, 0))
+	strike(pos, places, seeds, 0.42, 0.35)
+
+
+## Lightning at `places`, one after the other over `wait` of its `life`.
+func strike(pos: Vector2, places: Array, seeds: PackedColorArray, life: float, wait: float, thick: float = 1.0) -> void:
+	var node: MultiMeshInstance3D = Instances.build(Shapes.bolt(randi(), thick), places, [], seeds)
+	var paint: ShaderMaterial = _paint(STREAMER, {"tone": TONES.thunder, "core": CORES.thunder, "wait": wait})
+	node.material_override = paint
+	node.position = _at(pos, 0.02)
+	_play(node, life, func(share: float) -> void: paint.set_shader_parameter("age", share))
+
+
+## Ribbons of wind turning round a funnel; `draws` closes it in as it turns.
+func whirl(pos: Vector2, radius: float, tall: float, life: float, draws: bool = false, element: String = "wind") -> void:
+	var node := MeshInstance3D.new()
+	node.mesh = Shapes.whirl()
+	var paint: ShaderMaterial = _paint(STREAMER, {"tone": TONES[element], "core": CORES[element], "flow": 1.0})
+	node.material_override = paint
+	node.position = _at(pos, 0.1)
+	var start: float = randf() * TAU
+	_play(node, life, func(share: float) -> void:
+		var out: float = lerpf(1.0, 0.35, share * share) if draws else lerpf(0.45, 1.0, sqrt(share))
+		node.scale = Vector3(radius * out, tall * (0.6 + 0.4 * sqrt(share)), radius * out)
+		node.rotation.y = start - share * life * 9.0
+		paint.set_shader_parameter("age", share))
+
+
+## A lotus of ice opening from the ground, its petals in rings out to `radius`.
+func lotus(pos: Vector2, radius: float, rings: int, life: float) -> void:
+	var places: Array = []
+	var seeds := PackedColorArray()
+	for ring_at in rings:
+		var share: float = float(ring_at + 1) / rings
+		var count: int = 6 + ring_at * 4
+		var size: float = radius * (0.3 + 0.1 * share) * (1.0 if rings > 1 else 1.2)
+		for index in count:
+			var basis: Basis = Basis(Vector3.UP, TAU * (index + 0.5 * (ring_at % 2)) / count) * Basis(Vector3.RIGHT, 0.25 + 0.65 * share)
+			places.append(Transform3D(basis.scaled(Vector3.ONE * size * 0.8), basis.z * radius * 0.42 * share * Vector3(1, 0, 1)))
+			seeds.append(Color(share, 0, 0, 0))
+	_stand(pos, "lotus", places, seeds, "frost", life)
+
+
+## A bird of fire from one place to another, nose first. `size` 1 is four metres
+## from wing to wing.
+func bird(from: Vector3, to: Vector3, size: float, life: float) -> void:
+	var node := MeshInstance3D.new()
+	node.mesh = Shapes.bird()
+	var paint: ShaderMaterial = _paint(FIREBIRD, {})
+	node.material_override = paint
+	var ahead: Vector3 = from.direction_to(to)
+	node.basis = Basis.looking_at(ahead, Vector3.UP if absf(ahead.y) < 0.95 else Vector3.RIGHT, true)
+	var still: Basis = node.basis
+	_play(node, life, func(share: float) -> void:
+		node.position = from.lerp(to, share * share * 0.6 + share * 0.4)
+		node.basis = still.scaled(Vector3.ONE * size * (0.5 + 0.5 * minf(share * 3.0, 1.0)))
+		paint.set_shader_parameter("beat", share * life * 16.0)
+		paint.set_shader_parameter("alpha", minf(minf(share * 6.0, 1.0), (1.0 - share) * 7.0)))
 
 
 ## Lightning along the ground from body to body, in crooked steps.
@@ -255,19 +412,23 @@ func leap(path: PackedVector2Array, tone: Color) -> void:
 	_play(node, 0.3, func(share: float) -> void: paint.albedo_color.a = (1.0 - share) * (0.35 if share > 0.3 and share < 0.5 else 1.0))
 
 
-## Sparks where a blow meets a body.
+## Sparks where a blow meets a body: a handful of streaks in every direction. The
+## handfuls are kept and turned at random, as dozens may be wanted at once.
 func spark(pos: Vector2, element: String, big: bool) -> void:
-	var node := MeshInstance3D.new()
-	node.mesh = sector(0.05, 1.0, 360.0)
-	var paint: ShaderMaterial = _paint(DECAL, {"tone": CORES[element] if big else TONES[element]})
-	node.material_override = paint
-	node.position = _at(pos, 1.1)
-	node.rotation = Vector3(randf_range(0.6, 2.2), randf() * TAU, 0)
-	var size: float = 1.3 if big else 0.7
-	_play(node, 0.16, func(share: float) -> void:
-		node.scale = Vector3.ONE * size * (0.4 + share)
-		paint.set_shader_parameter("wave", 1.0)
-		paint.set_shader_parameter("alpha", 1.0 - share))
+	var key: String = "%s|%d" % [big, randi() % HANDFULS]
+	if not _sparks.has(key):
+		var places: Array = []
+		var throws := PackedColorArray()
+		for i in 8 if big else 5:
+			var way := Vector3(randfn(0, 1), randfn(0.25, 0.8), randfn(0, 1)).normalized()
+			places.append(Transform3D(Basis.from_scale(Vector3.ONE * (0.14 if big else 0.1) * randf_range(0.6, 1.3)), way * 0.15))
+			way *= 1.7 if big else 1.0
+			throws.append(Color(way.x, way.y, way.z, randf()))
+		_sparks[key] = Instances.build(Shapes.mote(), places, [], throws).multimesh
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = _sparks[key]
+	node.rotation.y = randf() * TAU
+	_fly(_at(pos, 1.1), node, STREAK, TONES[element], CORES[element], {"long": 3.2, "fall": 0.4, "life": 0.3 if big else 0.22, "wait": 0.1}, 3.0, true)
 
 
 ## A column of light: a capture, a rescue, a breakthrough.

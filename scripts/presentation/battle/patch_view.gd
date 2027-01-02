@@ -23,7 +23,7 @@ func show_state(sim: RefCounted, fx: Fx, delta: float) -> void:
 		one.next -= delta
 		if one.next <= 0.0 and float(patch.left) > 0.6:
 			one.next = AGAIN
-			fx.burst(patch.pos, float(patch.radius) * 0.85, patch.element)
+			fx.burst(patch.pos, float(patch.radius) * 0.85, patch.element, true)
 
 
 func _start(patch: Dictionary) -> Dictionary:

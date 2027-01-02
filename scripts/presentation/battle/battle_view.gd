@@ -17,8 +17,6 @@ const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
 const Warnings = preload("res://scripts/presentation/battle/warnings.gd")
 const Drums = preload("res://scripts/presentation/battle/drums.gd")
 const Edges = preload("res://scripts/rules/edges.gd")
-const Pairs = preload("res://scripts/rules/battle/pairs.gd")
-const Strokes = preload("res://scripts/rules/battle/strokes.gd")
 const WaveView = preload("res://scripts/presentation/battle/wave_view.gd")
 const Drowned = preload("res://scripts/presentation/world/drowned.gd")
 const BellView = preload("res://scripts/presentation/battle/bell_view.gd")
@@ -56,6 +54,8 @@ const SPARK_GAP: float = 0.08
 var sim: RefCounted
 var camera := Camera3D.new()
 var fx := Fx.new()
+## Which effects make up each attack.
+var spells := preload("res://scripts/presentation/battle/spells.gd").new(fx)
 var crowd: CrowdView
 var relief := preload("res://scripts/presentation/battle/relief_view.gd").new()
 var juniors := preload("res://scripts/presentation/battle/junior_view.gd").new()
@@ -594,6 +594,8 @@ func to_field(push: Vector2) -> Vector2:
 ## Shows one simulation event.
 func react(event: Dictionary) -> void:
 	match event.kind:
+		"swing":
+			spells.swing(event.who, event.move, event.what)
 		"release":
 			_show_hit(event)
 		"hit":
@@ -758,38 +760,8 @@ func take_camp(index: int) -> void:
 
 
 func _show_hit(event: Dictionary) -> void:
-	var one: Fighter = event.who
-	var hit: Dictionary = event.hit
-	var element: String = Pairs.element(one, hit) if hit.get("element", false) else "none"
-	var reach: float = event.reach
-	match hit.shape:
-		"arc":
-			fx.slash(one.pos, one.dir, float(hit.range) * reach, float(hit.angle), event.pose, element)
-			if element != "none":
-				var middle: Vector2 = one.pos + one.dir * float(hit.range) * reach * 0.55
-				fx.burst(middle, float(hit.range) * reach * 0.42, element)
-		"line":
-			fx.thrust(one.pos, one.dir, float(hit.range) * reach, float(hit.width), element)
-			if element != "none":
-				for step in 3:
-					fx.burst(one.pos + one.dir * float(hit.range) * (0.35 + step * 0.3), 1.1, element)
-		"circle":
-			var middle: Vector2 = one.pos + one.dir * float(hit.ahead)
-			var wide: float = float(hit.radius) * reach
-			if event.pose == "spin" or event.pose == "slash_r":
-				fx.slash(one.pos, one.dir, wide, 340.0, "spin", element, 0.34)
-			elif event.pose in ["rise", "overhead"]:
-				fx.slash(one.pos, one.dir, 3.4, 170.0, event.pose, element)
-			fx.ring(middle, wide, Fx.TONES[element], 0.42)
-			if element != "none":
-				fx.burst(middle, wide, element)
-			if event.what != "light" and one.is_hero:
-				shake.add(0.3 if event.what == "secret" else 0.16)
-		"stroke":
-			var from: Vector2 = Strokes.from(one, hit)
-			var to: Vector2 = Strokes.to(one, hit)
-			fx.thrust(from, from.direction_to(to), from.distance_to(to), float(hit.width) * 1.6, "ink")
-			shake.add(0.2)
-		"bolt":
-			if event.pose in ["slash_r", "slash_l"]:
-				fx.slash(one.pos, one.dir, 1.9, 130.0, event.pose, one.element if one.team == Fighter.OURS else "none")
+	spells.release(event.who, event.hit, event.what, event.pose, event.reach)
+	if event.hit.shape == "stroke":
+		shake.add(0.2)
+	elif event.hit.shape == "circle" and event.what != "light" and event.who.is_hero:
+		shake.add(0.3 if event.what == "secret" else 0.16)
