@@ -9,6 +9,7 @@ const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
 const Panel_ = preload("res://scripts/presentation/sect/panel.gd")
 const AscensionPanel = preload("res://scripts/presentation/sect/ascension_panel.gd")
 const Ascension = preload("res://scripts/rules/ascension.gd")
+const AnnalsPanel = preload("res://scripts/presentation/sect/annals_panel.gd")
 const MapPanel = preload("res://scripts/presentation/sect/map_panel.gd")
 const CultivationPanel = preload("res://scripts/presentation/sect/cultivation_panel.gd")
 const WorkshopPanel = preload("res://scripts/presentation/sect/workshop_panel.gd")
@@ -282,7 +283,11 @@ func use_place(id: String) -> void:
 	main.sound.cue("click")
 	match id:
 		"map":
-			open(MapPanel.new(main))
+			var page := MapPanel.new(main)
+			page.to_annals.connect(func() -> void: open(AnnalsPanel.new(main)))
+			open(page)
+		"pagoda":
+			open(AnnalsPanel.new(main))
 		"dice":
 			open(DicePanel.new(main))
 		"grounds":

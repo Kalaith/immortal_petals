@@ -1,0 +1,26 @@
+{
+	"schema_version": 1,
+	"entries": [
+		{"land": "willow_ford", "text": "The first place we took back. The Iron Fang Band had a rope across the ford and a price for every wheel. It was ours before that, so nobody in the villages was surprised to see us. They only asked what had taken so long.", "with": {"hong": "Hong Yanmei was being paid to hold the far bank. She lost, and was offered tea. She has complained about the tea ever since, and has not left."}},
+		{"land": "mist_vale", "text": "A bell rang in the vale every night, and everyone who heard it woke a little more tired. The Ashen Bell Cult kept it. They do not keep it now.", "with": {"su": "I was behind the third door of the archive. I had been there for some time. I will say only that the company was prompt."}},
+		{"land": "crimson_gate", "text": "For as long as anyone remembers, one man at the pass decided who might go through it. Sovereign Tianque did not stand up when we came in. He stood up later.\n\nThe gate is open. We leave it open at night as well."},
+		{"land": "lantern_market", "text": "They trade after dark there, and some of what they traded had come down our own stairs. The guild's books were in order. Ten years ago somebody paid the Iron Fang Band for a mountain, in full.\n\nThe page that said who had been cut out that same week. Madam Jin told us which road it went by."},
+		{"land": "nine_bend", "text": "A rider in a red cloak had our page, and nine bends of road to lose us on. He talked the whole way down, and most of the way home.\n\nThere was no name on the page. There was a seal: a pair of scales, with nothing in either pan."},
+		{"land": "salt_flats", "text": "Ferryman Qiu had carried one passenger off the mountain on the night it burned. People had been sent across the salt so that he should not say so. We walked beside his cart, and he said it.\n\nA tall woman with a sabre, and chains on her wrists. Nobody was holding the chains."},
+		{"land": "snow_crane", "text": "The monks let anybody in, and test them, one at a time. They were very polite about it. The cook hits hardest.\n\nA guest in white was waiting in the last court, and bowed to us with our own bow.", "with": {"yulan": "It was Jiang Yulan, our first sword. She had gone with the Court so that the mountain would be left standing. She walked home with us. It took Lian some days to say good morning."}},
+		{"land": "drowned_library", "text": "The lake is in the lower floors, and the librarians have moved up. They keep the history of the Court of Still Heaven, which began as a kindness. Somebody thought the lands should be fairly weighed.\n\nThe great bells are the scales. There is one to a land, and they take a tenth. My own name was in the back, under staff."},
+		{"land": "ember_quarry", "text": "This is where the bells were cast. Each is stamped with the land it is meant for. The fires under the rock are older than the Court, and do not care who uses them.\n\nThe ninth bell was still warm. It had a plum blossom on it."},
+		{"land": "lotus_marsh", "text": "Three small bells, in three villages, and people too tired to be angry. We took the bells down. A man mending a net asked what year it was, and did not believe the answer.\n\nThey sent us two sacks of lotus seed. They could not spare it. We ate all of it, and mean to take the sacks back full."},
+		{"land": "mountain_foot", "text": "They came to us, with a paper that said the mountain was empty. Everyone who lives here went down and stood in the road.\n\nForty-one cups were broken, by Mei Yun's count. Nothing else was lost. Supper was late."},
+		{"land": "moonlit_tombs", "text": "Two hundred and eleven sects sent their best to the Court, one person each, and each has a grave there. Lady Hua sweeps them. All of them are empty.\n\nI have copied the names. They are in the top drawer, for anyone who comes asking."},
+		{"land": "cloud_stair", "text": "A road of bridges with no rails, and a wind. The Collectors who live on its landings had each been somebody's best pupil. They were given a bell and a list, and told that it was only until a place came free.\n\nThe last of them took off his shoes, and held the gate open for us."},
+		{"land": "mirror_lake", "text": "It is only a lake. It shows you whoever you have brought. The Court made a rule that people must cross it one at a time, and then called it a test.\n\nWe crossed, and everybody waited on the bank until the last was over."},
+		{"land": "white_jade_registry", "text": "Wuyou had written down everything that was ever taken, for two hundred years, in one hand. When we asked what the tenth was for, there had been an answer once, and it had been copied until nobody could read it.\n\nLian shut the book. I have not burned it. Somebody will want to know how it was done, so that it is not done again."}
+	],
+	"heaven": {
+		"title": "Heaven's Step",
+		"open": "{name} went up the Step in a storm, and was answered. The sky has stayed open since. She has not said yet what she will do.",
+		"stayed": "{name} went up the Step in a storm, and was answered. Then she came back down, and asked what was for supper.",
+		"gone": "{name} went up the Step in a storm, and was answered. She has gone on. The light over the mountain is hers."
+	}
+}

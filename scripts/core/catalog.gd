@@ -27,6 +27,7 @@ static var data := DataFiles.new({
 	"scenes": "res://data/scenes.json",
 	"teahouse": "res://data/teahouse.json",
 	"attendants": "res://data/attendants.json",
+	"annals": "res://data/annals.json",
 })
 
 
@@ -170,6 +171,7 @@ static func problems() -> Array[String]:
 	_check_officers(errors)
 	_check_territories(errors)
 	_check_scenes(errors)
+	_check_annals(errors)
 	_check_works(errors)
 	_check_realms(errors)
 	_check_training(errors)
@@ -207,6 +209,26 @@ static func _check_scenes(errors: Array[String]) -> void:
 		for line: Variant in entry.lines:
 			if not line is Array or line.size() != 2 or (line[0] != "master" and person(line[0]).is_empty()):
 				at.fail("each line is [someone known or master, words]")
+
+
+## A page for every land, and words for whatever came of the climb.
+static func _check_annals(errors: Array[String]) -> void:
+	var rules := DataRules.new(errors, "annals.json")
+	var told: Array = data.entries("annals", "entries").map(func(entry: Dictionary) -> String: return entry.get("land", ""))
+	for land: Dictionary in territories():
+		if told.count(land.id) != 1:
+			rules.fail("%s needs one page" % land.id)
+	for entry: Dictionary in data.entries("annals", "entries"):
+		var at: RefCounted = rules.at("entries[%s]" % entry.get("land", "?"))
+		at.text(entry, "text")
+		if territory(entry.get("land", "")).is_empty():
+			at.fail("unknown land")
+		for who: String in entry.get("with", {}):
+			if territory(entry.land).get("recruit", {}).get("id", "") != who:
+				at.fail("%s was not met there" % who)
+	var heaven: Dictionary = data.file("annals").get("heaven", {})
+	for key: String in ["title", "open", "stayed", "gone"]:
+		rules.at("heaven").text(heaven, key)
 
 
 static func _check_attendants(errors: Array[String]) -> void:

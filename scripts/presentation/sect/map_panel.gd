@@ -11,6 +11,9 @@ const Party = preload("res://scripts/rules/party.gd")
 const Training = preload("res://scripts/rules/training.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
+## To the annals, which lie by the map.
+signal to_annals
+
 var land: String = ""
 var leader: String = ""
 ## Taken for the next expedition to a land already held.
@@ -159,6 +162,7 @@ func _tell() -> void:
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(go)
 	_go = go
+	row.add_child(Style.ui.button(Text.label("map_annals"), func() -> void: to_annals.emit()))
 	row.add_child(Style.ui.button(Text.label("close"), close))
 	_side.add_child(row)
 	_map.lead_to(_leader_button())

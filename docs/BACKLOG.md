@@ -47,18 +47,6 @@ Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten 
 
 Do not change cosmetic grounds into mandatory power upgrades or add busywork. Existing halls, the training yard and tea house are the access points.
 
-### M6a — Read the annals of Chapter One (20–30 min)
-- **Player improvement:** recap conquered lands and people from Su's written chronicle at the map table, then Scripture Pagoda once built.
-- **Change:** lightweight paginated annals panel backed by short text and existing map/art thumbnails in territories.json (or a separate indexed data file validated by Catalog). Derive read pages from run.captured; no new save progress. Include Chapter One summaries; for other held lands without authored summaries show their existing title only rather than leaks or fabricated history.
-- **Depends / systems:** none; sect_screen.gd, map_panel.gd, existing panel style, Catalog.
-- **Acceptance / verify:** fresh save no story spoilers, three captured lands shown in coherent order, keyboard/pad back works, pagoda/table open same content. Add check_annals_known_lands; capture open page.
-
-### M6b — Fill the history of the campaign (20–30 min)
-- **Player improvement:** revisit all four chapters and the finale in a few minutes without losing track of the story.
-- **Change:** author concise entries for L4–15 grounded in actual after_land scenes; use held-only chapter headings and land-state-gated text, no future reveal even when branching. Use existing images/maps; no custom art generation required.
-- **Depends / systems:** M6a, L15a and L14a; territories/scenes.json, annals panel, chapters.gd.
-- **Acceptance / verify:** one entry for every actual land, no spoilers for unheld sister land, order robust to parallel branches, Registry/ascension distinguished. Expand check_annals_known_lands with both branch orders and fully captured save; capture a late chapter and early chapter.
-
 ## 4. Targeted release-readiness follow-through
 
 ### Q1 — Make campaign progression self-explanatory (20–30 min)

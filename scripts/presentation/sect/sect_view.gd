@@ -45,6 +45,8 @@ const PLACES: Dictionary = {
 	"yard": [Vector2(-9.7, 3.0), PI * 0.5, Vector2(-8.3, 3.0)],
 	"dice": [Vector2(12.6, 35.7), -PI * 0.5, Vector2(11.15, 35.7)],
 }
+## Where the annals are asked for, once the scripture pagoda stands.
+const BOOKS := Vector2(-16.0, -14.6)
 const PATHS: Array[Vector4] = [Vector4(0, 45, 0, -12), Vector4(0, 32.5, 7.5, 32.5), Vector4(0, -5, 15, -7), Vector4(0, -5, -15, -7), Vector4(0, 9, 13, 11), Vector4(0, 13, -8, 14)]
 ## Each work's middle, the room it keeps clear of trees (0 for none), and where
 ## it is seen from when it is finished.
@@ -610,6 +612,8 @@ func within_reach() -> Dictionary:
 		if far < best:
 			best = far
 			found = {"kind": "place", "id": id}
+	if run.works.has("pagoda") and master_at.distance_to(BOOKS) - 0.6 < best:
+		found = {"kind": "place", "id": "pagoda"}
 	return found
 
 
