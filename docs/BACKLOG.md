@@ -43,12 +43,6 @@ The full game may have about ten playable characters, perhaps the sect master to
 
 Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all fifteen territories playable.
 
-### L15b — Bring home the help we earned (20–30 min)
-- **Player improvement:** previously liberated lands send visible coloured reinforcement bands to the Registry, giving optional stronghold treasure rescues lasting meaning.
-- **Change:** build bounded reinforcement selection from captured land and its earned optional treasure/gift, sorted deterministically from run setup. Reuse friendly troops and existing colours, cap within current friendly count rather than scaling unbounded, and give them the sect's own training; no surprise requirement to revisit every land. A minimal-recruit route still receives a playable army.
-- **Depends / systems:** L15a; run.gd battle_setup, layout.gd, battle_sim.gd, crowd_view.gd, land look data.
-- **Acceptance / verify:** fixture with more optional objectives yields visually distinct allied banners/reinforcement mix, capped and deterministic; no extra permanent reward, no ally spawning through walls. Add check_registry_reinforcements; inspect before/after captures and one spread with minimal army.
-
 ### L15c — Court memories: the bell court (20–30 min)
 - **Player improvement:** one Registry court recalls Lotus Marsh: break a qi-draining bell rather than just defeating its guard.
 - **Change:** extend per-camp goal selection only for this court using existing hold/bell systems. Keep other three normal and don't change Lotus Marsh's whole-land job. Register the bell on the map and goal HUD; barrier falls only after correct mixed goals.

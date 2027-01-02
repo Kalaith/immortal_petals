@@ -282,6 +282,8 @@ static func _check_temper(errors: Array[String]) -> void:
 
 static func _check_training(errors: Array[String]) -> void:
 	DataRules.new(errors, "balance.json battle").integer_between(Balance.dict("battle"), "companions", 1, 9)
+	for key in ["each", "first", "then"]:
+		DataRules.new(errors, "balance.json battle.friends").integer_between(Balance.dict("battle.friends"), key, 1, 8)
 	var rules := DataRules.new(errors, "balance.json training")
 	var plan: Dictionary = Balance.dict("training")
 	rules.integer_between(plan, "most", 1, 100)

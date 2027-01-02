@@ -398,7 +398,7 @@ func _react(event: Dictionary) -> void:
 		"captured":
 			var camp: Dictionary = sim.camps[event.camp]
 			sound.cue("bell")
-			hud.announce(Text.format("battle_taken", {"name": camp.name}), Text.label("post_taken_" + camp.gives) if camp.kind == "outpost" else _taken_note(camp) + ("" if str(camp.holds).is_empty() else ".  " + Text.label("lifted_" + camp.holds)))
+			hud.announce(Text.format("battle_taken", {"name": camp.name}), Text.label("post_taken_" + camp.gives) if camp.kind == "outpost" else _taken_note(camp) + ("" if str(camp.holds).is_empty() else ".  " + Text.label("lifted_" + camp.holds)) + _friends_note(event.get("friends", [])))
 		"carried":
 			sound.cue("gong", 0.7)
 			hud.announce(Text.label("battle_carried"), Text.format("battle_carried_note", {"name": sim.camps[event.camp].name}))
@@ -510,6 +510,13 @@ func _react(event: Dictionary) -> void:
 func _teach(what: String) -> void:
 	if not is_spar() and main.run.first_time(what):
 		hud.announce(Text.label(what), Text.label(what + "_note"))
+
+
+func _friends_note(names: Array) -> String:
+	if names.is_empty():
+		return ""
+	var told: String = ", ".join(names.slice(0, -1)) + " and " + names[-1] if names.size() > 1 else names[0]
+	return ".  " + Text.format("friends_came", {"names": told})
 
 
 func _taken_note(camp: Dictionary) -> String:

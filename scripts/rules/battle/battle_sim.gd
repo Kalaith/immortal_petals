@@ -80,6 +80,7 @@ var air: Dictionary = {}
 ## Bells that hold a village, and its people who are out of the fight (bells.gd).
 var bells: Array[Dictionary] = []
 var folk: Array[Trooper] = []
+var friends: Array[Dictionary] = []  ## Bands from lands she has helped (friends.gd).
 var used: Dictionary = {}
 ## What the strongholds still held do for the enemy (holdings.gd).
 var held: Dictionary = {}
@@ -216,8 +217,7 @@ func _init(setup: Dictionary) -> void:
 	Props.stand(self)
 	Vents.stand(self)
 	Hold.set_out(self, setup)
-	# Nobody brings soldiers to a climb.
-	Crowd.muster_allies(self, int(setup.allies) if climb.is_empty() else 0, start)
+	Camps.Friends.set_out(self, setup, start)
 	Jobs.Fronts.set_out(self)
 
 

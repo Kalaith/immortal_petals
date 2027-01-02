@@ -23,6 +23,8 @@ var leg: int = 1
 var through: bool = false
 ## One who lives at the sect: knocked down, never lost.
 var helper: bool = false
+## Which band from another land it came with, or -1 (friends.gd).
+var band: int = -1
 ## One of ours who was taught to carry a shield (Still Water).
 var bearer: bool = false
 ## Metres run since its last blow, and the id of whoever it last struck (Ember Charge).

@@ -286,6 +286,7 @@
 		"battle_beaten": "{name} is beaten",
 		"battle_treasure": "Found: {name}",
 		"battle_last_camp": "The leader's barrier has fallen",
+		"friends_came": "{names} came to help",
 		"battle_camps_left": "Strongholds still to take: {count}",
 		"battle_goal_spar": "Break her guard before she has taken three quarters of your health",
 		"spar_won": "Her guard breaks",

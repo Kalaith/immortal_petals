@@ -59,7 +59,9 @@ static func garrison(sim: RefCounted, camp_index: int) -> void:
 	Ranks.arm(sim, standing, camp)
 
 
-static func muster_allies(sim: RefCounted, count: int, at: Vector2) -> void:
+## Returns those there was room for.
+static func muster_allies(sim: RefCounted, count: int, at: Vector2) -> Array[Trooper]:
+	var joined: Array[Trooper] = []
 	var room: int = int(sim.rules.ally_limit) - _count(sim, Fighter.OURS)
 	# Where the ground is shut they come closer together, to stay on the road.
 	var wide: float = 7.0 if sim.ground == null else 3.5
@@ -70,6 +72,8 @@ static func muster_allies(sim: RefCounted, count: int, at: Vector2) -> void:
 			one.kind = Trooper.ARCHER
 		elif _short_of(sim, "still_water", func(other: Trooper) -> bool: return other.bearer):
 			one.bearer = true
+		joined.append(one)
+	return joined
 
 
 ## Whether whoever has just joined should carry what `form` teaches, to keep its

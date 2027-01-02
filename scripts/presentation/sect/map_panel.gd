@@ -3,6 +3,7 @@ extends "res://scripts/presentation/sect/panel.gd"
 const Chapters = preload("res://scripts/rules/chapters.gd")
 const RegionMap = preload("res://scripts/presentation/sect/region_map.gd")
 const Returns = preload("res://scripts/rules/returns.gd")
+const Friends = preload("res://scripts/rules/battle/friends.gd")
 const Party = preload("res://scripts/rules/party.gd")
 const Training = preload("res://scripts/rules/training.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
@@ -125,7 +126,8 @@ func _tell() -> void:
 	if info.get("job", "") == "ladder":
 		_side.add_child(note(Text.label("map_climbers"), Color("8fb8ff"), 21))
 	elif not climb:
-		_side.add_child(note(Text.format("map_chosen" if many and not vows.has("alone") else "map_companions" if run.roster.size() > 1 and not held else "map_company", {"count": run.company(), "rank": run.training, "most": Training.most()}), Color("8fb8ff"), 21))
+		var lands: int = Friends.of(run, info).size()
+		_side.add_child(note(Text.format(("map_friend" if lands == 1 else "map_friends") if lands > 0 else "map_chosen" if many and not vows.has("alone") else "map_companions" if run.roster.size() > 1 and not held else "map_company", {"count": run.company(), "lands": lands, "rank": run.training, "most": Training.most()}), Color("8fb8ff"), 21))
 	var block: String = run.territory_block(land, leader)
 	if not block.is_empty():
 		_side.add_child(note(Text.format("map_need_" + ("peak" if climb else block), {"name": Catalog.disciple(leader).name, "realm": Catalog.realms()[Catalog.highest_realm() if climb else int(Catalog.territory(land).needs.realm)].name}), Style.palette.bad, 22))

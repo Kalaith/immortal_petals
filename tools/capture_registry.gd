@@ -28,6 +28,14 @@ func tour() -> void:
 	await shot("registry_start")
 	var screen: Node = main.screens.current
 	var sim: RefCounted = screen.sim
+	for one: RefCounted in sim.troops.filter(func(it: RefCounted) -> bool: return it.team == 0 and it.band < 0).slice(0, 20):
+		one.state = one.DEAD
+	sim.Camps.take(sim, 0)
+	sim.hero.pos = sim.Camps.Layout.way_in(sim, sim.camps[0]) + Vector2(-3, 7)
+	await seconds(1.0)
+	await shot("registry_friends_come")
+	await seconds(2.6)
+	await shot("registry_friends")
 	sim.hero.pos = sim.camps[1].pos + Vector2(0, 8)
 	screen.autopilot = Bot.new(2)
 	screen.skip(2.0)

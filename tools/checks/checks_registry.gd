@@ -5,6 +5,7 @@ const Growth = preload("res://tools/growth.gd")
 const Run = preload("res://scripts/rules/run.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Chapters = preload("res://scripts/rules/chapters.gd")
+const Friends = preload("res://scripts/rules/battle/friends.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 
 const HALL: String = "white_jade_registry"
@@ -63,4 +64,48 @@ func check_registry_courts_in_any_order():
 			sim.tick()
 		_check("and can be fought when none does %s" % [order], not sim.commander.shielded and sim.outcome.is_empty())
 		sim.release()
+	return verdict()
+
+
+## Lands whose people were helped send a band each, under the same limit as the
+## rest of ours and at the same training.
+func check_registry_reinforcements():
+	var full: RefCounted = Growth.sect_before(HALL, "lian", 5)
+	var few: RefCounted = Growth.sect_before(HALL, "lian", 5, true)
+	var hall: Dictionary = Catalog.territory(HALL)
+	# All but the two that are climbed: those give theirs to whoever climbs.
+	_check("every land helped sends one", Friends.of(full, hall).size() == 12, str(Friends.of(full, hall).size()))
+	few.treasures = ["willow_pendant"]
+	_check("one helped, one comes", Friends.of(few, hall).map(func(band: Dictionary) -> String: return band.id) == ["willow_ford"])
+	_check("nobody is sent anywhere else", Friends.of(full, Catalog.territory("cloud_stair")).is_empty())
+	var treasures: Array = full.treasures.duplicate()
+	var told: Array = []
+	for time in 2:
+		var setup: Dictionary = full.battle_setup(HALL, "lian")
+		setup.seed = 11
+		var sim := BattleSim.new(setup)
+		var limit: int = int(sim.rules.ally_limit)
+		var line: Array = []
+		for step in 5:
+			var ours: Array = sim.troops.filter(func(one: RefCounted) -> bool: return one.team == 0 and one.state != one.DEAD)
+			_check("never more than the limit", ours.size() <= limit, str(ours.size()))
+			for one: RefCounted in ours:
+				if one.band >= 0:
+					_check("on open ground", sim.ground.inside(one.pos) > 0.0, str(one.pos))
+					line.append([one.band, one.pos])
+			if step == 4:
+				break
+			# Room for the next: of those here, most have fallen.
+			for one: RefCounted in ours.slice(0, 24):
+				one.state = one.DEAD
+			sim.Camps.take(sim, step)
+		told.append(line)
+		_check("all have come by the last court", sim.friends.all(func(band: Dictionary) -> bool: return band.came), str(sim.friends.filter(func(band: Dictionary) -> bool: return not band.came).size()))
+		sim.release()
+	_check("the same again from the same seed", told[0] == told[1])
+	_check("no treasure is spent or won by it", full.treasures == treasures)
+	few.treasures = []
+	var bare := BattleSim.new(few.battle_setup(HALL, "lian"))
+	_check("with no friends her company still goes", bare.friends.is_empty() and bare.troops.filter(func(one: RefCounted) -> bool: return one.team == 0 and not one.helper).size() == few.company())
+	bare.release()
 	return verdict()

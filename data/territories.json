@@ -645,7 +645,7 @@
 			"commander": {"pos": [0, -56], "name": "The Middle of the Lake", "radius": 11, "troops": 0}
 		},
 		{
-			"id": "white_jade_registry", "chapter": "four", "name": "White Jade Registry", "rival": "the Court of Still Heaven", "map": [0.84, 0.5], "theme": "jade", "gift": "blank_page",
+			"id": "white_jade_registry", "chapter": "four", "name": "White Jade Registry", "rival": "the Court of Still Heaven", "map": [0.84, 0.5], "theme": "jade", "gift": "blank_page", "friends": true,
 			"look": {"cloth": "e6e9dc", "trim": "5f9480", "roof": "5b8f80", "storeys": 2},
 			"level": 7.0,
 			"shut": "cliff",

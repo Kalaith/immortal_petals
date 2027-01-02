@@ -36,8 +36,11 @@ const MODELS: int = 8
 const OURS: int = 5
 const BEARER: int = 6
 const BOWMAN: int = 7
+## As many bands as the shader has colours for.
+const BANDS: int = 16
 
 var _many: Array[MultiMesh] = []
+var _paints: Array[ShaderMaterial] = []
 var _shots: MultiMesh
 var _blades: MultiMesh
 
@@ -60,6 +63,21 @@ func _init(cloth: Color, trim: Color, rank: int = 0) -> void:
 				_add(mesh, cloth.lightened(0.12) if kind == Trooper.ARCHER else cloth, trim, tier < 2)
 	_shots = _shot_mesh(_arrow(), Color("3a2b22"))
 	_blades = _shot_mesh(preload("res://scripts/presentation/battle/fx.gd").sector(0.55, 1.0, 130.0), Color("ffffff"))
+
+
+## The coat is a soldier's trim: it takes the cloth the banner is made of.
+## Our soldiers' models learn the colours of the lands that send bands. Which
+## band one came with is told by fours in the last of its copy's numbers.
+func befriend(friends: Array[Dictionary]) -> void:
+	var cloths := PackedColorArray()
+	var trims := PackedColorArray()
+	for place in BANDS:
+		cloths.append(Color(friends[place].trim) if place < friends.size() else Color.WHITE)
+		trims.append(Color(friends[place].cloth) if place < friends.size() else Color.WHITE)
+	for index in _paints.size():
+		if index % MODELS >= OURS:
+			_paints[index].set_shader_parameter("band_cloth", cloths)
+			_paints[index].set_shader_parameter("band_trim", trims)
 
 
 func _add(mesh: Mesh, cloth: Color, trim: Color, shadow: bool) -> void:
@@ -87,6 +105,7 @@ func _add(mesh: Mesh, cloth: Color, trim: Color, shadow: bool) -> void:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 	_many.append(many)
+	_paints.append(paint)
 
 
 ## The kind a group is: ours carry their arms and move as the enemy's do.
@@ -239,7 +258,7 @@ func show_state(sim: RefCounted, blend: float, tones: Dictionary, camera: Camera
 			# Limp well before he is down.
 			swing = -minf(limp * 2.5, 1.0)
 		var heat: float = one.flash * 5.0 + (0.25 if one.burn > 0.0 else 0.0)
-		_many[group].set_instance_custom_data(counts[group], Color(stride, swing, heat, 1.0 if one.chill > 0.0 else (-1.0 if one.driven > 0.0 else 0.0)))
+		_many[group].set_instance_custom_data(counts[group], Color(stride, swing, heat, (1.0 if one.chill > 0.0 else (-1.0 if one.driven > 0.0 else 0.0)) + 4.0 * (one.band + 1)))
 		counts[group] += 1
 	for group in counts.size():
 		_many[group].visible_instance_count = counts[group]

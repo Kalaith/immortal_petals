@@ -11,6 +11,7 @@ const Returns = preload("res://scripts/rules/returns.gd")
 const Reflections = preload("res://scripts/rules/battle/reflections.gd")
 const Ascension = preload("res://scripts/rules/ascension.gd")
 const Training = preload("res://scripts/rules/training.gd")
+const Friends = preload("res://scripts/rules/battle/friends.gd")
 const Party = preload("res://scripts/rules/party.gd")
 const Cultivation = preload("res://scripts/rules/cultivation.gd")
 
@@ -352,7 +353,7 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 	var to_meet: bool = not met.is_empty() and not knows(met)
 	var setup: Dictionary = {
 		"territory": land, "leader": leader, "stats": stats(leader), "sisters": sisters,
-		"allies": company(),
+		"allies": company(), "friends": Friends.of(self, Catalog.territory(land)),
 		"meet": met if to_meet else "", "meet_stats": stats(met) if to_meet else {},
 		"vows": vows, "returns": Returns.waiting(self, land),
 		"bowed": bowed.duplicate(), "helpers": attendants().size(), "training": training, "forms": forms.duplicate(),

@@ -8,10 +8,16 @@ render_mode cull_back;
 uniform vec3 cloth : source_color = vec3(0.5);
 uniform vec3 trim : source_color = vec3(0.3);
 uniform int rank = 0;
+// Colours of the bands from other lands. INSTANCE_CUSTOM.w has four added for
+// the first of them, eight for the second and so on, none for the sect's own.
+uniform vec3 band_cloth[16] : source_color;
+uniform vec3 band_trim[16] : source_color;
 
 varying vec3 struck;
 varying float lit_here;
 varying vec2 plate_uv;
+varying flat vec3 worn_cloth;
+varying flat vec3 worn_trim;
 
 mat3 pitch(float a) {
 	return mat3(vec3(1.0, 0.0, 0.0), vec3(0.0, cos(a), sin(a)), vec3(0.0, -sin(a), cos(a)));
@@ -32,6 +38,9 @@ float chance(float make, float joint) {
 
 void vertex() {
 	lit_here = lamplit(MODEL_MATRIX[3].xz);
+	int band = int(floor((INSTANCE_CUSTOM.w + 1.5) / 4.0));
+	worn_cloth = band > 0 ? band_cloth[band - 1] : cloth;
+	worn_trim = band > 0 ? band_trim[band - 1] : trim;
 	int part = int(UV.x + 0.5);
 	float side = UV.y;
 	float stride = INSTANCE_CUSTOM.x;
@@ -167,20 +176,20 @@ void vertex() {
 		NORMAL = spine * NORMAL;
 	}
 	VERTEX.y -= sits ? 0.71 : 0.022 + 0.035 * reach + moving * (0.068 * walk * walk - 0.021);
-	struck = vec3(INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.w, 0.0);
+	struck = vec3(INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.w - 4.0 * float(band), 0.0);
 }
 
 void fragment() {
 	vec3 base = COLOR.rgb;
-	if (COLOR.r > 0.95 && COLOR.g < 0.05) base = cloth;
-	else if (COLOR.g > 0.95 && COLOR.r < 0.05) base = trim;
+	if (COLOR.r > 0.95 && COLOR.g < 0.05) base = worn_cloth;
+	else if (COLOR.g > 0.95 && COLOR.r < 0.05) base = worn_trim;
 	else if (COLOR.b > 0.95 && COLOR.r < 0.05) {
 		vec2 cell = fract(plate_uv);
 		vec2 width = max(fwidth(plate_uv), vec2(0.005));
 		vec2 groove = 1.0 - smoothstep(vec2(0.015), vec2(0.07) + width, min(cell, 1.0 - cell));
 		float seam = max(groove.x, groove.y) * (1.0 - smoothstep(0.12, 0.45, max(width.x, width.y)));
 		float rivet = 1.0 - smoothstep(0.025, 0.08 + width.x * 0.4, length(cell - vec2(0.5, 0.78)));
-		base = mix(vec3(0.32, 0.34, 0.41), cloth, 0.14) * (0.92 + 0.15 * cell.y - 0.27 * seam);
+		base = mix(vec3(0.32, 0.34, 0.41), worn_cloth, 0.14) * (0.92 + 0.15 * cell.y - 0.27 * seam);
 		base += vec3(0.23, 0.19, 0.14) * rivet * (1.0 - smoothstep(0.06, 0.2, width.x));
 	}
 	float cold = max(struck.y, 0.0);

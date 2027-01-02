@@ -11,6 +11,7 @@ const Ladder = preload("res://scripts/rules/battle/ladder.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Layout = preload("res://scripts/rules/battle/layout.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
+const Friends = preload("res://scripts/rules/battle/friends.gd")
 const Posts = preload("res://scripts/rules/battle/posts.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 
@@ -92,7 +93,8 @@ static func take(sim: RefCounted, index: int) -> void:
 	# More of the sect come in from the near edge of the field.
 	Crowd.muster_allies(sim, int(sim.rules.capture_allies), Layout.way_in(sim, camp))
 	Crowd.muster_allies(sim, Holdings.lift(sim, camp), camp.pos + Vector2(0, -float(camp.radius) * 0.6))
-	sim.emit("captured", {"camp": index})
+	var friends: Array = Friends.come(sim, int(sim.rules.friends.then), Layout.way_in(sim, camp))
+	sim.emit("captured", {"camp": index, "friends": friends})
 	if not str(camp.treasure).is_empty():
 		sim.treasures.append(camp.treasure)
 	if camp.returns == "cache":

@@ -53,6 +53,7 @@ var sim: RefCounted
 var camera := Camera3D.new()
 var fx := Fx.new()
 var crowd: CrowdView
+var bands := preload("res://scripts/presentation/battle/band_view.gd").new()
 var _ring: MeshInstance3D
 var _ring_seen: float = 0.0
 var drums := Drums.new()
@@ -125,7 +126,9 @@ func _ready() -> void:
 	add_child(finds)
 	finds.build(sim, clear)
 	crowd = CrowdView.new(_look("cloth"), _look("trim"), sim.rules.company.rank)
+	crowd.befriend(sim.friends)
 	add_child(crowd)
+	add_child(bands)
 	add_child(fx)
 	add_child(drums)
 	add_child(waves)
@@ -374,6 +377,7 @@ func draw_state(blend: float, delta: float) -> void:
 	_aim_camera(blend, delta)
 	clear.update(sim.hero.prev.lerp(sim.hero.pos, blend), camera.position, delta)
 	# After the camera has moved: only those it sees are drawn.
+	bands.show_state(sim, blend)
 	crowd.show_state(sim, blend, Fx.TONES, camera, ending if not dancers.is_empty() else 0.0)
 
 
