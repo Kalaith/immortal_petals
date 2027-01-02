@@ -35,12 +35,6 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. When a slice ships, move its part of that section out of "planned". G3, G4 and G7–G9 must leave Chapter One's first-time battles close to what they are; G10–G12 settle the rest. Each save change takes the next free version, whichever milestone gets there first.
 
-### G3 — Trained troops look trained (20–30 min)
-- **Player improvement:** the soldiers beside her visibly change from novices to an army over the campaign.
-- **Change:** four looks for our soldiers by rank (0, 3, 6, 9) from existing parts, sash and trim colours; the same in the yard. Show the rank on the map table beside the number who set out. No new rig, no more draw groups than now; our side stays blue and distinct by moonlight.
-- **Depends / systems:** G1; crowd_view.gd, folk.gd, map_panel.gd.
-- **Acceptance / verify:** the four looks can be told apart from the battle camera and from every land's enemy. Extend check_looks; capture all four; compare one held frame with capture_frames.gd.
-
 ### G4 — Still Water and Ember Charge: the first two forms (20–30 min)
 - **Player improvement:** at ranks 3, 6, 9 and 12 choose which of the two teaches her form; Lian's gives shields, Hong's a charge.
 - **Change:** `forms` list in Run with migration; choice in the yard panel; form numbers in balance.json. Shields: one in four, half harm from in front (our own rule, since Ranks.wards only answers her light blows). Charge: first blow after a run, once per target sought. A pair with nothing left to teach says so and the rank is still gained; an untaught form can be taken later at no price.

@@ -1,6 +1,8 @@
 extends "res://addons/hatchery/testing/check_module.gd"
 ## What the player must always be able to see in a battle.
 const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
+const CompanyLook = preload("res://scripts/presentation/world/company_look.gd")
+const CrowdView = preload("res://scripts/presentation/battle/crowd_view.gd")
 const Warnings = preload("res://scripts/presentation/battle/warnings.gd")
 const Threats = preload("res://scripts/presentation/battle/threats.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
@@ -136,4 +138,28 @@ func check_looks():
 		_check("its people wear its colours", view._look("cloth") == Color(land.look.cloth))
 		view.free()
 		sim.release()
+	return verdict()
+
+
+## Our soldiers in their four looks: each its own, none like any land's enemy,
+## and no more to draw than before.
+func check_looks_of_the_company():
+	_check("a new look every three ranks", [0, 2, 3, 5, 6, 8, 9, 12].map(func(rank: int) -> int: return CompanyLook.of(rank)) == [0, 0, 1, 1, 2, 2, 3, 3])
+	var groups: Array[int] = []
+	var shapes: Dictionary = {}
+	for look in CompanyLook.LOOKS.size():
+		var crowd := CrowdView.new(Color("7d5a3c"), Color("3f3128"), look * CompanyLook.SPAN)
+		groups.append(crowd.get_child_count())
+		for tier in 2:
+			var mesh: Mesh = crowd._many[tier * CrowdView.MODELS + CrowdView.MODELS - 1].mesh
+			shapes["%d %d %s" % [tier, mesh.surface_get_array_len(0), CompanyLook.LOOKS[look].trim]] = true
+			_check("one surface", mesh.get_surface_count() == 1)
+		crowd.free()
+		var blue := Color(CompanyLook.LOOKS[look].trim)
+		_check("look %d is blue" % look, blue.b > blue.g and blue.g > blue.r)
+		for land: Dictionary in Catalog.territories():
+			var theirs := Color(land.look.cloth)
+			_check("look %d is not %s's" % [look, land.name], Vector3(blue.r - theirs.r, blue.g - theirs.g, blue.b - theirs.b).length() > 0.2)
+	_check("as many groups to draw for each", groups.min() == groups.max() and groups[0] == CrowdView.MODELS * 3 + 2, str(groups))
+	_check("each look its own, near and far", shapes.size() == CompanyLook.LOOKS.size() * 2)
 	return verdict()

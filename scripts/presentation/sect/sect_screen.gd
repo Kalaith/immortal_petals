@@ -2,6 +2,7 @@ extends Control
 ## The sanctuary as it is played: the master walks it, talks to the disciples
 ## and uses its halls. Pages, conversations and breakthroughs take turns over
 ## the same view; only one of them is open at a time.
+const CompanyLook = preload("res://scripts/presentation/world/company_look.gd")
 const Chapters = preload("res://scripts/rules/chapters.gd")
 const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
 const Panel_ = preload("res://scripts/presentation/sect/panel.gd")
@@ -326,6 +327,8 @@ func _run_lesson(delta: float) -> void:
 	_watch_lesson()
 	if before < _lesson_over and _lesson >= _lesson_over:
 		main.sound.cue("bell", 1.2, -6.0)
+		if CompanyLook.of(run.training) != CompanyLook.of(run.training - 1):
+			view.folk.change_sashes()
 	_card.modulate.a = smoothstep(_lesson_over, _lesson_over + 0.4, _lesson) * (1.0 - smoothstep(_lesson_over + TAUGHT - 0.4, _lesson_over + TAUGHT, _lesson))
 	if _lesson >= _lesson_over + TAUGHT:
 		_end_lesson()

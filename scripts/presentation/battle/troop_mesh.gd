@@ -2,6 +2,7 @@ extends RefCounted
 ## One surface per rank. The two UV coordinates name the joint and side in
 ## soldier.gdshader. Build the simpler version directly for distant formations.
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
+const CompanyLook = preload("res://scripts/presentation/world/company_look.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 enum {BODY, HEAD, COAT, THIGH, SHIN, BOOT, SLEEVE, CUFF, HAND, SPEAR, BOW, SHIELD, STICK, PLUME}
 const CLOTH := Color(1, 0, 0)
@@ -23,13 +24,18 @@ var folk: bool
 var archer: bool
 var skin: Color
 var dark: Color
+## Our soldiers' training, as it shows (company_look.gd).
+var look: int
+var worn: Dictionary
 
 
-static func build(rank: int, ally: bool, plain: bool) -> ArrayMesh:
+static func build(rank: int, ally: bool, plain: bool, taught: int = 1) -> ArrayMesh:
 	var model := new()
 	model.kind = rank
 	model.ours = ally
 	model.far = plain
+	model.look = taught
+	model.worn = CompanyLook.LOOKS[taught]
 	model.folk = rank == Trooper.VILLAGER
 	model.archer = rank == Trooper.ARCHER
 	model.skin = Color("dcd6d6") if model.folk else Color("daaa89")
@@ -65,20 +71,22 @@ func _coat() -> void:
 		_shape([[1.47, .066, .064], [1.36, .084, .075]], skin)
 		_shape([[1.43, .094, .084], [1.37, .148, .12]], CLOTH if armoured else TRIM)
 		# Crossing lapels sit over the top course of lamellar.
-		for side: float in [-1.0, 1.0]:
+		for side: float in ([] if ours and worn.has("plate") else [-1.0, 1.0]):
 			var lapel := Vector3(side * .094, 1.402, .055)
 			parts.tube([lapel, Vector3(side * .075, 1.349, .128), Vector3(-side * .016, 1.257, .157)],
 				[Vector2(.025, .015), Vector2(.028, .018), Vector2(.023, .011)],
 				CLOTH if armoured or ours else TRIM)
-		_shape([[1.002, .2, .155], [.96, .203, .16]], SILK if armoured else CLOTH)
+		_shape([[1.002, .2, .155], [.96, .203, .16]], SILK if armoured else Color(worn.sash) if ours else CLOTH)
 		parts.block(Vector3(0, .98, .157), Vector3(.091, .067, .018), GOLD)
 		parts.block(Vector3(0, .98, .168), Vector3(.059, .041, .009), BOOTS)
-		if ours:
+		if ours and not worn.has("plate"):
 			# A white blossom between the shoulder blades.
 			for i in 5:
 				var a: float = i * TAU / 5
 				parts.ball(Vector3(sin(a) * .044, 1.215 + cos(a) * .044, -.155),
 					Vector3(.022, .042, .009), CLOTH, 0, Vector3(0, 0, -a))
+	if ours and worn.has("plate"):
+		_breastplate()
 	parts.mark = Vector2(COAT, 0)
 	if armoured and not far:
 		_shape([[.947, .187, .141], [.81, .234, .178], [.68, .274, .216, -.019]], PLATES)
@@ -90,6 +98,30 @@ func _coat() -> void:
 		_shape([[hem + .03, .282, .215, -.027], [hem, .288, .22, -.028]], TRIM if not ours else CLOTH)
 		parts.tube([Vector3(.12, .963, .12), Vector3(.168, .79, .15), Vector3(.22, .55, .15)],
 			[Vector2(.03, .012), Vector2(.039, .014), Vector2(.047, .009)], SILK if armoured else TRIM)
+
+
+## Worn over the coat from the third look on, rimmed above and below.
+func _breastplate() -> void:
+	var plate := Color(worn.plate)
+	_shape([[1.385, .196, .134], [1.34, .25, .158], [1.28, .25, .17], [1.2, .237, .172], [1.04, .2, .153]], plate)
+	if far:
+		return
+	var edge := Color(worn.edge)
+	_shape([[1.064, .208, .161], [1.03, .206, .16]], edge)
+	for i in 5:
+		var a: float = i * TAU / 5
+		parts.ball(Vector3(sin(a) * .044, 1.215 + cos(a) * .044, -.174), Vector3(.022, .042, .009), TRIM, 0, Vector3(0, 0, -a))
+
+
+## A band about the brow, and for the finished soldier a tall white crest.
+func _headband() -> void:
+	if not far:
+		_shape([[1.614, .131, .147, -.021], [1.58, .133, .152, -.021]], Color(worn.edge))
+	if look < 3:
+		return
+	parts.mark = Vector2(PLUME, 0)
+	parts.tube([Vector3(0, 1.74, -.05), Vector3(0, 1.93, -.1), Vector3(.02, 1.92, -.24), Vector3(.05, 1.76, -.36)],
+		[.025, .055, .05, .005], Color(worn.cloth))
 
 
 func _head() -> void:
@@ -120,6 +152,8 @@ func _head() -> void:
 		else:
 			parts.ball(Vector3(0, 1.726, -.055), Vector3(.065, .07, .067), dark)
 			parts.rod(Vector3(0, 1.675, -.051), Vector3(0, 1.703, -.051), .058, GOLD)
+		if ours and look >= 2:
+			_headband()
 		return
 	# A flared neck guard beneath a domed iron cap.
 	_shape([[1.61, .124, .094, -.051], [1.43, .152, .098, -.076]], IRON)
@@ -161,13 +195,13 @@ func _arm(side: float) -> void:
 	parts.mark = Vector2(SLEEVE, side)
 	parts.tube([Vector3(side * .196, 1.347, 0), Vector3(x, 1.171, 0), Vector3(x, 1.022, 0)],
 		[.085, .09, .071], CLOTH if not ours else HAIR)
-	if not (folk or archer):
+	if not (folk or archer or (ours and look == 0)):
 		parts.tube([Vector3(.168 * side, 1.377, 0), Vector3(.231 * side, 1.338, 0),
 			Vector3(.286 * side, 1.234, 0)], [Vector2(.04, .087), Vector2(.094, .136), Vector2(.099, .128)],
-			TRIM if ours else Color("535469"))
+			(Color(worn.plate) if worn.has("plate") else TRIM) if ours else Color("535469"))
 		if not far:
 			parts.tube([Vector3(.282 * side, 1.251, 0), Vector3(.291 * side, 1.227, 0)],
-				[Vector2(.103, .135), Vector2(.102, .132)], CLOTH if ours else EDGE)
+				[Vector2(.103, .135), Vector2(.102, .132)], Color(worn.get("edge", worn.cloth)) if ours else EDGE)
 	parts.mark = Vector2(CUFF, side)
 	if far:
 		parts.rod(Vector3(x, 1.116, 0), Vector3(x, .814, 0), .067, BOOTS, 0, .044)

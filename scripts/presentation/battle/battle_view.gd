@@ -118,7 +118,7 @@ func _ready() -> void:
 	posts.build_sights(sim, clear)
 	add_child(finds)
 	finds.build(sim, clear)
-	crowd = CrowdView.new(_look("cloth"), _look("trim"))
+	crowd = CrowdView.new(_look("cloth"), _look("trim"), sim.rules.company.rank)
 	add_child(crowd)
 	add_child(fx)
 	add_child(drums)

@@ -3,6 +3,7 @@ extends "res://scripts/presentation/sect/panel.gd"
 const Chapters = preload("res://scripts/rules/chapters.gd")
 const RegionMap = preload("res://scripts/presentation/sect/region_map.gd")
 const Returns = preload("res://scripts/rules/returns.gd")
+const Training = preload("res://scripts/rules/training.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
 var land: String = ""
@@ -108,8 +109,8 @@ func _tell() -> void:
 		names.add_child(button)
 		_leaders.append(button)
 	_side.add_child(note(Catalog.disciple(leader).style, Style.palette.muted, 21))
-	if run.roster.size() > 1 and not held and not climb:
-		_side.add_child(note(Text.label("map_companions"), Style.palette.muted, 21))
+	if not climb:
+		_side.add_child(note(Text.format("map_companions" if run.roster.size() > 1 and not held else "map_company", {"count": run.company(), "rank": run.training, "most": Training.most()}), Color("8fb8ff"), 21))
 	var block: String = run.territory_block(land, leader)
 	if not block.is_empty():
 		_side.add_child(note(Text.format("map_need_" + ("peak" if climb else block), {"name": Catalog.disciple(leader).name, "realm": Catalog.realms()[Catalog.highest_realm()].name}), Style.palette.bad, 22))

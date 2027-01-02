@@ -13,6 +13,7 @@ extends Node3D
 signal heard(cue: String, at: Vector2, pitch: float)
 
 const Figure = preload("res://scripts/presentation/world/figure.gd")
+const CompanyLook = preload("res://scripts/presentation/world/company_look.gd")
 const TeaHouse = preload("res://scripts/presentation/world/tea_house.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 
@@ -59,6 +60,8 @@ var ways: AStarGrid2D = null
 var _view: Node3D
 ## Those still to be dressed: one a frame, so that no frame waits for all.
 var _coming: Array[String] = []
+## Those who have yet to put on the sash of a new look, one a frame as well.
+var _changing: Array[String] = []
 ## Each ring's bout: {sides: [id, id], time}, or {}.
 var _bouts: Array[Dictionary] = [{}, {}, {}]
 var _clock: float = 0.0
@@ -103,12 +106,7 @@ func _enter(id: String, body: Figure, at: Vector2) -> void:
 ## The next of those sent for, found already at work.
 func _arrive() -> void:
 	var id: String = _coming.pop_front()
-	var info: Dictionary = Catalog.attendant(id)
-	var body := Figure.new(info.look, info.weapon)
-	var task: String = POSTS[id].task
-	if task != "drill":
-		body.equip(task)
-	_enter(id, body, Vector2.ZERO)
+	_enter(id, _outer_body(id), Vector2.ZERO)
 	var who: Dictionary = people[id]
 	_work(id, who)
 	_put_there(who)
@@ -138,6 +136,32 @@ func _put_there(who: Dictionary) -> void:
 func _body(id: String) -> Figure:
 	var info: Dictionary = Catalog.disciple(id)
 	return Figure.new(info.look, info.weapon, _view.run.realm_of(id))
+
+
+## An outer disciple with the tools of the trade and the sash of the training.
+func _outer_body(id: String) -> Figure:
+	var info: Dictionary = Catalog.attendant(id)
+	var body := Figure.new(CompanyLook.sashed(info.look, _view.run.training), info.weapon)
+	if POSTS[id].task != "drill":
+		body.equip(POSTS[id].task)
+	return body
+
+
+## The soldiers have been taught enough for a new look: everyone changes sashes.
+func change_sashes() -> void:
+	for id: String in people:
+		if POSTS.has(id) and not _changing.has(id):
+			_changing.append(id)
+
+
+func _change_one() -> void:
+	var who: Dictionary = people[_changing[0]]
+	var old: Figure = who.figure
+	var body: Figure = _outer_body(_changing.pop_front())
+	body.transform = old.transform
+	add_child(body)
+	who.figure = body
+	old.queue_free()
 
 
 ## Her body again, as her new realm dresses it.
@@ -190,6 +214,8 @@ func advance(delta: float) -> void:
 	_clock += delta
 	if not _coming.is_empty():
 		_arrive()
+	elif not _changing.is_empty():
+		_change_one()
 	if int(_clock / DRILL_BEAT + 0.72) != int((_clock - delta) / DRILL_BEAT + 0.72) and people.has("qin") and people.qin.doing == "work" and _there(people.qin):
 		heard.emit("fan", people.qin.pos, _rng.randf_range(0.8, 0.95))
 	for id: String in people:

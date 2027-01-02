@@ -10,6 +10,7 @@ const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
+const CompanyLook = preload("res://scripts/presentation/world/company_look.gd")
 const Folk = preload("res://scripts/presentation/sect/folk.gd")
 
 
@@ -128,6 +129,69 @@ func check_pointers_bout():
 				folk.advance(0.05)
 			_check("everyone is back to their day", folk.people.keys().all(func(id: String) -> bool: return folk.people[id].doing != "watch" and (id == "mei" or float(folk.people[id].left) < Folk.HELD)))
 	view.queue_free()
+	return verdict()
+
+
+## The map table tells of every land, those whose strongholds hold nothing too.
+func check_map_tells_the_company():
+	const MapPanel = preload("res://scripts/presentation/sect/map_panel.gd")
+	const Holdings = preload("res://scripts/rules/battle/holdings.gd")
+	var run: RefCounted = Run.new_game(1)
+	run.training = 5
+	run.buildings.lodge = 1
+	var main := FakeMain.new()
+	main.run = run
+	var root: Window = (Engine.get_main_loop() as SceneTree).root
+	root.add_child(main)
+	var page := MapPanel.new(main)
+	root.add_child(page)
+	var company: String = "22 soldiers"
+	var told: Callable = func() -> bool: return page._side.get_children().any(func(line: Node) -> bool: return line is Label and line.text.contains(company) and line.text.contains("5 of 12"))
+	_check("alone with her soldiers", told.call() and run.battle_setup("willow_ford", "lian").allies == 22)
+	run.join("hong")
+	page._tell()
+	_check("with her sisters", told.call())
+	for land: Dictionary in Catalog.territories():
+		for hold: Dictionary in land.strongholds:
+			var key: String = Holdings.words(land.id, hold, "")
+			_check("%s says what it holds or nothing" % hold.name, key.is_empty() == str(hold.get("holds", "")).is_empty())
+	page.free()
+	main.free()
+	return verdict()
+
+
+## The third rank gives the outer disciples a new sash, and the fourth does not.
+func check_training_changes_the_sashes():
+	var run: RefCounted = Run.new_game(1)
+	run.join("hong")
+	run.captured.append_array(["willow_ford", "mist_vale", "crimson_gate", "nine_bend"])
+	run.works.append("quarters")
+	run.stones = 500
+	run.training = 2
+	run.first_time("intro")
+	var main := FakeMain.new()
+	main.run = run
+	var screen: Control = load("res://scripts/presentation/sect/sect_screen.gd").new(main, {})
+	var root: Window = (Engine.get_main_loop() as SceneTree).root
+	root.add_child(main)
+	root.add_child(screen)
+	screen.view.master_at = SectView.PLACES.yard[2]
+	for rank in [3, 4]:
+		screen.use_place("yard")
+		screen.panel._trade()
+		var folk: Folk = screen.view.folk
+		var outer: Array = folk.people.keys().filter(func(id: String) -> bool: return Folk.POSTS.has(id))
+		var bodies: Array = outer.map(func(id: String) -> Node: return folk.people[id].figure)
+		screen._skip_lesson()
+		screen._process(0.05)
+		for step in outer.size() + 1:
+			folk.advance(0.02)
+		var kept: bool = outer.map(func(id: String) -> Node: return folk.people[id].figure) == bodies
+		_check("rank %d %s" % [rank, "changes them" if rank == 3 else "changes nobody"], not outer.is_empty() and run.training == rank and kept == (rank == 4))
+		_check("they wear the sash earned", outer.all(func(id: String) -> bool: return folk.people[id].figure.look.sash == CompanyLook.LOOKS[1].sash))
+		screen._skip_lesson()
+	screen.free()
+	main.free()
 	return verdict()
 
 

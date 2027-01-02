@@ -40,7 +40,7 @@ Losing costs nothing but the spoils. A land already held can be fought again for
 
 ## Growth across the campaign
 
-Built so far: the ranks of training, bought at the striking post in the yard, and the bout that follows, with everyone who is free gathered round (the rank is saved when it is paid for, so the bout can be skipped). Still planned: the forms, how training shows, longer tempering, the stages, and the rise in the lands' levels.
+Built so far: the ranks of training, bought at the striking post in the yard, and the bout that follows, with everyone who is free gathered round (the rank is saved when it is paid for, so the bout can be skipped). The soldiers and the outer disciples show their training. Still planned: the forms, longer tempering, the stages, and the rise in the lands' levels.
 
 Growth was made for three lands and now has to last fifteen. Today a weapon is finished after three temperings, which Chapter One nearly pays for; nothing about a disciple changes between two realms, and most of the campaign lies between Core Formation and Nascent Soul; and our soldiers never improve at all. They have 28 health and strike for 5 in every land, while the enemy's health is multiplied by the land's level: one of ours fells a foot soldier in 6 blows at Willow Ford and in 23 at Cloud Stair.
 
@@ -63,7 +63,7 @@ Two disciples trade pointers in the training yard while the outer disciples watc
 | Su | Rising Wind | One in five carries a bow instead of a sword |
 | Yulan | Following Thunder | Blows on anyone chilled, burning or windblown do half as much again |
 
-Training shows: sashes and armour change every three ranks, and so do the outer disciples who watch in the yard. Soldiers remain support. They hold a line and finish the wounded; they never take a stronghold without her.
+Training shows in four looks, a new one at ranks 3, 6 and 9 (`company_look.gd`): washed-out tunics, then blue coats with shoulder guards, then a steel breastplate, then white and gold armour with a crest. All are blue, and `check_looks` keeps each apart from every land's cloth. The outer disciples change their sashes at the same ranks, when the bell ends the bout. The map table says how many soldiers set out and their rank. Soldiers remain support. They hold a line and finish the wounded; they never take a stronghold without her.
 
 ### Longer tempering
 

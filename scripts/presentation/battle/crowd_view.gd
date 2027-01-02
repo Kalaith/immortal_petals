@@ -5,6 +5,7 @@ extends Node3D
 ## numbers.
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 const TroopMesh = preload("res://scripts/presentation/battle/troop_mesh.gd")
+const CompanyLook = preload("res://scripts/presentation/world/company_look.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
 const SOLDIER: Shader = preload("res://scripts/presentation/shaders/soldier.gdshader")
@@ -33,16 +34,18 @@ var _shots: MultiMesh
 var _blades: MultiMesh
 
 
-## `cloth` and `trim` are the enemy's colours.
-func _init(cloth: Color, trim: Color) -> void:
+## `cloth` and `trim` are the enemy's colours, `rank` our soldiers' training.
+func _init(cloth: Color, trim: Color, rank: int = 0) -> void:
+	var taught: int = CompanyLook.of(rank)
+	var worn: Dictionary = CompanyLook.LOOKS[taught]
 	for tier in 3:
 		for group in MODELS:
 			var ally: bool = group == MODELS - 1
 			var kind: int = Trooper.FOOT if ally else group
 			# The two distant tiers share geometry. Only the nearer casts a shadow.
-			var mesh: Mesh = _many[MODELS + group].mesh if tier == 2 else TroopMesh.build(kind, ally, tier > 0)
+			var mesh: Mesh = _many[MODELS + group].mesh if tier == 2 else TroopMesh.build(kind, ally, tier > 0, taught)
 			if ally:
-				_add(mesh, Color("dbe7f3"), Color("5f8fc9"), tier < 2)
+				_add(mesh, Color(worn.cloth), Color(worn.trim), tier < 2)
 			elif kind == Trooper.VILLAGER:
 				_add(mesh, Color("d6d2cb"), Color("a9a6ad"), tier < 2)
 			else:

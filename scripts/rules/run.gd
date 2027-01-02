@@ -293,6 +293,11 @@ func finished() -> bool:
 	return captured.size() >= Catalog.territories().size()
 
 
+## How many soldiers set out with her.
+func company() -> int:
+	return Balance.integer("battle.allies") + int(buildings.lodge) * Balance.integer("battle.lodge_allies")
+
+
 ## Everything battle_sim needs to play this expedition.
 func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionary:
 	var vows: Array = Returns.allowed(self, land, wanted)
@@ -304,7 +309,7 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 	var to_meet: bool = not met.is_empty() and not knows(met)
 	return {
 		"territory": land, "leader": leader, "stats": stats(leader), "sisters": sisters,
-		"allies": Balance.integer("battle.allies") + int(buildings.lodge) * Balance.integer("battle.lodge_allies"),
+		"allies": company(),
 		"meet": met if to_meet else "", "meet_stats": stats(met) if to_meet else {},
 		"vows": vows, "returns": Returns.waiting(self, land),
 		"bowed": bowed.duplicate(), "helpers": attendants().size(), "training": training,

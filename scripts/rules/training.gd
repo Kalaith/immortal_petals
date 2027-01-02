@@ -58,7 +58,7 @@ static func worth(rank: int) -> Dictionary:
 static func equip(rules: Dictionary, rank: int) -> Dictionary:
 	var with_it: Dictionary = rules.duplicate()
 	var times: Dictionary = worth(rank)
-	with_it["company"] = {"health": times.health, "damage": float(rules.ally_damage) * float(times.damage)}
+	with_it["company"] = {"rank": rank, "health": times.health, "damage": float(rules.ally_damage) * float(times.damage)}
 	return with_it
 
 
