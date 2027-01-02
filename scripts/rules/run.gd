@@ -155,7 +155,7 @@ func stats(id: String) -> Dictionary:
 	var result: Dictionary = {
 		"hp": float(base.hp) * Cultivation.strength(self, id, "hp"),
 		"power": float(base.power) * Cultivation.strength(self, id, "power") * temper_power(temper),
-		"speed": float(base.speed), "realm": realm_of(id), "grade": grade_of(temper),
+		"speed": float(base.speed), "realm": realm_of(id), "grade": grade_of(temper), "cue": Cultivation.cue(realm_of(id), stage_of(id)),
 		"attack_speed": 1.0, "vs_afflicted": 1.0, "element_time": 1.0, "element_power": 1.0,
 		"lifesteal": 0.0, "art_reach": 1.0, "art_cost": 0.0, "spirit_gain": 1.0,
 		"extra_bolts": 0.0, "dodge_burst": 0.0, "leaps": 0.0, "leap_power": 1.0, "charges": 0.0,

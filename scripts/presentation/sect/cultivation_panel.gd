@@ -3,7 +3,6 @@ extends "res://scripts/presentation/sect/panel.gd"
 ## breakthrough leaves the page: the screen shows it in the courtyard.
 
 const Chapters = preload("res://scripts/rules/chapters.gd")
-const Cultivation = preload("res://scripts/rules/cultivation.gd")
 
 signal breaking(id: String, dao: String)
 

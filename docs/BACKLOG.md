@@ -41,12 +41,6 @@ The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the
 - **Depends / systems:** C3 and L15a for actual final land data (if missing, stage cap/partial-campaign behavior may be validated with the existing stand-in fixture; finish the real reward pass when L15a ships); balance.json, run.gd, Catalog.highest_realm, Ascension, cultivation/results UI, checks_chapters and checks_trial.
 - **Acceptance / verify:** massive bank/replay cannot max Nascent Soul before final land in a fresh campaign; legitimate first-clear route reaches highest realm and can achieve Perfection on the finale, sisters can catch up but are not required. Thirteen-land partial build still supports its current trial; old ascended saves load. Update check_realm_pace, check_stages and focused trial access check; capture before/after finale state.
 
-### C5 - Make cultivation milestones visible without new rigs (20-30 min)
-- **Player improvement:** see growth in the meditation hall and on the character, not only a stat increase; recognize major realms and a perfected one at a glance.
-- **Change:** reuse existing character realm robes, glow/halo and breakthrough presentation. Use subtle graduated cues for early/middle/late Qi bands, a restrained perfection accent for the later three realms, and one concise result notification reporting the highest stage reached in a battle. Keep the existing major breakthrough outfit/dao unlocks and no new high-detail models or free-flight mechanics.
-- **Depends / systems:** C1-C3 (and use C4's final cues when it ships); figure/halo presentation, cultivation_panel, gains_panel/text, existing capture_grounds or targeted cultivation capture.
-- **Acceptance / verify:** visually distinguish Qi Layer 1/5/9 and later realm Early vs Perfection at 1920x1080; compare before/after same rig/camera; no per-frame heavy new geometry or repeated result notices, normal player/sister and sect appearances unchanged except intended cues. Add focused stage presentation check; leave broad combat retune to G10-G12.
-
 ## 2. Complete the campaign
 
 Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten years ago Plum Mountain refused; the Iron Fang were hired, and Jiang Yulan gave herself to the Court. The Sovereign's Gate kept both the sects from ascending and collectors from descending. The last door opens for those who stand together. Do not contradict the existing scenes or define the nameless master. Keep all thirteen current territories playable.

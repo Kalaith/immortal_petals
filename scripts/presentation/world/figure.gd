@@ -16,6 +16,7 @@ const Gaits = preload("res://scripts/presentation/world/gaits.gd")
 const Dances = preload("res://scripts/presentation/world/dances.gd")
 const Implements = preload("res://scripts/presentation/world/implements.gd")
 const Armoury = preload("res://scripts/presentation/world/armoury.gd")
+const StepCues = preload("res://scripts/presentation/world/step_cues.gd")
 const WeaponGrades = preload("res://scripts/presentation/world/weapon_grades.gd")
 const FIGURE_SHADER: Shader = preload("res://scripts/presentation/shaders/figure.gdshader")
 const INK_SHADER: Shader = preload("res://scripts/presentation/shaders/figure_ink.gdshader")
@@ -53,6 +54,9 @@ var halo: Node3D = null
 var shawl: MeshInstance3D
 ## The lights that go round her at Nascent Soul.
 var _lights: Node3D = null
+## What shows of her step within the realm, and its mesh (step_cues.gd).
+var cue: int = 0
+var _cue: MeshInstance3D = null
 var seated_legs: Node3D = null
 var hand_surface: ShaderMaterial = null
 var relaxed_hand: MeshInstance3D = null
@@ -93,11 +97,12 @@ var _last := Vector3.INF
 var _flash: float = 0.0
 
 
-func _init(with_look: Dictionary, with_weapon: String = "none", at_realm: int = 0, of_grade: int = 0) -> void:
+func _init(with_look: Dictionary, with_weapon: String = "none", at_realm: int = 0, of_grade: int = 0, with_cue: int = 0) -> void:
 	look = with_look
 	weapon = with_weapon
 	realm = at_realm
 	grade = of_grade
+	cue = with_cue
 	surface = ShaderMaterial.new()
 	surface.shader = FIGURE_SHADER
 	surface.set_shader_parameter("rim", Color(look.glow) if realm > 0 else Color("fff0dc"))
@@ -193,6 +198,9 @@ func _dress() -> void:
 		_halo()
 	if realm >= 3:
 		_lotus()
+	if cue > 0:
+		_cue = _shining(StepCues.parts(cue, Color(look.glow)))
+		add_child(_cue)
 
 
 func _torso(robe: Color, trim: Color, under: Color, sash: Color, armoured: bool, male: bool, lit: float) -> void:
@@ -598,6 +606,8 @@ func advance(delta: float) -> void:
 		halo.rotation.z += delta * 0.4
 	if _lights != null:
 		_lights.rotation.y += delta * 0.9
+	if _cue != null:
+		_cue.rotation.y += delta * 0.6
 	for node in weapons:
 		node.visible = _seat < 1.0 and not _unarmed
 	if tool != null:

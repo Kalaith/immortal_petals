@@ -163,3 +163,26 @@ func check_looks_of_the_company():
 	_check("as many groups to draw for each", groups.min() == groups.max() and groups[0] == CrowdView.MODELS * 3 + 2, str(groups))
 	_check("each look its own, near and far", shapes.size() == CompanyLook.LOOKS.size() * 2)
 	return verdict()
+
+
+## Each band of steps looks its own, and what shows is one small mesh.
+func check_looks_of_the_steps():
+	var Cultivation: GDScript = load("res://scripts/rules/cultivation.gd")
+	var Figure: GDScript = load("res://scripts/presentation/world/figure.gd")
+	_check("three bands of layers", range(9).map(func(stage: int) -> int: return Cultivation.cue(0, stage)) == [0, 0, 0, 1, 1, 1, 2, 2, 2])
+	for realm in [1, 2, 3]:
+		_check("realm %d shows its perfection only" % realm, range(4).map(func(stage: int) -> int: return Cultivation.cue(realm, stage)) == [0, 0, 0, Cultivation.PERFECTED])
+	var info: Dictionary = Catalog.disciple("lian")
+	var bare: Node3D = Figure.new(info.look, info.weapon, 0)
+	var nodes: int = bare.get_child_count()
+	_check("nothing more at the start of a realm", bare._cue == null)
+	bare.free()
+	var sizes: Dictionary = {}
+	for cue in [1, 2, 3]:
+		var one: Node3D = Figure.new(info.look, info.weapon, 1 if cue == 3 else 0, 0, cue)
+		var points: int = one._cue.mesh.surface_get_array_len(0)
+		sizes[points] = true
+		_check("cue %d is one small mesh" % cue, one.get_child_count() == nodes + 1 and one._cue.mesh.get_surface_count() == 1 and points < 4000, str(points))
+		one.free()
+	_check("each its own", sizes.size() == 3)
+	return verdict()

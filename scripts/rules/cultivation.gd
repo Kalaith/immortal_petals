@@ -10,6 +10,9 @@ extends RefCounted
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Text = preload("res://scripts/core/text.gd")
 
+## The cue of one who has every step of a realm after the first.
+const PERFECTED: int = 3
+
 
 ## The qi at which she enters each step of her realm after the first, as far as
 ## the lands there are can lead. Empty at the top of a campaign too short for
@@ -64,6 +67,15 @@ static func strength(run: RefCounted, id: String, key: String) -> float:
 	if next.is_empty():
 		return float(realm[key]) * (1.0 + steps)
 	return lerpf(float(realm[key]), float(next[key]), steps)
+
+
+## What is to be seen of a step: 0 nothing, 1 and 2 the middle and the last
+## three layers of Qi Condensation, PERFECTED the end of a later realm.
+static func cue(realm: int, stage: int) -> int:
+	var plan: Dictionary = Catalog.realms()[realm]
+	if plan.steps == "layers":
+		return mini(stage / 3, PERFECTED - 1)
+	return PERFECTED if stage >= plan.marks.size() else 0
 
 
 static func stage_name(realm: int, stage: int) -> String:
