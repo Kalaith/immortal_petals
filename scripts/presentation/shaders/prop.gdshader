@@ -48,14 +48,13 @@ float painted(float grain) {
 		return mix(tile, 0.57, ridge);
 	}
 	if (grain < -0.5) {
-		// Mottled granite with a recessed border around the foot.
-		vec3 p = spot * 48.0;
+		// Faint stone veins with a shallow border around the foot.
+		vec3 p = spot * 16.0;
 		float vein = sin(p.y + 0.65 * p.x + sin(p.z + sin(p.x)));
-		float fleck = sin(p.x * 2.7 + p.z) * sin(p.y * 3.1 - p.z * 2.4);
 		float fade = 1.0 - smoothstep(0.35, 1.6, length(fwidth(p)));
 		float border = face.y > 0.7 ? max(abs(spot.x), abs(spot.z)) - 0.25 : spot.y - 0.15;
 		float trim = spot.y <= 0.201 ? seam(border * 2.0, 0.022) : 0.0;
-		return 0.89 + fade * (0.095 * vein + 0.16 * fleck) - 0.32 * trim;
+		return 0.96 + fade * 0.025 * vein - 0.14 * trim;
 	}
 	if (grain > 7.5) {
 		// Hammer marks; the sheen is added where the eye is known.
