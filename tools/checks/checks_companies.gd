@@ -3,6 +3,7 @@ extends "res://addons/hatchery/testing/check_module.gd"
 ## they do there, changing between them, calling them back, and winning.
 const Run = preload("res://scripts/rules/run.gd")
 const Juniors = preload("res://scripts/rules/juniors.gd")
+const Text = preload("res://scripts/core/text.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Companies = preload("res://scripts/rules/battle/companies.gd")
@@ -63,6 +64,24 @@ func check_detachment_offered():
 	var plain := BattleSim.new(run.battle_setup(LAND, "lian"))
 	_check("nobody has to", plain.companies.is_empty() and _ours(plain).all(func(one: Trooper) -> bool: return one.lead == null))
 	plain.release()
+	return verdict()
+
+
+func check_split_reason():
+	var run: RefCounted = sect(["hong", "su"])
+	for land: Dictionary in Catalog.territories():
+		var why: String = Companies.why_not(run, land.id, "lian")
+		if land.has("job") or land.id == "willow_ford":
+			_check("%s is fought together, and says so" % land.id, Companies.most(run, land.id, "lian") == 1 and Text.has("map_together_" + why), why)
+		else:
+			_check("%s has words or none" % land.id, why.is_empty() != land.has("companies") or land.id == LAND, why)
+	_check("no word beside the choice", Companies.why_not(run, LAND, "lian").is_empty() and Companies.most(run, LAND, "lian") == 3)
+	_check("the vow", Companies.why_not(run, LAND, "lian", ["alone"]) == "alone")
+	_check("nobody to lead", Companies.why_not(sect([]), LAND, "lian") == "realm")
+	run.captured.erase(LAND)
+	_check("not held yet", Companies.why_not(run, LAND, "lian") == "held")
+	for word: String in ["alone", "realm", "held"]:
+		_check("words for " + word, Text.has("map_together_" + word))
 	return verdict()
 
 

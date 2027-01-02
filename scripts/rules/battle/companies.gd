@@ -19,6 +19,7 @@ const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const Text = preload("res://scripts/core/text.gd")
 const Party = preload("res://scripts/rules/party.gd")
 
 ## Further from her than this, what happens is another company's business.
@@ -36,10 +37,25 @@ const SIGHT: float = 18.0
 
 ## Into how many companies an expedition could split: 1 when it cannot.
 static func most(run: RefCounted, land: String, leader: String, vows: Array = []) -> int:
-	var info: Dictionary = Catalog.territory(land)
-	if not info.has("companies") or not run.captured.has(land) or vows.has("alone"):
+	if not why_not(run, land, leader, vows).is_empty() or not Catalog.territory(land).has("companies"):
 		return 1
-	return mini(info.companies.size(), 1 + others(run, land, leader).size())
+	return mini(Catalog.territory(land).companies.size(), 1 + others(run, land, leader).size())
+
+
+## Why an expedition has to go together, for the words `map_together_<reason>`:
+## what its job is, or "first" in the first land, whatever else holds; or "held",
+## "alone", "realm". "" when it can split, or when its land says nothing of it.
+static func why_not(run: RefCounted, land: String, leader: String, vows: Array = []) -> String:
+	var info: Dictionary = Catalog.territory(land)
+	if info.has("job") or info.has("together"):
+		return str(info.get("job", info.get("together", "")))
+	if not info.has("companies"):
+		return ""
+	if not run.captured.has(land):
+		return "held"
+	if vows.has("alone"):
+		return "alone"
+	return "realm" if others(run, land, leader).is_empty() else ""
 
 
 ## Who would lead the other companies, in the order of the roads.
@@ -274,9 +290,11 @@ static func changed(sim: RefCounted) -> void:
 
 static func problems(land: Dictionary) -> Array[String]:
 	var found: Array[String] = []
+	if (land.has("job") or land.has("together")) and not Text.has("map_together_" + str(land.get("job", land.get("together")))):
+		found.append("no words for why it is fought together")
 	if not land.has("companies"):
 		return found
-	if land.has("job") or land.get("roads", []).is_empty():
+	if land.has("job") or land.has("together") or land.get("roads", []).is_empty():
 		found.append("only a land of strongholds with roads can be split between companies")
 	if land.companies.size() < 2 or land.companies.size() > 3:
 		found.append("two or three companies")

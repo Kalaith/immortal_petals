@@ -8,7 +8,7 @@
 	],
 	"territories": [
 		{
-			"id": "willow_ford", "chapter": "one", "name": "Willow Ford", "rival": "the Iron Fang Band", "map": [0.3, 0.68], "theme": "willow", "look": {"cloth": "7d5a3c", "trim": "3f3128", "roof": "5b6f6a", "storeys": 1}, "level": 1.0,
+			"id": "willow_ford", "chapter": "one", "together": "first", "name": "Willow Ford", "rival": "the Iron Fang Band", "map": [0.3, 0.68], "theme": "willow", "look": {"cloth": "7d5a3c", "trim": "3f3128", "roof": "5b6f6a", "storeys": 1}, "level": 1.0,
 			"blurb": "River bandits tax every cart that crosses. The ford used to belong to us.",
 			"yields": "Trade road: spirit stones",
 			"needs": {"captured": [], "realm": 0},

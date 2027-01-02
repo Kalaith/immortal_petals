@@ -225,10 +225,14 @@ func _tell_joint(alone: bool) -> void:
 		_side.add_child(note(Text.format("map_joint", {"names": ", ".join(names)}), Style.palette.good, 21))
 
 
-## Together, or by two or three roads at once.
+## Together, or by two or three roads at once; or why there is no choice.
 func _offer_companies() -> void:
 	var most: int = Companies.most(run, land, leader, vows)
 	if most < 2:
+		var why: String = Companies.why_not(run, land, leader, vows)
+		# Somebody by herself has nobody to part from, and a climb says who goes.
+		if run.roster.size() > 1 and why not in ["", "ladder"]:
+			_side.add_child(note(Text.format("map_together_" + why, {"realm": Catalog.realms()[int(Catalog.territory(land).needs.realm)].name}), Style.palette.muted, 21))
 		return
 	var row: HBoxContainer = Style.ui.hbox(8)
 	_side.add_child(row)
