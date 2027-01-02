@@ -97,7 +97,7 @@ func _tell() -> void:
 	var many: bool = Party.has_choice(run)
 	var named: Dictionary = Catalog.officer(returns)
 	if named.is_empty():
-		named = Catalog.officer(info.commander.officer) if info.has("commander") else {}
+		named = Catalog.officer(info.get("commander", {}).get("officer", ""))
 	for hold: Dictionary in info.strongholds:
 		# With so many names below, a land won before tells only what is new there.
 		if many and held and not hold.get("optional", false):
@@ -275,7 +275,10 @@ func _offer_vows() -> void:
 
 ## The page opens on the land it suggests, not on the first one.
 func _refocus(_at: int) -> void:
-	(_go if land.is_empty() else _map.button_for(land)).grab_focus()
+	var button: Button = _go if land.is_empty() else _map.button_for(land)
+	# Shut again before its turn came.
+	if button != null:
+		button.grab_focus()
 
 
 func _leader_button() -> Button:

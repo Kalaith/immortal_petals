@@ -156,6 +156,31 @@ func check_map_pages():
 	return verdict()
 
 
+## Every land's page can be read to its end and set out from, new and held. The
+## lake has no commander of its own in the data, and its page once stopped there.
+func check_map_every_land():
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(main)
+	main.new_game()
+	var run: RefCounted = main.run
+	for id: String in Catalog.disciple_ids():
+		run.join(id)
+		run.roster[id].realm = Catalog.highest_realm()
+	for held: bool in [false, true]:
+		for land: Dictionary in _route([]):
+			if not held:
+				run.captured.assign(Catalog.territory(land.id).needs.captured)
+			else:
+				hold_all(run)
+			var panel: Control = MapPanel.new(main)
+			panel.land = land.id
+			main.screens.current.open(panel)
+			_check("%s can be set out to, %s" % [land.id, "held" if held else "new"], is_instance_valid(panel._go) and panel._go.is_inside_tree() and not panel._go.disabled and panel._leaders.all(func(one: Button) -> bool: return one.is_inside_tree()) and not panel._leaders.is_empty())
+			main.screens.current.shut()
+	main.queue_free()
+	return verdict()
+
+
 ## The lands in an order the roads allow, `later` put off as long as it can be.
 func _route(later: Array) -> Array:
 	var left: Array = Catalog.territories().duplicate()
