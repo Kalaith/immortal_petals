@@ -62,7 +62,7 @@ func _facts(column: VBoxContainer) -> void:
 	column.add_child(Style.ui.heading(info.name, 38))
 	column.add_child(note(Text.format("age_line", {"title": info.title, "age": int(info.age)}), Style.palette.muted, 22))
 	column.add_child(note(info.story, null, 22))
-	column.add_child(Style.ui.label(Catalog.realms()[int(mine.realm)].name, 30, Color(info.look.glow)))
+	column.add_child(Style.ui.label(Text.format("realm_now", {"realm": Catalog.realms()[int(mine.realm)].name, "stage": Text.label("stage_%d" % run.stage_of(who))}), 30, Color(info.look.glow)))
 	column.add_child(note(Text.format("stats_line", {"hp": roundi(stats.hp), "power": roundi(stats.power), "kos": int(mine.kos)}), null, 22))
 	if not str(mine.dao).is_empty():
 		var dao: Dictionary = Catalog.dao(who, mine.dao)
@@ -70,9 +70,12 @@ func _facts(column: VBoxContainer) -> void:
 	var next: Dictionary = run.next_realm(who)
 	if next.is_empty():
 		column.add_child(note(Text.label("qi_peak"), Style.palette.muted))
+		column.add_child(Style.ui.label(Text.format("qi_now", {"now": int(mine.qi)}), 22))
+		_next_stage(column, stats)
 		return
 	column.add_child(Style.ui.label(Text.format("qi_line", {"now": int(mine.qi), "need": int(next.qi)}), 22))
 	column.add_child(Style.ui.meter(float(mine.qi), float(next.qi), 400.0, Color(info.look.glow)))
+	_next_stage(column, stats)
 	var block: String = run.breakthrough_block(who)
 	if not block.is_empty():
 		column.add_child(note(Text.format("need_" + block, {"count": int(next.captured) if block == "land" else int(next.pills)}), Style.palette.warn, 22))
@@ -86,3 +89,13 @@ func _facts(column: VBoxContainer) -> void:
 			column.add_child(Style.ui.button(Text.format("breakthrough_dao", {"name": dao.name}), func() -> void: breaking.emit(who, dao.id), true))
 	else:
 		column.add_child(Style.ui.button(Text.format("breakthrough", {"realm": next.name}), func() -> void: breaking.emit(who, ""), true))
+
+
+## What the next stage of her realm will bring, and when.
+func _next_stage(column: VBoxContainer, stats: Dictionary) -> void:
+	var stage: int = run.stage_of(who)
+	var marks: Array = run.stage_marks(who)
+	if stage >= marks.size():
+		return
+	var then: Dictionary = run.stats_at(who, int(marks[stage]))
+	column.add_child(note(Text.format("stage_next", {"need": int(marks[stage]), "stage": Text.label("stage_%d" % (stage + 1)), "hp": "+%d" % (roundi(then.hp) - roundi(stats.hp)), "power": "+%d" % (roundi(then.power) - roundi(stats.power))}), Style.palette.muted, 21))

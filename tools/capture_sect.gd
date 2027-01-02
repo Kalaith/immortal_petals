@@ -35,6 +35,11 @@ func tour() -> void:
 	sect.use_place("meditation")
 	await seconds(0.3)
 	await shot("sect_cultivation")
+	# One who has a stage before her.
+	sect.panel.who = "hong"
+	sect.panel.refresh()
+	await seconds(0.3)
+	await shot("sect_cultivation_stage")
 	sect.panel.breaking.emit("lian", "falling_snow")
 	await seconds(3.2)
 	await shot("sect_breakthrough_gathering")

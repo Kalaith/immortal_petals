@@ -110,6 +110,35 @@ func next_realm(id: String) -> Dictionary:
 	return Catalog.realms()[next] if next <= Catalog.highest_realm() else {}
 
 
+## The qi at which she enters the middle and the late stage of her realm: a
+## third and two thirds of what the next one asks for, or the last realm's own.
+## Empty at the top of a campaign too short for the realm above.
+func stage_marks(id: String) -> Array:
+	var next: Dictionary = next_realm(id)
+	if next.is_empty():
+		return Catalog.realms()[realm_of(id)].get("stages", [])
+	return [ceili(int(next.qi) / 3.0), ceili(int(next.qi) * 2 / 3.0)]
+
+
+## How far along her realm she is: 0 early, 1 middle, 2 late. Read from her qi,
+## never saved.
+func stage_of(id: String) -> int:
+	if not roster.has(id):
+		return 0
+	var qi: int = int(roster[id].qi)
+	return stage_marks(id).filter(func(mark: int) -> bool: return qi >= mark).size()
+
+
+## Her realm's `key` ("hp" or "power") with what her stage adds: for each stage
+## a share of the way to the next realm, so breaking through is always more.
+func realm_strength(id: String, key: String) -> float:
+	var realm: Dictionary = Catalog.realms()[realm_of(id)]
+	var next: Dictionary = next_realm(id)
+	if next.is_empty():
+		return float(realm[key]) * (1.0 + stage_of(id) * float(realm.get("stage_gain", 0.0)))
+	return lerpf(float(realm[key]), float(next[key]), stage_of(id) * Balance.number("stage_share"))
+
+
 ## Why a disciple cannot break through: "", "peak", "land", "qi" or "pills".
 func breakthrough_block(id: String) -> String:
 	var next: Dictionary = next_realm(id)
@@ -142,11 +171,10 @@ func breakthrough(id: String, dao_id: String = "") -> bool:
 ## weapon, the sect's treasures and her dao, as one table of numbers.
 func stats(id: String) -> Dictionary:
 	var base: Dictionary = Catalog.disciple(id)
-	var realm: Dictionary = Catalog.realms()[realm_of(id)]
 	var temper: int = int(roster[id].temper) if roster.has(id) else 0
 	var result: Dictionary = {
-		"hp": float(base.hp) * float(realm.hp),
-		"power": float(base.power) * float(realm.power) * (1.0 + temper * Balance.number("temper.power")),
+		"hp": float(base.hp) * realm_strength(id, "hp"),
+		"power": float(base.power) * realm_strength(id, "power") * (1.0 + temper * Balance.number("temper.power")),
 		"speed": float(base.speed), "realm": realm_of(id),
 		"attack_speed": 1.0, "vs_afflicted": 1.0, "element_time": 1.0, "element_power": 1.0,
 		"lifesteal": 0.0, "art_reach": 1.0, "art_cost": 0.0, "spirit_gain": 1.0,
@@ -319,8 +347,18 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 	}
 
 
+## Her stats as they would be with `qi` and nothing else changed.
+func stats_at(id: String, qi: int) -> Dictionary:
+	var now: int = int(roster[id].qi)
+	roster[id].qi = qi
+	var result: Dictionary = stats(id)
+	roster[id].qi = now
+	return result
+
+
 ## Takes a battle's result home and returns what was gained:
-## {won, first, stones, herbs, iron, qi, treasures, recruit, guest}. A lost
+## {won, first, stones, herbs, iron, qi, treasures, recruit, guest}, and under
+## `stages` whoever entered a new stage of her realm with it. A lost
 ## battle brings back a share of the cultivation and nothing else.
 func finish_battle(result: Dictionary) -> Dictionary:
 	if result.territory == Catalog.trial().id:
@@ -362,7 +400,10 @@ func finish_battle(result: Dictionary) -> Dictionary:
 	gains.qi = roundi(qi)
 	for id: String in roster:
 		var share: float = 1.0 if id == result.leader else Balance.number("qi.sister_share")
+		var stage: int = stage_of(id)
 		roster[id].qi = int(roster[id].qi) + roundi(qi * share)
+		if stage_of(id) > stage:
+			gains.get_or_add("stages", {})[id] = stage_of(id)
 	roster[result.leader].kos = int(roster[result.leader].kos) + int(result.kos)
 	if won:
 		for id: String in result.treasures:

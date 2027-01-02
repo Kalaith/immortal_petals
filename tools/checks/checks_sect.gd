@@ -190,3 +190,56 @@ func check_the_tea_house_can_be_visited():
 		_check("the wall holds at %d" % x, view.master_at.y < 23.0, str(view.master_at))
 	view.queue_free()
 	return verdict()
+
+
+## Early, middle and late: what each is worth, that breaking through is always
+## more whatever qi is left, and that only the realm opens a land.
+func check_stages():
+	var run: RefCounted = Run.new_game(1)
+	var realms: Array = Catalog.realms()
+	var mine: Dictionary = run.roster.lian
+	_check("she begins early", run.stage_of("lian") == 0 and run.stats("lian").power == float(Catalog.disciple("lian").power))
+	for realm in realms.size() - 1:
+		mine.realm = realm
+		var need: int = int(realms[realm + 1].qi)
+		var last: float = 0.0
+		for row: Array in [[0, 0], [ceili(need / 3.0) - 1, 0], [ceili(need / 3.0), 1], [ceili(need * 2 / 3.0) - 1, 1], [ceili(need * 2 / 3.0), 2], [need, 2], [need * 5, 2]]:
+			mine.qi = row[0]
+			var now: Dictionary = run.stats("lian")
+			_check("%d qi in realm %d" % [row[0], realm], run.stage_of("lian") == row[1] and now.power >= last)
+			last = now.power
+		var late: Dictionary = run.stats("lian")
+		var step: float = float(realms[realm + 1].hp) - float(realms[realm].hp)
+		_check("two fifths of the way by the late stage", is_equal_approx(late.hp, float(Catalog.disciple("lian").hp) * (float(realms[realm].hp) + 0.4 * step)))
+		mine.realm = realm + 1
+		mine.qi = 0
+		var through: Dictionary = run.stats("lian")
+		_check("breaking through with nothing left is still more", through.hp > late.hp and through.power > late.power)
+	# The last realm has marks of its own.
+	for row: Array in [[1499, 0], [1500, 1], [2999, 1], [3000, 2], [90000, 2]]:
+		mine.qi = row[0]
+		_check("%d qi at the top" % row[0], run.stage_of("lian") == row[1])
+	_check("four in a hundred for each", is_equal_approx(run.stats("lian").power, float(Catalog.disciple("lian").power) * 2.6 * 1.08))
+	# A campaign too short for the realm above says nothing of it.
+	var lands: Array = Catalog.territories().duplicate()
+	Catalog.territories().resize(3)
+	mine.realm = Catalog.highest_realm()
+	_check("no stage leads to a realm out of reach", mine.realm == 2 and run.stage_marks("lian").is_empty() and run.stage_of("lian") == 0)
+	Catalog.territories().assign(lands)
+	# Only the realm is asked for.
+	mine.realm = 0
+	mine.qi = 5000
+	run.captured.assign(["willow_ford", "mist_vale"])
+	_check("a late stage opens no gate", run.stage_of("lian") == 2 and run.territory_block("crimson_gate", "lian") == "realm")
+	run.captured.assign(Catalog.territories().map(func(land: Dictionary) -> String: return land.id))
+	mine.realm = 3
+	mine.qi = 0
+	_check("heaven asks for the realm alone", run.territory_block(Catalog.trial().id, "lian").is_empty(), run.territory_block(Catalog.trial().id, "lian"))
+	# Told once, as it happens, and nothing new in the save.
+	run = Run.new_game(1)
+	var gains: Dictionary = run.finish_battle(_won("willow_ford", "lian", "hong", 115, 3))
+	_check("the first land brings a stage", gains.get("stages", {}) == {"lian": run.stage_of("lian")} and run.stage_of("lian") > 0, str(gains.get("stages")))
+	gains = run.finish_battle({"territory": "willow_ford", "leader": "lian", "won": false, "kos": 1, "officers": 0, "treasures": [], "recruit": ""})
+	_check("and is not told again", not gains.get("stages", {}).has("lian"))
+	_check("nothing new is saved", run.snapshot().roster.lian.keys().size() == 5)
+	return verdict()

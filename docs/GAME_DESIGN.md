@@ -40,7 +40,7 @@ Losing costs nothing but the spoils. A land already held can be fought again for
 
 ## Growth across the campaign
 
-Built so far: the ranks of training, bought at the striking post in the yard, and the bout that follows, with everyone who is free gathered round (the rank is saved when it is paid for, so the bout can be skipped). The soldiers and the outer disciples show their training. All four forms can be learned. Still planned: longer tempering, the stages, and the rise in the lands' levels.
+Built so far: the ranks of training, bought at the striking post in the yard, and the bout that follows, with everyone who is free gathered round (the rank is saved when it is paid for, so the bout can be skipped). The soldiers and the outer disciples show their training. All four forms can be learned. Each realm has its three stages. Still planned: longer tempering, and the rise in the lands' levels.
 
 Growth was made for three lands and now has to last fifteen. Today a weapon is finished after three temperings, which Chapter One nearly pays for; nothing about a disciple changes between two realms, and most of the campaign lies between Core Formation and Nascent Soul; and our soldiers never improve at all. They have 28 health and strike for 5 in every land, while the enemy's health is multiplied by the land's level: one of ours fells a foot soldier in 6 blows at Willow Ford and in 23 at Cloud Stair.
 
@@ -86,6 +86,8 @@ A finished weapon strikes at 1.66 of its base, where it is 1.36 now. The choice 
 Each realm has an early, a middle and a late stage. She enters the middle with a third of the qi the next realm asks for, and the late with two thirds. Each stage gives a fifth of the difference in health and power to the next realm, so a breakthrough is still the larger step. It happens by itself, costs nothing and is read from her qi, so nothing new is saved. Nascent Soul has no realm after it: its stages come at 1500 and 3000 qi and give 4% each.
 
 The prices of the realms stay as they are. Their pace is checked through fifteen lands (`check_realm_pace`) and the stages fill the gaps between them.
+
+A stage is told on the page after the battle that brought it, and the meditation hall names it and says what the next will bring and at how much qi. Where a campaign is too short for the realm above, there are no stages towards it. Only the realm opens a land or calls heaven. In matched battles at the early and the middle stage, two seeds each with Lian, Mist Bamboo Vale took the same time (143 to 146 s) and left her a third more of her health; Crimson Gate Pass took up to 16 s less and left her 10 to 15% less, which is the spread between battles and no trend.
 
 ### What it does to the balance
 
