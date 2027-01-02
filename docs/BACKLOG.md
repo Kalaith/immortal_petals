@@ -1,13 +1,13 @@
 # Immortal Petals — implementation backlog
 
-Updated 2 January 2027 against master (1847cb6). Two sets are queued: SP1 to SP8 (splitting into companies, section 5) and RC1 to RC4 (recruitment cinematics, section 6). They do not depend on each other. This is the agent work queue, not a second design document. See GAME_DESIGN.md for the intended experience and implemented rules.
+Updated 2 January 2027 against master (1847cb6). Three sets are queued: SP1 to SP7 (splitting into companies, section 5), RC1 to RC4 (recruitment cinematics, section 6) and JF1 to JF3 (the juniors' faces, section 7). None needs another, but the cinematics show the juniors up close, so JF1 and JF2 are best done before RC1. This is the agent work queue, not a second design document. See GAME_DESIGN.md for the intended experience and implemented rules.
 
 ## Current scope
 
 - All 15 lands are implemented. Jiang Yulan is recruitable; Nascent Soul, Heaven's Step, vows, elemental reactions, sister calls and the victory dance already exist.
 - Chapter One's three lands all have the road/outpost layout.
 - Keep the existing campaign, recruitment, rewards, save compatibility and cultivation pillars. No new playable characters, generic gear slots, multiplayer, open world or skill tree in the current queue. Three-player drop-in co-op is a separate post-jam stretch goal in GAME_DESIGN.md, not a dependency or task here.
-- Character production and animation are separate work; do not rebuild named models, hands, rigs, or the crowd rig as part of these tasks. At revision time footwork changes were in progress in other files; don't overwrite or commit them.
+- Character production and animation are separate work; do not rebuild named models, hands, rigs, or the crowd rig as part of these tasks. The one exception is section 7, which varies the juniors' faces and nothing else about them. At revision time footwork changes were in progress in other files; don't overwrite or commit them.
 
 ## How to run the backlog
 
@@ -69,18 +69,18 @@ JS1 to JS5 are in the game and described in GAME_DESIGN.md (the bullets from "A 
 
 ### Splitting into companies on the other lands
 
-Only Mist Bamboo Vale has `companies` in territories.json, so it is the only land that offers a split, and the map says nothing about why the others don't. All the rest of the rule is general: `Companies.most` also asks that the land is already held, that the vow Alone is not taken, and that a companion has the land's realm. Keep those three. Where every land stands:
+Only Mist Bamboo Vale has `companies` in territories.json, so it is the only land that offers a split, and the map says nothing about why the others don't. All the rest of the rule is general: `Companies.most` also asks that the land is already held, that the vow Alone is not taken, and that a companion has the land's realm. Keep those three: a land is never split the first time it is attacked (decided 2 January 2027). Where every land stands:
 
 | Land | Split today | Wanted |
 |---|---|---|
 | Mist Bamboo Vale | three roads | as it is |
-| Willow Ford | no | two roads, SP2 |
-| Crimson Gate Pass | no | three, SP3 |
-| Lantern Market | no | three, SP4 |
-| Drowned Library | no | three, SP5 |
-| Ember Quarry | no | three, SP6 |
-| Cloud Stair | no | three, SP7 |
-| White Jade Registry | no | three, SP8 |
+| Willow Ford | no | no: the first map stays simple and is fought together |
+| Crimson Gate Pass | no | three, SP2 |
+| Lantern Market | no | three, SP3 |
+| Drowned Library | no | three, SP4 |
+| Ember Quarry | no | three, SP5 |
+| Cloud Stair | no | three, SP6 |
+| White Jade Registry | no | three, SP7 |
 | Nine Bend Gorge | no | not queued: everyone is after one commander who runs, and the data check refuses a land with a `job` |
 | Salt Pan Flats | no | no: everyone guards one escort |
 | Lotus Marsh | no | no: its strongholds are bells, which cannot be left to a company |
@@ -88,27 +88,26 @@ Only Mist Bamboo Vale has `companies` in territories.json, so it is the only lan
 | Moonlit Tombs | no | no: it has its own two fronts |
 | Snow Crane Monastery, Mirror Lake | no | no: a climb is one duel after another |
 
-**SP1. The map says whether a land can be split.** Where the buttons would be (`_offer_companies` in map_panel.gd), one short line when there are none: this land is fought together (and why, by its job), it can be split once it is held, nobody else who goes has the realm for it, or the vow Alone forbids it. The rule that gives the reason belongs in companies.gd beside `most`, so that the two cannot disagree. A land that has no `companies` yet says nothing until its milestone is done. Accept: each reason is checked, every land with a job gives one, and no line shows beside the buttons. `check_split_reason` (new), one capture of the map.
+**SP1. The map says whether a land can be split.** Where the buttons would be (`_offer_companies` in map_panel.gd), one short line when there are none: this land is fought together (and why: its job, or that it is the first map), it can be split once it is held, nobody else who goes has the realm for it, or the vow Alone forbids it. The rule that gives the reason belongs in companies.gd beside `most`, so that the two cannot disagree. A land that has no `companies` yet says nothing until its milestone is done. Accept: each reason is checked, every land with a job and Willow Ford give one, and no line shows beside the buttons. `check_split_reason` (new), one capture of the map.
 
-**SP2 to SP8. One land each, in this order.** The roads below are a first proposal from the camps' places; the leader's comes first. Change them if a company has to double back or one road is done long before the others.
+**SP2 to SP7. One land each, in this order.** The roads below are a first proposal from the camps' places; the leader's comes first. Change them if a company has to double back or one road is done long before the others.
 
 | | Land | Roads |
 |---|---|---|
-| SP2 | Willow Ford | east: toll, watch, mill, ferry. West: jetty, barge, reeds |
-| SP3 | Crimson Gate Pass | west: winch, west_tower, armoury, barracks. East: banners, east_tower, kitchens, assay, vault. Middle: drum, stair |
-| SP4 | Lantern Market | middle: lamps, puppets, square, tea. West: pawn, well, auction. East: herbs, scales, ledgers |
-| SP5 | Drowned Library | west: landing, bindery, sluice, glue, closed. East: stacks, drying, keys. Middle: catalogue, lamp |
-| SP6 | Ember Quarry | west: slag, ore, quench, pay. East: tally, moulds, chimney. Middle: bellows, floor, barracks |
-| SP7 | Cloud Stair | west: winch, tollhouse, ledgers, waiting. East: kettle, ropes, cots, scales. Middle: landing, porch, basin |
-| SP8 | White Jade Registry | middle: desk, inkstone, antechamber. West: drum. East: snow. The bell and the mountain's foot stay for everyone together |
+| SP2 | Crimson Gate Pass | west: winch, west_tower, armoury, barracks. East: banners, east_tower, kitchens, assay, vault. Middle: drum, stair |
+| SP3 | Lantern Market | middle: lamps, puppets, square, tea. West: pawn, well, auction. East: herbs, scales, ledgers |
+| SP4 | Drowned Library | west: landing, bindery, sluice, glue, closed. East: stacks, drying, keys. Middle: catalogue, lamp |
+| SP5 | Ember Quarry | west: slag, ore, quench, pay. East: tally, moulds, chimney. Middle: bellows, floor, barracks |
+| SP6 | Cloud Stair | west: winch, tollhouse, ledgers, waiting. East: kettle, ropes, cots, scales. Middle: landing, porch, basin |
+| SP7 | White Jade Registry | middle: desk, inkstone, antechamber. West: drum. East: snow. The bell and the mountain's foot stay for everyone together |
 
 For each land:
 
 - Give it `companies` and nothing else, unless the land shows a fault. Who leads the second road with only one companion is the second entry, so the two first roads must be worth taking by themselves.
-- Look at the gates. In SP3, SP5, SP6 and SP7 the straight way to the middle road is shut until another company takes the outpost that opens it; the middle company must go round or wait sensibly, never push against the gate.
-- Look at what is special there: juniors and a treasure may be held on a road the player does not take (SP2: the barge), lamps and darkness (SP4), vents (SP6), gusts at a ledge (SP7), friends who come to help and the relief (SP8). A company nobody plays must not be stuck or thrown about by them.
-- Accept: with two and with three companies (only two in SP2) each company takes every camp of its road within the time of the check, those who are done come back to the player, and the battle can be won. Going together plays as before.
-- Extend checks_companies.gd with a check for the land, kept under 60 s by itself. SP2 also changes `check_detachment_offered`, which uses Willow Ford as the land that cannot be split; use one with a job instead. Run `tick_cost.gd` for the land with three companies, and capture the map's choice and one moment of the battle (`capture_companies.gd`).
+- Look at the gates. In SP2, SP4, SP5 and SP6 the straight way to the middle road is shut until another company takes the outpost that opens it; the middle company must go round or wait sensibly, never push against the gate.
+- Look at what is special there: a treasure may lie on a road the player does not take, lamps and darkness (SP3), vents (SP5), gusts at a ledge (SP6), friends who come to help and the relief (SP7). A company nobody plays must not be stuck or thrown about by them.
+- Accept: with two and with three companies each company takes every camp of its road within the time of the check, those who are done come back to the player, and the battle can be won. Going together plays as before.
+- Extend checks_companies.gd with a check for the land, kept under 60 s by itself. Run `tick_cost.gd` for the land with three companies, and capture the map's choice and one moment of the battle (`capture_companies.gd`).
 - Add the land to the description of companies in GAME_DESIGN.md.
 
 ## 6. Somebody joins: recruitment cinematics
@@ -131,3 +130,22 @@ Wanted: a short cinematic in the game's own engine, 6 to 12 s, each time a disci
 **RC3. The disciples.** Hong Yanmei, who yielded, and Jiang Yulan get a grander one than the juniors: her weapon drawn or her robe and element shown, her name large. Su Qinglan has two moments: carried home as a guest (short, and not called joining), and the real one when the lodge has healed her. The talks there are now follow directly. Write `yulan_joined` so that it agrees with `after_snow_crane`, which is told next. Needs RC1. Accept: each of the three, and Su's two, once each and in the right order with the talks.
 
 **RC4. Seeing it again, and the rest.** The annals let the master watch any cinematic already seen. Check at 1920x1080 that the gate, the trees and the buildings never hide her at any stage of the sect's growth, and that a new campaign, an old save and the six stand-ins of `checks_ten.gd` all hold. Describe the whole in GAME_DESIGN.md. Needs RC2 and RC3.
+
+## 7. A face of her own for every junior
+
+All juniors have the same face today. `named_portrait.gd` gives everyone whose look is the `attendant` model one head size, one skin, one shape and slant of eye, one brow and one mouth; only the colour of the eyes, the hair and the robe differ. Two juniors side by side look like one woman in two robes.
+
+Wanted: a small face generator for the junior disciples. Their robes stay basic and may stay alike. The differences are subtle, a matter of proportion: they all belong to the same style, and none becomes a caricature or outshines the disciples.
+
+- **What varies.** The width and length of the head, the jaw and chin, the fullness of the cheeks, the size, spacing, slant and openness of the eyes, the height, angle and thickness of the brows, the nose, the width and fullness of the mouth, and a shade of skin. Now and then one small mark: a mole, a few freckles. Each has a narrow range, in data and not in code.
+- **Hers for good.** The face is worked out from her id, so it is the same in battle, at the sect, on the pages and after loading. It never uses `sim.rng` or changes a battle, and nothing new is saved. An optional `face` in her `look` in juniors.json overrides any part of it by hand, where the generated one doesn't suit her.
+- **Different from each other.** A plain hash can give two people nearly the same face, so the data check compares every pair of juniors and refuses two that are too close.
+- **Nobody else changes.** Lian's approved face, the other disciples, the officers and the master stay exactly as they are. Everything fixed to the face (eyes, brows, mouth, earrings, hair) must follow the head's new shape without gaps or floating.
+
+**JF1. The generator, on the features.** A new small script beside named_portrait.gd that turns an id into a face, and its use for the eyes, brows, mouth, skin and head size of the juniors, which today are fixed numbers there. Accept: the four juniors differ, the same id always gives the same face, and everybody else's figure has the same triangles and colours as before. `check_junior_faces` (new), `capture_faces.gd` (new): all juniors side by side up close, in the same robe and the same hair.
+
+**JF2. The shape of the head.** Jaw, chin, cheeks and nose. `lian_portrait.gd` shapes one head for everybody (`_section`, `_relief`, and `_face_at`, by which the features are laid on it), so it must take a shape, with today's as the default. Needs JF1. Accept: in profile and from the front, no gap between the head and the hair, eyes or ears at either end of any range; Lian's head is the same vertex for vertex.
+
+**JF3. Standing next to each other.** Look at pairs as the player sees them: two juniors beside one mentor at the sect, in a talk, on the juniors' page and in the battle's camera. Widen or narrow the ranges until the two can be told apart in a talk even in one robe, and set by hand whoever needs it. Try 24 made-up ids as well, so that juniors added later need no work. Describe it in GAME_DESIGN.md. Needs JF2. Accept: captures of every pair, and no measurable change in the cost of a frame with six along.
+
+Not in this set: those who work at the sect (`attendants.json`) share the same face and could use the generator later; the soldiers, seen only in a crowd, don't need it.
