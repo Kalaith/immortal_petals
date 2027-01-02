@@ -279,6 +279,19 @@ It stands outside the wall, on the road below the gate, and is open from the sta
 - A battle in progress is not saved; the sect is saved as it sets out.
 - Battle numbers are judged by win rate over many seeds (`tools/battle_spread.gd`), never by one run. The bot stands for a middling player: it should win the ford and the vale most of the time, and the vale nearly always after a breakthrough.
 
+
+### Planned: junior disciples' lives matter
+
+The current shipped behaviour above returns fallen juniors automatically for the next expedition. Replace it in the junior survival milestones JS1-JS5 (BACKLOG.md), not by changing the main disciples' rules.
+
+- Only named junior disciples risk permanent death. Main playable disciples, whether controlled by the player or AI, always survive defeat and flee. Juniors remain weaker, optional companions under a mentor, at least a realm behind; their deaths must never block the campaign.
+- A junior at low health (initially around 25%) attempts to retreat from danger and calls out by name. If she is brought down, the player gets a visible warning and a short opportunity to rescue her; her mentor can also rescue her when AI-controlled. Reaching safety or being rescued means injury and time at the sect to recover, not death.
+- A junior left fallen after a fair rescue window may be permanently lost, not every time. The player knows the stakes before sending her into battle, and hears whom they are losing and where. No silent offscreen casualty or forced story death. Only settled battle results persist casualties; interruptions do not. A fallen junior whose rescue window was cut short by the battle ending survives injured.
+- Survivors retain their identity, mentor and growth. A deceased disciple is remembered in the sect's annals, never recruited again, and frees her mentor's slot. The player should feel responsible for someone they trained, rather than obliged to babysit dozens of troops. Reuse the existing company UI and keep the same crowd budget.
+
+These changes are planned, not yet implemented; tune retreat and rescue reliability before enabling permanent casualty risk.
+
+
 ## Post-jam stretch goal: three-player drop-in co-op
 
 **Status: planned for after the January 2027 game jam.** Not a requirement for the end-of-month release, the campaign ending, or any current backlog milestone. Finish and polish the solo campaign first. Do not begin networking implementation merely because this section exists.
