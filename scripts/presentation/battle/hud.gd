@@ -230,6 +230,9 @@ func _draw_hero() -> void:
 	var realm: String = Catalog.realms()[int(hero.stats.realm)].name
 	var across: float = _display.get_string_size(hero.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
 	_words(_plain, Vector2(left + across + 18, low - 20), realm, 22, Color(hero.info.look.glow))
+	if not sim.flask.is_empty():
+		var wide: float = _plain.get_string_size(realm, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		_words(_plain, Vector2(left + across + wide + 44, low - 20), Text.label("flask_" + sim.flask.id), 20, Color(1, 1, 1, 0.4) if sim.flask.used and sim.flask.rule.has("heals") else Color("a8e6b0"))
 	var share: float = hero.hp / hero.max_hp
 	_bar(Rect2(left, low, 460, 24), share, _hp_trail, Color("7fd38b") if share > 0.35 else Color("ef6f6c"))
 	_words(_plain, Vector2(left + 10, low + 20), "%d / %d" % [ceili(hero.hp), ceili(hero.max_hp)], 20, Color.WHITE)

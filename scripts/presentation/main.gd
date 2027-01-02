@@ -16,6 +16,7 @@ const Text = preload("res://scripts/core/text.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const SaveGame = preload("res://scripts/core/save_game.gd")
 const Run = preload("res://scripts/rules/run.gd")
+const Flasks = preload("res://scripts/rules/flasks.gd")
 const Spar = preload("res://scripts/rules/battle/spar.gd")
 const GameSettings = preload("res://scripts/presentation/game_settings.gd")
 const Style = preload("res://scripts/presentation/ui/style.gd")
@@ -145,8 +146,12 @@ func show_sect(gains: Dictionary = {}) -> void:
 ## An expedition. The sect is saved before it leaves, so a battle left half
 ## way is a battle not yet fought.
 func start_battle(land: String, leader: String, vows: Array = []) -> void:
+	# The flask is spent before the save, so that no second start has it again.
+	var flask: String = Flasks.take(run, land, leader, vows)
 	save()
-	_show_play(BattleScreen.new(self, run.battle_setup(land, leader, vows)))
+	var setup: Dictionary = run.battle_setup(land, leader, vows)
+	setup["flask"] = flask
+	_show_play(BattleScreen.new(self, setup))
 
 
 func battle_over(result: Dictionary) -> void:

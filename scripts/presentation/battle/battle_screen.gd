@@ -426,6 +426,9 @@ func _react(event: Dictionary) -> void:
 		"carried":
 			sound.cue("gong", 0.7)
 			hud.announce(Text.label("battle_carried"), Text.format("battle_carried_note", {"name": sim.camps[event.camp].name}))
+		"mended":
+			sound.cue("bell", 1.2)
+			hud.announce(Text.label("battle_mended"), Text.format("battle_mended_note", {"share": roundi(float(sim.flask.rule.heals) * 100.0)}))
 		"risen":
 			sound.cue("bell", 0.9)
 			hud.announce(Text.label("battle_risen"), Text.label("battle_risen_note"))

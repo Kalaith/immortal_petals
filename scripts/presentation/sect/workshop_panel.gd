@@ -2,6 +2,7 @@ extends "res://scripts/presentation/sect/panel.gd"
 ## The alchemy pavilion, the forge and the guest lodge: a ruin to rebuild
 ## first, then the one thing each is for.
 
+const Flasks = preload("res://scripts/rules/flasks.gd")
 const Armoury = preload("res://scripts/presentation/world/armoury.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
 ## The marks of a tempering, by grade of steel.
@@ -23,7 +24,7 @@ func _init(owner_main: Node, place_id: String) -> void:
 	super(owner_main)
 	place = place_id
 	title = Text.label("place_" + place)
-	wide = Vector2(1180, 740) if place == "forge" else Vector2(980, 620)
+	wide = Vector2(1180, 740) if place == "forge" else Vector2(1180, 860) if place == "alchemy" and int(run.buildings.alchemy) > 0 else Vector2(980, 620)
 
 
 func fill() -> void:
@@ -44,6 +45,7 @@ func fill() -> void:
 					if run.brew_pill():
 						main.sound.cue("cast")
 						_done())
+				_shelf()
 			"forge":
 				var long: bool = run.roster.size() > ON_A_PAGE
 				if long:
@@ -54,6 +56,25 @@ func fill() -> void:
 			"lodge":
 				_beds()
 	close_button()
+
+
+## The flasks, each with how many stand ready and what it does.
+func _shelf() -> void:
+	body.add_child(Style.ui.spacer())
+	body.add_child(note(Text.label("flask_shelf"), Style.palette.muted, 22))
+	for id: String in Flasks.ids():
+		_deal(Text.format("flask_brew", {"name": Text.label("flask_" + id), "count": Flasks.have(run, id)}), Flasks.cost(id), func() -> void:
+			if Flasks.brew(run, id):
+				main.sound.cue("cast")
+				_done())
+		var row: HBoxContainer = body.get_child(-1)
+		(row.get_child(0) as Button).disabled = not Flasks.can_brew(run, id)
+		row.add_child(note(flask_words(id), Style.palette.good, 20))
+
+
+static func flask_words(id: String) -> String:
+	var rule: Dictionary = Balance.dict("flasks." + id)
+	return Text.format("flask_%s_note" % id, {"at": roundi(float(rule.get("at", 0.0)) * 100.0), "heals": roundi(float(rule.get("heals", 0.0)) * 100.0), "spirit": int(rule.get("spirit", 0)), "element_time": roundi((float(rule.get("element_time", 1.0)) - 1.0) * 100.0)})
 
 
 func _done() -> void:

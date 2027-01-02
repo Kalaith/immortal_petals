@@ -37,6 +37,8 @@ const Footwork = preload("res://scripts/rules/battle/footwork.gd")
 const Rise = preload("res://scripts/rules/battle/rise.gd")
 const Finds = preload("res://scripts/rules/battle/finds.gd")
 const Bloom = preload("res://scripts/rules/battle/bloom.gd")
+const Aim = preload("res://scripts/rules/battle/aim.gd")
+const Flask = preload("res://scripts/rules/battle/flask.gd")
 const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
@@ -64,6 +66,8 @@ var leader: String = ""
 var vows: Array = []
 var returns: String = ""
 var cache: bool = false
+## The flask they carry, or empty (flask.gd).
+var flask: Dictionary = {}
 var commander: Fighter
 var fighters: Array[Fighter] = []
 var troops: Array[Trooper] = []
@@ -217,6 +221,7 @@ func _init(setup: Dictionary) -> void:
 	Props.stand(self)
 	Vents.stand(self)
 	Hold.set_out(self, setup)
+	Flask.set_out(self, setup)
 	Camps.Friends.set_out(self, setup, start)
 	Jobs.Fronts.set_out(self)
 
@@ -310,6 +315,7 @@ func tick() -> void:
 	Finds.tick(self)
 	Crowd.tick(self)
 	Bells.tick(self)
+	Flask.tick(self)
 	if locked != null and (not locked.standing() or locked.pos.distance_to(hero.pos) > 32.0):
 		locked = null
 
@@ -423,46 +429,10 @@ func begin_move(one: Fighter, move: Dictionary, kind: String) -> void:
 	if one.is_hero:
 		if _steer.length() > 0.2:
 			one.dir = _steer.normalized()
-		var mark: Variant = _aim()
+		var mark: Variant = Aim.find(self)
 		if mark != null:
 			one.dir = one.pos.direction_to(mark)
 	emit("swing", {"who": one, "move": move, "what": kind})
-
-
-func _aim() -> Variant:
-	if locked != null and locked.pos.distance_to(hero.pos) > 0.1:
-		return locked.pos
-	if not duel.is_empty() and duel.captain.pos.distance_to(hero.pos) <= AIM_REACH:
-		return duel.captain.pos
-	var found: Variant = null
-	var best: float = AIM_REACH
-	for one in fighters:
-		if one.team == Fighter.OURS or not one.standing():
-			continue
-		var score: float = _aim_score(one.pos) - 2.0
-		if score < best:
-			best = score
-			found = one.pos
-	for bell in bells:
-		if not bell.broken and _aim_score(bell.pos) - 3.0 < best:
-			best = _aim_score(bell.pos) - 3.0
-			found = bell.pos
-	for one in troops:
-		if one.team == Fighter.OURS or one.state == Trooper.DEAD:
-			continue
-		var score: float = _aim_score(one.pos) + (4.0 if one.kind == Trooper.VILLAGER else 0.0)
-		if score < best:
-			best = score
-			found = one.pos
-	return found
-
-
-func _aim_score(at: Vector2) -> float:
-	var apart: Vector2 = at - hero.pos
-	var far: float = apart.length()
-	if far > AIM_REACH or far < 0.05 or absf(hero.dir.angle_to(apart)) > 1.3:
-		return 1000.0
-	return far + absf(hero.dir.angle_to(apart)) * 2.5
 
 
 ## Carries an attack forward: the step into it, then each hit in its turn.

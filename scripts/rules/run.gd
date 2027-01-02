@@ -13,6 +13,7 @@ const Ascension = preload("res://scripts/rules/ascension.gd")
 const Training = preload("res://scripts/rules/training.gd")
 const Friends = preload("res://scripts/rules/battle/friends.gd")
 const Bonds = preload("res://scripts/rules/bonds.gd")
+const Flasks = preload("res://scripts/rules/flasks.gd")
 const Party = preload("res://scripts/rules/party.gd")
 const Cultivation = preload("res://scripts/rules/cultivation.gd")
 
@@ -38,6 +39,9 @@ var party: Array = []
 ## (bonds.gd).
 var bonds: Dictionary = {}
 var tea_after: int = 0
+## Flasks that stand ready, and the one packed for the next expedition (flasks.gd).
+var flasks: Dictionary = {}
+var flask: String = ""
 ## disciple id -> {realm, stage, qi, dao, temper, kos}; `stage` is the highest
 ## step she has stood on in this realm (cultivation.gd).
 var roster: Dictionary = {}
@@ -484,6 +488,7 @@ func first_time(key: String) -> bool:
 func snapshot() -> Dictionary:
 	return {
 		"stones": stones, "herbs": herbs, "iron": iron, "pills": pills, "battles": battles, "training": training, "forms": forms.duplicate(), "party": party.duplicate(), "bonds": bonds.duplicate(), "tea_after": tea_after,
+		"flasks": flasks.duplicate(), "flask": flask,
 		"buildings": buildings.duplicate(), "roster": roster.duplicate(true), "guests": guests.duplicate(),
 		"captured": captured.duplicate(), "treasures": treasures.duplicate(), "works": works.duplicate(), "seen": seen.duplicate(),
 		"vows_kept": vows_kept.duplicate(true), "returns": returns.duplicate(), "heaven": heaven.duplicate(), "bowed": bowed.duplicate(),
@@ -496,8 +501,9 @@ static func from_snapshot(data: Dictionary) -> RefCounted:
 	var run: RefCounted = load("res://scripts/rules/run.gd").new()
 	for key in STORES + ["battles", "training", "tea_after"]:
 		run.set(key, int(data[key]))
-	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns", "heaven", "bowed", "forms", "party", "bonds"]:
+	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns", "heaven", "bowed", "forms", "party", "bonds", "flasks"]:
 		run.set(key, data[key].duplicate(true))
+	run.flask = data.flask
 	Det.load_state(run.rng, data.rng)
 	return run
 
@@ -536,6 +542,7 @@ static func problems(data: Dictionary) -> Array[String]:
 	Training.problems(rules, data)
 	Party.problems(rules, data)
 	Bonds.problems(rules, data)
+	Flasks.problems(rules, data)
 	Returns.problems(rules, data)
 	Ascension.problems(rules, data)
 	if not data.get("rng") is Dictionary or not Det.load_state(RandomNumberGenerator.new(), data.rng):

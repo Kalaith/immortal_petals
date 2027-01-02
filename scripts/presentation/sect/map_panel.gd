@@ -5,6 +5,8 @@ const RegionMap = preload("res://scripts/presentation/sect/region_map.gd")
 const Returns = preload("res://scripts/rules/returns.gd")
 const Friends = preload("res://scripts/rules/battle/friends.gd")
 const Bonds = preload("res://scripts/rules/bonds.gd")
+const Flasks = preload("res://scripts/rules/flasks.gd")
+const WorkshopPanel = preload("res://scripts/presentation/sect/workshop_panel.gd")
 const Party = preload("res://scripts/rules/party.gd")
 const Training = preload("res://scripts/rules/training.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
@@ -20,6 +22,8 @@ var _map: RegionMap
 var _go: Button
 ## Names side by side once there are too many for a line each.
 const ACROSS: int = 5
+## With more than these to lead, they stand in a grid by their short names.
+const ROOM: int = 3
 
 
 func _init(owner_main: Node) -> void:
@@ -114,11 +118,12 @@ func _tell() -> void:
 	var group := ButtonGroup.new()
 	_leaders.clear()
 	# A land already held has vows to show: the names stand side by side.
-	var names: Container = _rows() if many else Style.ui.hbox(10) if held else Style.ui.vbox(12)
+	var short: bool = many or run.roster.size() > ROOM
+	var names: Container = _rows() if short else Style.ui.hbox(10) if held else Style.ui.vbox(12)
 	_side.add_child(names)
 	for id: String in run.roster:
 		var who: Dictionary = Catalog.disciple(id)
-		var button: Button = Style.ui.button(who.short if many else who.name if held else "%s,  %s" % [who.name, Catalog.realms()[run.realm_of(id)].name], Callable(), false, 21 if held or many else 24)
+		var button: Button = Style.ui.button(who.short if short else who.name if held else "%s,  %s" % [who.name, Catalog.realms()[run.realm_of(id)].name], Callable(), false, 21 if held or short else 24)
 		button.toggle_mode = true
 		button.button_group = group
 		button.button_pressed = id == leader
@@ -134,7 +139,7 @@ func _tell() -> void:
 		names.add_child(button)
 		_leaders.append(button)
 	var lead: Dictionary = Catalog.disciple(leader)
-	_side.add_child(note(Text.format("map_party_leads", {"name": lead.name, "realm": Catalog.realms()[run.realm_of(leader)].name, "style": lead.style}) if many else lead.style, Style.palette.muted, 21))
+	_side.add_child(note(Text.format("map_party_leads", {"name": lead.name, "realm": Catalog.realms()[run.realm_of(leader)].name, "style": lead.style}) if short else lead.style, Style.palette.muted, 21))
 	if many and not vows.has("alone"):
 		_offer_party()
 	_tell_joint(vows.has("alone") or info.get("job", "") == "ladder")
@@ -143,6 +148,8 @@ func _tell() -> void:
 	elif not climb:
 		var lands: int = Friends.of(run, info).size()
 		_side.add_child(note(Text.format(("map_friend" if lands == 1 else "map_friends") if lands > 0 else "map_chosen" if many and not vows.has("alone") else "map_companions" if run.roster.size() > 1 and not held else "map_company", {"count": run.company(), "lands": lands, "rank": run.training, "most": Training.most()}), Color("8fb8ff"), 21))
+	if not run.flasks.is_empty() and not climb:
+		_offer_flask()
 	var block: String = run.territory_block(land, leader)
 	if not block.is_empty():
 		_side.add_child(note(Text.format("map_need_" + ("peak" if climb else block), {"name": Catalog.disciple(leader).name, "realm": Catalog.realms()[Catalog.highest_realm() if climb else int(Catalog.territory(land).needs.realm)].name}), Style.palette.bad, 22))
@@ -175,6 +182,32 @@ func _tell_joint(alone: bool) -> void:
 			names.append("%s (%s)" % [Catalog.pair(pair).name, Catalog.disciple(id).short])
 	if not names.is_empty():
 		_side.add_child(note(Text.format("map_joint", {"names": ", ".join(names)}), Style.palette.good, 21))
+
+
+## Which of the flasks goes along: pressed again, it stays at home.
+func _offer_flask() -> void:
+	var row: HBoxContainer = Style.ui.hbox(8)
+	row.add_child(Style.ui.label(Text.label("flask_title"), 22, Style.palette.accent))
+	_side.add_child(row)
+	for id: String in Flasks.ids():
+		if Flasks.have(run, id) < 1:
+			continue
+		var block: String = Flasks.block(run, land, vows, id)
+		var taken: bool = run.flask == id and block.is_empty()
+		var button: Button = Style.ui.button(Text.format("flask_brew", {"name": Text.label("flask_" + id), "count": Flasks.have(run, id)}), func() -> void:
+			Flasks.pack(run, "" if run.flask == id else id)
+			main.save()
+			_tell()
+			_side.find_child("Flask_" + id, true, false).grab_focus.call_deferred(), false, 19)
+		button.name = "Flask_" + id
+		button.toggle_mode = true
+		button.button_pressed = taken
+		button.disabled = not block.is_empty()
+		button.tooltip_text = WorkshopPanel.flask_words(id) if block.is_empty() else Text.label("flask_block_" + block)
+		if taken:
+			button.add_theme_stylebox_override("normal", Style.ui.button_box("pressed", true))
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(button)
 
 
 ## Whoever goes with the leader, when not everyone can: one more chosen takes

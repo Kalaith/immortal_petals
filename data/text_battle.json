@@ -11,6 +11,8 @@
 		"goal_road_on": "The way across",
 		"battle_controls_pad": "Left stick   move, right stick to look\n{key:attack_light}   light attack\n{key:attack_heavy}   heavy attack\nLight, light, heavy   launches a crowd\n{key:dodge}   dodge; through a blow it gives spirit\nDodge, attack   strikes out of the dodge\n{key:art}   technique, when spirit allows\n{key:lock_on}   face an officer\n{key:call_sister}   calls a sister; hold to change places\n{key:field_map}   hold to see the whole land",
 		"battle_joined": "{one} and {other}, together",
+		"battle_mended": "The mending flask",
+		"battle_mended_note": "{share}% of her health is back",
 		"battle_call": "{key:call_sister}   call, hold to change",
 		"reaction_steam": "Steam",
 		"reaction_steam_note": "Fire and frost on one body burst and throw those around it",

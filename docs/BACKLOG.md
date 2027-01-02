@@ -47,18 +47,6 @@ Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten 
 
 Do not change cosmetic grounds into mandatory power upgrades or add busywork. Existing halls, the training yard and tea house are the access points.
 
-### S4a — Brew and carry a mending flask (20–30 min)
-- **Player improvement:** make a preparation choice at the alchemy pavilion; take one emergency healing flask rather than spending all herbs on pills.
-- **Change:** add priced flask inventory/selected preparation with save migration; brew in workshop_panel, choose in map_panel; consume only at expedition start through existing save path and apply once at a low-health threshold. Disable healing flask with Unhealed; no effect or consumption in practice or Heaven's Step.
-- **Depends / systems:** none (honour S3 practice isolation if shipped); balance.json, run.gd, save_game.gd, workshop_panel.gd, map_panel.gd, main.gd, battle_sim.gd.
-- **Acceptance / verify:** only one flask carried, triggers visibly exactly once, spent regardless of result, restart/retry cannot duplicate it; rejected setup doesn't spend, old saves have none. Add check_flask_mending, migration/round-trip; capture brew and selection; verify still enough herbs to reach Foundation on standard path.
-
-### S4b — Spirit and elemental flasks (20–30 min)
-- **Player improvement:** choose replenished starting spirit or longer elemental effects over emergency healing.
-- **Change:** extend flask data and UI for two new variants, using existing spirit/element_time stats. Apply at intended time, no extra button; show active effect clearly. Keep selection optional, mutually exclusive, and all restrictions from S4a.
-- **Depends / systems:** S4a; balance.json, run.gd, map/workshop panels, battle setup and Fighter stats.
-- **Acceptance / verify:** each variant affects exactly its described property, withdrawal/selection logic correct, no stacking or unintended effect on sisters, no flask baseline identical. Add check_flasks, test Unhealed, start/defeat/win paths; compare one matched no-flask spread and capture UI.
-
 ### S5a — Two edges for Lian at the third tempering (20–30 min)
 - **Player improvement:** the third tempering offers either extended sword reach or guard-breaking emphasis.
 - **Change:** add an optional edge field to roster with save migration, Lian edge data, choice at the third temper in workshop_panel (later grades, G8 and G9, keep the edge and add no second choice). Distinguish reach and guard effects through existing attack/poise code (don't increase all damage). Offer a free choice to a Lian already tempered three times or more; reforging costs iron. Earlier tempering unchanged.
