@@ -20,8 +20,13 @@ var _foes: Array = []
 func tour() -> void:
 	var who: String = LaunchArgs.value("who", "lian")
 	var main: Node = await open_scene("res://scenes/main.tscn")
-	main.run = Growth.sect_before("white_jade_registry", "lian", 3)
-	main.start_battle(LaunchArgs.value("land", "crimson_gate"), who)
+	var land := LaunchArgs.value("land", "crimson_gate")
+	var foe := LaunchArgs.value("foe", "")
+	# A hired disciple leaves her post once recruited.
+	var recruit: String = Catalog.territory(land).get("recruit", {}).get("id", "")
+	var hired: bool = not foe.is_empty() and not recruit.is_empty() and Catalog.officer(foe).get("disciple", "") == recruit
+	main.run = Growth.sect_before(land if hired else "white_jade_registry", "lian", 3)
+	main.start_battle(land, who)
 	_screen = main.screens.current
 	_screen.set_physics_process(false)
 	_screen.set_process(false)
@@ -31,7 +36,6 @@ func tour() -> void:
 	_foes = sim.troops.filter(func(one: RefCounted) -> bool: return one.team == 1).slice(0, 46)
 	sim.troops.assign(_foes)
 	var caster: RefCounted = sim.hero
-	var foe: String = LaunchArgs.value("foe", "")
 	for one: RefCounted in sim.fighters:
 		if one.id == foe:
 			caster = one
@@ -44,7 +48,12 @@ func tour() -> void:
 	var rows: Array = []
 	var pair: String = LaunchArgs.value("pair", "")
 	if not foe.is_empty():
+		if caster == sim.hero:
+			push_error("Officer absent: " + foe)
+			failed = true
+			return
 		sim.fighters.append(caster)
+		_screen.view.figure_of(caster).visible = true
 		for index in caster.info.moves.size():
 			rows.append(["foe", caster.info.moves[index]])
 	elif not pair.is_empty():

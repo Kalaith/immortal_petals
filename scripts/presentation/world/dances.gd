@@ -86,6 +86,8 @@ const STEPS: Dictionary = {
 
 ## Seconds from the first step to the last pose.
 static func length(who: String) -> float:
+	if who == "shan":
+		return 4.8
 	return float(STEPS[who].back()[0]) * (.5 if who == "yulan" else BEAT)
 
 
@@ -212,6 +214,10 @@ static func _spin_rate(steps: Array, i: int) -> float:
 
 ## Where she is `time` seconds in: {pose, turn, lift}.
 static func at(who: String, time: float) -> Dictionary:
+	if who == "shan":
+		var t := clampf(time / length(who), 0, 1)
+		var beat := sin(TAU*t*2)
+		return {"pose":{"torso":Vector3(10*beat,35*beat,0),"leg_l":Vector3(-20*maxf(beat,0),0,9),"leg_r":Vector3(20*minf(beat,0),0,-9)}, "turn":360*smoothstep(.32,.72,t),"lift":.05*absf(beat)}
 	var steps: Array = STEPS[who]
 	if who != "yulan":
 		return _trio(who, count(who, time))

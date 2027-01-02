@@ -141,6 +141,47 @@
 				{"id": "answering_thunder", "name": "Dao of Answering Thunder", "text": "Her thunder leaps on to three more enemies, and 30% harder.", "effects": {"leaps": 3, "leap_power": 1.3}},
 				{"id": "gathering_cloud", "name": "Dao of the Gathering Cloud", "text": "Whoever her thunder strikes is left charged, and her next blow leaps from them too.", "effects": {"charges": 1}}
 			]
+		},
+		{
+			"id": "shan",
+			"short": "Tie Shan",
+			"dance": "shan",
+			"voice": {"of": "hong", "pitch": 0.78},
+			"gift": {"name": "Stone Roots", "text": "Every disciple gains 10% health and gathers spirit 10% faster.", "effects": {"hp": 1.1, "spirit_gain": 1.1}},
+			"name": "Tie Shan",
+			"title": "The Mountain Axe",
+			"age": 33,
+			"element": "earth",
+			"weapon": "axe",
+			"join": "yield",
+			"style": "Sweep the ranks apart, then split the ground under their feet. Her axe takes time to recover.",
+			"story": "A mercenary from Nine Bend Gorge. She takes her pay in silver and keeps her word even when the silver runs out.",
+			"hp": 390,
+			"power": 29,
+			"speed": 6.4,
+			"look": {"model": "shan", "face": {"wide": 1, "long": 1, "skin": 1, "jaw": 0.09, "cheek": 0.065, "chin": 0.003, "nose": 0.27, "bridge": 0.28, "brow_thick": 1.65, "brow_high": -0.007, "brow_slant": 0.004, "mouth_wide": 1.14, "mouth_full": 1.34, "mouth_lift": -0.002, "mark": "freckles", "mark_side": 1}, "robe": "53503b", "trim": "ce9954", "under": "31292a", "sash": "336056", "hair": "201d22", "hair_style": "quarry", "glow": "ffb344", "eyes": "995526"},
+			"lights": [
+				{"pose": "slash_r", "t": 0.56, "chain": 0.4, "step": 1.4, "hits": [{"at": 0.27, "shape": "arc", "dmg": 1.1, "push": 2, "lift": 0, "range": 3.5, "angle": 145, "bodies": 10}]},
+				{"pose": "slash_l", "t": 0.64, "chain": 0.48, "step": 1.1, "hits": [{"at": 0.3, "shape": "arc", "dmg": 1.3, "push": 2, "lift": 0, "range": 3.8, "angle": 190, "bodies": 12}]},
+				{"pose": "overhead", "t": 0.85, "chain": 0.69, "step": 1.5, "hits": [{"at": 0.42, "shape": "circle", "dmg": 2, "push": 6, "lift": 4, "element": true, "radius": 3.4, "ahead": 2, "bodies": 14}]}
+			],
+			"heavies": [
+				{"pose": "overhead", "t": 1, "chain": 0.84, "step": 1.4, "hits": [{"at": 0.48, "shape": "line", "dmg": 2.7, "push": 6, "lift": 5, "element": true, "range": 8, "width": 3, "bodies": 18}]},
+				{"pose": "rise", "t": 0.94, "chain": 0.78, "step": 1.8, "hits": [{"at": 0.43, "shape": "arc", "dmg": 2.5, "push": 3, "lift": 10, "element": true, "range": 4.6, "angle": 135, "bodies": 16}]},
+				{"pose": "spin", "t": 1.16, "chain": 1.0, "step": 1, "hits": [{"at": 0.52, "shape": "circle", "dmg": 3.3, "push": 12, "lift": 4, "element": true, "radius": 5.3, "ahead": 0, "bodies": 20}]}
+			],
+			"dash": {"pose": "slash_l", "t": 0.76, "chain": 0.6, "step": 3.8, "hits": [{"at": 0.29, "shape": "arc", "dmg": 1.6, "push": 7, "lift": 2, "element": true, "range": 4, "angle": 170, "bodies": 12}]},
+			"finish": {"pose": "overhead", "t": 1.3, "chain": 1.14, "step": 0, "hits": [{"at": 0.59, "shape": "circle", "dmg": 1.5, "push": 10, "lift": 6, "element": true, "radius": 5, "ahead": 1.8}], "blow": 5.6},
+			"art": {"pose": "overhead", "t": 1.14, "chain": 0.98, "step": 2, "hits": [{"at": 0.53, "shape": "circle", "dmg": 4, "push": 7, "lift": 8, "element": true, "radius": 5.8, "ahead": 3.5, "bodies": 24}], "name": "Mountain-Splitting Axe", "cost": 40},
+			"secret": {"pose": "overhead", "t": 2, "chain": 1.84, "step": 0, "hits": [{"at": 0.82, "shape": "circle", "dmg": 3.5, "push": 1, "lift": 4, "element": true, "radius": 8, "ahead": 2}, {"at": 1.48, "shape": "circle", "dmg": 6.2, "push": 12, "lift": 10, "element": true, "radius": 13, "ahead": 2}], "name": "Nine Peaks Rise", "cost": 100},
+			"edges": [
+				{"id": "fault", "name": "Fault Line", "text": "Plain blows reach 20% further.", "hits": {"reach": 1.2}},
+				{"id": "quaking", "name": "Quaking Edge", "text": "Plain blows daze soldiers for two seconds.", "hits": {"daze": 2}}
+			],
+			"daos": [
+				{"id": "bedrock", "name": "Dao of Bedrock", "text": "She gains 30% more health.", "effects": {"hp": 1.3}},
+				{"id": "landslide", "name": "Dao of Landslides", "text": "Her techniques reach 20% further and she gathers spirit 20% faster.", "effects": {"art_reach": 1.2, "spirit_gain": 1.2}}
+			]
 		}
 	],
 	"pairs": [
@@ -149,6 +190,10 @@
 		{"id": "hong+su", "name": "A Spark in Dry Reeds", "pose": "fans", "t": 1.1, "chain": 0.98, "step": 0.0, "hits": [{"at": 0.25, "of": "hong", "shape": "circle", "radius": 5.5, "ahead": 4.0, "dmg": 1.2, "push": 0.5, "element": true}, {"at": 0.55, "of": "su", "shape": "circle", "radius": 7.5, "ahead": 4.5, "dmg": 0.9, "push": 0.0, "element": true}, {"at": 0.85, "of": "su", "shape": "circle", "radius": 6.0, "ahead": 4.5, "dmg": 2.0, "push": 7.0, "lift": 6.0, "element": true}]},
 		{"id": "lian+yulan", "name": "Thunder Under the Ice", "pose": "overhead", "t": 1.05, "chain": 0.93, "step": 3.0, "hits": [{"at": 0.25, "of": "lian", "shape": "circle", "radius": 6.0, "ahead": 3.0, "dmg": 1.0, "push": 0.5, "element": true}, {"at": 0.65, "of": "yulan", "shape": "circle", "radius": 5.6, "ahead": 3.0, "dmg": 2.6, "push": 8.0, "lift": 6.0, "element": true}]},
 		{"id": "hong+yulan", "name": "Two Heavy Blades", "pose": "spin", "t": 1.0, "chain": 0.88, "step": 4.0, "hits": [{"at": 0.25, "of": "hong", "shape": "circle", "radius": 5.0, "ahead": 1.0, "dmg": 1.4, "push": 0.5, "element": true}, {"at": 0.65, "of": "yulan", "shape": "circle", "radius": 5.5, "ahead": 1.5, "dmg": 2.5, "push": 11.0, "lift": 7.0, "element": true}]},
-		{"id": "su+yulan", "name": "The Heron Calls the Storm", "pose": "cast", "t": 1.15, "chain": 1.03, "step": 0.0, "hits": [{"at": 0.25, "of": "su", "shape": "circle", "radius": 7.5, "ahead": 5.0, "dmg": 0.8, "push": 0.0, "element": true}, {"at": 0.5, "of": "su", "shape": "circle", "radius": 6.5, "ahead": 5.0, "dmg": 0.8, "push": 0.0, "element": true}, {"at": 0.85, "of": "yulan", "shape": "circle", "radius": 5.6, "ahead": 5.0, "dmg": 2.6, "push": 7.0, "lift": 8.0, "element": true}]}
+		{"id": "su+yulan", "name": "The Heron Calls the Storm", "pose": "cast", "t": 1.15, "chain": 1.03, "step": 0.0, "hits": [{"at": 0.25, "of": "su", "shape": "circle", "radius": 7.5, "ahead": 5.0, "dmg": 0.8, "push": 0.0, "element": true}, {"at": 0.5, "of": "su", "shape": "circle", "radius": 6.5, "ahead": 5.0, "dmg": 0.8, "push": 0.0, "element": true}, {"at": 0.85, "of": "yulan", "shape": "circle", "radius": 5.6, "ahead": 5.0, "dmg": 2.6, "push": 7.0, "lift": 8.0, "element": true}]},
+		{"id": "lian+shan", "name": "Glacier Break", "pose": "overhead", "t": 1.18, "chain": 1.02, "step": 2, "hits": [{"at": 0.32, "shape": "circle", "dmg": 1.3, "push": 1, "lift": 0, "element": true, "ahead": 2, "radius": 6, "of": "lian"}, {"at": 0.73, "shape": "circle", "dmg": 2.6, "push": 8, "lift": 7, "element": true, "ahead": 2, "radius": 6.5, "of": "shan"}]},
+		{"id": "hong+shan", "name": "The Burning Mountain", "pose": "overhead", "t": 1.18, "chain": 1.02, "step": 2, "hits": [{"at": 0.32, "shape": "circle", "dmg": 1.3, "push": 1, "lift": 0, "element": true, "ahead": 2, "radius": 6, "of": "hong"}, {"at": 0.73, "shape": "circle", "dmg": 2.6, "push": 8, "lift": 7, "element": true, "ahead": 2, "radius": 6.5, "of": "shan"}]},
+		{"id": "shan+su", "name": "Sandstorm", "pose": "overhead", "t": 1.18, "chain": 1.02, "step": 2, "hits": [{"at": 0.32, "shape": "circle", "dmg": 1.3, "push": 1, "lift": 0, "element": true, "ahead": 2, "radius": 6, "of": "su"}, {"at": 0.73, "shape": "circle", "dmg": 2.6, "push": 8, "lift": 7, "element": true, "ahead": 2, "radius": 6.5, "of": "shan"}]},
+		{"id": "shan+yulan", "name": "Thunder in the Deep", "pose": "overhead", "t": 1.18, "chain": 1.02, "step": 2, "hits": [{"at": 0.32, "shape": "circle", "dmg": 1.3, "push": 1, "lift": 0, "element": true, "ahead": 2, "radius": 6, "of": "yulan"}, {"at": 0.73, "shape": "circle", "dmg": 2.6, "push": 8, "lift": 7, "element": true, "ahead": 2, "radius": 6.5, "of": "shan"}]}
 	]
 }

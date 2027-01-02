@@ -5,6 +5,7 @@ extends RefCounted
 ## Attacks are a wind-up and a strike; figure.gd blends between them.
 
 const IDLE: Dictionary = {
+	"axe": {"leg_l": Vector3(-6,0,10), "leg_r": Vector3(6,0,-10), "torso": Vector3(3,-8,0)},
 	"jian": {"arm_r": Vector3(10, 0, -12), "fore_r": Vector3(-18, 0, 0), "hand_r": Vector3(140, 0, 0), "arm_l": Vector3(-28, -30, 8), "fore_l": Vector3(-70, -30, 0)},
 	"glaive": {"arm_r": Vector3(-22, -20, -14), "fore_r": Vector3(-62, 0, 0), "hand_r": Vector3(-4, 0, 0), "arm_l": Vector3(8, 0, 14), "fore_l": Vector3(-25, 0, 0)},
 	"fans": {"arm_r": Vector3(-30, 0, -14), "fore_r": Vector3(-95, 35, 0), "hand_r": Vector3(30, 0, 0), "arm_l": Vector3(6, 0, 14), "fore_l": Vector3(-30, 0, 0), "hand_l": Vector3(100, 0, 0)},

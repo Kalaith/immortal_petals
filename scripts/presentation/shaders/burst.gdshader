@@ -12,6 +12,7 @@ uniform vec3 core : source_color = vec3(1.0);
 uniform vec3 deep : source_color = vec3(0.5);
 uniform float age = 0.0;
 uniform float grow = 0.0;
+uniform bool stone = false;
 uniform bool lotus = false;
 varying vec3 local;
 varying float high;
@@ -47,6 +48,13 @@ void fragment() {
 			cut = mix(cut, mix(deep, core, petal.r), petal.a * 0.8);
 		}
 		ALBEDO = mix(cut, core, smoothstep(0.5, 1.0, high) * 0.66);
+		if (stone) {
+			float layer = local.y + local.x * .37 + sin(local.z * 12.) * .044 + sin(local.x * 27.) * .022;
+			float seam = smoothstep(.45, .495, abs(fract(layer * 2.3) - .5));
+			vec3 rock = vec3(.22,.15,.12) + vec3(.21,.18,.15) * (lit + .5);
+			rock += vec3(.08,.055,.04) * fract(layer * 2.3);
+			ALBEDO = mix(rock, mix(tone, core, high), max(seam * .9, .32 * smoothstep(.88, .96, high)));
+		}
 	} else {
 		float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 		ALBEDO = mix(tone, core, smoothstep(0.35, 0.95, mix(high, facing, 0.8)));

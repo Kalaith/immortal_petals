@@ -43,6 +43,7 @@ const RIGS := {
 }
 var actor: Node3D
 
+var _axe: RefCounted
 var weapon: String = "none"
 ## The grade of steel her weapon is of (weapon_grades.gd).
 var grade: int = 0
@@ -184,6 +185,10 @@ func _dress() -> void:
 				mount.bone_name = "Head"
 				var ornament := _put("head",crown)
 				ornament.reparent(mount,false)
+	elif look.get("model") == "shan":
+		preload("res://scripts/presentation/world/shan.gd").dress(self)
+		if weapon == "axe":
+			_axe = preload("res://scripts/presentation/world/axe_motion.gd").new()
 	elif look.has("model"):
 		NamedModel.dress(self)
 	else:
@@ -421,6 +426,8 @@ func _shining(parts: PartMesh) -> MeshInstance3D:
 # --- Holding and moving -------------------------------------------------------
 
 func hold(pose: Dictionary, rate: float = 12.0) -> void:
+	if _axe != null:
+		_axe.reset()
 	_wanted = pose
 	_rate = rate
 	_lift = 0.0
@@ -519,6 +526,9 @@ func hold_windup(pose: String, share: float) -> void:
 		actor.hit_phase = share
 	hold(Poses.WINDUP[pose], 9.0)
 	_lift = -0.05 * share
+	if _axe != null:
+		_unarmed = false
+		_axe.swing(pose, share, 0.0)
 
 
 ## An attack `time` seconds in, landing at `lands`, over at `total`.
@@ -534,6 +544,11 @@ func strike(pose: String, time: float, lands: float, total: float, floats: bool 
 		hold(done, 38.0)
 	else:
 		hold(Poses.idle(weapon), 14.0)
+	if _axe != null:
+		_unarmed = false
+		var wind := 1.0 if lands < .2 else minf(time / maxf(lands*.52,.01),1)
+		var cut := clampf((time-lands*.52)/maxf(.01,lands*.48),0,1)
+		_axe.swing(pose,wind,cut,smoothstep(lands,total,time))
 	if pose == "spin":
 		_spin = 360.0 * clampf((time - lands * 0.4) / maxf(total * 0.75 - lands * 0.4, 0.1), 0.0, 1.0)
 		if total > 0.85:
@@ -588,6 +603,11 @@ func advance(delta: float) -> void:
 		if bone == "torso":
 			turn.x += sin(_clock * 1.7) * 1.2
 		bones[bone].rotation_degrees = turn
+	if bones.has("apron"):
+		var forward := minf(0, minf(bones.leg_r.rotation.x, bones.leg_l.rotation.x))
+		bones.apron.rotation.x = lerpf(bones.apron.rotation.x,forward*.84,ease_by)
+	if _axe != null and not _unarmed and not _busy and _seat == 0:
+		_axe.solve(bones, weapons[0], delta, _clock, _dance)
 	if _dance >= 0 and actor != null:
 		# A second easing pass here would drag the planted foot around the pivot.
 		_body.position = _travel

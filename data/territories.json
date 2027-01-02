@@ -286,9 +286,10 @@
 			"strongholds": [
 				{"id": "paddock", "holds": "march", "name": "Lower Paddock", "pos": [46, 62], "radius": 11, "troops": 110, "archers": 3, "captain": "gorge_rider"},
 				{"id": "overlook", "holds": "sight", "name": "Hawk Overlook", "pos": [46, -2], "radius": 11, "troops": 110, "archers": 8, "captain": "gorge_archer"},
-				{"id": "corral", "holds": "drive", "name": "Stone Corral", "pos": [-46, -36], "radius": 11, "troops": 125, "ring": true, "drummers": 2},
+				{"id": "corral", "captain": "shan_hired", "holds": "drive", "name": "Stone Corral", "pos": [-46, -36], "radius": 11, "troops": 125, "ring": true, "drummers": 2},
 				{"id": "stable", "holds": "captives", "name": "Hidden Stable", "pos": [-44, -72], "radius": 9, "troops": 70, "archers": 4, "optional": true, "treasure": "red_bridle"}
 			],
+			"recruit": {"id": "shan", "how": "yield", "stronghold": "corral", "qi": 750},
 			"commander": {"officer": "lu_ferret", "pos": [16, -84], "name": "The Ninth Bend", "radius": 13, "troops": 120, "archers": 5}
 		},
 		{

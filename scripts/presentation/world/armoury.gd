@@ -20,6 +20,8 @@ static func arm(figure: Node3D, weapon: String, glow: Color, trim: Color, realm:
 ## One weapon by itself, `lit` with its owner's glow and of this grade of steel and edge;
 ## null for bare hands.
 static func piece(weapon: String, glow: Color, trim: Color, lit: float, grade: int = 0, edge: int = 0) -> PartMesh:
+	if weapon == "axe":
+		return preload("res://scripts/presentation/world/shan.gd").axe(grade, edge, glow)
 	var parts: PartMesh = _plain(weapon, glow, trim, lit)
 	if Grades.BUILT.has(weapon):
 		Grades.dress(parts, Grades.BUILT[weapon], Vector3(0, -0.05, 0), glow, grade, edge)

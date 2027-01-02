@@ -20,9 +20,13 @@ static func build(figure: Node3D) -> void:
 	var shape: Dictionary = look.get("face",{})
 	if not shape.is_empty():
 		skin = skin_of(shape)
+	if id == "shan":
+		skin = Color("c88860")
 	var hair := Color(look.hair)
 	var trim := Color(look.trim)
 	var size := Vector3(1.035,0.98,1.0) if id == "hong" else Vector3(0.94,1.045,0.99)
+	if id == "shan":
+		size = Vector3(1.08,1.01,1.025)
 	if male:
 		size = Vector3(1.08,1.04,1.04) if look.build == "armour" else Vector3(0.99,1.07,1.01)
 	if not shape.is_empty():
@@ -35,8 +39,8 @@ static func build(figure: Node3D) -> void:
 	var face := Parts.new()
 	face.fine = 1.0 if not male else 0.85
 	for side: float in [-1.0,1.0]:
-		var expression: float = 0.82 if male or id == "hong" else 0.90 if id == "yulan" else 1.08
-		var slant: float = 0.012 if id in ["hong","ford_lord","bell_warden"] else 0.003
+		var expression: float = 0.72 if id == "shan" else 0.82 if male or id == "hong" else 0.90 if id == "yulan" else 1.08
+		var slant: float = 0.012 if id in ["hong","shan","ford_lord","bell_warden"] else 0.003
 		Face._eyes(face,side,Color(look.eyes),expression,slant,hair,shape)
 		if not male:
 			face.rod(Vector3(side*0.102,0.085,0.009),Vector3(side*0.105,0.045,0.013),0.002,trim)
@@ -58,8 +62,8 @@ static func build(figure: Node3D) -> void:
 		Face._face_ellipse(face,Vector2(0,0.169),Vector2(0.003,0.006),trim,0.002)
 	elif id == "yulan":
 		Face._stroke(face,[Vector2(0.004,0.182),Vector2(-0.004,0.171),Vector2(0.004,0.167),Vector2(-0.003,0.154)],0.0016,Color("8f6fd0"),0.002)
-	elif id == "ford_captain":
-		Face._stroke(face,[Vector2(0.063,0.159),Vector2(0.058,0.137),Vector2(0.051,0.109),Vector2(0.04,0.091)],0.002,Color("9a5042"),0.003)
+	elif id in ["ford_captain","shan"]:
+		Face._stroke(face,[Vector2(0.063,0.159),Vector2(0.058,0.137),Vector2(0.051,0.109),Vector2(0.04,0.091)],0.002,Color("9a5042"),0.003,shape)
 	if look.has("mask"):
 		# White lacquer with two slits and a gold line down the middle.
 		var plate := Color(look.mask)
@@ -104,10 +108,19 @@ static func _hair(parts: Parts, look: Dictionary, realm: int) -> void:
 		# Sleek tapered temple locks, with the ponytail swept off-centre.
 		var shift: float = 0.022 if id == "hong" else 0.0
 		parts.tube([Vector3(shift,0.237,0.015),Vector3(side*0.038+shift,0.224,0.068),Vector3(side*0.077,0.191,0.069),Vector3(side*0.096,0.141,0.045),Vector3(side*0.095,0.102,0.032)],[Vector2(0.012,0.015),Vector2(0.024,0.018),Vector2(0.020,0.019),Vector2(0.012,0.014),Vector2(0.001,0.001)],shine if side<0 else hair)
-		if not look.has("build"):
+		if not look.has("build") and id != "shan":
 			var length: float = 0.10 if id == "hong" else 0.23
 			parts.tube([Vector3(side*0.086,0.18,0.02),Vector3(side*0.099,0.09,0.02),Vector3(side*0.103,-length*0.48,0.048),Vector3(side*0.074,-length,0.05)],[Vector2(0.025,0.02),Vector2(0.015,0.014),Vector2(0.012,0.012),Vector2(0.001,0.001)],hair,0,0.28,shine)
 	match style:
+		"quarry":
+			parts.ball(Vector3(0,.139,-.069),Vector3(.097,.113,.081),hair)
+			parts.ball(Vector3(0,.272,-.084),Vector3(.082,.071,.079),hair)
+			for i in 7:
+				parts.ring(Vector3(0,.25+i*.009,-.084),.073,.007,shine if i%3==1 else hair,0,Vector3(.24,0,i*.1))
+			parts.ring(Vector3(0,.239,-.078),.067,.009,Color("4ca987"))
+			parts.rod(Vector3(-.124,.241,-.069),Vector3(.109,.283,-.073),.006,trim)
+			for s: float in [-1,1]:
+				parts.tube([Vector3(.013*s,.231,.046),Vector3(.074*s,.19,.078),Vector3(.089*s,.124,.066),Vector3(.073*s,.042*s,.084)],[.012,.009,.005,.001],hair,0,.35)
 		"ponytail":
 			parts.ball(Vector3(0,0.246,-0.075),Vector3(0.048,0.043,0.046),hair)
 			parts.ring(Vector3(0,0.26,-0.092),0.036,0.008,trim,0.2,Vector3(-0.8,0,0))
@@ -159,7 +172,7 @@ static func _hair(parts: Parts, look: Dictionary, realm: int) -> void:
 		parts.rod(Vector3(0,0.155,-0.01),Vector3(0,0.315,-0.01),0.235,straw,0.0,0.012)
 		for rim: float in [0.232,0.165,0.095]:
 			parts.ring(Vector3(0,0.155+(0.235-rim)*0.72,-0.01),rim,0.005,straw.darkened(0.25))
-	if style == "crown" or (realm > 0 and not look.has("build")):
+	if style == "crown" or (realm > 0 and id != "shan" and not look.has("build")):
 		for i in 5:
 			var a: float = (i-2)*0.42
 			var pos := Vector3(sin(a)*0.083,0.228,cos(a)*0.074)

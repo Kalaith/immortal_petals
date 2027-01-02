@@ -166,6 +166,19 @@ func _casting(one: Fighter, hit: Dictionary, middle: Vector2, wide: float, what:
 				{"size": 0.34, "speed": 0.0 if draws else wide * 0.5, "rise": 1.6 if draws else 4.0, "swirl": 2.8, "pull": 0.8 if draws else 0.0, "life": 0.85, "high": 1.5})
 			if last:
 				fx.slash(middle, one.dir, wide, 340.0, "spin", element, 0.6, 1.0, 0.5)
+		"earth":
+			var peaks := PackedVector3Array()
+			var count := 9 if secret else 6
+			for i in count:
+				var way := Vector2.from_angle(one.dir.angle() + TAU * i / count)
+				for tier in 3:
+					var point := way * wide * (0.43 + tier * 0.18)
+					if (middle + point).distance_squared_to(one.pos) < 4.0:
+						continue
+					peaks.append(Vector3(point.x, point.y, 0.4 + tier * 0.45))
+			fx.break_out(middle, peaks, wide, element)
+			fx.fly_off(middle, wide, element)
+			_dust(middle, wide, 28)
 		"thunder":
 			# One bolt as thick as a tree, and then the rest round it.
 			fx.strike(middle, [Transform3D(Basis(Vector3.UP, randf() * TAU), Vector3.ZERO)], PackedColorArray([Color(0, 0, 0, 0)]), 0.6, 0.0, 2.6)

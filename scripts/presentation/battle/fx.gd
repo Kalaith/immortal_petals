@@ -64,19 +64,19 @@ const Detail = preload("res://scripts/presentation/world/detail.gd")
 
 ## "foe" is a plain blow of theirs: never the colour of one of ours.
 const TONES: Dictionary = {
-	"none": Color("fff1d0"), "frost": Color("86d2ff"), "fire": Color("ff7a2a"), "wind": Color("7df0b4"), "thunder": Color("a882ff"),
+	"none": Color("fff1d0"), "frost": Color("86d2ff"), "fire": Color("ff7a2a"), "wind": Color("7df0b4"), "thunder": Color("a882ff"), "earth": Color("df8634"),
 	"steam": Color("dfeef2"), "ink": Color("2a2138"), "foe": Color("ff8660"),
 }
 const CORES: Dictionary = {
-	"none": Color("ffffff"), "frost": Color("f2fbff"), "fire": Color("ffe27a"), "wind": Color("f1ffe6"), "thunder": Color("f8f2ff"),
+	"none": Color("ffffff"), "frost": Color("f2fbff"), "fire": Color("ffe27a"), "wind": Color("f1ffe6"), "thunder": Color("f8f2ff"), "earth": Color("ffe6a2"),
 	"steam": Color("ffffff"), "ink": Color("6a5f8c"), "foe": Color("fff0dc"),
 }
 ## The side of a piece of ice that is turned from the light.
 const DEEP := Color("62a6e0")
 const DUST := Color("b9a58a")
 ## The numbers the shaders know an element's sweep and its mark on the ground by.
-const SWEEPS: Dictionary = {"frost": 1, "fire": 2, "wind": 3, "thunder": 4, "ink": 5}
-const SCARS: Dictionary = {"none": 0, "foe": 0, "frost": 1, "fire": 2, "wind": 3, "thunder": 4}
+const SWEEPS: Dictionary = {"frost": 1, "fire": 2, "wind": 3, "thunder": 4, "earth": 0, "ink": 5}
+const SCARS: Dictionary = {"none": 0, "foe": 0, "frost": 1, "fire": 2, "wind": 3, "thunder": 4, "earth": 0}
 const CIRCLE: int = 5
 enum {STREAK, PETAL, SNOW, EMBER, LEAF, PUFF, RAIN}
 ## Never more than this many at once; the oldest give way, small ones first.
@@ -293,6 +293,8 @@ func fly_off(pos: Vector2, radius: float, element: String, dir: Vector2 = Vector
 	var count: int = clampi(int(radius * 7.0), 8, 60)
 	var how: Dictionary = {"dir": dir, "angle": angle}
 	match element:
+		"earth":
+			scatter(_at(pos, 0.15), count, EMBER, TONES.earth, CORES.earth, radius, how.merged({"size": 0.19, "speed": 2.5, "rise": 4.5, "fall": 9.5, "life": 0.85, "high": 0.4}))
 		"frost":
 			scatter(_at(pos, 0.3), count, SNOW, Color("bfe6ff"), Color.WHITE, radius, how.merged({"size": 0.17, "speed": 0.9, "rise": 2.0, "fall": 0.8, "life": 1.2, "high": 1.0}))
 		"fire":
@@ -319,26 +321,28 @@ func break_out(pos: Vector2, where: PackedVector3Array, radius: float, element: 
 func _pieces(pos: Vector2, where: PackedVector3Array, radius: float, element: String) -> void:
 	var places: Array = []
 	var seeds := PackedColorArray()
-	var ice: bool = element == "frost"
+	var grounded: bool = element in ["frost", "earth"]
 	for spot in where:
 		var turn: float = atan2(spot.x, spot.y)
 		var size: float = randf_range(0.7, 1.25) * clampf(radius / 5.0, 0.55, 1.5)
 		var basis := Basis(Vector3.UP, turn)
-		if ice:
+		if grounded:
 			# Taller towards the rim, and leaning the way the blow went.
 			size *= 0.65 + 0.55 * spot.z
 			basis = basis * Basis(Vector3.RIGHT, randf_range(0.12, 0.5)) * Basis(Vector3.UP, randf() * TAU)
+			if element == "earth":
+				basis = basis.scaled_local(Vector3(1.12,randf_range(.48,.89),.84))
 			seeds.append(Color(spot.z, 0, 0, 0))
 		else:
 			seeds.append(Color(randf(), randf_range(1.5, 4.2), randf_range(-2.0, 0.5), 1.0))
 		places.append(Transform3D(basis.scaled(Vector3.ONE * size), Vector3(spot.x, 0, spot.y)))
-	_stand(pos, element, places, seeds, element, 1.05 if ice else 0.62)
+	_stand(pos, element, places, seeds, element, 1.05 if grounded else 0.62)
 
 
 ## Solid pieces at `places`, in the colours of `element`.
 func _stand(pos: Vector2, piece: String, places: Array, seeds: PackedColorArray, element: String, life: float) -> void:
 	var node: MultiMeshInstance3D = Instances.build(Shapes.piece(piece), places, [], seeds)
-	var paint: ShaderMaterial = _paint(BURST, {"tone": TONES[element], "core": CORES[element], "deep": DEEP, "lotus": piece == "lotus", "grow": 1.0 if element == "frost" else 0.0})
+	var paint: ShaderMaterial = _paint(BURST, {"tone": TONES[element], "core": CORES[element], "stone": element == "earth", "deep": DEEP, "lotus": piece == "lotus", "grow": 1.0 if element in ["earth", "frost"] else 0.0})
 	node.material_override = paint
 	node.position = _at(pos, 0.02)
 	_play(node, life, func(share: float) -> void: paint.set_shader_parameter("age", share))

@@ -8,7 +8,7 @@ const Buildings = preload("res://scripts/presentation/world/buildings.gd")
 ## The marks of a tempering, by grade of steel.
 const GRADE_COLORS: Array[Color] = [Color("ff9a4c"), Color("8fd6ff"), Color("ffe08a")]
 ## How far along each weapon the page looks, and from how far away.
-const ON_THE_REST: Dictionary = {"jian": Vector2(0.45, 0.82), "glaive": Vector2(0.95, 1.05), "fans": Vector2(0.44, 1.5), "greatsabre": Vector2(0.5, 1.0)}
+const ON_THE_REST: Dictionary = {"axe": Vector2(0.52, 0.87), "jian": Vector2(0.45, 0.82), "glaive": Vector2(0.95, 1.05), "fans": Vector2(0.44, 1.5), "greatsabre": Vector2(0.5, 1.0)}
 ## More weapons than this, and the page rolls.
 const ON_A_PAGE: int = 5
 

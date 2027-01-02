@@ -79,7 +79,29 @@ static func mote() -> Mesh:
 
 ## What an element throws up in solid pieces.
 static func piece(element: String) -> Mesh:
-	return _kept("piece|" + element, {"frost": _crystal, "lotus": _ice_petal}.get(element, _puff))
+	return _kept("piece|" + element, {"earth": _basalt, "frost": _crystal, "lotus": _ice_petal}.get(element, _puff))
+
+
+## Fractured pillars with a tilted table and a chipped bevel.
+static func _basalt() -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var centre := Vector3.UP * 0.72
+	for i in 6:
+		var a := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 6.0)
+		var b := Vector3.RIGHT.rotated(Vector3.UP, (i + 1) * TAU / 6.0)
+		var low := a * 0.46 - Vector3.UP * 0.24
+		var next := b * 0.46 - Vector3.UP * 0.24
+		for level in [1.34, 1.54]:
+			var width: float = 0.39 if level < 1.5 else 0.21
+			var top := a * width + Vector3.UP * (float(level) + a.x * 0.29 + a.z * 0.18)
+			var end := b * width + Vector3.UP * (float(level) + b.x * 0.29 + b.z * 0.18)
+			_triangle(tool, low, next, top, centre)
+			_triangle(tool, next, end, top, centre)
+			low = top
+			next = end
+		_triangle(tool, low, next, Vector3.UP * 1.54, centre)
+	return tool.commit()
 
 
 static func _puff() -> SphereMesh:
