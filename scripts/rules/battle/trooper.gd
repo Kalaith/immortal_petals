@@ -28,6 +28,8 @@ var bearer: bool = false
 ## Metres run since its last blow, and the id of whoever it last struck (Ember Charge).
 var run_up: float = 0.0
 var struck_last: int = 0
+## The id of a marked enemy its blow was begun at, or 0 (Following Thunder).
+var follows: int = 0
 ## Whoever last threw it through the air.
 var thrown_by: RefCounted = null
 var hp: float = 20.0

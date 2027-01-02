@@ -42,6 +42,13 @@ func _in_battle(rank: int, land: String) -> void:
 		sum = near[0].pos - screen.sim.hero.pos
 	screen.view.yaw = atan2(-sum.x, -sum.y)
 	await seconds(1.0)
+	if main.run.forms.has("following_thunder"):
+		# The spark is over in a blink: struck again on someone near, for the picture.
+		for one: RefCounted in screen.sim.troops:
+			if one.team == 1 and one.state != 4 and one.pos.distance_to(screen.sim.hero.pos) < 9.0:
+				screen.view._sparked = -1.0
+				screen.view.react({"kind": "followed", "pos": one.pos})
+		await frames(3)
 	await shot("company_%s_%d%s" % [land, rank, "" if main.run.forms.is_empty() else "_" + "_".join(main.run.forms)])
 
 

@@ -294,9 +294,13 @@ static func _choose(sim: RefCounted, one: Trooper, foes: Array) -> RefCounted:
 			found = sim.hero
 			best = far * 0.45
 	best *= best
+	var seeks: float = float(sim.rules.company.forms.following_thunder.seek) if _follows(sim, one) else 1.0
 	for other: Trooper in foes:
 		if other.state != Trooper.DEAD:
 			var far: float = one.pos.distance_squared_to(other.pos)
+			if seeks < 1.0 and far < 256.0 and _marked(other):
+				# Those a technique has marked are sought as if they stood nearer.
+				far *= seeks * seeks
 			if far < best:
 				best = far
 				found = other
@@ -401,6 +405,8 @@ static func _act(sim: RefCounted, one: Trooper, step: float, busy: int) -> bool:
 		if one.rest <= 0.0 and may:
 			one.state = Trooper.WINDUP
 			one.time = 0.0
+			if _follows(sim, one):
+				one.follows = one.target.get_instance_id() if _marked(one.target) else 0
 			return one.target == sim.hero
 		if far < hold_at:
 			wish = -ahead * 0.5
@@ -464,7 +470,7 @@ static func _land(sim: RefCounted, one: Trooper, kind: Dictionary) -> void:
 			sim.emit("charge", {"pos": one.target.pos})
 		one.run_up = 0.0
 		one.struck_last = one.target.get_instance_id()
-		wound(sim, one.target, amount, shove, 0.0, one)
+		wound(sim, one.target, follow(sim, one, one.target, amount), shove, 0.0, one)
 
 
 ## The first blow at a new enemy after a run, for those taught Ember Charge.
@@ -472,6 +478,24 @@ static func _charges(sim: RefCounted, one: Trooper) -> bool:
 	if one.team != Fighter.OURS or one.helper or not sim.rules.company.forms.has("ember_charge"):
 		return false
 	return one.run_up >= float(sim.rules.company.forms.ember_charge.run) and one.struck_last != one.target.get_instance_id()
+
+
+## What a blow or an arrow of ours takes off `other`: more from those taught
+## Following Thunder if a technique had marked them when it was begun, or has
+## since. The mark stays as it is.
+static func follow(sim: RefCounted, one: Trooper, other: Trooper, amount: float) -> float:
+	if not _follows(sim, one) or not (_marked(other) or one.follows == other.get_instance_id()):
+		return amount
+	sim.emit("followed", {"pos": other.pos})
+	return amount * float(sim.rules.company.forms.following_thunder.times)
+
+
+static func _follows(sim: RefCounted, one: Trooper) -> bool:
+	return one.team == Fighter.OURS and not one.helper and sim.rules.company.forms.has("following_thunder")
+
+
+static func _marked(other: RefCounted) -> bool:
+	return other.chill > 0.0 or other.burn > 0.0 or other.swept > 0.0
 
 
 ## Shoulders neighbours and fighters apart, then takes the step.

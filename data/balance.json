@@ -30,7 +30,8 @@
 		"forms": {"every": 3, "kinds": {
 			"still_water": {"by": "lian", "share": 0.25, "harm": 0.5},
 			"ember_charge": {"by": "hong", "run": 3.5, "times": 2.0, "push": 6.0},
-			"rising_wind": {"by": "su", "share": 0.2, "times": 2.0}
+			"rising_wind": {"by": "su", "share": 0.2, "times": 2.0},
+			"following_thunder": {"by": "yulan", "times": 1.5, "seek": 0.35}
 		}}
 	},
 	"qi": {"per_ko": 0.26, "per_officer": 14, "sister_share": 0.6},

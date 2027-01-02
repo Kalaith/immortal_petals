@@ -139,7 +139,10 @@ static func _lands(sim: RefCounted, shot: Dictionary) -> bool:
 			# One sent back flies over the rest to the archer who loosed it.
 			if shot.get("mark") != null and shot.mark != other and shot.mark.state != Trooper.DEAD:
 				continue
-			Crowd.wound(sim, other, float(shot.damage), shot.dir, 0.0, shot.owner if shot.owner != null else shot.archer)
+			if shot.owner != null or shot.archer == null:
+				Crowd.wound(sim, other, float(shot.damage), shot.dir, 0.0, shot.owner)
+			else:
+				Crowd.wound(sim, other, Crowd.follow(sim, shot.archer, other, float(shot.damage)), shot.dir, 0.0, shot.archer)
 			return true
 		if shot.struck.has(other):
 			continue

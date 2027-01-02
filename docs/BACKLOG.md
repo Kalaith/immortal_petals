@@ -35,12 +35,6 @@ Use the exact check name or a narrow filter. Run long battles one at a time with
 
 The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the campaign". Numbers there are starting values: change them there and in balance.json together. When a slice ships, move its part of that section out of "planned". G3, G4 and G7–G9 must leave Chapter One's first-time battles close to what they are; G10–G12 settle the rest. Each save change takes the next free version, whichever milestone gets there first.
 
-### G6 — Following Thunder: soldiers who answer her elements (20–30 min)
-- **Player improvement:** Yulan teaches the soldiers to strike whoever a technique has marked.
-- **Change:** half as much damage again on the chilled, burning or windblown; a small spark when it happens. It uses up no element and sets off no reaction.
-- **Depends / systems:** G4; crowd.gd, reactions.gd, fx.gd.
-- **Acceptance / verify:** the bonus only on a marked target, no leap or reaction caused by a soldier, effects stay bounded in a full crowd. Extend check_forms; one spread of drowned_library.
-
 ### G7 — Stages within a realm (20–30 min)
 - **Player improvement:** she grows after nearly every land, not only at a breakthrough.
 - **Change:** derive early, middle and late from qi in Run (nothing saved); stats moves a fifth of the way to the next realm per stage; balance.json gives the last realm its own thresholds and gains. Name the stage in the cultivation panel and announce a new one on the gains page.
@@ -61,14 +55,14 @@ The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the
 
 ### G10 — Settle Chapters One and Two (20–30 min)
 - **Player improvement:** Chapter Two stays a challenge for a sect that grows, and fair for one that does not.
-- **Change:** first let the checks' sect_for and battle_spread equip a sect as the stores would allow at that land (training, tempering, stage), with a switch for an untrained one. Measure, then raise `level` or named officers in Lantern Market, Nine Bend, Salt Flats and Snow Crane. Chapter One's numbers change only if training spoils its order.
+- **Change:** first let the checks' sect_for and battle_spread equip a sect as the stores would allow at that land (training, tempering, stage), with a switch for an untrained one. Measure, each form as well (over several seeds: Following Thunder reaches only 2 to 9% of blows, and Lian won Crimson Gate at rank 6, seed 2, with no health left), then raise `level` or named officers in Lantern Market, Nine Bend, Salt Flats and Snow Crane. Chapter One's numbers change only if training spoils its order.
 - **Depends / systems:** G1, G4, G5, G7, G8; territories.json, officers.json, checks_battle.gd, battle_spread.gd.
 - **Acceptance / verify:** same seeds before and after, each leader: the bot wins most battles, usually ends under three quarters of her health, and still wins more than half untrained. Crimson Gate stays harder than the Vale. Record results in GAME_DESIGN.md. If one sitting does not cover every land, finish one and record the rest here.
 
 ### G11 — Settle Chapter Three (20–30 min)
 - **Player improvement:** the easy lands of the third chapter ask something of a grown sect.
 - **Change:** as G10, for Drowned Library, Ember Quarry, Lotus Marsh and Foot of the Mountain. Follow what the design already says: Meng before the guards in the marsh, the companies' numbers before the captains at the foot, and watch the frame there.
-- **Depends / systems:** G6, G9, G10; territories.json, officers.json.
+- **Depends / systems:** G9, G10; territories.json, officers.json.
 - **Acceptance / verify:** as G10; trained soldiers alone must not hold the road at the foot.
 
 ### G12 — Settle Chapter Four (20–30 min)

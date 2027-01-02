@@ -167,6 +167,48 @@ func check_forms_rising_wind():
 	return verdict()
 
 
+func check_forms_following_thunder():
+	var sim: BattleSim = _battle(["following_thunder"])
+	var one: Trooper = _ours(sim)
+	var plain: float = float(sim.rules.company.damage)
+	sim.take_events()
+	_check("nothing more from one unmarked", is_equal_approx(_blow(sim, one, 9.0), plain) and sim.take_events().is_empty())
+	for mark: String in ["chill", "burn", "swept"]:
+		var foe: Trooper = _foe(sim, one)
+		foe.set(mark, 1.2)
+		Crowd._land(sim, one, sim.rules.troop.foot)
+		_check("half as much again on one marked by " + mark, is_equal_approx(1000.0 - foe.hp, plain * 1.5), str(1000.0 - foe.hp))
+		_check("the mark stays and nothing breaks out", foe.get(mark) == 1.2 and sim.reacting.is_empty())
+		_check("a spark tells of it", sim.take_events().map(func(event: Dictionary) -> String: return event.kind) == ["followed"])
+		sim.troops.erase(foe)
+	var target: Trooper = _foe(sim, one)
+	target.chill = 1.0
+	target.chill = 0.0
+	_check("nothing once the mark is gone", Crowd.follow(sim, one, target, 10.0) == 10.0)
+	one.follows = target.get_instance_id()
+	_check("unless the blow was begun before", is_equal_approx(Crowd.follow(sim, one, target, 10.0), 15.0))
+	one.follows = 0
+	target.chill = 1.0
+	# Two stand before them, the marked one further off.
+	var nearer: Trooper = _bystander(sim, one.pos + Vector2(0, 3), Fighter.THEIRS)
+	target.pos = one.pos + Vector2(0, 5)
+	_check("they go for the marked one first", Crowd._choose(sim, one, [nearer, target]) == target)
+	target.chill = 0.0
+	_check("and otherwise for the nearest", Crowd._choose(sim, one, [nearer, target]) == nearer)
+	target.chill = 1.0
+	_check("arrows follow as well", is_equal_approx(Crowd.follow(sim, one, target, 10.0), 15.0))
+	_check("the enemy learned nothing", Crowd.follow(sim, target, target, 10.0) == 10.0)
+	one.helper = true
+	_check("nor did those who came to help", Crowd.follow(sim, one, target, 10.0) == 10.0)
+	sim.release()
+	var untaught: BattleSim = _battle([])
+	target = _foe(untaught, _ours(untaught))
+	target.chill = 1.0
+	_check("nor anyone untaught", Crowd.follow(untaught, _ours(untaught), target, 10.0) == 10.0)
+	untaught.release()
+	return verdict()
+
+
 func _bystander(sim: BattleSim, at: Vector2, team: int) -> Trooper:
 	var one: Trooper = Crowd._enlist(sim, team, at, false)
 	one.camp = 0 if team == Fighter.THEIRS else -1

@@ -45,6 +45,8 @@ const DANCE_AT: float = 0.9
 ## Sisters this near run to her side to dance; any further off dance where they are.
 const GATHER_REACH: float = 25.0
 const GATHER_PACE: float = 12.0
+## Seconds between two sparks struck by our soldiers.
+const SPARK_GAP: float = 0.08
 
 var sim: RefCounted
 var camera := Camera3D.new()
@@ -90,6 +92,8 @@ var _warnings: Dictionary = {}
 var _camps: Array[Dictionary] = []
 var _barrier: MeshInstance3D
 var _focus := Vector3.ZERO
+## When one of our soldiers last struck a spark.
+var _sparked: float = -1.0
 var _sun: DirectionalLight3D
 ## The slopes between the roads, where the ground is partly shut.
 var _lie: Lie
@@ -652,8 +656,11 @@ func react(event: Dictionary) -> void:
 			fx.pillar(event.who.pos, Color(event.who.info.look.glow), 0.9, 0.8)
 		"warded":
 			fx.spark(event.pos, "none", false)
-		"charge":
-			fx.spark(event.pos, "none", true)
+		"charge", "followed":
+			# A whole company strikes at once: a few sparks tell it, and leave room for hers.
+			if sim.clock - _sparked >= SPARK_GAP or sim.clock < _sparked:
+				_sparked = sim.clock
+				fx.spark(event.pos, "thunder" if event.kind == "followed" else "none", event.kind == "charge")
 		"drum_silenced":
 			fx.ring(event.pos, float(sim.rules.drum.radius), Drums.TONE, 0.6)
 		"turned":

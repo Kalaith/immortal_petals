@@ -40,7 +40,7 @@ Losing costs nothing but the spoils. A land already held can be fought again for
 
 ## Growth across the campaign
 
-Built so far: the ranks of training, bought at the striking post in the yard, and the bout that follows, with everyone who is free gathered round (the rank is saved when it is paid for, so the bout can be skipped). The soldiers and the outer disciples show their training. The forms of Lian, Hong and Su can be learned. Still planned: the form of Yulan, longer tempering, the stages, and the rise in the lands' levels.
+Built so far: the ranks of training, bought at the striking post in the yard, and the bout that follows, with everyone who is free gathered round (the rank is saved when it is paid for, so the bout can be skipped). The soldiers and the outer disciples show their training. All four forms can be learned. Still planned: longer tempering, the stages, and the rise in the lands' levels.
 
 Growth was made for three lands and now has to last fifteen. Today a weapon is finished after three temperings, which Chapter One nearly pays for; nothing about a disciple changes between two realms, and most of the campaign lies between Core Formation and Nascent Soul; and our soldiers never improve at all. They have 28 health and strike for 5 in every land, while the enemy's health is multiplied by the land's level: one of ours fells a foot soldier in 6 blows at Willow Ford and in 23 at Cloud Stair.
 
@@ -61,9 +61,11 @@ Two disciples trade pointers in the training yard while the outer disciples watc
 | Lian | Still Water | One in four carries a shield and takes half the harm from in front |
 | Hong | Ember Charge | The first blow after a run strikes twice as hard and throws its target back |
 | Su | Rising Wind | One in five carries a bow instead of a sword |
-| Yulan | Following Thunder | Blows on anyone chilled, burning or windblown do half as much again |
+| Yulan | Following Thunder | They go first for anyone chilled, burning or windblown, and blows on them do half as much again |
 
 The numbers are in `balance.json` `training.forms`. A run counts from 3.5 metres, and a charge is made once at each enemy. Helpers from the halls know no forms. Our archers are as healthy as the rest and never carry a shield too; an arrow does twice a soldier's blow, whatever the land's level, since they shoot a third as often. Their arrows are pale blue, pass over villagers and friends, and never reach a camp that sleeps. Measured at rank 3 in Crimson Gate, Lian with seed 1 and Hong with seed 2: all six battles won, without a form in 158 s and 143 s, with Still Water in 153 s and 144 s, with Ember Charge in 141 s and 148 s. Her health at the end varied too much between so few battles to tell the forms apart. At rank 6 the same land was won with and without Rising Wind by Su (seed 1, 133 s and 129 s) and Lian (seed 2, 141 s and 136 s), and Lotus Marsh at rank 9 with it by Lian (seed 1, 237 s).
+
+Following Thunder counts a mark from the moment the blow or the drawing of the bow begins, uses no mark up and sets off no reaction. The bonus alone was felt in 0 to 4% of their blows, because marks last two or three seconds and the soldiers were busy elsewhere; so a marked enemy is sought as if at a third of the distance. At rank 9, seed 1, six battles (Drowned Library with Lian and Yulan, Crimson Gate with Lian and Su, Nine Bend with Hong, Moonlit Tombs with Lian) were all won, with the bonus on 2 to 9% of their blows. It is still the weakest of the four; settle it with the lands of Chapter Two.
 
 Training shows in four looks, a new one at ranks 3, 6 and 9 (`company_look.gd`): washed-out tunics, then blue coats with shoulder guards, then a steel breastplate, then white and gold armour with a crest. All are blue, and `check_looks` keeps each apart from every land's cloth. The outer disciples change their sashes at the same ranks, when the bell ends the bout. The map table says how many soldiers set out and their rank. Soldiers remain support. They hold a line and finish the wounded; they never take a stronghold without her.
 
