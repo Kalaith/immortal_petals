@@ -6,6 +6,18 @@
 			"land": "willow_ford", "camp": "barge", "how": "rescue",
 			"rumour": "A young woman at the oars keeps asking the way to our mountain",
 			"look": {"model": "attendant", "robe": "a9bccb", "trim": "e6e0cf", "under": "f1f0ea", "sash": "8fa4b8", "hair": "2b2530", "hair_style": "ponytail", "glow": "dcecff", "eyes": "54707f"}
+		},
+		{
+			"id": "zhen", "name": "Ye Zhen", "short": "Zhen", "title": "copyist", "age": 24, "role": "sword", "weapon": "jian",
+			"land": "mist_vale", "camp": "archive", "how": "rescue",
+			"rumour": "Someone in the locked stacks has been counting the guards aloud, every night",
+			"look": {"model": "attendant", "robe": "b7c4a0", "trim": "efe6cc", "under": "f3f1e6", "sash": "7f936a", "hair": "241f26", "hair_style": "bun", "glow": "e6f2cf", "eyes": "5d6b43"}
+		},
+		{
+			"id": "ping", "name": "Cao Ping", "short": "Ping", "title": "groom", "age": 26, "role": "sword", "weapon": "sabre",
+			"land": "nine_bend", "camp": "stable", "how": "rescue",
+			"rumour": "The horses there will only eat for one young woman, so the riders never let her leave",
+			"look": {"model": "attendant", "robe": "a98a6c", "trim": "ead9b4", "under": "efe7d8", "sash": "7d5f45", "hair": "3a2a22", "hair_style": "loops", "glow": "ffe6bf", "eyes": "6a4a30"}
 		}
 	]
 }

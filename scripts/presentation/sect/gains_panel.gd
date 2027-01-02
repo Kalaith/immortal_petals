@@ -67,7 +67,7 @@ func fill() -> void:
 	for id: String in gains.get("grown", {}):
 		facts.add_child(note(Text.format("gains_junior_through" if gains.grown[id] else "gains_junior_step", {"name": Catalog.junior(id).name, "grade": Juniors.grade_name(run, id)}), Style.palette.accent))
 	for id: String in gains.get("juniors", []) if gains.won else []:
-		facts.add_child(note(Text.format("gains_junior", {"name": Catalog.junior(id).name, "mentor": Catalog.disciple(run.juniors[id].mentor).name}), Style.palette.accent, 28))
+		facts.add_child(note(_found(id), Style.palette.accent, 28))
 	for key in ["recruit", "guest"]:
 		if not str(gains[key]).is_empty() and gains.won:
 			facts.add_child(note(Text.format("gains_" + key, {"name": Catalog.disciple(gains[key]).name}), Style.palette.accent, 28))
@@ -75,6 +75,12 @@ func fill() -> void:
 
 
 ## After a defeat: what felled her, and what answers it.
+## Who of them found a junior, and where: it need not be whoever led.
+func _found(id: String) -> String:
+	var entry: Dictionary = run.juniors[id]
+	return Text.format("gains_junior" if entry.active else "gains_junior_home", {"name": Catalog.junior(id).name, "mentor": Catalog.disciple(entry.mentor).name, "camp": Juniors.camp_of(id).name})
+
+
 func _tell_wounds(facts: Container) -> void:
 	var worst: Dictionary = Wounds.worst(gains.get("wounds", {}))
 	if gains.won or worst.is_empty():

@@ -180,3 +180,61 @@ func check_detachment_three():
 	sim.release()
 	JuniorChecks.take_away(made)
 	return verdict()
+
+
+## Two companies in the vale, until the archive has been taken by whoever it is.
+func _archive(run: RefCounted, swap: bool, outcome: String) -> Dictionary:
+	var sim := BattleSim.new(run.battle_setup(LAND, "lian", [], 2))
+	var archive: int = _camp(sim, "archive")
+	if swap:
+		# The player goes over to her before it falls, and back again after.
+		_wait(sim, 3.0)
+		Calls.change_places(sim)
+		_wait(sim, 3.0)
+		Calls.change_places(sim)
+	var heard: Array = _wait(sim, 150.0, func() -> bool: return sim.camps[archive].taken)
+	_check("she opens the archive", sim.camps[archive].taken and sim.hero.id == "lian", str(heard.size()))
+	if swap:
+		sim.hero.enter("free")
+		Calls.change_places(sim)
+	sim.outcome = outcome
+	var result: Dictionary = sim.result()
+	sim.release()
+	return result
+
+
+func check_junior_recruit_by_company():
+	var run: RefCounted = sect(["hong"])
+	var result: Dictionary = _archive(run, false, "lost")
+	_check("lost: nobody", result.juniors == {"zhen": "hong"} and run.finish_battle(result).juniors.is_empty() and run.juniors.is_empty(), str(result.juniors))
+	result.won = true
+	var gains: Dictionary = run.finish_battle(result.duplicate(true))
+	_check("won: whoever was there teaches her, not whoever led", gains.juniors == ["zhen"] and run.juniors.zhen.mentor == "hong" and run.juniors.zhen.active, str(run.juniors))
+	_check("and she is found once", run.finish_battle(result.duplicate(true)).juniors.is_empty() and run.juniors.size() == 1)
+	_check("no sister comes with her", run.roster.size() == 2)
+	# Changing over and back makes it nobody else's.
+	var other: RefCounted = sect(["hong"])
+	other.finish_battle(_archive(other, true, "won"))
+	_check("changing places changes nothing", other.juniors.zhen.mentor == "hong", str(other.juniors))
+	# The player's own company, and a full one.
+	var made: Array = JuniorChecks.stand_in(2)
+	var full: RefCounted = sect(["hong"])
+	for id: String in ["junior_0", "junior_1"]:
+		Juniors.join(full, id, "lian")
+	var sim := BattleSim.new(full.battle_setup(LAND, "lian", [], 2))
+	sim.hero.pos = sim.camps[_camp(sim, "archive")].pos
+	sim.Camps.take(sim, _camp(sim, "archive"))
+	sim.outcome = "won"
+	full.finish_battle(sim.result())
+	sim.release()
+	_check("the player's own find is hers, and waits at home when there is no room", full.juniors.zhen.mentor == "lian" and not full.juniors.zhen.active and Juniors.squad(full, "lian").size() == Juniors.most(), str(full.juniors))
+	JuniorChecks.take_away(made)
+	# The other land, which is fought in one company.
+	var gorge: RefCounted = sect(["hong"])
+	var ride := BattleSim.new(gorge.battle_setup("nine_bend", "hong"))
+	ride.Camps.take(ride, _camp(ride, "stable"))
+	ride.outcome = "won"
+	gorge.finish_battle(ride.result())
+	ride.release()
+	_check("another waits in the gorge", gorge.juniors.keys() == ["ping"] and gorge.juniors.ping.mentor == "hong")
+	return verdict()

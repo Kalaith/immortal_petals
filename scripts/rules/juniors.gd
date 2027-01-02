@@ -33,8 +33,14 @@ static func waiting(run: RefCounted, land: String) -> Array:
 static func rumour(run: RefCounted, land: String, camp: String) -> String:
 	for one: Dictionary in waiting(run, land):
 		if one.camp == camp:
-			return Catalog.junior(one.id).rumour
+			return Text.format("junior_rumour", Catalog.junior(one.id))
 	return ""
+
+
+## The stronghold where she waits, or waited.
+static func camp_of(id: String) -> Dictionary:
+	var info: Dictionary = Catalog.junior(id)
+	return Catalog.territory(info.land).strongholds.filter(func(hold: Dictionary) -> bool: return hold.id == info.camp)[0]
 
 
 ## Takes home those a won battle set free, `freed` being junior -> whoever did

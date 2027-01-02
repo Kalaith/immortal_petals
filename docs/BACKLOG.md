@@ -67,12 +67,6 @@ Start only after the current campaign and release-readiness queue (Q2). This is 
 
 Keep the current sister calls/swapping, troop forms, ordinary attendants and mandatory story recruits separate. Reuse the existing captive camps, bows, roads, Wayfinding, troop and sect machinery. The current Moonlit Tombs two-side Fronts job is a special challenge; do not change its two-side rules or make every map a multi-front battle. Split companies should be opt-in on authored missions, with normal battles and the ending still fully playable without them. The following tasks are 20-30 minute implementation targets, each with a visible or playable result; use the normal migration, check, capture and commit rules above.
 
-### J9 - A sister recruits someone on her own front (20-30 min)
-- **Player improvement:** a successful branch mission can earn a junior for Hong or Su even if the player was fighting elsewhere. The results tell you who found whom.
-- **Change:** use actual objective completion/credited company ID rather than current hero to identify the recruiter, including after control swaps. Add two authored optional junior rescue opportunities to the pilot/another existing eligible land; the AI can undertake them with the same camp-clear conditions as the player. Surface optional objective and named reward without mandatory detours. Award only once on victory, automatically assign to recruiter (home reserve if squad full); no new main sister gifts.
-- **Depends / systems:** J1, J8; Camps/Holdings, objective data, detachment progress, battle result, Run.finish_battle, gains_panel.gd.
-- **Acceptance / verify:** player-led and AI-led completion both grant the correct mentor, a mid-battle swap cannot misattribute, failed/abandoned/duplicate objectives grant nothing, no slots exceeded. Add check_junior_recruit_by_company; capture result with rescuer and recruit.
-
 ### J10 - Win a junior through honour, not only a rescue (20-30 min)
 - **Player improvement:** on a particular optional side mission, a rival novice agrees to study at the sect after an honourable victory, rather than every recruit coming from a prison.
 - **Change:** add one authored eligible rival/junior offer at an existing optional captain's camp, reusing bow/challenge/surrender logic. Telegraph the condition before fighting, require clean completion (breaking the duel makes her unavailable on that attempt); keep mandatory recruits, ordinary prisoner counts and random rival returns unchanged. Use the same named catalog/results/mentor pipeline and allow another eligible visit.
