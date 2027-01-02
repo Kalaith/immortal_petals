@@ -8,6 +8,7 @@ const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Companies = preload("res://scripts/rules/battle/companies.gd")
 const Growth = preload("res://tools/growth.gd")
+const Calls = preload("res://scripts/rules/battle/calls.gd")
 const Bot = preload("res://tools/battle_bot.gd")
 
 
@@ -33,7 +34,7 @@ static func sect(land: String, seed_value: int) -> RefCounted:
 
 
 ## {taken: [{at, camp, by}], done, together, outcome, clock, still, where, shut}
-static func play(land: String, count: int, seed_value: int, until: float = 300.0, budget: int = 50000) -> Dictionary:
+static func play(land: String, count: int, seed_value: int, until: float = 300.0, budget: int = 50000, finish: bool = true) -> Dictionary:
 	var run: RefCounted = sect(land, seed_value)
 	run.party.assign(["hong", "su"])
 	var sim := BattleSim.new(run.battle_setup(land, "lian", [], count))
@@ -43,7 +44,7 @@ static func play(land: String, count: int, seed_value: int, until: float = 300.0
 	var bot := Bot.new(3)
 	var from: Dictionary = {}
 	var began: int = Time.get_ticks_msec()
-	while sim.outcome.is_empty() and sim.clock < until and Time.get_ticks_msec() - began < budget:
+	while sim.outcome.is_empty() and (finish or told.together < 0.0) and sim.clock < until and Time.get_ticks_msec() - began < budget:
 		if told.together >= 0.0:
 			bot.act(sim)
 		elif sim.companies.any(func(entry: Dictionary) -> bool: return entry.who == heads[0] and sim.hero == heads[0]):
@@ -51,7 +52,7 @@ static func play(land: String, count: int, seed_value: int, until: float = 300.0
 			for entry: Dictionary in sim.companies:
 				if entry.who != sim.hero and Companies.target(sim, entry) < 0 and sim.hero == heads[0]:
 					sim.hero.enter("free")
-					sim.change_places(entry.who) if sim.has_method("change_places") else _lead(sim, entry.who)
+					_lead(sim, entry.who)
 		sim.hero.hp = sim.hero.max_hp
 		sim.tick()
 		for event: Dictionary in sim.take_events():
@@ -79,4 +80,4 @@ static func _lead(sim: RefCounted, who: RefCounted) -> void:
 	for turn in sim.companies.size():
 		if sim.hero != who:
 			sim.hero.enter("free")
-			load("res://scripts/rules/battle/calls.gd").change_places(sim)
+			Calls.change_places(sim)

@@ -28,11 +28,19 @@ static func draw(hud: Control, sim: RefCounted, font: Font, from: Vector2, wide:
 		hud._words(font, at + Vector2(24, 0), Text.format("company_led" if led else "company_line", {"name": entry.who.info.short, "road": entry.road}), 20, tone_of(entry.who))
 		if not led:
 			var fallen: String = _fallen(sim, entry)
-			hud._words(font, at + Vector2(24, 23), doing(sim, entry) if fallen.is_empty() else fallen, 18, Color("fff3df") if fallen.is_empty() else Color("ff8a72"))
+			var words: String = doing(sim, entry) if fallen.is_empty() else fallen
+			hud._words(font, at + Vector2(24, 23), words, _fit(font, words, wide - 24.0, 18), Color("fff3df") if fallen.is_empty() else Color("ff8a72"))
 			out = out or (not entry.back and Companies.target(sim, entry) >= 0)
 		at.y += LINE if not led else 30.0
 	hud._words(font, at, Text.format("company_change", {"name": Companies.next(sim).info.short}), 18, Color("f3d9ae"))
 	hud._words(font, at + Vector2(0, 23), Text.label("company_rally" if out else "company_send"), 18, Color("f3d9ae"))
+
+
+## The size at which words stay within the list, `size` at most.
+static func _fit(font: Font, words: String, wide: float, size: int) -> int:
+	while size > 13 and font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > wide:
+		size -= 1
+	return size
 
 
 ## Who of hers is down, and for how much longer she can be come to.

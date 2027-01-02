@@ -238,10 +238,13 @@ static func march(sim: RefCounted, one: Fighter, engaged: bool) -> bool:
 	# Roads are laid round cliffs, not round a cart: whoever has run up against
 	# one goes round it.
 	if one.velocity.length() > 2.0 and one.pos.distance_to(one.prev) < one.velocity.length() * sim.STEP * 0.5:
-		one.sidles = 0.6
+		if one.sidles <= 0.0:
+			# Up against it again at once: that was the wrong side to go round by.
+			one.side = -one.side if one.sidles > -1.0 else one.side
+			one.sidles = 0.6
+	one.sidles = maxf(one.sidles - sim.STEP, -1.0)
 	if one.sidles > 0.0:
-		one.sidles -= sim.STEP
-		apart = apart.rotated(1.25)
+		apart = apart.rotated(1.25 * one.side)
 	one.velocity = one.velocity.move_toward(apart.normalized() * pace if apart.length() > 0.8 else Vector2.ZERO, 40.0 * sim.STEP)
 	if one.velocity.length() > 0.5:
 		one.dir = sim._turn(one.dir, one.velocity.normalized(), 8.0 * sim.STEP)

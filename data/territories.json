@@ -175,6 +175,11 @@
 				{"kind": "jar", "pos": [2.5, -2.1]}, {"kind": "brazier", "pos": [-11.1, -4.1]}, {"kind": "jar", "pos": [60.5, -45.9]}, {"kind": "jar", "pos": [7.5, -82]},
 				{"kind": "jar", "pos": [-7.5, -82]}, {"kind": "brazier", "pos": [1.5, -96.2]}
 			],
+			"companies": [
+				{"road": "the west wall", "camps": ["winch", "west_tower", "armoury", "barracks"]},
+				{"road": "the east wall", "camps": ["banners", "east_tower", "kitchens", "assay", "vault"]},
+				{"road": "the middle road", "camps": ["drum", "stair"]}
+			],
 			"strongholds": [
 				{"id": "west_tower", "holds": "sight", "name": "West Watch", "pos": [-52, 40], "radius": 12, "troops": 120, "archers": 5, "drummers": 1, "captain": "gate_guard"},
 				{"id": "east_tower", "holds": "guard", "name": "East Watch", "pos": [52, 32], "radius": 12, "troops": 120, "archers": 5, "drummers": 1, "captain": "gate_twin"},
@@ -223,6 +228,11 @@
 				{"kind": "stall", "pos": [20, 10], "turn": 0.0}, {"kind": "stall", "pos": [4.5, -24], "turn": -1.57}, {"kind": "stall", "pos": [-47.5, -18], "turn": -1.57}, {"kind": "stall", "pos": [15, -36], "turn": 0.0}, {"kind": "cart", "pos": [-41, -28.5], "turn": 1.4}],
 			"props": [{"kind": "jar", "pos": [-46.5, 19]}, {"kind": "brazier", "pos": [-58, 8.5]}, {"kind": "jar", "pos": [58, 19]}, {"kind": "brazier", "pos": [46, 8.5]},
 				{"kind": "brazier", "pos": [-8, 21]}, {"kind": "jar", "pos": [8, 21]}, {"kind": "jar", "pos": [-46.5, -66]}, {"kind": "jar", "pos": [7, -68]}, {"kind": "brazier", "pos": [-7, -80.5]}],
+			"companies": [
+				{"road": "the high street", "camps": ["lamps", "puppets", "square", "tea"]},
+				{"road": "the west lanes", "camps": ["pawn", "well", "auction"]},
+				{"road": "the east lanes", "camps": ["herbs", "scales", "ledgers"]}
+			],
 			"strongholds": [
 				{"id": "pawn", "holds": "alarm", "name": "Pawn Row", "pos": [-52, 14], "radius": 11, "troops": 110, "archers": 4, "shields": 8, "captain": "market_collector"},
 				{"id": "scales", "holds": "guard", "name": "Weighing Hall", "pos": [52, 14], "radius": 11, "troops": 110, "archers": 4, "captain": "market_lampwright"},
@@ -379,6 +389,11 @@
 			"finds": [{"kind": "stones", "pos": [64, 72], "amount": 50}, {"kind": "traveller", "pos": [-68, 2], "says": "find_drowned_library", "friends": 8}, {"kind": "herbs", "pos": [64, -78], "amount": 2}],
 			"sights": [{"kind": "shelf", "pos": [-73, 2], "turn": 1.57}, {"kind": "shelf", "pos": [67, -81], "turn": -0.8}, {"kind": "shelf", "pos": [67, 75], "turn": -2.4}],
 			"props": [{"kind": "jar", "pos": [-40, 55]}, {"kind": "brazier", "pos": [-51, 44]}, {"kind": "jar", "pos": [41, 45]}, {"kind": "brazier", "pos": [52, 54]}, {"kind": "jar", "pos": [7, 8]}, {"kind": "brazier", "pos": [-7, 8]}, {"kind": "jar", "pos": [-45, -71]}, {"kind": "jar", "pos": [8, -77]}, {"kind": "brazier", "pos": [-8, -88]}],
+			"companies": [
+				{"road": "the west causeway", "camps": ["landing", "bindery", "sluice", "glue", "closed"]},
+				{"road": "the east causeway", "camps": ["stacks", "drying", "keys"]},
+				{"road": "the middle causeway", "camps": ["catalogue", "lamp"]}
+			],
 			"strongholds": [
 				{"id": "bindery", "holds": "alarm", "name": "The Bindery", "pos": [-46, 50], "radius": 11, "troops": 110, "archers": 4, "shields": 8, "captain": "index_binder"},
 				{"id": "stacks", "holds": "sight", "name": "Upper Stacks", "pos": [46, 50], "radius": 11, "troops": 110, "archers": 6, "captain": "index_reader"},
@@ -436,6 +451,11 @@
 				{"of": "commander", "pos": [37, -74]}, {"of": "commander", "pos": [51, -74]}, {"of": "commander", "pos": [44, -86]}, {"of": "commander", "pos": [62, -46]}
 			],
 			"props": [{"kind": "jar", "pos": [-58, 63]}, {"kind": "brazier", "pos": [-44, 54]}, {"kind": "jar", "pos": [54, 67]}, {"kind": "brazier", "pos": [42, 57]}, {"kind": "jar", "pos": [29, -10]}, {"kind": "brazier", "pos": [15, -20]}, {"kind": "jar", "pos": [-36, -88]}, {"kind": "jar", "pos": [35, -84]}, {"kind": "brazier", "pos": [53, -84]}],
+			"companies": [
+				{"road": "the west terraces", "camps": ["slag", "ore", "quench", "pay"]},
+				{"road": "the east terraces", "camps": ["tally", "moulds", "chimney"]},
+				{"road": "the casting road", "camps": ["bellows", "floor", "barracks"]}
+			],
 			"strongholds": [
 				{"id": "slag", "holds": "alarm", "name": "Slag Heaps", "pos": [-52, 56], "radius": 11, "troops": 110, "archers": 4, "captain": "quarry_stoker"},
 				{"id": "moulds", "holds": "guard", "name": "Moulding Floor", "pos": [50, 60], "radius": 11, "troops": 110, "archers": 4, "shields": 8, "captain": "quarry_caster"},
@@ -620,6 +640,11 @@
 			"finds": [{"kind": "stones", "pos": [62, -48], "amount": 50}, {"kind": "traveller", "pos": [6, 73], "says": "find_cloud_stair", "friends": 8}],
 			"sights": [{"kind": "shrine", "pos": [67, -52], "turn": -1.0}, {"kind": "cart", "pos": [-7, 73], "turn": 0.9}],
 			"props": [{"kind": "jar", "pos": [-52, 35]}, {"kind": "brazier", "pos": [-39, 26]}, {"kind": "jar", "pos": [54, 37]}, {"kind": "brazier", "pos": [41, 28]}, {"kind": "jar", "pos": [8, 7]}, {"kind": "brazier", "pos": [-8, 7]}, {"kind": "jar", "pos": [52, -27]}, {"kind": "brazier", "pos": [40, -18]}, {"kind": "jar", "pos": [-61, -62]}],
+			"companies": [
+				{"road": "the west stair", "camps": ["winch", "tollhouse", "ledgers", "waiting"]},
+				{"road": "the east stair", "camps": ["kettle", "ropes", "cots", "scales"]},
+				{"road": "the middle stair", "camps": ["landing", "porch", "basin"]}
+			],
 			"strongholds": [
 				{"id": "tollhouse", "holds": "alarm", "name": "Lower Tollhouse", "pos": [-46, 30], "radius": 11, "troops": 120, "archers": 4, "shields": 6, "captain": "stair_broom"},
 				{"id": "ropes", "holds": "march", "name": "Rope House", "pos": [48, 32], "radius": 11, "troops": 120, "archers": 6},
@@ -699,6 +724,11 @@
 				{"kind": "jar", "pos": [-54, -25]}, {"kind": "brazier", "pos": [-42, -36]},
 				{"kind": "jar", "pos": [54, -25]}, {"kind": "brazier", "pos": [42, -36]},
 				{"kind": "jar", "pos": [8, -87]}
+			],
+			"companies": [
+				{"road": "the middle walk", "camps": ["desk", "inkstone", "antechamber"]},
+				{"road": "the west court", "camps": ["drum"]},
+				{"road": "the east court", "camps": ["snow"]}
 			],
 			"strongholds": [
 				{"id": "drum", "holds": "drive", "name": "Court of the Gate Drum", "pos": [-48, 40], "radius": 12, "troops": 130, "ring": true, "drummers": 2},

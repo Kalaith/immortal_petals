@@ -27,7 +27,9 @@ var stats: Dictionary = {}
 var lead: RefCounted = null
 var waits: bool = false
 ## Seconds left of stepping round something small that stands in her road.
-var sidles: float = 0.0
+var sidles: float = -1.0
+## Which way round she goes: 1 or -1.
+var side: float = 1.0
 ## The soldier a sister is after.
 var quarry: RefCounted = null
 var pos := Vector2.ZERO
