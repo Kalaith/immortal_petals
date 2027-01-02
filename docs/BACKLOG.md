@@ -6,7 +6,7 @@ Updated 2 January 2027 against master (00846f0). This is the agent work queue, n
 
 - 13 of 15 lands are implemented: Chapters One–Three and Moonlit Tombs / Cloud Stair in Chapter Four. Jiang Yulan is recruitable; Nascent Soul, Heaven's Step, vows, elemental reactions, sister calls and the victory dance already exist.
 - Chapter One's three lands all have the road/outpost layout. The final two lands are Mirror Lake and White Jade Registry.
-- Keep the existing campaign, recruitment, rewards, save compatibility and cultivation pillars. No new playable characters, generic gear slots, multiplayer, open world or skill tree.
+- Keep the existing campaign, recruitment, rewards, save compatibility and cultivation pillars. No new playable characters, generic gear slots, multiplayer, open world or skill tree in the current queue. Three-player drop-in co-op is a separate post-jam stretch goal in GAME_DESIGN.md, not a dependency or task here.
 - Character production and animation are separate work; do not rebuild named models, hands, rigs, or the crowd rig as part of these tasks. At revision time footwork changes were in progress in other files; don't overwrite or commit them.
 
 ## How to run the backlog
@@ -264,7 +264,7 @@ Do not change cosmetic grounds into mandatory power upgrades or add busywork. Ex
 ## Parked deliberately
 
 - Beyond fifteen lands, additional named sisters, a shared skill tree or general gear inventory.
-- Permanent loss of territories, mandatory settlement upgrades for cosmetic works, a seamless open world or multiplayer.
+- Permanent loss of territories, mandatory settlement upgrades for cosmetic works, a seamless open world. Multiplayer is deferred until after the January jam; see the stretch goal in GAME_DESIGN.md.
 - More enemies active around the leader as the main measure of scale. Keep the game readable and performant.
 - Human campaign playtest, trailer and jam submission work are tracked separately; agent tests above must not claim they replace human verification.
 

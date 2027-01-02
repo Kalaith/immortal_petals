@@ -200,6 +200,40 @@ It stands outside the wall, on the road below the gate, and is open from the sta
 - A battle in progress is not saved; the sect is saved as it sets out.
 - Battle numbers are judged by win rate over many seeds (`tools/battle_spread.gd`), never by one run. The bot stands for a middling player: it should win the ford and the vale most of the time, and the vale nearly always after a breakthrough.
 
+## Post-jam stretch goal: three-player drop-in co-op
+
+**Status: planned for after the January 2027 game jam.** Not a requirement for the end-of-month release, the campaign ending, or any current backlog milestone. Finish and polish the solo campaign first. Do not begin networking implementation merely because this section exists.
+
+### Player experience
+
+- One player hosts their own sect's expedition. Up to two invited friends take control of recruited main disciples who would otherwise be AI-controlled. Lian, Hong and Su can lead three companies across the same field, with Jiang Yulan available as a substitute where she is recruited and eligible. Juniors remain AI support under their own mentor; they are not additional playable slots.
+- Start with friends joining before deployment; the target is joining or reconnecting to an unoccupied, eligible disciple during compatible battles without restarting. If a guest leaves, the same character and company return to AI control with their health, spirit, cooldowns and objectives intact.
+- Each player has their own camera, movement, attacks, techniques and character health/spirit state. Agree on co-op fall/recovery and shared defeat rules before expanding beyond the pilot; do not preserve the solo health-sharing swap mechanic in a way that duplicates or resets health. Human-controlled sisters cannot be summoned or swapped away by another player. Preserve solo sister calls/swaps and special mission rules when offline.
+- The host's cultivation, recruits, unlocked lands and rewards define the expedition. On victory the host receives the normal result once, including credits for recruits earned by another company. Guest saves remain untouched in the first release; no character imports, trading, independent progression or reward duplication. Start on suitable ordinary battlefields; keep duels, Heaven's Step and other special jobs solo until explicitly adapted.
+- All campaign content remains completable solo. No co-op-only unlock gate or increase to soldier count just because more players join. No public matchmaking, cross-platform accounts, PvP, dedicated servers or anti-cheat service in the initial scope.
+
+### Technical direction
+
+Use a listen server: the host's game runs the authoritative simulation, not a mesh of separate battle simulations. The guests send movement and attack intent for the characters assigned to them; the host resolves AI, hits, camps, casualties, rewards and RNG. Separate control ownership from the current single `sim.hero` and global camera assumptions in the existing rules/presentation split. The independent-company expansion in BACKLOG.md (J1-J12) is a natural foundation, not a reason to add network code now.
+
+- Prototype with Godot's built-in ENet on LAN or direct UDP. Internet direct-connect may need port forwarding and can fail behind NAT.
+- For the eventual Steam build, prefer Steam invitations/lobbies plus Steam Networking Sockets/Datagram Relay through a Godot-compatible integration. Verify compatibility with the project's Godot version and export targets when development starts. This avoids operating dedicated game servers and normally avoids asking players to configure routers.
+- Web co-op is a separate optional phase: browsers cannot use native ENet UDP sockets. WebRTC can negotiate peer-to-peer data channels through a small signalling service; use STUN and, where needed, a TURN relay. A relay carries gameplay bandwidth, so do not promise universally free direct connections or treat the browser build as a launch requirement.
+- Sync the mission setup/version once, and use stable actor IDs, interest-managed compact snapshots of nearby actors and reliable significant events (camp capture, casualties, recruitment, outcome). Interpolate remote motion locally; measure bandwidth and responsiveness before increasing update rates. Do not stream every soldier at 60 Hz or assume that sharing the seed alone makes independent simulations stay synchronized. Add other players' areas to camp activation with a bounded awake-actor budget.
+- Friends may deliberately modify their private co-op game; competitive cheat prevention is not a priority. Still enforce session/character ownership, packet size/type limits, safe decoding, version compatibility and once-only authoritative save/reward handling. Private invitation-only sessions, timeouts and a clean return to solo when the host disconnects; host migration can wait.
+
+### Implementation sequence (after the solo release)
+
+1. **Local proof:** two game instances on a small practice field, separate input/cameras and each controls an existing disciple. One host, one guest; both agree on positions, attacks and enemy state.
+2. **Shared combat:** authoritative damage, death, objectives and snapshot interpolation on one compact real mission under latency and packet loss; complete/lose together without double rewards.
+3. **Three companies:** add a third player/commander slot (three players total), independent squads and named recruit attribution; make joining, leaving and reconnecting hand control back and forth safely. Test existing solo behavior and large battle performance.
+4. **Internet invitations:** integrate Steam lobbies/relays, test on separate networks, handle mismatched versions and host shutdown. No dedicated simulation server required.
+5. **Web feasibility (optional):** only if players want browser multiplayer, verify signalling/ICE connectivity, actual TURN usage and cost, browser performance and export compatibility.
+
+Before implementation, split these stages into independently playable 20-30 minute Luna milestones with acceptance and focused checks. A successful stretch goal means three invited players can finish an eligible battle over the internet, the host alone receives exactly one result, a departing guest becomes AI without losing a squad, and the offline campaign remains unchanged.
+
+References: [Godot high-level multiplayer](https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html), [Godot WebRTC](https://docs.godotengine.org/en/stable/tutorials/networking/webrtc.html), [Steam lobbies](https://partner.steamgames.com/doc/features/multiplayer/matchmaking), [Steam Datagram Relay](https://partner.steamgames.com/doc/features/multiplayer/steamdatagramrelay).
+
 ## Open questions
 
 - Does a full campaign by hand take the intended 20 to 30 minutes? The bot needs about 100 seconds a battle; nobody has timed a person.
