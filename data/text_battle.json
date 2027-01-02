@@ -111,6 +111,8 @@
 		"say_junior_sang_offers": "Wei Sang|She's going to just walk in and hit him. They always do. ...Nobody ever bows.",
 		"say_junior_sang_refuses": "Wei Sang|So it's the same everywhere, then.",
 		"say_junior_sang_agrees": "Wei Sang|You bowed. You meant it. ...Wait, please! I want to come with you!",
+		"junior_leaves": "I'm hurt! I can't stay... I'll fall back along the road.",
+		"junior_away": "{name} is falling back",
 		"junior_withdraws": "I can still stand... I'll wait by the road.",
 		"junior_freed": "{name} is among them",
 		"lifted_captives": "Those held there join you",

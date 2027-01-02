@@ -252,7 +252,7 @@ func skip(seconds: float) -> void:
 ## Whether something happened where another company is, out of her sight and
 ## hearing. Whoever of ours is out of the fight is told of all the same.
 func _beyond(event: Dictionary) -> bool:
-	if sim.companies.is_empty() or event.kind == "junior_down":
+	if sim.companies.is_empty() or event.kind.begins_with("junior_"):
 		return false
 	var who: Variant = event.get("who")
 	return Calls.Companies.far(sim, event.get("pos", who.pos if who is Fighter and who.team == Fighter.THEIRS and not who.is_commander else sim.hero.pos))
@@ -452,6 +452,9 @@ func _react(event: Dictionary) -> void:
 		"rallied":
 			sound.cue("drum", 1.1, 2.0)
 			hud.announce(Text.label("company_back" if event.back else "company_on"), Text.label("company_back_note" if event.back else "company_on_note"))
+		"junior_leaves":
+			sound.cue("danger", 0.8)
+			hud.say(Catalog.junior(event.id).name, Text.label("junior_leaves"))
 		"junior_down":
 			hud.say(Catalog.junior(event.id).name, Text.label("junior_withdraws"))
 		"carried":

@@ -38,6 +38,17 @@ var role: String = ""
 var grade: int = 0
 var rule: Dictionary = {}
 var full: float = 0.0
+## How she fares once she is badly hurt (peril.gd): "" while she fights. Then
+## seconds since that changed, the safe place she makes for and the camp it is
+## (-1: where they set out), where she was a tick ago, and seconds left of
+## stepping round something in her way, and to which side.
+var plight: String = ""
+var since: float = 0.0
+var rally := Vector2.ZERO
+var rally_by: int = -1
+var prev_step := Vector2.ZERO
+var sidles: float = 0.0
+var side: float = 1.0
 ## Which band from another land it came with, or -1 (friends.gd).
 var band: int = -1
 ## One of ours who was taught to carry a shield (Still Water).

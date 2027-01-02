@@ -104,6 +104,7 @@
 		"footwork": {"gain": 50.0, "turn": 8.0, "face": 14.0, "about": 2.5, "plant": 95.0, "blow": 0.4, "follow": 7.0, "dodge": 3.5},
 		"light_foot": {"after": 1.5, "near": 15.0, "pace": 1.5},
 		"pursuit": {"hurt": 0.3, "patience": 30.0, "heal": 0.15, "speed": 9.6}, "ladder": {"tea": 0.5}, "escort": {"follow": 30.0, "lead": 12.0, "shy": 11.0, "ahead": 9.0, "sought": 15.0, "attackers": 2, "falls": 2, "reach": 3.2, "help": 1.1, "health": 0.6, "safe": 4.0, "mend": 0.03}, "rise": {"seconds": 1.7, "health": 0.5},
+		"peril": {"at": 0.25, "harm": 0.5, "pace": 1.0},
 		"remedies": {"heals": 0.15, "stronghold": 1, "last": 2, "medicine": 3, "rest": 6.0, "rate": 0.01, "up_to": 0.6},
 		"break_share": 0.75,
 		"ally_limit": 44,

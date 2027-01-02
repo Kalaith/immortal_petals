@@ -67,16 +67,10 @@ J1 to J12 are in the game and described in GAME_DESIGN.md. The new survival queu
 
 **Design direction:** Juniors are people to protect, not extra troop slots. Only named juniors can be permanently lost in combat; main playable disciples always survive defeat and withdraw. The current knock-down-and-return behaviour is the shipping baseline, not the desired final rule. Deliver the following slices after the current campaign playtesting, with permanent risk disabled until its warnings and rescue mechanics work. Keep the existing roles, mentor/realm caps, optional recruitment and troop budget.
 
-#### JS1 - A frightened junior withdraws before she falls (20-30 min)
-- **Player-facing improvement:** At low health, a junior calls out by name and retreats rather than continuing to attack; her mentor can see where she is going.
-- **Change:** Add a tunable withdrawal threshold (start at 25% health) to `balance.json`; in `battle/novices.gd`, `crowd.gd` and `trooper.gd`, stop attacking, drawing aggro and chasing once retreating, then use existing pathing to reach a safe rally point on her company's route. Give her a visible named low-health/retreat cue in `junior_view.gd` and `hud.gd`, with a readable minimap marker. Keep the existing 18% single-hit cap and current safe outcome until later slices.
-- **Depends on:** existing J5, J8, J11-J12 (shipped); `Ways`, `Companies`, existing battle events.
-- **Acceptance/check:** A scripted hit sequence makes sword, bow and guard juniors withdraw at the threshold once; they stop attacking/drawing aggro, do not immediately rejoin combat, and can reach a safe rally without teleporting or being stuck behind a camp. At full health behaviour is unchanged. Main disciples and normal soldiers are unaffected. Add `check_junior_withdrawal` and inspect one close-up battlefield capture with named warning and marker.
-
 #### JS2 - Rescue a fallen junior (20-30 min)
 - **Player-facing improvement:** If her escape is cut off, a fallen junior creates a brief, urgent rescue opportunity, not another mandatory objective.
 - **Change:** Replace the immediate removal in `Novices.withdraw` at zero HP with a distinct downed state and persistent battle-local casualty record. Show a named warning (e.g. "Xiaoyu is down!"), location and clearly visible countdown. A mentor reaching her (or any player-controlled sister through a simple rescue interaction) secures her and sends her to safety; an AI mentor can rescue when close without abandoning the whole battle plan. Start with a generous tunable rescue window, roughly 15-20 seconds. Unrescued juniors remain safe for now pending JS4.
-- **Depends on:** JS1; `battle_sim.gd`, `novices.gd`, `companies.gd`, battle HUD/input and `junior_view.gd`. No new unit or crowd slot.
+- **Depends on:** JS1 (shipped: `battle/peril.gd`); `battle_sim.gd`, `novices.gd`, `companies.gd`, battle HUD/input and `junior_view.gd`. No new unit or crowd slot.
 - **Acceptance/check:** Knock down a junior, find her through the warning, reach and rescue her before expiry; player and AI rescue each work once, do not resurrect or duplicate the unit, and cannot add rewards. A missed rescue expires visibly rather than remaining an endless alarm. No timer or damage can permanently kill a main disciple. Add `check_junior_rescue`; capture the rescue cue at 1920x1080.
 
 #### JS3 - Bring injured disciples home (20-30 min)

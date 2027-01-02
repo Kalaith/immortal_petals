@@ -4,8 +4,8 @@ extends RefCounted
 ## strikes and is struck as they are, with more health and a harder blow. What
 ## sets her apart is whom she follows and her role: a sword, a shield that stands
 ## before her mentor and draws a few soldiers to itself, or a bow behind her. She stays about her mentor, whoever leads,
-## and fights only what comes near them both. Out of health she withdraws until
-## the next expedition.
+## and fights only what comes near them both. Badly hurt she leaves the fight
+## (peril.gd); out of health she is out of it until the next expedition.
 ##
 ## She is no fighter of the simulation: never called, never led with, and a
 ## stronghold does not fall to her alone, for its garrison sleeps until a
@@ -15,6 +15,7 @@ const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 const Crowd = preload("res://scripts/rules/battle/crowd.gd")
 const Companies = preload("res://scripts/rules/battle/companies.gd")
 const Ways = preload("res://scripts/rules/battle/ways.gd")
+const Peril = preload("res://scripts/rules/battle/peril.gd")
 
 ## How far from herself, and from her mentor, she looks for somebody to fight.
 const SIGHT: float = 10.0
@@ -56,6 +57,7 @@ static func set_out(sim: RefCounted) -> void:
 		if one.role == "bow":
 			one.kind = Trooper.ARCHER
 		sim.novices.append(one)
+	Peril.set_out(sim)
 
 
 ## Where she stands beside her mentor, by her place among them all.
@@ -93,7 +95,7 @@ static func draws(sim: RefCounted, one: Trooper, found: Fighter) -> RefCounted:
 	if one.kind == Trooper.ARCHER:
 		return found
 	for she: Trooper in sim.novices:
-		if she.role != "guard" or she.mentor != found or she.state == Trooper.TUMBLE or one.pos.distance_squared_to(she.pos) > float(she.rule.near) ** 2:
+		if she.role != "guard" or not she.plight.is_empty() or she.mentor != found or she.state == Trooper.TUMBLE or one.pos.distance_squared_to(she.pos) > float(she.rule.near) ** 2:
 			continue
 		if sim.soldiers_near(she.pos, float(she.rule.near) + 2.0).filter(func(other: Trooper) -> bool: return other != one and other.target == she and other.state != Trooper.DEAD).size() < int(she.rule.draws):
 			return she

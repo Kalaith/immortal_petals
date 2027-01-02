@@ -234,7 +234,7 @@ static func march(sim: RefCounted, one: Fighter, engaged: bool) -> bool:
 
 static func _strung_out(sim: RefCounted, one: Fighter) -> bool:
 	if sim.ticks % 20 == 0:
-		var hers: Array = sim.troops.filter(func(other: Trooper) -> bool: return other.lead == one and other.state != Trooper.DEAD)
+		var hers: Array = sim.troops.filter(func(other: Trooper) -> bool: return other.lead == one and other.state != Trooper.DEAD and other.plight.is_empty())
 		var behind: int = hers.filter(func(other: Trooper) -> bool: return other.pos.distance_squared_to(one.pos) > STRUNG_OUT * STRUNG_OUT).size()
 		one.waits = behind * 2 > hers.size()
 	return one.waits

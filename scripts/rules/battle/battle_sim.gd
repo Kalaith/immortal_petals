@@ -146,6 +146,7 @@ var freed: Dictionary = {}
 var companies: Array = []
 var squad: Array = []
 var novices: Array = []
+var way_home: RefCounted = null  ## The way back to the start, for those of them who are hurt (peril.gd).
 var streak: int = 0
 var streak_left: float = 0.0
 var best_streak: int = 0

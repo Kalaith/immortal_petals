@@ -320,7 +320,7 @@ func check_junior_battle():
 		she.hp = she.full
 		sim.Camps.Crowd.wound(sim, she, 9999.0, Vector2(1, 0), 0.0, null)
 		_check("nothing fells her at once", she.state != Trooper.DEAD)
-		for more in 5:
+		for more in 12:
 			sim.Camps.Crowd.wound(sim, she, 9999.0, Vector2(1, 0), 0.0, null)
 	_check("out of health she withdraws", sim.novices.is_empty() and sim.take_events().any(func(event: Dictionary) -> bool: return event.kind == "junior_down"))
 	sim.outcome = "won"

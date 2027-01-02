@@ -1,6 +1,7 @@
 extends Control
 ## The map in the corner of a battle: fifty metres about her, everyone in them,
 ## and at its edge the way to the next goal.
+const JuniorMarks = preload("res://scripts/presentation/battle/junior_marks.gd")
 const CompanyList = preload("res://scripts/presentation/battle/company_list.gd")
 const FieldMap = preload("res://scripts/presentation/ui/field_map.gd")
 const Hold = preload("res://scripts/rules/battle/hold.gd")
@@ -91,8 +92,7 @@ func _draw() -> void:
 		draw_multiline_colors(dots, tones, DOT * 2.0)
 	for one in marked:
 		if one.mentor != null:
-			draw_circle(middle + one.pos * scale_by, 5.2, FieldMap.INK)
-			draw_circle(middle + one.pos * scale_by, 3.8, CompanyList.tone_of(one.mentor))
+			JuniorMarks.dot(self, one, middle + one.pos * scale_by)
 	for one: Fighter in sim.fighters:
 		if one.standing() and not one.is_hero and (one.team == 0 or seen.call(one.pos)):
 			var at: Vector2 = middle + one.pos * scale_by

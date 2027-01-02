@@ -324,6 +324,11 @@ static func _check_temper(errors: Array[String]) -> void:
 
 static func _check_training(errors: Array[String]) -> void:
 	DataRules.new(errors, "balance.json battle").integer_between(Balance.dict("battle"), "companions", 1, 9)
+	var peril := DataRules.new(errors, "balance.json battle.peril")
+	# The most one blow takes is 0.18: higher than that, and she has always time to turn back.
+	peril.number_between(Balance.dict("battle.peril"), "at", 0.19, 0.6)
+	peril.number_between(Balance.dict("battle.peril"), "harm", 0.1, 1.0)
+	peril.number_between(Balance.dict("battle.peril"), "pace", 0.6, 1.5)
 	var mends := DataRules.new(errors, "balance.json battle.remedies")
 	for key in ["heals", "rate", "up_to"]:
 		mends.number_between(Balance.dict("battle.remedies"), key, 0.001, 1.0)

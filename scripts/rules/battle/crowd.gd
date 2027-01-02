@@ -8,6 +8,7 @@ const Ranks = preload("res://scripts/rules/battle/ranks.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 const Props = preload("res://scripts/rules/battle/props.gd")
 const Novices = preload("res://scripts/rules/battle/novices.gd")
+const Peril = preload("res://scripts/rules/battle/peril.gd")
 const Companies = preload("res://scripts/rules/battle/companies.gd")
 const Bells = preload("res://scripts/rules/battle/bells.gd")
 const Challenge = preload("res://scripts/rules/battle/challenge.gd")
@@ -138,6 +139,8 @@ static func wound(sim: RefCounted, one: Trooper, amount: float, shove: Vector2, 
 		amount = float(sim.rules.company.forms.still_water.harm) * amount if one.mentor == null else minf(amount, one.full * Novices.AT_ONCE) * float(one.rule.harm)
 	elif one.mentor != null:
 		amount = minf(amount, one.full * Novices.AT_ONCE)
+	if not one.plight.is_empty():
+		amount *= 0.0 if one.plight == "safe" else float(sim.rules.peril.harm)
 	one.hp = maxf(one.hp - amount, 1.0) if one.helper else one.hp - amount
 	one.flash = 0.16
 	if one.hp <= 0.0:
@@ -241,8 +244,8 @@ static func tick(sim: RefCounted) -> void:
 		up.append(one)
 		if one.state == Trooper.DEAD:
 			continue
-		# Nobody of ours lifts a hand against a villager.
-		if one.kind != Trooper.VILLAGER:
+		# Nobody of ours lifts a hand against a villager, nor theirs at who has given up the fight.
+		if one.kind != Trooper.VILLAGER and one.plight.is_empty():
 			sides[one.team].append(one)
 		var cell := Vector2i(floori(one.pos.x / CELL), floori(one.pos.y / CELL))
 		if grid.has(cell):
@@ -291,6 +294,10 @@ static func tick(sim: RefCounted) -> void:
 			continue
 		if _asleep(sim, one):
 			continue
+		if one.mentor != null and Peril.leaves(sim, one):
+			if one.plight == "away":
+				_jostle(sim, one, grid, bodies, step)
+			continue
 		if not sim.climb.is_empty():
 			Ladder.attend(sim, one)
 			_jostle(sim, one, grid, bodies, step)
@@ -325,7 +332,7 @@ static func _asleep(sim: RefCounted, one: Trooper) -> bool:
 
 
 static func _alive(target: RefCounted) -> bool:
-	return target.standing() if target is Fighter else target.state != Trooper.DEAD
+	return target.standing() if target is Fighter else target.state != Trooper.DEAD and target.plight.is_empty()
 
 
 static func _tumble(sim: RefCounted, one: Trooper, step: float) -> void:
