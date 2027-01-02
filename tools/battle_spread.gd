@@ -30,6 +30,8 @@ func _init() -> void:
 	var awake: int = 0
 	var left: Array[int] = []
 	var seconds: Array[int] = []
+	## Where a road is held, how many got by.
+	var passed: Array[int] = []
 	## Share of her health each kind of enemy takes in a battle, on average.
 	var hurt: Dictionary = {"foot": 0.0, "arrows": 0.0, "officers": 0.0, "ground": 0.0}
 	## Strongholds still to take when she fell.
@@ -76,8 +78,12 @@ func _init() -> void:
 		wins += 1 if sim.outcome == "won" else 0
 		left.append(roundi(100.0 * maxf(sim.hero.hp, 0.0) / sim.hero.max_hp))
 		seconds.append(roundi(sim.clock))
+		if sim.front.has("passed"):
+			passed.append(int(sim.front.passed))
 		sim.release()
 	print("%s %s%s: won %d of %d, health left %s, seconds %s" % [land, leader, " open" if LaunchArgs.has("open") else "", wins, played, left, seconds])
 	print("  she loses: foot %.2f, arrows %.2f, officers %.2f, fire underfoot %.2f of her health; fell with %s strongholds left" % [hurt.foot / played, hurt.arrows / played, hurt.officers / played, hurt.ground / played, fell])
+	if not passed.is_empty():
+		print("  %s: got by her line %s" % [land, passed])
 	print("  + %s blooms %d, at most %d awake" % [land, blooms, awake])
 	quit()

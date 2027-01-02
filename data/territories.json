@@ -334,7 +334,7 @@
 			"recruit": {"id": "yulan", "how": "yield", "stronghold": "commander", "qi": 1300}
 		},
 		{
-			"id": "drowned_library", "chapter": "three", "name": "Drowned Library", "rival": "the Silent Index", "map": [0.27, 0.68], "theme": "lake", "look": {"cloth": "2f4256", "trim": "e9dfc2", "roof": "4c5f5e", "storeys": 3}, "level": 3.75, "shut": "lake",
+			"id": "drowned_library", "chapter": "three", "name": "Drowned Library", "rival": "the Silent Index", "map": [0.27, 0.68], "theme": "lake", "look": {"cloth": "2f4256", "trim": "e9dfc2", "roof": "4c5f5e", "storeys": 3}, "level": 4.5, "shut": "lake",
 			"blurb": "The lake came up to the second floor, and the librarians moved upstairs. They keep the Court's own account of itself, and they do not lend.",
 			"yields": "Books that are not supposed to exist",
 			"needs": {"captured": ["snow_crane"], "realm": 2},
@@ -383,7 +383,7 @@
 			"commander": {"officer": "archivist_yao", "pos": [0, -82], "name": "The Reading Room", "radius": 13, "troops": 120, "archers": 5, "shields": 8}
 		},
 		{
-			"id": "ember_quarry", "chapter": "three", "name": "Ember Quarry", "rival": "the Foundry of the Ninth Bell", "map": [0.73, 0.7], "theme": "ember", "look": {"cloth": "566070", "trim": "e6d3ae", "roof": "4a3f46", "storeys": 2}, "level": 3.75, "shut": "cliff",
+			"id": "ember_quarry", "chapter": "three", "name": "Ember Quarry", "rival": "the Foundry of the Ninth Bell", "map": [0.73, 0.7], "theme": "ember", "look": {"cloth": "566070", "trim": "e6d3ae", "roof": "4a3f46", "storeys": 2}, "level": 4.6, "shut": "cliff",
 			"blurb": "Black rock with the fire still under it. They cast the great bells here, one for each land, and the ninth is cooling.",
 			"yields": "Iron, and bronze that has not been spoken for",
 			"needs": {"captured": ["snow_crane"], "realm": 2},
@@ -442,7 +442,7 @@
 		{
 			"id": "lotus_marsh", "chapter": "three", "name": "Lotus Marsh", "rival": "the Office of the Tenth", "map": [0.34, 0.3], "theme": "marsh", "job": "bells",
 			"look": {"cloth": "5b4b66", "trim": "e8d9b0", "roof": "6d6350", "storeys": 1},
-			"level": 3.8, "shut": "lake",
+			"level": 4.8, "shut": "lake",
 			"blurb": "The great bell sank years ago, so the Court hung three small ones in the villages. The people there are very quiet now.",
 			"yields": "Herbs, and lotus seed nobody has had the strength to pick",
 			"needs": {"captured": ["drowned_library"], "realm": 2},
@@ -489,7 +489,7 @@
 		{
 			"id": "mountain_foot", "chapter": "three", "name": "Foot of the Mountain", "rival": "the Court's levy", "map": [0.7, 0.32], "theme": "dusk", "job": "hold", "gift": "gate_lantern",
 			"look": {"cloth": "7d2f3a", "trim": "ecd9a6", "roof": "4a4654", "storeys": 2},
-			"level": 3.9, "shut": "thicket",
+			"level": 5.8, "shut": "thicket",
 			"blurb": "Our own road, below our own gate. This time they are coming to us, and they have brought people we know.",
 			"yields": "An evening at home",
 			"needs": {"captured": ["ember_quarry", "lotus_marsh"], "realm": 2},
@@ -521,12 +521,12 @@
 			"sights": [{"kind": "cart", "pos": [62, -59], "turn": 0.6}, {"kind": "shrine", "pos": [-58, -65], "turn": 1.3}, {"kind": "stall", "pos": [-21, 60], "turn": 2.4}],
 			"props": [{"kind": "jar", "pos": [-16, 38]}, {"kind": "jar", "pos": [17, 37]}, {"kind": "brazier", "pos": [6, 24]}, {"kind": "jar", "pos": [-58, 20]}, {"kind": "brazier", "pos": [-27, 1]}, {"kind": "jar", "pos": [26, 13]}],
 			"strongholds": [
-				{"id": "first", "comes": "west", "name": "Peng's Company", "pos": [-40, -30], "radius": 11, "troops": 90, "archers": 4, "captain": "ford_captain", "matched": true, "instead": "levy_deng"},
-				{"id": "second", "comes": "east", "name": "Gui's Company", "pos": [42, -26], "radius": 11, "troops": 100, "archers": 5, "shields": 8, "captain": "bell_warden", "matched": true, "instead": "levy_sima"},
-				{"id": "third", "comes": "middle", "name": "The Levy Drums", "pos": [0, -32], "radius": 12, "troops": 120, "archers": 5, "drummers": 2, "captain": "levy_qiao"},
+				{"id": "first", "comes": "west", "name": "Peng's Company", "pos": [-40, -30], "radius": 11, "troops": 115, "archers": 4, "captain": "ford_captain", "matched": true, "instead": "levy_deng"},
+				{"id": "second", "comes": "east", "name": "Gui's Company", "pos": [42, -26], "radius": 11, "troops": 125, "archers": 5, "shields": 8, "captain": "bell_warden", "matched": true, "instead": "levy_sima"},
+				{"id": "third", "comes": "middle", "name": "The Levy Drums", "pos": [0, -32], "radius": 12, "troops": 145, "archers": 5, "drummers": 2, "captain": "levy_qiao"},
 				{"id": "baggage", "holds": "captives", "name": "Baggage Train", "pos": [-62, 24], "radius": 9, "troops": 50, "archers": 3, "optional": true, "treasure": "levy_drumskin"}
 			],
-			"commander": {"officer": "marshal_huo", "comes": "middle", "pos": [0, -72], "name": "Marshal's Banner", "radius": 13, "troops": 110, "archers": 5, "shields": 10}
+			"commander": {"officer": "marshal_huo", "comes": "middle", "pos": [0, -72], "name": "Marshal's Banner", "radius": 13, "troops": 130, "archers": 5, "shields": 10}
 		},
 		{
 			"id": "moonlit_tombs", "chapter": "four", "name": "Moonlit Tombs", "rival": "the Keepers of the Paid", "map": [0.24, 0.72], "theme": "moon", "job": "fronts", "gift": "unpaid_seal",

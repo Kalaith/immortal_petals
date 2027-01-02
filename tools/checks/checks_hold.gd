@@ -2,6 +2,8 @@ extends "res://addons/hatchery/testing/check_module.gd"
 ## Holding a road: each company at its horn and not before, the breath between,
 ## the line won and lost, and captains who remember a duel.
 const Sects = preload("res://tools/checks/checks_battle.gd")
+const Growth = preload("res://tools/growth.gd")
+const Training = preload("res://scripts/rules/training.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
@@ -74,6 +76,19 @@ func check_hold_line():
 			break
 	_check("a road nobody holds is lost", sim.outcome == "lost" and int(sim.front.passed) >= limit, "%s %d" % [sim.outcome, sim.front.passed])
 	_check("and it says why", sim.result().wounds.has("line"))
+	return verdict()
+
+
+## However well they are trained, her soldiers cannot do it without her.
+func check_hold_needs_her():
+	var run: RefCounted = Growth.sect_before("mountain_foot", "lian", 7)
+	run.forms.assign(Training.forms().keys())
+	var sim := BattleSim.new(run.battle_setup("mountain_foot", "lian"))
+	sim.hero.pos = Vector2(-62, 40)
+	while sim.outcome.is_empty() and sim.clock < 330.0:
+		_wait(sim, 5.0)
+	print("  the road without her: %s after %d s, %d got by, companies sent %d" % [sim.outcome, sim.clock, sim.front.passed, sim.front.at + 1])
+	_check("trained soldiers alone lose the road", sim.outcome == "lost", "rank %d" % run.training)
 	return verdict()
 
 

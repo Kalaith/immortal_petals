@@ -47,12 +47,6 @@ The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the
 - **Depends / systems:** C1-C3 (and use C4's final cues when it ships); figure/halo presentation, cultivation_panel, gains_panel/text, existing capture_grounds or targeted cultivation capture.
 - **Acceptance / verify:** visually distinguish Qi Layer 1/5/9 and later realm Early vs Perfection at 1920x1080; compare before/after same rig/camera; no per-frame heavy new geometry or repeated result notices, normal player/sister and sect appearances unchanged except intended cues. Add focused stage presentation check; leave broad combat retune to G10-G12.
 
-### G11 — Settle Chapter Three (20–30 min)
-- **Player improvement:** the easy lands of the third chapter ask something of a grown sect.
-- **Change:** as G10, for Drowned Library, Ember Quarry, Lotus Marsh and Foot of the Mountain. Follow what the design already says: Meng before the guards in the marsh, the companies' numbers before the captains at the foot, and watch the frame there.
-- **Depends / systems:** C3, G9, G10; territories.json, officers.json.
-- **Acceptance / verify:** as G10; trained soldiers alone must not hold the road at the foot.
-
 ### G12 — Settle Chapter Four (20–30 min)
 - **Player improvement:** the last lands are the hardest, for every leader.
 - **Change:** as G10, for Moonlit Tombs and Cloud Stair, minding Su, who has it hardest on the stair. Check what stages and grades do to Heaven's Step. Name the level Mirror Lake and the Registry should start from, and correct L14a and L15a.
