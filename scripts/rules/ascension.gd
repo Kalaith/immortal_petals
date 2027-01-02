@@ -40,6 +40,7 @@ static func go(run: RefCounted, id: String) -> bool:
 		return false
 	run.heaven[id] = GONE
 	run.roster.erase(id)
+	run.Juniors.pass_on(run, id)
 	return true
 
 

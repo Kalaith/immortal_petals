@@ -1,0 +1,11 @@
+{
+	"schema_version": 1,
+	"people": [
+		{
+			"id": "xiaoyu", "name": "Mo Xiaoyu", "short": "Xiaoyu", "title": "novice", "age": 22, "role": "sword", "weapon": "jian",
+			"land": "willow_ford", "camp": "barge", "how": "rescue",
+			"rumour": "A young woman at the oars keeps asking the way to our mountain",
+			"look": {"model": "attendant", "robe": "a9bccb", "trim": "e6e0cf", "under": "f1f0ea", "sash": "8fa4b8", "hair": "2b2530", "hair_style": "ponytail", "glow": "dcecff", "eyes": "54707f"}
+		}
+	]
+}

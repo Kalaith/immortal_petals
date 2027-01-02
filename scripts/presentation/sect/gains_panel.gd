@@ -63,6 +63,8 @@ func fill() -> void:
 	for id: String in gains.treasures if gains.won else []:
 		var found: Dictionary = Catalog.treasure(id)
 		facts.add_child(note(Text.format("gains_treasure", {"name": found.name, "text": found.text}), Style.palette.accent))
+	for id: String in gains.get("juniors", []) if gains.won else []:
+		facts.add_child(note(Text.format("gains_junior", {"name": Catalog.junior(id).name, "mentor": Catalog.disciple(run.juniors[id].mentor).name}), Style.palette.accent, 28))
 	for key in ["recruit", "guest"]:
 		if not str(gains[key]).is_empty() and gains.won:
 			facts.add_child(note(Text.format("gains_" + key, {"name": Catalog.disciple(gains[key]).name}), Style.palette.accent, 28))

@@ -28,6 +28,7 @@ static var data := DataFiles.new({
 	"teahouse": "res://data/teahouse.json",
 	"attendants": "res://data/attendants.json",
 	"annals": "res://data/annals.json",
+	"juniors": "res://data/juniors.json",
 })
 
 
@@ -66,9 +67,18 @@ static func attendant(id: String) -> Dictionary:
 	return data.find("attendants", "people", id)
 
 
+## Named recruits who learn from a disciple (rules/juniors.gd).
+static func juniors() -> Array:
+	return data.entries("juniors", "people")
+
+
+static func junior(id: String) -> Dictionary:
+	return data.find("juniors", "people", id)
+
+
 ## Anyone who can speak in a scene but the master, or {}.
 static func person(id: String) -> Dictionary:
-	for found: Dictionary in [disciple(id), attendant(id), host(id)]:
+	for found: Dictionary in [disciple(id), attendant(id), junior(id), host(id)]:
 		if not found.is_empty():
 			return found
 	return {}
@@ -179,6 +189,7 @@ static func problems() -> Array[String]:
 	_check_temper(errors)
 	_check_teahouse(errors)
 	_check_attendants(errors)
+	load("res://scripts/rules/juniors.gd").check(DataRules.new(errors, "juniors.json"))
 	return errors
 
 

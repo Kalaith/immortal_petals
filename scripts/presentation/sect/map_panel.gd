@@ -10,6 +10,7 @@ const Flasks = preload("res://scripts/rules/flasks.gd")
 const WorkshopPanel = preload("res://scripts/presentation/sect/workshop_panel.gd")
 const Party = preload("res://scripts/rules/party.gd")
 const Training = preload("res://scripts/rules/training.gd")
+const Juniors = preload("res://scripts/rules/juniors.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
 ## To the annals, which lie by the map.
@@ -111,9 +112,10 @@ func _tell() -> void:
 		if many and held and not hold.get("optional", false):
 			continue
 		var key: String = Holdings.words(land, hold, returns)
-		if key.is_empty():
+		var words: String = Text.format(key, {"name": named.get("name", "")}) if not key.is_empty() else ""
+		words = ".  ".join([words, Juniors.rumour(run, land, hold.id)].filter(func(part: String) -> bool: return not part.is_empty()))
+		if words.is_empty():
 			continue
-		var words: String = Text.format(key, {"name": named.get("name", "")})
 		_side.add_child(note("%s:  %s" % [hold.name, words], Style.palette.muted, 19))
 	if held:
 		_offer_vows()

@@ -16,6 +16,7 @@ const Bonds = preload("res://scripts/rules/bonds.gd")
 const Edges = preload("res://scripts/rules/edges.gd")
 const Flasks = preload("res://scripts/rules/flasks.gd")
 const Party = preload("res://scripts/rules/party.gd")
+const Juniors = preload("res://scripts/rules/juniors.gd")
 const Cultivation = preload("res://scripts/rules/cultivation.gd")
 
 const MAX_COUNT: int = 100000000
@@ -46,6 +47,8 @@ var flask: String = ""
 ## disciple id -> {realm, stage, qi, dao, temper, kos}; `stage` is the highest
 ## step she has stood on in this realm (cultivation.gd).
 var roster: Dictionary = {}
+## Junior disciples and whom they learn from (juniors.gd).
+var juniors: Dictionary = {}
 ## Rescued women who are not yet well enough to join.
 var guests: Array = []
 var captured: Array = []
@@ -343,7 +346,7 @@ func has_unfinished_business(id: String) -> bool:
 	for hold: Dictionary in land.strongholds:
 		if hold.has("treasure") and not treasures.has(hold.treasure):
 			return true
-	return false
+	return not Juniors.waiting(self, id).is_empty()
 
 
 func finished() -> bool:
@@ -367,7 +370,7 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 		"territory": land, "leader": leader, "stats": _with_friends(leader), "sisters": sisters,
 		"allies": company(), "friends": Friends.of(self, Catalog.territory(land)),
 		"meet": met if to_meet else "", "meet_stats": stats(met) if to_meet else {},
-		"vows": vows, "returns": Returns.waiting(self, land),
+		"vows": vows, "returns": Returns.waiting(self, land), "juniors": Juniors.waiting(self, land),
 		"bowed": bowed.duplicate(), "helpers": attendants().size(), "training": training, "forms": forms.duplicate(),
 		"seed": rng.randi(),
 	}
@@ -396,7 +399,7 @@ func stats_at(id: String, stage: int) -> Dictionary:
 
 
 ## Takes a battle's result home and returns what was gained:
-## {won, first, stones, herbs, iron, qi, treasures, recruit, guest}, and under
+## {won, first, stones, herbs, iron, qi, treasures, juniors, recruit, guest}, and under
 ## `stages` whoever entered a new stage of her realm with it. A lost
 ## battle brings back a share of the cultivation and nothing else.
 func finish_battle(result: Dictionary) -> Dictionary:
@@ -409,7 +412,7 @@ func finish_battle(result: Dictionary) -> Dictionary:
 	var land: Dictionary = Catalog.territory(result.territory)
 	var won: bool = result.won
 	var first: bool = won and not captured.has(land.id)
-	var gains: Dictionary = {"won": won, "land": land.id, "first": first, "honour": int(result.get("honour", 0)), "stones": 0, "herbs": 0, "iron": 0, "qi": 0, "treasures": [], "recruit": "", "guest": ""}
+	var gains: Dictionary = {"won": won, "land": land.id, "first": first, "honour": int(result.get("honour", 0)), "stones": 0, "herbs": 0, "iron": 0, "qi": 0, "treasures": [], "juniors": [], "recruit": "", "guest": ""}
 	for id: String in result.get("bowed", []):
 		if not bowed.has(id):
 			bowed.append(id)
@@ -458,6 +461,7 @@ func finish_battle(result: Dictionary) -> Dictionary:
 				# One who was far along before comes most of the way at once.
 				roster[met].qi = int(land.recruit.get("qi", 0))
 				gains.recruit = met
+		gains.juniors = Juniors.welcome(self, land.id, result.get("juniors", {}), result.leader)
 		if first:
 			captured.append(land.id)
 		Returns.choose(self, land.id)
@@ -492,7 +496,7 @@ func snapshot() -> Dictionary:
 	return {
 		"stones": stones, "herbs": herbs, "iron": iron, "pills": pills, "battles": battles, "training": training, "forms": forms.duplicate(), "party": party.duplicate(), "bonds": bonds.duplicate(), "tea_after": tea_after,
 		"flasks": flasks.duplicate(), "flask": flask,
-		"buildings": buildings.duplicate(), "roster": roster.duplicate(true), "guests": guests.duplicate(),
+		"buildings": buildings.duplicate(), "roster": roster.duplicate(true), "guests": guests.duplicate(), "juniors": juniors.duplicate(true),
 		"captured": captured.duplicate(), "treasures": treasures.duplicate(), "works": works.duplicate(), "seen": seen.duplicate(),
 		"vows_kept": vows_kept.duplicate(true), "returns": returns.duplicate(), "heaven": heaven.duplicate(), "bowed": bowed.duplicate(),
 		"rng": Det.save_state(rng),
@@ -504,7 +508,7 @@ static func from_snapshot(data: Dictionary) -> RefCounted:
 	var run: RefCounted = load("res://scripts/rules/run.gd").new()
 	for key in STORES + ["battles", "training", "tea_after"]:
 		run.set(key, int(data[key]))
-	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns", "heaven", "bowed", "forms", "party", "bonds", "flasks"]:
+	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns", "heaven", "bowed", "forms", "party", "bonds", "flasks", "juniors"]:
 		run.set(key, data[key].duplicate(true))
 	run.flask = data.flask
 	Det.load_state(run.rng, data.rng)
@@ -547,6 +551,7 @@ static func problems(data: Dictionary) -> Array[String]:
 	Party.problems(rules, data)
 	Bonds.problems(rules, data)
 	Flasks.problems(rules, data)
+	Juniors.problems(rules, data)
 	Returns.problems(rules, data)
 	Ascension.problems(rules, data)
 	if not data.get("rng") is Dictionary or not Det.load_state(RandomNumberGenerator.new(), data.rng):

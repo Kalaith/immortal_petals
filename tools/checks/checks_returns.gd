@@ -94,6 +94,7 @@ func check_returns():
 	rescue.release()
 	run.join("su")
 	run.treasures = ["willow_pendant", "heron_scroll"]
+	run.juniors["xiaoyu"] = {"mentor": "lian"}
 	var met: Dictionary = {}
 	for index in 40:
 		var before: String = run.returns.get("willow_ford", "")

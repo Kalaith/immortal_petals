@@ -243,6 +243,8 @@
 		"gains_stage": "{name} reaches {realm}, {stage}",
 		"gains_store": "Brought home: {cost}",
 		"gains_treasure": "{name}: {text}",
+		"gains_junior": "{name} came home with them, and will learn from {mentor}",
+		"junior_calling": "{name}, {title} of {mentor}",
 		"gains_recruit": "{name} has joined the sect",
 		"gains_guest": "{name} was rescued and rests here",
 		"gains_found": "Found on the way: {cost}",

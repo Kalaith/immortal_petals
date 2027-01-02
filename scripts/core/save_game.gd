@@ -13,10 +13,10 @@ const Migrations = preload("res://addons/hatchery/storage/migrations.gd")
 const Run = preload("res://scripts/rules/run.gd")
 
 const PATH: String = "user://save.json"
-const VERSION: int = 12
+const VERSION: int = 13
 const KEY: String = "schema_version"
 ## schema -> Callable(data: Dictionary) -> Variant, upgrading it to schema + 1.
-static var STEPS: Dictionary = {1: _add_works, 2: _add_returns, 3: _add_heaven, 4: _add_bowed, 5: _add_training, 6: _add_forms, 7: _add_steps, 8: _add_party, 9: _add_bonds, 10: _add_flasks, 11: _add_edges}
+static var STEPS: Dictionary = {1: _add_works, 2: _add_returns, 3: _add_heaven, 4: _add_bowed, 5: _add_training, 6: _add_forms, 7: _add_steps, 8: _add_party, 9: _add_bonds, 10: _add_flasks, 11: _add_edges, 12: _add_juniors}
 
 ## Checks and captures set this false: nothing is read or written.
 static var enabled: bool = true
@@ -153,6 +153,12 @@ static func _add_edges(data: Dictionary) -> Variant:
 		for id: String in data.roster:
 			if data.roster[id] is Dictionary:
 				data.roster[id]["edge"] = ""
+	return data
+
+
+## 12 -> 13: junior disciples. Nobody had been looking for any.
+static func _add_juniors(data: Dictionary) -> Variant:
+	data["juniors"] = {}
 	return data
 
 

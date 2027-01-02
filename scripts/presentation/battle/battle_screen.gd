@@ -420,7 +420,7 @@ func _react(event: Dictionary) -> void:
 		"captured":
 			var camp: Dictionary = sim.camps[event.camp]
 			sound.cue("bell")
-			hud.announce(Text.format("battle_taken", {"name": camp.name}), Text.label("post_taken_" + camp.gives) if camp.kind == "outpost" else _taken_note(camp) + ("" if str(camp.holds).is_empty() else ".  " + Text.label("lifted_" + camp.holds)) + _friends_note(event.get("friends", [])))
+			hud.announce(Text.format("battle_taken", {"name": camp.name}), Text.label("post_taken_" + camp.gives) if camp.kind == "outpost" else _taken_note(camp) + ("" if str(camp.holds).is_empty() else ".  " + Text.label("lifted_" + camp.holds)) + _friends_note(event.get("friends", [])) + _juniors_note(event.get("juniors", [])))
 			if camp.honour and camp.captain != null:
 				_speak("fair_" + camp.captain.id)
 		"carried":
@@ -549,6 +549,11 @@ func _friends_note(names: Array) -> String:
 		return ""
 	var told: String = ", ".join(names.slice(0, -1)) + " and " + names[-1] if names.size() > 1 else names[0]
 	return ".  " + Text.format("friends_came", {"names": told})
+
+
+## Who was among those held there, by name.
+func _juniors_note(found: Array) -> String:
+	return "".join(found.map(func(one: Dictionary) -> String: return ".  " + Text.format("junior_freed", {"name": Catalog.junior(one.id).name})))
 
 
 func _taken_note(camp: Dictionary) -> String:

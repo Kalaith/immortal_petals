@@ -18,6 +18,7 @@ const CompanyLook = preload("res://scripts/presentation/world/company_look.gd")
 const Edges = preload("res://scripts/rules/edges.gd")
 const TeaHouse = preload("res://scripts/presentation/world/tea_house.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const Juniors = preload("res://scripts/rules/juniors.gd")
 
 const PACE: float = 2.1
 ## The side of a square of the map that ways are found on.
@@ -54,6 +55,9 @@ const POSTS: Dictionary = {
 	"xu": {"task": "drill", "at": [{"at": Vector2(-16.2, 8.9), "face": Vector2(1, 0)}]},
 	"kong": {"task": "read", "at": [{"at": Vector2(-15.4, -14.4), "face": Vector2(1, 0.8)}, {"at": Vector2(-14.6, -12.4), "face": Vector2(1, 0.3)}]},
 }
+## Where the juniors practise, by their place in the catalogue, round and round:
+## west of the ring, clear of the quarters' rows.
+const PRACTICE: Array[Vector2] = [Vector2(-11.6, 0.9), Vector2(-13.4, 2.4), Vector2(-11.0, -1.4), Vector2(-13.2, -0.4)]
 
 var people: Dictionary = {}
 ## The ways about the grounds, drawn up again after this is set to null.
@@ -94,7 +98,7 @@ func welcome(id: String) -> void:
 
 ## Sends for everyone the halls and works call for and who isn't here.
 func gather() -> void:
-	for id: String in _view.run.attendants():
+	for id: String in _view.run.attendants() + _view.run.juniors.keys():
 		if not people.has(id) and not _coming.has(id):
 			_coming.append(id)
 
@@ -119,7 +123,7 @@ func _arrive() -> void:
 
 
 func _first_bout() -> void:
-	var free: Array = people.keys().filter(func(id: String) -> bool: return _may_spar(id) and POSTS.get(id, {"task": "drill"}).task != "drill" and people[id].out == NOWHERE)
+	var free: Array = people.keys().filter(func(id: String) -> bool: return _may_spar(id) and post_of(id).get("task", "drill") != "drill" and people[id].out == NOWHERE)
 	if free.size() < 4:
 		return
 	var one: String = free.pop_at(_rng.randi() % free.size())
@@ -141,8 +145,22 @@ func _body(id: String) -> Figure:
 	return Figure.new(info.look, info.weapon, _view.run.realm_of(id), _view.run.grade_of(steps), Cultivation.cue(_view.run.realm_of(id), _view.run.stage_of(id)), Edges.place(id, Edges.chosen(_view.run, id)))
 
 
-## An outer disciple with the tools of the trade and the sash of the training.
+## The daily work of whoever has any: {task, at}, or {} for the disciples.
+static func post_of(id: String) -> Dictionary:
+	if Catalog.junior(id).is_empty():
+		return POSTS.get(id, {})
+	var place: int = Catalog.juniors().find(Catalog.junior(id))
+	return {"task": "drill", "at": [{"at": PRACTICE[place % PRACTICE.size()], "face": Vector2(1, 0)}]}
+
+
+## An outer disciple with the tools of the trade and the sash of the training, or
+## a junior with a sash in her mentor's colour.
 func _outer_body(id: String) -> Figure:
+	if _view.run.juniors.has(id):
+		var junior: Dictionary = Catalog.junior(id)
+		var worn: Dictionary = junior.look.duplicate()
+		worn["sash"] = Catalog.disciple(Juniors.mentor(_view.run, id)).look.sash
+		return Figure.new(worn, junior.weapon)
 	var info: Dictionary = Catalog.attendant(id)
 	var body := Figure.new(CompanyLook.sashed(info.look, _view.run.training), info.weapon)
 	if POSTS[id].task != "drill":
@@ -167,7 +185,7 @@ func _change_one() -> void:
 	var who: Dictionary = people[_changing[0]]
 	var old: Figure = who.figure
 	var id: String = _changing.pop_front()
-	var body: Figure = _outer_body(id) if POSTS.has(id) else _body(id)
+	var body: Figure = _body(id) if post_of(id).is_empty() else _outer_body(id)
 	body.transform = old.transform
 	add_child(body)
 	who.figure = body
@@ -226,7 +244,7 @@ func away_from(id: String, at: Vector2) -> float:
 	var who: Dictionary = people[id]
 	if who.out != NOWHERE:
 		return at.distance_to(who.out) + 0.4
-	return at.distance_to(who.pos) + (0.7 if POSTS.has(id) else 0.0)
+	return at.distance_to(who.pos) + (0.0 if post_of(id).is_empty() else 0.7)
 
 
 # --- Every frame --------------------------------------------------------------
@@ -316,7 +334,7 @@ func _settle(id: String, who: Dictionary, body: Figure, delta: float) -> void:
 			body.hold_chair()
 		"work":
 			who.dir = who.face
-			if POSTS[id].task == "drill":
+			if post_of(id).task == "drill":
 				body._unarmed = false
 				var beat: float = fmod(_clock, DRILL_BEAT)
 				if beat < 0.95:
@@ -325,7 +343,7 @@ func _settle(id: String, who: Dictionary, body: Figure, delta: float) -> void:
 					body.hold_walk(0.0, delta)
 			else:
 				var second: bool = body.hold_task(who.beat)
-				if second and not who.get("struck", false) and POSTS[id].task == "hammer":
+				if second and not who.get("struck", false) and post_of(id).task == "hammer":
 					_view.smithy.strike()
 					heard.emit("clash", who.pos, _rng.randf_range(0.62, 0.7))
 				who.struck = second
@@ -364,7 +382,7 @@ func _send(who: Dictionary, doing: String, at: Vector2, face := Vector2(0, 1), d
 
 ## To the next of their posts.
 func _work(id: String, who: Dictionary) -> void:
-	var posts: Array = POSTS[id].at
+	var posts: Array = post_of(id).at
 	who.post = (int(who.post) + 1) % posts.size()
 	var post: Dictionary = posts[who.post]
 	if post.has("hall"):
@@ -380,7 +398,7 @@ func _plan(id: String, who: Dictionary) -> void:
 		_tend(who)
 		return
 	# Work and leisure by turns, never more than two stints together.
-	if POSTS.has(id) and (who.doing != "work" or (int(who.stints) < 2 and _rng.randf() < 0.55)):
+	if not post_of(id).is_empty() and (who.doing != "work" or (int(who.stints) < 2 and _rng.randf() < 0.55)):
 		who.stints = int(who.stints) + 1 if who.doing == "work" else 1
 		_work(id, who)
 		return
@@ -541,7 +559,7 @@ func trade_pointers(pair: Array) -> float:
 func _gather_round(pair: Array) -> void:
 	var middle: Vector2 = ring_middle()
 	var free: Array = people.keys().filter(func(id: String) -> bool: return not pair.has(id) and not Catalog.hosts().has(id) and not _view.run.guests.has(id) and float(people[id].left) < HELD and people[id].doing != "spar")
-	var rank: Callable = func(id: String) -> int: return 0 if POSTS.get(id, {"task": ""}).task == "drill" else 1 if people[id].out == NOWHERE else 2
+	var rank: Callable = func(id: String) -> int: return 0 if post_of(id).get("task", "") == "drill" else 1 if people[id].out == NOWHERE else 2
 	free.sort_custom(func(a: String, b: String) -> bool: return rank.call(a) < rank.call(b))
 	# From the middle of the arc outwards, so that a few still stand together.
 	for step in WATCHERS * 2:
