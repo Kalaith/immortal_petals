@@ -164,6 +164,7 @@ It stands outside the wall, on the road below the gate, and is open from the sta
 - **Mei Yun** keeps the counter (`data/teahouse.json`). Her rumours (`talk_mei_<lands held>` in `data/scenes.json`) change as land is taken.
 - **Big or Small** is three dice under a cup. Small (4 to 10) and Big (11 to 17) pay 1 to 1; three of a kind beats both and pays 30 to 1 to those who called it. The house keeps about 3 stones in 100 on Small and Big, and 14 on a triple. Stakes and odds are `dice` in `data/balance.json`. Nobody plays on credit, and every roll is saved as the cup goes down, so loading again changes nothing.
 - The chairs can be sat on.
+- **Tea for two.** Once after each battle the master may ask two of the sect to a free table here, or to the one on the pond (`bonds.gd`, `tea_panel.gd`). They have a short talk, and the tea counts only when it is over. Each of the six pairs has three (`tea_<one>_<other>_<n>` in `data/scenes.json`, the ids in the order of the alphabet); after the third the two are close. A pair with no talks written is not listed, so a new disciple needs only hers. Guests and those who have ascended are not asked, and what they had is kept. The save (version 10) holds `bonds` and `tea_after`. `check_bonds`, `check_bond_pairs`, `check_bond_seats`, `capture_tea.gd`.
 
 ## Decided
 

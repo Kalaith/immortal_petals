@@ -12,6 +12,7 @@ const Reflections = preload("res://scripts/rules/battle/reflections.gd")
 const Ascension = preload("res://scripts/rules/ascension.gd")
 const Training = preload("res://scripts/rules/training.gd")
 const Friends = preload("res://scripts/rules/battle/friends.gd")
+const Bonds = preload("res://scripts/rules/bonds.gd")
 const Party = preload("res://scripts/rules/party.gd")
 const Cultivation = preload("res://scripts/rules/cultivation.gd")
 
@@ -33,6 +34,10 @@ var training: int = 0
 var forms: Array = []
 ## Whoever was last chosen to go with a leader (party.gd).
 var party: Array = []
+## Pair -> teas they have had together, and the battles fought by the last of them
+## (bonds.gd).
+var bonds: Dictionary = {}
+var tea_after: int = 0
 ## disciple id -> {realm, stage, qi, dao, temper, kos}; `stage` is the highest
 ## step she has stood on in this realm (cultivation.gd).
 var roster: Dictionary = {}
@@ -471,7 +476,7 @@ func first_time(key: String) -> bool:
 ## JSON-safe state. The save adds its own schema_version.
 func snapshot() -> Dictionary:
 	return {
-		"stones": stones, "herbs": herbs, "iron": iron, "pills": pills, "battles": battles, "training": training, "forms": forms.duplicate(), "party": party.duplicate(),
+		"stones": stones, "herbs": herbs, "iron": iron, "pills": pills, "battles": battles, "training": training, "forms": forms.duplicate(), "party": party.duplicate(), "bonds": bonds.duplicate(), "tea_after": tea_after,
 		"buildings": buildings.duplicate(), "roster": roster.duplicate(true), "guests": guests.duplicate(),
 		"captured": captured.duplicate(), "treasures": treasures.duplicate(), "works": works.duplicate(), "seen": seen.duplicate(),
 		"vows_kept": vows_kept.duplicate(true), "returns": returns.duplicate(), "heaven": heaven.duplicate(), "bowed": bowed.duplicate(),
@@ -482,9 +487,9 @@ func snapshot() -> Dictionary:
 ## A run from a snapshot that `problems` accepted.
 static func from_snapshot(data: Dictionary) -> RefCounted:
 	var run: RefCounted = load("res://scripts/rules/run.gd").new()
-	for key in STORES + ["battles", "training"]:
+	for key in STORES + ["battles", "training", "tea_after"]:
 		run.set(key, int(data[key]))
-	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns", "heaven", "bowed", "forms", "party"]:
+	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns", "heaven", "bowed", "forms", "party", "bonds"]:
 		run.set(key, data[key].duplicate(true))
 	Det.load_state(run.rng, data.rng)
 	return run
@@ -523,6 +528,7 @@ static func problems(data: Dictionary) -> Array[String]:
 	rules.list(data, "seen")
 	Training.problems(rules, data)
 	Party.problems(rules, data)
+	Bonds.problems(rules, data)
 	Returns.problems(rules, data)
 	Ascension.problems(rules, data)
 	if not data.get("rng") is Dictionary or not Det.load_state(RandomNumberGenerator.new(), data.rng):

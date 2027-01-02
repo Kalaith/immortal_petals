@@ -47,24 +47,6 @@ Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten 
 
 Do not change cosmetic grounds into mandatory power upgrades or add busywork. Existing halls, the training yard and tea house are the access points.
 
-### S2a — Tea with Lian and Hong (20–30 min)
-- **Player improvement:** invite the two to sit together after an expedition and hear a short conversation that builds familiarity.
-- **Change:** introduce pair-keyed bond progress and last-tea battle index (save migration); first interaction at unoccupied tea house table, three authored Lian/Hong conversations in scenes.json. Seat the disciples using existing summon/folk/sit mechanisms; advance once on scene completion, restore routines. No combat effect yet.
-- **Depends / systems:** none; Run.battles, run.gd, save_game.gd, sect_screen.gd, sect_view.gd, folk.gd, scenes.json.
-- **Acceptance / verify:** unlocked after Hong joins; only one tea per returned expedition, no repeat from reload, three conversations advance in order, canceled/failed scene doesn't spend it; both resume routines. Add check_bonds and save migration fixture from v5, capture pair at tea.
-
-### S2b — Invite Su to tea (20–30 min)
-- **Player improvement:** choose who sits together, including Su, at the tea house or built pond table.
-- **Change:** pair selector, unordered canonical pair IDs, three short scenes for Lian/Su and Hong/Su; only eligible roster members attend, no guest or ascended member. Until the next slice, display only pairs with authored scenes.
-- **Depends / systems:** S2a; sect_screen/generic panel, scenes.json, folk.gd.
-- **Acceptance / verify:** same cooldown shared, progress belongs to pair; supported pairs selectable with keyboard and pad. Add check_bond_pairs; capture picker and pond seating.
-
-### S2b2 — Welcome Yulan to the tea table (20–30 min)
-- **Player improvement:** all four sisters can develop their own relationships after Yulan returns.
-- **Change:** write three short scenes for each of Yulan's three unordered pairs, extend the selector with her roster eligibility and existing seating behavior. No new mechanics.
-- **Depends / systems:** S2b; scenes.json, pair definitions and tea picker.
-- **Acceptance / verify:** all six unordered pairs work, Yulan absent before recruitment, ascended/guests excluded, shared cooldown and persistence remain correct. Expand check_bond_pairs; capture Yulan and one sister.
-
 ### S2c — A joint attack for the first close pair (20–30 min)
 - **Player improvement:** close Lian and Hong produce an identifiable combined frost/fire technique on a normal sister call.
 - **Change:** data-driven pair move descriptor and named HUD cue, hook calls.gd using existing reaction and move systems. Support both directions, keep a normal call for unbonded pair; do not bypass rest, duel/front restrictions or single-call budget.

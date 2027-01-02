@@ -545,6 +545,21 @@ func sit_down(index: int) -> void:
 	master_dir = master_at.direction_to(_seats[index].table)
 
 
+## The two chairs at the table of one, or [] while anybody sits there.
+func table_of(index: int) -> Array:
+	var both: Array = _seats.filter(func(one: Dictionary) -> bool: return one.table == _seats[index].table)
+	return both if both.size() == 2 and not both.any(func(one: Dictionary) -> bool: return folk.sits_at(one.at)) else []
+
+
+## Seats two at a table, with the master standing by it.
+func serve(pair: Array, chairs: Array) -> void:
+	for index in 2:
+		var chair: Dictionary = chairs[index]
+		folk.seat(pair[index], chair, TeaHouse.FLOOR if chair.home == "tea" else Works.ISLET_HIGH)
+	master_at = chairs[0].rise
+	master_dir = master_at.direction_to(chairs[0].table)
+
+
 func stand_up() -> void:
 	master_at = _seats[seat].rise
 	seat = -1

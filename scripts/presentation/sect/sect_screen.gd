@@ -14,6 +14,8 @@ const CultivationPanel = preload("res://scripts/presentation/sect/cultivation_pa
 const WorkshopPanel = preload("res://scripts/presentation/sect/workshop_panel.gd")
 const DicePanel = preload("res://scripts/presentation/sect/dice_panel.gd")
 const GroundsPanel = preload("res://scripts/presentation/sect/grounds_panel.gd")
+const TeaPanel = preload("res://scripts/presentation/sect/tea_panel.gd")
+const Bonds = preload("res://scripts/rules/bonds.gd")
 const YardPanel = preload("res://scripts/presentation/sect/yard_panel.gd")
 const GainsPanel = preload("res://scripts/presentation/sect/gains_panel.gd")
 const Text = preload("res://scripts/core/text.gd")
@@ -370,7 +372,34 @@ func _show_work(id: String) -> void:
 
 # --- Conversation -------------------------------------------------------------
 
-func play_scene(id: String, then: Callable = Callable()) -> void:
+## Who sits down at a table: the master, or two who are asked to it.
+func _offer_tea(seat: int) -> void:
+	var chairs: Array = view.table_of(seat)
+	if chairs.is_empty() or not Bonds.may_ask(run):
+		view.sit_down(seat)
+		return
+	var page := TeaPanel.new(main)
+	page.alone.connect(func() -> void:
+		shut()
+		view.sit_down(seat))
+	page.asked.connect(_pour.bind(chairs))
+	open(page)
+
+
+## Two have their tea and their talk. It counts once they have finished.
+func _pour(pair: String, chairs: Array) -> void:
+	var words: String = Bonds.next_scene(run, pair)
+	shut()
+	if words.is_empty():
+		return
+	view.serve(Bonds.of(pair), chairs)
+	play_scene(words, func() -> void:
+		Bonds.finish(run, pair)
+		_changed(), true)
+
+
+## `seated`: those who speak stay where they are.
+func play_scene(id: String, then: Callable = Callable(), seated: bool = false) -> void:
 	_then = then
 	_lines = Catalog.scene(id).duplicate()
 	if _lines.is_empty():
@@ -381,7 +410,7 @@ func play_scene(id: String, then: Callable = Callable()) -> void:
 	for line: Array in _lines:
 		if line[0] != "master" and not cast.has(line[0]) and view.people.has(line[0]):
 			cast.append(line[0])
-	if cast.size() > 1:
+	if cast.size() > 1 and not seated:
 		for index in cast.size():
 			var at: Vector2 = view.master_at + Vector2((index - (cast.size() - 1) * 0.5) * 1.9, -2.4)
 			view.summon(cast[index], at, "talk", at.direction_to(view.master_at))
@@ -577,7 +606,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if near.kind == "person":
 				talk_to(near.id)
 			elif near.id == "seat":
-				view.sit_down(near.seat)
+				_offer_tea(near.seat)
 			elif near.id == "stand":
 				view.stand_up()
 			else:

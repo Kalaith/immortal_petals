@@ -189,6 +189,17 @@ func summon(id: String, at: Vector2, doing: String, towards := Vector2(0, 1)) ->
 	people[id].merge({"pos": at, "spot": at, "goal": at, "door": NOWHERE, "out": NOWHERE, "high": 0.0, "route": [], "doing": doing, "left": 9999.0, "dir": towards}, true)
 
 
+## Puts someone on a chair, held there until `dismiss`; then they get up and go
+## about their day again.
+func seat(id: String, chair: Dictionary, high: float) -> void:
+	var who: Dictionary = people[id]
+	who.out = NOWHERE
+	_send(who, "tea", chair.at, (chair.at as Vector2).direction_to(chair.table), chair.rise, high)
+	_put_there(who)
+	who.dir = who.face
+	who.left = 9999.0
+
+
 ## Stops someone where they are, turned to whoever spoke.
 func hail(id: String, from: Vector2) -> void:
 	var who: Dictionary = people[id]

@@ -13,10 +13,10 @@ const Migrations = preload("res://addons/hatchery/storage/migrations.gd")
 const Run = preload("res://scripts/rules/run.gd")
 
 const PATH: String = "user://save.json"
-const VERSION: int = 9
+const VERSION: int = 10
 const KEY: String = "schema_version"
 ## schema -> Callable(data: Dictionary) -> Variant, upgrading it to schema + 1.
-static var STEPS: Dictionary = {1: _add_works, 2: _add_returns, 3: _add_heaven, 4: _add_bowed, 5: _add_training, 6: _add_forms, 7: _add_steps, 8: _add_party}
+static var STEPS: Dictionary = {1: _add_works, 2: _add_returns, 3: _add_heaven, 4: _add_bowed, 5: _add_training, 6: _add_forms, 7: _add_steps, 8: _add_party, 9: _add_bonds}
 
 ## Checks and captures set this false: nothing is read or written.
 static var enabled: bool = true
@@ -129,6 +129,13 @@ static func _add_steps(data: Dictionary) -> Variant:
 ## 8 -> 9: who goes with a leader. Everyone did, and nobody had been chosen.
 static func _add_party(data: Dictionary) -> Variant:
 	data["party"] = []
+	return data
+
+
+## 9 -> 10: who has sat over tea with whom. Nobody had been asked.
+static func _add_bonds(data: Dictionary) -> Variant:
+	data["bonds"] = {}
+	data["tea_after"] = 0
 	return data
 
 
