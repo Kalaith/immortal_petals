@@ -103,6 +103,7 @@
 		"heal_rate": 0.008,
 		"break_share": 0.75,
 		"ally_limit": 44,
+		"companions": 3,
 		"allies": 16,
 		"lodge_allies": 6,
 		"capture_allies": 8,

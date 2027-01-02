@@ -104,6 +104,24 @@ func brings(what: String, level: int = 1) -> String:
 	return Text.format("brings", {"names": "; ".join(names)})
 
 
+## Room for a long list: a column of its own that rolls, and follows the hand on
+## a pad. Lists short enough for the page go straight into `into`.
+func long_list(into: Container, long: bool, gap: int) -> Container:
+	if not long:
+		return into
+	var roll := ScrollContainer.new()
+	roll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	roll.follow_focus = true
+	roll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# All the room there is, before any spacer on the page.
+	roll.size_flags_stretch_ratio = 100.0
+	into.add_child(roll)
+	var column: VBoxContainer = Style.ui.vbox(gap)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	roll.add_child(column)
+	return column
+
+
 func close_button(words: String = "") -> void:
 	body.add_child(Style.ui.spacer())
 	var button: Button = Style.ui.button(Text.label("close") if words.is_empty() else words, close)

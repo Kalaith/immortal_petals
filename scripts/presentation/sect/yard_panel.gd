@@ -3,6 +3,8 @@ extends "res://scripts/presentation/sect/panel.gd"
 ## soldiers who watch them gain a rank. Shows the price, what the soldiers are
 ## now and what the next rank makes of them.
 const Training = preload("res://scripts/rules/training.gd")
+## More teachers than this, and they stand closer, by their short names.
+const ON_A_PAGE: int = 4
 
 ## A lesson was paid for: the soldiers have their rank, the bout may be shown.
 ## `form` is what one of them taught with it, or "".
@@ -27,7 +29,7 @@ func _init(owner_main: Node) -> void:
 
 func fill() -> void:
 	body.add_child(note(Text.label("yard_text"), Style.palette.muted, 23))
-	var cards: HBoxContainer = Style.ui.hbox(24)
+	var cards: HBoxContainer = Style.ui.hbox(24 if Training.teachers(run).size() <= ON_A_PAGE else 12)
 	cards.alignment = BoxContainer.ALIGNMENT_CENTER
 	for id: String in Training.teachers(run):
 		cards.add_child(_card(id))
@@ -49,11 +51,15 @@ static func _shares(worth: Dictionary) -> Dictionary:
 
 func _card(id: String) -> Control:
 	var column: VBoxContainer = Style.ui.vbox(8)
-	var face: Control = portrait(id, Vector2(230, 230) if _choosing() else Vector2(300, 300), true)
+	var count: int = Training.teachers(run).size()
+	var many: bool = count > ON_A_PAGE
+	# Everyone in one row, smaller the more there are.
+	var across: float = minf(230.0 if _choosing() else 300.0, floorf((wide.x - 64.0) / count) - 12.0 if many else 300.0)
+	var face: Control = portrait(id, Vector2.ONE * across, true)
 	# Plain to see even while the button has the focus.
 	face.modulate = Color.WHITE if pair.has(id) else Color(0.42, 0.42, 0.5)
 	column.add_child(face)
-	var button: Button = Style.ui.button(Catalog.name_of(id), _choose.bind(id))
+	var button: Button = Style.ui.button(Catalog.disciple(id).get("short", Catalog.name_of(id)) if many else Catalog.name_of(id), _choose.bind(id), false, 20 if many else -1)
 	button.toggle_mode = true
 	button.button_pressed = pair.has(id)
 	if pair.has(id):
@@ -155,7 +161,7 @@ func _offer() -> void:
 	row.add_child(button)
 	if pair.all(func(id: String) -> bool: return run.roster.has(id)):
 		for id: String in pair:
-			var step_in: Button = Style.ui.button(Text.format("yard_step_in", {"name": id.capitalize()}), _trade.bind(id), false, 22)
+			var step_in: Button = Style.ui.button(Text.format("yard_step_in", {"name": Catalog.disciple(id).short}), _trade.bind(id), false, 22)
 			step_in.disabled = button.disabled
 			row.add_child(step_in)
 	row.add_child(Style.ui.label(Text.format("cost_line", {"cost": cost_words(cost)}), 23, Style.palette.text if block.is_empty() else Style.palette.bad))

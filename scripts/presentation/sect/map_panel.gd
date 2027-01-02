@@ -3,6 +3,7 @@ extends "res://scripts/presentation/sect/panel.gd"
 const Chapters = preload("res://scripts/rules/chapters.gd")
 const RegionMap = preload("res://scripts/presentation/sect/region_map.gd")
 const Returns = preload("res://scripts/rules/returns.gd")
+const Party = preload("res://scripts/rules/party.gd")
 const Training = preload("res://scripts/rules/training.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
 
@@ -15,6 +16,8 @@ var _vow_buttons: Dictionary = {}
 var _side: VBoxContainer
 var _map: RegionMap
 var _go: Button
+## Names side by side once there are too many for a line each.
+const ACROSS: int = 5
 
 
 func _init(owner_main: Node) -> void:
@@ -76,11 +79,18 @@ func _tell() -> void:
 	if held and run.has_unfinished_business(land):
 		_side.add_child(note(Text.label("map_business"), Style.palette.accent, 22))
 	var returns: String = Returns.waiting(run, land)
+	var many: bool = Party.has_choice(run)
+	var named: Dictionary = Catalog.officer(returns)
+	if named.is_empty():
+		named = Catalog.officer(info.commander.officer) if info.has("commander") else {}
 	for hold: Dictionary in info.strongholds:
+		# With so many names below, a land won before tells only what is new there.
+		if many and held and not hold.get("optional", false):
+			continue
 		var key: String = Holdings.words(land, hold, returns)
 		if key.is_empty():
 			continue
-		var words: String = Text.format(key, {"name": Catalog.officer(info.commander.officer if returns.is_empty() else returns).get("name", "")})
+		var words: String = Text.format(key, {"name": named.get("name", "")})
 		_side.add_child(note("%s:  %s" % [hold.name, words], Style.palette.muted, 19))
 	if held:
 		_offer_vows()
@@ -89,11 +99,11 @@ func _tell() -> void:
 	var group := ButtonGroup.new()
 	_leaders.clear()
 	# A land already held has vows to show: the names stand side by side.
-	var names: BoxContainer = Style.ui.hbox(10) if held else Style.ui.vbox(12)
+	var names: Container = _rows() if many else Style.ui.hbox(10) if held else Style.ui.vbox(12)
 	_side.add_child(names)
 	for id: String in run.roster:
 		var who: Dictionary = Catalog.disciple(id)
-		var button: Button = Style.ui.button(who.name if held else "%s,  %s" % [who.name, Catalog.realms()[run.realm_of(id)].name], Callable(), false, 21 if held else 24)
+		var button: Button = Style.ui.button(who.short if many else who.name if held else "%s,  %s" % [who.name, Catalog.realms()[run.realm_of(id)].name], Callable(), false, 21 if held or many else 24)
 		button.toggle_mode = true
 		button.button_group = group
 		button.button_pressed = id == leader
@@ -108,11 +118,14 @@ func _tell() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		names.add_child(button)
 		_leaders.append(button)
-	_side.add_child(note(Catalog.disciple(leader).style, Style.palette.muted, 21))
+	var lead: Dictionary = Catalog.disciple(leader)
+	_side.add_child(note(Text.format("map_party_leads", {"name": lead.name, "realm": Catalog.realms()[run.realm_of(leader)].name, "style": lead.style}) if many else lead.style, Style.palette.muted, 21))
+	if many and not vows.has("alone"):
+		_offer_party()
 	if info.get("job", "") == "ladder":
 		_side.add_child(note(Text.label("map_climbers"), Color("8fb8ff"), 21))
 	elif not climb:
-		_side.add_child(note(Text.format("map_companions" if run.roster.size() > 1 and not held else "map_company", {"count": run.company(), "rank": run.training, "most": Training.most()}), Color("8fb8ff"), 21))
+		_side.add_child(note(Text.format("map_chosen" if many and not vows.has("alone") else "map_companions" if run.roster.size() > 1 and not held else "map_company", {"count": run.company(), "rank": run.training, "most": Training.most()}), Color("8fb8ff"), 21))
 	var block: String = run.territory_block(land, leader)
 	if not block.is_empty():
 		_side.add_child(note(Text.format("map_need_" + ("peak" if climb else block), {"name": Catalog.disciple(leader).name, "realm": Catalog.realms()[Catalog.highest_realm() if climb else int(Catalog.territory(land).needs.realm)].name}), Style.palette.bad, 22))
@@ -126,6 +139,41 @@ func _tell() -> void:
 	_side.add_child(row)
 	_map.lead_to(_leader_button())
 	go.focus_neighbor_left = go.get_path_to(_map.button_for(land))
+
+
+func _rows() -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = ACROSS
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	return grid
+
+
+## Whoever goes with the leader, when not everyone can: one more chosen takes
+## the place of whoever was chosen longest ago.
+func _offer_party() -> void:
+	_side.add_child(Style.ui.label(Text.format("map_party", {"count": Party.most()}), 24, Style.palette.accent))
+	var names: GridContainer = _rows()
+	_side.add_child(names)
+	var going: Array = Party.of(run, leader)
+	for id: String in run.roster:
+		if id == leader:
+			continue
+		var button: Button = Style.ui.button(Catalog.disciple(id).short, Callable(), false, 21)
+		button.name = "Goes_" + id
+		button.toggle_mode = true
+		button.button_pressed = going.has(id)
+		if going.has(id):
+			button.add_theme_stylebox_override("normal", Style.ui.button_box("pressed", true))
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.tooltip_text = "%s, %s" % [Catalog.disciple(id).name, Catalog.realms()[run.realm_of(id)].name]
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(func() -> void:
+			Party.choose(run, leader, id)
+			main.save()
+			_tell()
+			_side.find_child("Goes_" + id, true, false).grab_focus.call_deferred())
+		names.add_child(button)
 
 
 ## Beside a page with no land on it yet.

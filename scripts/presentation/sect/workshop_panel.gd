@@ -8,6 +8,8 @@ const Buildings = preload("res://scripts/presentation/world/buildings.gd")
 const GRADE_COLORS: Array[Color] = [Color("ff9a4c"), Color("8fd6ff"), Color("ffe08a")]
 ## How far along each weapon the page looks, and from how far away.
 const ON_THE_REST: Dictionary = {"jian": Vector2(0.45, 0.82), "glaive": Vector2(0.95, 1.05), "fans": Vector2(0.44, 1.5), "greatsabre": Vector2(0.5, 1.0)}
+## More weapons than this, and the page rolls.
+const ON_A_PAGE: int = 5
 
 signal raised(id: String)
 signal healed(id: String)
@@ -43,8 +45,12 @@ func fill() -> void:
 						main.sound.cue("cast")
 						_done())
 			"forge":
+				var long: bool = run.roster.size() > ON_A_PAGE
+				if long:
+					body.get_parent().get_parent().custom_minimum_size.y = 940
+				var list: Container = long_list(body, long, 16)
 				for id: String in run.roster:
-					_weapon(id)
+					_weapon(id, list)
 			"lodge":
 				_beds()
 	close_button()
@@ -68,7 +74,7 @@ func _deal(words: String, cost: Dictionary, action: Callable) -> void:
 
 ## A disciple's weapon as it is now, brighter with every tempering, and the
 ## next tempering beside it.
-func _weapon(id: String) -> void:
+func _weapon(id: String, list: Container) -> void:
 	var cost: Dictionary = run.temper_cost(id)
 	var level: int = int(run.roster[id].temper)
 	var most: int = Balance.integer("temper.max")
@@ -116,7 +122,7 @@ func _weapon(id: String) -> void:
 		offer.add_child(Style.ui.label(Text.format("forge_land", {"count": run.temper_lands(id)}) if block == "land" else Text.format("forge_gain", {"gain": gain}), 21, Style.palette.accent if block == "land" else Style.palette.good))
 		offer.add_child(Style.ui.label(Text.format("cost_line", {"cost": cost_words(cost)}), 21, Style.palette.text if run.can_pay(cost) else Style.palette.bad))
 	row.add_child(offer)
-	body.add_child(row)
+	list.add_child(row)
 
 
 ## The weapon laid on its side in firelight.

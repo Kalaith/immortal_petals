@@ -19,6 +19,15 @@ func tour() -> void:
 		if main.screens.current.panel != null:
 			main.screens.current.panel.close()
 		await seconds(0.3)
+	main.screens.current.use_place("map")
+	await seconds(0.4)
+	var panel: Control = main.screens.current.panel
+	panel.land = "moonlit_tombs"
+	panel._tell()
+	await seconds(0.4)
+	await shot("ten_map_held")
+	panel.close()
+	await seconds(0.2)
 	main.start_battle("white_jade_registry", "lian")
 	await seconds(2.4)
 	await shot("ten_battle")

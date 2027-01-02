@@ -37,15 +37,7 @@ The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the
 
 ## Room for ten disciples
 
-The full game may have about ten playable characters, perhaps the sect master too. Nothing may name a disciple or count on four: who they are is `disciples.json`, and `checks_ten.gd` / `capture_ten.gd` play with six stand-ins. Rules, saves, voices, dances and joining scenes already hold; the pages and the size of a party do not.
-
-### R1 — Pages that hold ten (20-30 min)
-- **Change:** the map's "Who leads?" list, the forge and the yard run off the 1920x1080 screen with ten; scroll or lay out in columns, by pad as well as mouse. The meditation hall just fits.
-- **Acceptance / verify:** capture_ten.gd shows every button on screen on all four pages; unchanged with four; check_ten, check_controls for the pad.
-
-### R2 — Who goes with her (20-30 min)
-- **Change:** everybody in the sect marches today. Needs the user's decision on the size of a party; proposal: the leader and three chosen on the map, remembered for next time. The sisters' faces in battle then stay clear of the dialogue, and Mirror Lake's three courts are held by those who came (with more than three sisters the later ones are left out now).
-- **Acceptance / verify:** default party equals today's with four; old saves load; capture_ten.gd battle and map.
+The full game may have about ten playable characters, perhaps the sect master too, but only in new game plus or as a final boss (see "Parked deliberately"). Nothing may name a disciple or count on four: who they are is `disciples.json`, and `checks_ten.gd` / `capture_ten.gd` play with six stand-ins. Rules, saves, voices, dances, joining scenes, pages and the choice of a party all hold.
 
 ## 2. Complete the campaign
 
@@ -206,6 +198,7 @@ Do not change cosmetic grounds into mandatory power upgrades or add busywork. Ex
 - Beyond fifteen lands, additional named sisters, a shared skill tree or general gear inventory.
 - Permanent loss of territories, mandatory settlement upgrades for cosmetic works, a seamless open world. Multiplayer is deferred until after the January jam; see the stretch goal in GAME_DESIGN.md.
 - More enemies active around the leader as the main measure of scale. Keep the game readable and performant.
+- The sect master as somebody who fights: only in new game plus, or perhaps as a final boss. Not decided which; not part of the first campaign.
 - Human campaign playtest, trailer and jam submission work are tracked separately; agent tests above must not claim they replace human verification.
 
 ## 5. Later expansion - Junior disciples and independent companies (deferred)

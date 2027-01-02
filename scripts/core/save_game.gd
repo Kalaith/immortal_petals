@@ -13,10 +13,10 @@ const Migrations = preload("res://addons/hatchery/storage/migrations.gd")
 const Run = preload("res://scripts/rules/run.gd")
 
 const PATH: String = "user://save.json"
-const VERSION: int = 8
+const VERSION: int = 9
 const KEY: String = "schema_version"
 ## schema -> Callable(data: Dictionary) -> Variant, upgrading it to schema + 1.
-static var STEPS: Dictionary = {1: _add_works, 2: _add_returns, 3: _add_heaven, 4: _add_bowed, 5: _add_training, 6: _add_forms, 7: _add_steps}
+static var STEPS: Dictionary = {1: _add_works, 2: _add_returns, 3: _add_heaven, 4: _add_bowed, 5: _add_training, 6: _add_forms, 7: _add_steps, 8: _add_party}
 
 ## Checks and captures set this false: nothing is read or written.
 static var enabled: bool = true
@@ -123,6 +123,12 @@ static func _add_steps(data: Dictionary) -> Variant:
 			var marks: Array = [[34, 67], [107, 214], [834, 1667], [1500, 3000]][realm]
 			var stage: int = marks.filter(func(mark: int) -> bool: return int(data.roster[id].get("qi", 0)) >= mark).size()
 			data.roster[id]["stage"] = stage * 4 if realm == 0 else stage
+	return data
+
+
+## 8 -> 9: who goes with a leader. Everyone did, and nobody had been chosen.
+static func _add_party(data: Dictionary) -> Variant:
+	data["party"] = []
 	return data
 
 

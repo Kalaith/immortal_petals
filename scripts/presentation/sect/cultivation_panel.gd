@@ -3,6 +3,8 @@ extends "res://scripts/presentation/sect/panel.gd"
 ## breakthrough leaves the page: the screen shows it in the courtyard.
 
 const Chapters = preload("res://scripts/rules/chapters.gd")
+## More names than this, and the list rolls.
+const ON_A_PAGE: int = 8
 
 signal breaking(id: String, dao: String)
 
@@ -26,12 +28,14 @@ func fill() -> void:
 	var names: VBoxContainer = Style.ui.vbox(10)
 	names.custom_minimum_size.x = 260
 	row.add_child(names)
+	var list: Container = long_list(names, run.roster.size() > ON_A_PAGE, 10)
 	for id: String in run.roster:
 		var button: Button = Style.ui.button(Catalog.disciple(id).name, func() -> void:
 			who = id
 			refresh(), id == who)
-		names.add_child(button)
-	names.add_child(Style.ui.spacer())
+		list.add_child(button)
+	if list == names:
+		names.add_child(Style.ui.spacer())
 	_hall(names)
 	row.add_child(portrait(who, Vector2(400, 640)))
 	var facts: VBoxContainer = Style.ui.vbox(12)

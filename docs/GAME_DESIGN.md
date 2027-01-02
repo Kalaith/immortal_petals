@@ -16,7 +16,7 @@ The core fantasy: watch an insignificant sect become a powerful cultivation sist
 ## Core loop
 
 1. Sanctuary: talk, build, brew, temper, break through.
-2. Map table: choose a land and who leads. The others fight beside her.
+2. Map table: choose a land and who leads. Three go with her (`battle.companions`). Up to four disciples that is everyone; in a larger sect the player picks them on the map and the choice is remembered (`party.gd`, `party` in a save, version 9).
 3. Battle: take strongholds, beat the officers, find the optional treasure, meet whoever is there.
 4. Home with stones, herbs, iron, qi, a treasure and perhaps a new sister.
 

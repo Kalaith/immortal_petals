@@ -11,6 +11,7 @@ const Returns = preload("res://scripts/rules/returns.gd")
 const Reflections = preload("res://scripts/rules/battle/reflections.gd")
 const Ascension = preload("res://scripts/rules/ascension.gd")
 const Training = preload("res://scripts/rules/training.gd")
+const Party = preload("res://scripts/rules/party.gd")
 const Cultivation = preload("res://scripts/rules/cultivation.gd")
 
 const MAX_COUNT: int = 100000000
@@ -29,6 +30,8 @@ var buildings: Dictionary = {}
 var training: int = 0
 ## The forms they have been taught, by id (balance.json `training.forms`).
 var forms: Array = []
+## Whoever was last chosen to go with a leader (party.gd).
+var party: Array = []
 ## disciple id -> {realm, stage, qi, dao, temper, kos}; `stage` is the highest
 ## step she has stood on in this realm (cultivation.gd).
 var roster: Dictionary = {}
@@ -343,9 +346,8 @@ func company() -> int:
 func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionary:
 	var vows: Array = Returns.allowed(self, land, wanted)
 	var sisters: Array = []
-	for id: String in roster:
-		if id != leader and not vows.has("alone"):
-			sisters.append({"id": id, "stats": stats(id)})
+	for id: String in Party.of(self, leader) if not vows.has("alone") else []:
+		sisters.append({"id": id, "stats": stats(id)})
 	var met: String = Catalog.territory(land).get("recruit", {}).get("id", "")
 	var to_meet: bool = not met.is_empty() and not knows(met)
 	var setup: Dictionary = {
@@ -358,7 +360,7 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 	}
 	if Catalog.territory(land).has("mirror"):
 		var everyone: Dictionary = {}
-		for id: String in roster:
+		for id: String in Party.of(self, leader) + [leader]:
 			everyone[id] = stats(id)
 		setup["land"] = Reflections.lay(Catalog.territory(land), leader, everyone)
 	return setup
@@ -468,7 +470,7 @@ func first_time(key: String) -> bool:
 ## JSON-safe state. The save adds its own schema_version.
 func snapshot() -> Dictionary:
 	return {
-		"stones": stones, "herbs": herbs, "iron": iron, "pills": pills, "battles": battles, "training": training, "forms": forms.duplicate(),
+		"stones": stones, "herbs": herbs, "iron": iron, "pills": pills, "battles": battles, "training": training, "forms": forms.duplicate(), "party": party.duplicate(),
 		"buildings": buildings.duplicate(), "roster": roster.duplicate(true), "guests": guests.duplicate(),
 		"captured": captured.duplicate(), "treasures": treasures.duplicate(), "works": works.duplicate(), "seen": seen.duplicate(),
 		"vows_kept": vows_kept.duplicate(true), "returns": returns.duplicate(), "heaven": heaven.duplicate(), "bowed": bowed.duplicate(),
@@ -481,7 +483,7 @@ static func from_snapshot(data: Dictionary) -> RefCounted:
 	var run: RefCounted = load("res://scripts/rules/run.gd").new()
 	for key in STORES + ["battles", "training"]:
 		run.set(key, int(data[key]))
-	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns", "heaven", "bowed", "forms"]:
+	for key in ["buildings", "roster", "guests", "captured", "treasures", "works", "seen", "vows_kept", "returns", "heaven", "bowed", "forms", "party"]:
 		run.set(key, data[key].duplicate(true))
 	Det.load_state(run.rng, data.rng)
 	return run
@@ -519,6 +521,7 @@ static func problems(data: Dictionary) -> Array[String]:
 	_known(rules, data, "bowed", Catalog.officers().map(func(one: Dictionary) -> String: return one.id))
 	rules.list(data, "seen")
 	Training.problems(rules, data)
+	Party.problems(rules, data)
 	Returns.problems(rules, data)
 	Ascension.problems(rules, data)
 	if not data.get("rng") is Dictionary or not Det.load_state(RandomNumberGenerator.new(), data.rng):
