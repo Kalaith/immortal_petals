@@ -19,6 +19,20 @@ float seam(float at, float width) {
 	return smoothstep(0.5 - width - blur, 0.5 - width + blur, off) * (1.0 - smoothstep(0.2, 0.6, blur));
 }
 
+// UV.y holds 9 plus the height of the lantern panel's centre.
+float lantern_paper(float centre) {
+	float across = abs(side.x) > abs(side.z) ? spot.z : spot.x;
+	vec2 p = vec2(across, spot.y - centre) / vec2(0.21, 0.18);
+	float edge = max(abs(p.x), abs(p.y));
+	float blur = max(fwidth(edge), 0.001);
+	float frame = smoothstep(0.87 - blur, 0.87 + blur, edge);
+	float diamond = abs(p.x) + abs(p.y);
+	float lattice = seam((diamond - 0.58) / 2.0, 0.022);
+	float ribs = seam(p.y * 4.0 + 0.5, 0.07);
+	float paper = 1.0 - 0.34 * dot(p, p) - 0.12 * ribs;
+	return mix(paper * (1.0 - 0.62 * lattice), 0.13, frame);
+}
+
 float painted(float grain) {
 	vec3 face = abs(side);
 	float along = face.x > face.z ? spot.z : spot.x;
@@ -80,8 +94,9 @@ void vertex() {
 void fragment() {
 	// A leaf is lit the same from either side.
 	if (!FRONT_FACING) NORMAL = -NORMAL;
-	ALBEDO = COLOR.rgb * (UV.y > 0.5 ? painted(UV.y) : 1.0);
-	if (UV.y > 7.5) {
+	float paper = UV.y > 8.5 ? lantern_paper(UV.y - 9.0) : 1.0;
+	ALBEDO = COLOR.rgb * (UV.y > 0.5 && UV.y < 8.5 ? painted(UV.y) : paper);
+	if (UV.y > 7.5 && UV.y < 8.5) {
 		// Metal keeps a hard streak of sky that moves as one walks by.
 		vec3 back = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;
 		ALBEDO *= 0.9 + 0.45 * smoothstep(0.1, 0.25, back.y) * (1.0 - smoothstep(0.55, 0.7, back.y));
@@ -90,7 +105,7 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	// Windows and lamps are out where it is dark.
-	EMISSION = COLOR.rgb * COLOR.a * clamp(lit_here * 2.6, 0.04, 1.0);
+	EMISSION = COLOR.rgb * COLOR.a * paper * clamp(lit_here * 2.6, 0.04, 1.0);
 }
 
 void light() {
