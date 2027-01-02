@@ -47,30 +47,6 @@ Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten 
 
 Do not change cosmetic grounds into mandatory power upgrades or add busywork. Existing halls, the training yard and tea house are the access points.
 
-### S5a — Two edges for Lian at the third tempering (20–30 min)
-- **Player improvement:** the third tempering offers either extended sword reach or guard-breaking emphasis.
-- **Change:** add an optional edge field to roster with save migration, Lian edge data, choice at the third temper in workshop_panel (later grades, G8 and G9, keep the edge and add no second choice). Distinguish reach and guard effects through existing attack/poise code (don't increase all damage). Offer a free choice to a Lian already tempered three times or more; reforging costs iron. Earlier tempering unchanged.
-- **Depends / systems:** none; run.stats/temper, save_game.gd, disciples.json, balance.json, workshop_panel.gd, relevant battle move/poise logic.
-- **Acceptance / verify:** choices behave differently in matched reach/broken-guard tests, mutually exclusive, old three-temper save not charged, reforge charges once; no change to other weapons. Add check_lian_edges and migration test; one spread per edge, capture forge choice.
-
-### S5b — Hong's edges (20–30 min)
-- **Player improvement:** choose whether Hong's glaive strikes more bodies or throws them farther.
-- **Change:** extend edge data/modifiers into the bounded existing crowd/knockback logic, show both options in the forge.
-- **Depends / systems:** S5a; disciples.json, battle_sim.gd, crowd.gd, workshop_panel.gd.
-- **Acceptance / verify:** same crowd fixture shows distinct body-count and push effects, no change to other disciples, no double purchase or old-save fee. Extend check_edges for Hong; capture choice and matched spread.
-
-### S5b2 — Su's edges (20–30 min)
-- **Player improvement:** choose between returning fan hits and pulling enemies closer together.
-- **Change:** extend edge data and existing projectile/crowd movement logic, preventing additional hit loops. Show both options in the forge.
-- **Depends / systems:** S5b; disciples.json, shots.gd, crowd.gd, workshop_panel.gd.
-- **Acceptance / verify:** each option changes its advertised behavior, at most one returning hit per intended target, bounded movement; no change to other disciples or old-save price. Extend check_edges for Su; capture choice and matched spread.
-
-### S5c — Yulan's edges and visible weapon cues (20–30 min)
-- **Player improvement:** choose thunder that jumps farther or a sabre that controls crowds; everyone can recognise their current temper visually.
-- **Change:** extend edge data to Yulan (leap radius vs bounded crowd control). Reuse materials or simple glow/trim on four weapons, no re-rigging. Show the chosen edge in forge and battle, check refit when switching disciples.
-- **Depends / systems:** S5b2; disciples.json, reactions.gd, figure/weapon presentation, workshop_panel.gd.
-- **Acceptance / verify:** Yulan has two nonidentical working choices, no unbounded thunder chain, model/hand attachments preserved, visuals switch when reforged. Extend check_edges; capture all four equipped states, one spread for Yulan.
-
 ### M6a — Read the annals of Chapter One (20–30 min)
 - **Player improvement:** recap conquered lands and people from Su's written chronicle at the map table, then Scripture Pagoda once built.
 - **Change:** lightweight paginated annals panel backed by short text and existing map/art thumbnails in territories.json (or a separate indexed data file validated by Catalog). Derive read pages from run.captured; no new save progress. Include Chapter One summaries; for other held lands without authored summaries show their existing title only rather than leaks or fabricated history.

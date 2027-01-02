@@ -28,6 +28,10 @@
 				{"at": 0.55, "shape": "circle", "radius": 6.0, "ahead": 0.0, "dmg": 2.0, "push": 0.5, "element": true},
 				{"at": 0.9, "shape": "circle", "radius": 10.0, "ahead": 0.0, "dmg": 2.5, "push": 0.5, "element": true},
 				{"at": 1.4, "shape": "circle", "radius": 14.0, "ahead": 0.0, "dmg": 5.0, "push": 11.0, "lift": 9.0, "element": true}]},
+			"edges": [
+				{"id": "long", "name": "The Long Edge", "text": "Her plain blows reach 20% further.", "hits": {"reach": 1.2}},
+				{"id": "weighted", "name": "The Weighted Edge", "text": "Her plain blows wear down a guard 60% faster.", "hits": {"guard": 1.6}}
+			],
 			"daos": [
 				{"id": "still_lake", "name": "Dao of the Still Lake", "text": "Chilled enemies take 60% more damage, and the chill lasts longer.", "effects": {"vs_afflicted": 1.6, "element_time": 1.5}},
 				{"id": "falling_snow", "name": "Dao of Falling Snow", "text": "She attacks 20% faster, and each dodge leaves a burst of frost.", "effects": {"attack_speed": 1.2, "dodge_burst": 1.0}}
@@ -61,6 +65,10 @@
 				{"at": 0.7, "shape": "circle", "radius": 7.0, "ahead": 2.0, "dmg": 3.0, "push": 2.0, "lift": 5.0, "element": true},
 				{"at": 1.1, "shape": "circle", "radius": 10.0, "ahead": 2.0, "dmg": 3.0, "push": 2.0, "lift": 3.0, "element": true},
 				{"at": 1.5, "shape": "circle", "radius": 12.5, "ahead": 2.0, "dmg": 5.0, "push": 14.0, "lift": 9.0, "element": true}]},
+			"edges": [
+				{"id": "wide", "name": "The Wide Edge", "text": "Each plain blow strikes 6 more people at full force.", "hits": {"bodies": 6}},
+				{"id": "throwing", "name": "The Throwing Edge", "text": "Her plain blows throw people 60% further.", "hits": {"throw": 1.6}}
+			],
 			"daos": [
 				{"id": "undying_ember", "name": "Dao of the Undying Ember", "text": "She recovers health with every blow that lands, and has 20% more of it.", "effects": {"lifesteal": 0.006, "hp": 1.2}},
 				{"id": "wildfire", "name": "Dao of Wildfire", "text": "Her techniques reach 30% further, and fire burns twice as hot.", "effects": {"art_reach": 1.3, "element_power": 2.0}}
@@ -93,6 +101,10 @@
 				{"at": 0.5, "shape": "circle", "radius": 13.0, "ahead": 0.0, "dmg": 1.5, "push": 0.0, "element": true},
 				{"at": 0.9, "shape": "circle", "radius": 12.0, "ahead": 0.0, "dmg": 2.0, "push": 0.0, "lift": 3.0, "element": true},
 				{"at": 1.5, "shape": "circle", "radius": 12.0, "ahead": 0.0, "dmg": 5.5, "push": 15.0, "lift": 11.0, "element": true}]},
+			"edges": [
+				{"id": "returning", "name": "The Returning Edge", "text": "Her thrown fans come back, and strike again at half force.", "hits": {"back": 0.5}},
+				{"id": "drawing", "name": "The Drawing Edge", "text": "Her thrown fans draw people together instead of driving them off.", "hits": {"gather": 2.8}}
+			],
 			"daos": [
 				{"id": "ten_thousand_feathers", "name": "Dao of Ten Thousand Feathers", "text": "Every volley carries two more blades of wind.", "effects": {"extra_bolts": 2}},
 				{"id": "eye_of_the_storm", "name": "Dao of the Storm's Eye", "text": "Her technique costs 15 less spirit, and spirit gathers 40% faster.", "effects": {"art_cost": -15, "spirit_gain": 1.4}}
@@ -121,6 +133,10 @@
 			"secret": {"name": "Ten Years' Rain", "cost": 100, "pose": "cast", "t": 1.9, "chain": 1.8, "step": 0.0, "hits": [
 				{"at": 0.8, "shape": "circle", "radius": 9.0, "ahead": 2.0, "dmg": 3.6, "push": 1.0, "lift": 3.0, "element": true},
 				{"at": 1.45, "shape": "circle", "radius": 13.0, "ahead": 2.0, "dmg": 6.0, "push": 13.0, "lift": 9.0, "element": true}]},
+			"edges": [
+				{"id": "leaping", "name": "The Leaping Edge", "text": "Her thunder leaps 45% further from one body to the next.", "effects": {"leap_reach": 1.45}},
+				{"id": "heavy", "name": "The Heavy Edge", "text": "Soldiers her plain blows strike stand dazed, and don't strike back for two seconds.", "hits": {"daze": 2.0}}
+			],
 			"daos": [
 				{"id": "answering_thunder", "name": "Dao of Answering Thunder", "text": "Her thunder leaps on to three more enemies, and 30% harder.", "effects": {"leaps": 3, "leap_power": 1.3}},
 				{"id": "gathering_cloud", "name": "Dao of the Gathering Cloud", "text": "Whoever her thunder strikes is left charged, and her next blow leaps from them too.", "effects": {"charges": 1}}

@@ -370,6 +370,7 @@ static func _check_disciples(errors: Array[String]) -> void:
 				_check_move(at, entry[key])
 		if at.list(entry, "daos", false):
 			at.at("daos").unique_ids(entry.daos)
+		load("res://scripts/rules/edges.gd").check(at, entry)
 
 
 static func _check_pairs(errors: Array[String]) -> void:

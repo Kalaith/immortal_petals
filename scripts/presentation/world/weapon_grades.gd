@@ -2,11 +2,14 @@ extends RefCounted
 ## What the finer grades of steel add to a disciple's weapon: spirit steel a
 ## line of her own light laid into the blade and a collar below it, immortal
 ## steel gold along the edges, a second collar and a jewel between small wings.
+## The edge she chose (edges.gd) shows on any of them.
 ## Drawn in the weapon's own space: x through the blade, y across it, z along it.
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
 
 enum {MORTAL, SPIRIT, IMMORTAL}
 const GOLD := Color("ffd27a")
+const BRIGHT := Color("f6fbff")
+const COPPER := Color("ff7a4a")
 
 ## Where each weapon carries it. `line` runs up the middle of the blade as
 ## (across, along), `half` is half the blade's breadth at each of its points,
@@ -35,8 +38,8 @@ const MODELLED: Dictionary = {
 
 
 ## Dresses the weapon in a modelled figure's hands.
-static func mount(figure: Node3D, glow: Color, grade: int) -> void:
-	if grade <= MORTAL:
+static func mount(figure: Node3D, glow: Color, grade: int, edge: int = 0) -> void:
+	if grade <= MORTAL and edge == 0:
 		return
 	for place: Dictionary in MODELLED.get(figure.weapon, []):
 		var parts := PartMesh.new()
@@ -46,7 +49,7 @@ static func mount(figure: Node3D, glow: Color, grade: int) -> void:
 		if place.has("mirrored"):
 			shape = shape.duplicate()
 			shape.mid = -float(shape.mid)
-		dress(parts, shape, Vector3.ZERO, glow, grade)
+		dress(parts, shape, Vector3.ZERO, glow, grade, edge)
 		var node: MeshInstance3D = figure._put("hand_r", parts, false)
 		var hand := BoneAttachment3D.new()
 		figure.actor.skeleton.add_child(hand)
@@ -56,7 +59,8 @@ static func mount(figure: Node3D, glow: Color, grade: int) -> void:
 		figure.weapons.append(node)
 
 
-static func dress(parts: PartMesh, shape: Dictionary, at: Vector3, glow: Color, grade: int) -> void:
+static func dress(parts: PartMesh, shape: Dictionary, at: Vector3, glow: Color, grade: int, edge: int = 0) -> void:
+	_edge(parts, shape, at, edge)
 	if grade <= MORTAL:
 		return
 	var metal: Color = GOLD if grade == IMMORTAL else glow.lerp(Color("e8eef6"), 0.55)
@@ -81,13 +85,44 @@ static func dress(parts: PartMesh, shape: Dictionary, at: Vector3, glow: Color, 
 	_collar(parts, shape, at, metal, glow, grade)
 
 
-static func _arc(parts: PartMesh, shape: Dictionary, at: Vector3, out: float, radius: float, colour: Color, lit: float) -> void:
+## The first of a weapon's two edges is ground bright along one side, the second
+## has three studs of red copper down the blade.
+static func _edge(parts: PartMesh, shape: Dictionary, at: Vector3, edge: int) -> void:
+	if edge == 0:
+		return
+	var middle: float = shape.mid
+	if edge == 1:
+		if shape.has("arcs"):
+			for face: float in [-1.0, 1.0]:
+				_arc(parts, shape, at, middle + face * float(shape.deep), shape.arcs[1] + 0.012, BRIGHT, 1.5, 0.006)
+			return
+		for step in shape.line.size() - 1:
+			var from: Vector2 = shape.line[step] + Vector2(float(shape.half[step]) + 0.003, 0)
+			var to: Vector2 = shape.line[step + 1] + Vector2(float(shape.half[step + 1]) + 0.003, 0)
+			parts.rod(at + Vector3(middle, from.x, from.y), at + Vector3(middle, to.x, to.y), 0.0075, BRIGHT, 1.5)
+		return
+	for stud in 3:
+		var spot := Vector3.ZERO
+		if shape.has("arcs"):
+			var angle: float = (stud - 1) * float(shape.wide) * 0.55
+			var out: float = lerpf(shape.arcs[0], shape.arcs[1], 0.55)
+			spot = Vector3(0, sin(angle) * out, float(shape.from) + cos(angle) * out)
+		else:
+			var along: float = (stud + 0.6) / 3.0 * (shape.line.size() - 1)
+			var step: int = mini(int(along), shape.line.size() - 2)
+			var on: Vector2 = (shape.line[step] as Vector2).lerp(shape.line[step + 1], along - step)
+			spot = Vector3(0, on.x, on.y)
+		for face: float in [-1.0, 1.0]:
+			parts.ball(at + spot + Vector3(middle + face * float(shape.deep), 0, 0), Vector3(0.012, 0.018, 0.018), COPPER, 0.9)
+
+
+static func _arc(parts: PartMesh, shape: Dictionary, at: Vector3, out: float, radius: float, colour: Color, lit: float, thick: float = 0.0035) -> void:
 	var last := Vector3.INF
 	for step in 13:
 		var angle: float = lerpf(-float(shape.wide), float(shape.wide), step / 12.0)
 		var here: Vector3 = at + Vector3(out, sin(angle) * radius, float(shape.from) + cos(angle) * radius)
 		if last != Vector3.INF:
-			parts.rod(last, here, 0.0035, colour, lit)
+			parts.rod(last, here, thick, colour, lit)
 		last = here
 
 

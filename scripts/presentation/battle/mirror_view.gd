@@ -109,7 +109,7 @@ func _on_water(at: Vector2) -> bool:
 # --- Doubles ------------------------------------------------------------------
 
 func _double(body: Figure) -> Dictionary:
-	var made := Figure.new(body.look, body.weapon, body.realm, body.grade, body.cue)
+	var made := Figure.new(body.look, body.weapon, body.realm, body.grade, body.cue, body.edge)
 	var root := Node3D.new()
 	root.scale = Vector3(1, -1, 1)
 	add_child(root)

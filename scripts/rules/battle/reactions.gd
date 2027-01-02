@@ -88,7 +88,7 @@ static func _leap(sim: RefCounted, one: Dictionary, rule: Dictionary) -> void:
 	var struck: Array = [one.get("first")]
 	var amount: float = by.power * float(rule.dmg) * float(by.stats.leap_power) * Calls.strength(sim, by, true)
 	for leap in int(rule.leaps) + int(by.stats.leaps):
-		var next: RefCounted = _nearest(sim, at, float(rule.radius), by.team, struck)
+		var next: RefCounted = _nearest(sim, at, float(rule.radius) * float(by.stats.get("leap_reach", 1.0)), by.team, struck)
 		if next == null:
 			break
 		struck.append(next)

@@ -42,6 +42,7 @@ const Flask = preload("res://scripts/rules/battle/flask.gd")
 const Hold = preload("res://scripts/rules/battle/hold.gd")
 const Jobs = preload("res://scripts/rules/battle/jobs.gd")
 const Duelists = preload("res://scripts/rules/battle/duelists.gd")
+const Edges = preload("res://scripts/rules/edges.gd")
 const Training = preload("res://scripts/rules/training.gd")
 
 const STEP: float = 1.0 / 60.0
@@ -235,7 +236,7 @@ func add_disciple(id: String, stats: Dictionary, at: Vector2) -> Fighter:
 	one.disciple = id
 	one.name = info.name
 	one.team = Fighter.OURS
-	one.info = info
+	one.info = Edges.sharpen(info, stats.get("edge", ""))
 	one.stats = stats
 	one.element = info.element
 	one.power = float(stats.power)
@@ -550,7 +551,7 @@ func hurt_fighter(other: Fighter, by: Fighter, hit: Dictionary, middle: Vector2)
 	other.awake = true
 	other.push += (other.pos - middle).normalized() * float(hit.push) * 0.35
 	if other.state not in ["stunned", "thrown", "turning"] and by.is_hero:
-		other.poise -= float(hit.dmg) * 14.0 / Holdings.factor(self, "guard")
+		other.poise -= float(hit.dmg) * 14.0 * float(hit.get("guard", 1.0)) / Holdings.factor(self, "guard")
 		if other.poise <= 0.0:
 			other.poise = other.max_poise
 			other.enter("stunned")
@@ -637,9 +638,13 @@ func hurt_trooper(other: Trooper, by: Fighter, hit: Dictionary, middle: Vector2,
 		if by.element == "wind" and float(hit.push) < 2.0:
 			shove = (middle - other.pos) * float(rules.wind.pull)
 		_afflict(other, by)
+	if hit.has("gather"):
+		shove = (middle - other.pos).limit_length(1.0) * float(hit.gather)
 	var big: bool = float(hit.dmg) >= 1.6
 	emit("hit", {"pos": other.pos, "amount": amount if other.kind != Trooper.VILLAGER else 0.0, "who": null, "by": by, "element": by.element if hit.get("element", false) else "none", "big": big})
 	Crowd.wound(self, other, amount, shove, float(hit.get("lift", 0.0)), by)
+	if hit.has("daze"):
+		other.rest = maxf(other.rest, float(hit.daze))
 	# There is nothing to be had from a villager.
 	return other.kind != Trooper.VILLAGER
 

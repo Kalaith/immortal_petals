@@ -15,6 +15,7 @@ const CrowdView = preload("res://scripts/presentation/battle/crowd_view.gd")
 const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
 const Warnings = preload("res://scripts/presentation/battle/warnings.gd")
 const Drums = preload("res://scripts/presentation/battle/drums.gd")
+const Edges = preload("res://scripts/rules/edges.gd")
 const Pairs = preload("res://scripts/rules/battle/pairs.gd")
 const Strokes = preload("res://scripts/rules/battle/strokes.gd")
 const WaveView = preload("res://scripts/presentation/battle/wave_view.gd")
@@ -345,7 +346,7 @@ func figure_of(one: Fighter) -> Figure:
 	if not _figures.has(one):
 		var look: Dictionary = one.info.look if one.team == Fighter.OURS else Catalog.look_of(one.info)
 		var weapon: String = one.info.weapon
-		var made := Figure.new(look, weapon, int(one.stats.get("realm", 0)), int(one.stats.get("grade", 0)), int(one.stats.get("cue", 0)))
+		var made := Figure.new(look, weapon, int(one.stats.get("realm", 0)), int(one.stats.get("grade", 0)), int(one.stats.get("cue", 0)), Edges.place(one.disciple, one.stats.get("edge", "")))
 		made.scale = Vector3.ONE * (1.06 if one.disciple != "" else float(one.info.scale))
 		if one.team == Fighter.OURS:
 			made.carry_light()

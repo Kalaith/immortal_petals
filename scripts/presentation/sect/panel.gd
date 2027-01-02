@@ -9,6 +9,7 @@ const Balance = preload("res://addons/hatchery/core/balance.gd")
 const ModelStage = preload("res://addons/hatchery/ui/model_stage.gd")
 const Focus = preload("res://addons/hatchery/ui/focus.gd")
 const Figure = preload("res://scripts/presentation/world/figure.gd")
+const Edges = preload("res://scripts/rules/edges.gd")
 const Cultivation = preload("res://scripts/rules/cultivation.gd")
 
 signal closed
@@ -150,7 +151,7 @@ func portrait(id: String, across: Vector2, near: bool = false) -> Control:
 	var stage := ModelStage.new(across, 26.0)
 	stage.ambient(Color("c3c9e6"), 0.5)
 	stage.lamp(Vector3(-35, 30, 0), Color("fff0d8"), 0.58)
-	var figure := Figure.new(info.look, info.weapon, run.realm_of(id), run.grade_of(int(run.roster[id].temper)) if run.roster.has(id) else 0, Cultivation.cue(run.realm_of(id), run.stage_of(id)))
+	var figure := Figure.new(info.look, info.weapon, run.realm_of(id), run.grade_of(int(run.roster[id].temper)) if run.roster.has(id) else 0, Cultivation.cue(run.realm_of(id), run.stage_of(id)), Edges.place(id, Edges.chosen(run, id)))
 	stage.show_model(figure)
 	if near:
 		stage.aim(Vector3(0.35, 1.62, 1.75), Vector3(0, 1.48, 0))

@@ -13,6 +13,7 @@ const Ascension = preload("res://scripts/rules/ascension.gd")
 const Training = preload("res://scripts/rules/training.gd")
 const Friends = preload("res://scripts/rules/battle/friends.gd")
 const Bonds = preload("res://scripts/rules/bonds.gd")
+const Edges = preload("res://scripts/rules/edges.gd")
 const Flasks = preload("res://scripts/rules/flasks.gd")
 const Party = preload("res://scripts/rules/party.gd")
 const Cultivation = preload("res://scripts/rules/cultivation.gd")
@@ -84,7 +85,7 @@ static func new_game(seed_value: int) -> RefCounted:
 func join(id: String) -> void:
 	guests.erase(id)
 	if not roster.has(id):
-		roster[id] = {"realm": 0, "stage": 0, "qi": 0, "dao": "", "temper": 0, "kos": 0}
+		roster[id] = {"realm": 0, "stage": 0, "qi": 0, "dao": "", "temper": 0, "edge": "", "kos": 0}
 
 
 ## Whether she is here, resting here, or has gone on from here.
@@ -172,11 +173,13 @@ func stats(id: String) -> Dictionary:
 		"speed": float(base.speed), "realm": realm_of(id), "grade": grade_of(temper), "cue": Cultivation.cue(realm_of(id), stage_of(id)),
 		"attack_speed": 1.0, "vs_afflicted": 1.0, "element_time": 1.0, "element_power": 1.0,
 		"lifesteal": 0.0, "art_reach": 1.0, "art_cost": 0.0, "spirit_gain": 1.0,
-		"extra_bolts": 0.0, "dodge_burst": 0.0, "leaps": 0.0, "leap_power": 1.0, "charges": 0.0,
+		"extra_bolts": 0.0, "dodge_burst": 0.0, "leaps": 0.0, "leap_power": 1.0, "leap_reach": 1.0, "charges": 0.0,
+		"edge": Edges.chosen(self, id),
 	}
 	var sources: Array = treasures.map(func(t: String) -> Dictionary: return Catalog.treasure(t))
 	if roster.has(id) and not str(roster[id].dao).is_empty():
 		sources.append(Catalog.dao(id, roster[id].dao))
+	sources.append(Edges.find(id, result.edge))
 	sources.append_array(Ascension.gifts(self))
 	for source: Dictionary in sources:
 		for key: String in source.get("effects", {}):
@@ -533,6 +536,7 @@ static func problems(data: Dictionary) -> Array[String]:
 			at.integer_between(entry, "kos", 0, MAX_COUNT)
 			if not entry.get("dao") is String or (not entry.dao.is_empty() and Catalog.dao(id, entry.dao).is_empty()):
 				at.fail("unknown dao")
+			Edges.problems(at, id, entry)
 	_known(rules, data, "guests", Catalog.disciple_ids())
 	_known(rules, data, "captured", Catalog.territories().map(func(t: Dictionary) -> String: return t.id))
 	_known(rules, data, "treasures", Catalog.treasure_ids())

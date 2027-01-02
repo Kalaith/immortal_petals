@@ -8,6 +8,7 @@ extends SceneTree
 ## The sect is as far along as the lands before this one would bring it
 ## (growth.gd); [--plain] one that never trained, missed the treasures and has
 ## the weapons of the chapter before. These set one thing aside from that:
+##      [--edge=long] the edge of her weapon (edges.gd)
 ##      [--close] everyone close to everyone (bonds.gd)
 ##      [--qi=200] what she has gathered, which sets the stage of her realm
 ##      [--training=3] the rank our soldiers have been trained to, [--forms=still_water,ember_charge] the forms they know
@@ -42,10 +43,12 @@ func _init() -> void:
 		var run: RefCounted = Growth.sect_before(land, leader, first + played, LaunchArgs.has("plain"))
 		if not LaunchArgs.value("realm").is_empty():
 			run.roster[leader].merge({"realm": LaunchArgs.int_value("realm"), "stage": 0, "qi": 0, "dao": Catalog.disciple(leader).daos[0].id}, true)
-		if LaunchArgs.has("qi"):
+		if not LaunchArgs.value("qi").is_empty():
 			run.roster[leader].merge({"qi": LaunchArgs.int_value("qi"), "stage": 0}, true)
-		if LaunchArgs.has("training"):
+		if not LaunchArgs.value("training").is_empty():
 			run.training = LaunchArgs.int_value("training")
+		if not LaunchArgs.value("edge").is_empty():
+			run.roster[leader].edge = LaunchArgs.value("edge")
 		if LaunchArgs.has("close"):
 			for pair in Bonds.pairs(run):
 				run.bonds[pair] = Bonds.written(pair)
@@ -54,7 +57,7 @@ func _init() -> void:
 			var mine: Dictionary = run.roster[leader]
 			print("%s sets out: realm %d step %d, tempered %d, soldiers of rank %d, %d treasures, sisters %s" % [leader, mine.realm, run.stage_of(leader) + 1, mine.temper, run.training, run.treasures.size(), run.roster.keys().filter(func(id: String) -> bool: return id != leader).map(func(id: String) -> String: return "%s %d.%d" % [id, run.realm_of(id), run.stage_of(id) + 1])])
 		var vows: PackedStringArray = LaunchArgs.value("vows").split(",", false)
-		if LaunchArgs.has("held") or not vows.is_empty():
+		if not LaunchArgs.value("held").is_empty() or not vows.is_empty():
 			run.captured.append(land)
 			run.treasures = Catalog.treasure_ids()
 			run.returns[land] = LaunchArgs.value("held", "cache")

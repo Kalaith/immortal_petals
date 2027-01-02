@@ -24,7 +24,7 @@ func _init(owner_main: Node, place_id: String) -> void:
 	super(owner_main)
 	place = place_id
 	title = Text.label("place_" + place)
-	wide = Vector2(1180, 740) if place == "forge" else Vector2(1180, 860) if place == "alchemy" and int(run.buildings.alchemy) > 0 else Vector2(980, 620)
+	wide = Vector2(1500, 860) if place == "forge" else Vector2(1180, 860) if place == "alchemy" and int(run.buildings.alchemy) > 0 else Vector2(980, 620)
 
 
 func fill() -> void:
@@ -50,6 +50,7 @@ func fill() -> void:
 				var long: bool = run.roster.size() > ON_A_PAGE
 				if long:
 					body.get_parent().get_parent().custom_minimum_size.y = 940
+				body.add_child(note(Text.label("forge_edge"), Style.palette.muted, 21))
 				var list: Container = long_list(body, long, 16)
 				for id: String in run.roster:
 					_weapon(id, list)
@@ -108,7 +109,12 @@ func _weapon(id: String, list: Container) -> void:
 	var words: VBoxContainer = Style.ui.vbox(8)
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.add_child(Style.ui.label(Catalog.disciple(id).name, 28, Style.palette.accent))
+	var head: HBoxContainer = Style.ui.hbox(18)
+	head.add_child(Style.ui.label(Catalog.disciple(id).name, 28, Style.palette.accent))
+	var steel: Label = Style.ui.label(Text.label("forge_untempered") if level == 0 else Text.format("forge_level", {"grade": Text.label("forge_grade_%d" % ((level - 1) / per_grade)), "level": level, "most": most}), 21)
+	steel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(steel)
+	words.add_child(head)
 	var tally: HBoxContainer = Style.ui.hbox(8)
 	for step in most:
 		if step > 0 and step % per_grade == 0:
@@ -122,7 +128,8 @@ func _weapon(id: String, list: Container) -> void:
 		mark.add_theme_stylebox_override("panel", Style.ui.box(tone if step < level else Color("15121f"), tone.darkened(0.25), 9, 0))
 		tally.add_child(mark)
 	words.add_child(tally)
-	words.add_child(Style.ui.label(Text.label("forge_untempered") if level == 0 else Text.format("forge_level", {"grade": Text.label("forge_grade_%d" % ((level - 1) / per_grade)), "level": level, "most": most}), 22))
+	if not Edges.of(id).is_empty() and level >= Balance.integer("temper.edge"):
+		_edges(id, words)
 	row.add_child(words)
 	var offer: VBoxContainer = Style.ui.vbox(6)
 	offer.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -146,13 +153,42 @@ func _weapon(id: String, list: Container) -> void:
 	list.add_child(row)
 
 
+## Her two edges side by side, and what the one in hand or looked at does.
+func _edges(id: String, into: Container) -> void:
+	var chosen: String = Edges.chosen(run, id)
+	var at_rest: String = Text.label("forge_edge_first") if chosen.is_empty() else Edges.find(id, chosen).text
+	var told: Label = note(at_rest, Style.palette.good if chosen.is_empty() else Style.palette.muted, 19)
+	var price: Dictionary = Edges.cost(run, id)
+	var row: HBoxContainer = Style.ui.hbox(10)
+	for edge: Dictionary in Edges.of(id):
+		var button: Button = Style.ui.button(edge.name, func() -> void:
+			if Edges.choose(run, id, edge.id):
+				main.sound.cue("clash", 1.3)
+				regraded.emit(id)
+				_done(), false, 20)
+		var block: String = Edges.block(run, id, edge.id)
+		button.disabled = block == "cost"
+		if block == "same":
+			button.add_theme_stylebox_override("normal", Style.ui.button_box("pressed", true))
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var meaning: String = edge.text + ("" if price.is_empty() or block == "same" else "  " + Text.format("cost_line", {"cost": cost_words(price)}))
+		button.tooltip_text = meaning
+		for looked: Signal in [button.focus_entered, button.mouse_entered]:
+			looked.connect(func() -> void: told.text = meaning)
+		for left: Signal in [button.focus_exited, button.mouse_exited]:
+			left.connect(func() -> void: told.text = at_rest)
+		row.add_child(button)
+	into.add_child(row)
+	into.add_child(told)
+
+
 ## The weapon laid on its side in firelight.
 func _on_the_rest(id: String, level: int) -> Control:
 	var info: Dictionary = Catalog.disciple(id)
 	var stage := ModelStage.new(Vector2(430, 124), 26.0)
 	stage.ambient(Color("c9b4b8"), 0.55)
 	stage.lamp(Vector3(-0.7, 0.5, 0), Color("ffd9a8"), 0.6)
-	var made: Node3D = Buildings.node(Armoury.piece(info.weapon, Color(info.look.glow), Color(info.look.trim), 0.02 + 0.045 * level, run.grade_of(level)), false)
+	var made: Node3D = Buildings.node(Armoury.piece(info.weapon, Color(info.look.glow), Color(info.look.trim), 0.02 + 0.045 * level, run.grade_of(level), Edges.place(id, Edges.chosen(run, id))), false)
 	made.rotation.y = PI * 0.5
 	stage.show_model(made)
 	if info.weapon == "fans":

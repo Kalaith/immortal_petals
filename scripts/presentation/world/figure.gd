@@ -46,6 +46,8 @@ var actor: Node3D
 var weapon: String = "none"
 ## The grade of steel her weapon is of (weapon_grades.gd).
 var grade: int = 0
+## The edge it was given, 1 or 2, or 0 (edges.gd).
+var edge: int = 0
 var look: Dictionary = {}
 var realm: int = 0
 var bones: Dictionary = {}
@@ -97,12 +99,13 @@ var _last := Vector3.INF
 var _flash: float = 0.0
 
 
-func _init(with_look: Dictionary, with_weapon: String = "none", at_realm: int = 0, of_grade: int = 0, with_cue: int = 0) -> void:
+func _init(with_look: Dictionary, with_weapon: String = "none", at_realm: int = 0, of_grade: int = 0, with_cue: int = 0, of_edge: int = 0) -> void:
 	look = with_look
 	weapon = with_weapon
 	realm = at_realm
 	grade = of_grade
 	cue = with_cue
+	edge = of_edge
 	surface = ShaderMaterial.new()
 	surface.shader = FIGURE_SHADER
 	surface.set_shader_parameter("rim", Color(look.glow) if realm > 0 else Color("fff0dc"))
@@ -168,7 +171,7 @@ func _dress() -> void:
 			actor.setup(realm)
 			if actor.equipment != null:
 				weapons.append(actor.equipment)
-				WeaponGrades.mount(self, Color(look.glow), grade)
+				WeaponGrades.mount(self, Color(look.glow), grade, edge)
 			if realm > 0:
 				var crown := PartMesh.new()
 				for step in 5:
@@ -191,7 +194,7 @@ func _dress() -> void:
 			_leg(side, under)
 		_skirt(robe, trim, under, sash, armoured, lit)
 	if actor == null:
-		Armoury.arm(self, weapon, Color(look.glow), trim, realm, grade)
+		Armoury.arm(self, weapon, Color(look.glow), trim, realm, grade, edge)
 	if realm >= 1:
 		_shawl(trim)
 	if realm >= 2:

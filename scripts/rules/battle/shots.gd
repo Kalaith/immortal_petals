@@ -87,6 +87,9 @@ static func _turns_home(shot: Dictionary) -> bool:
 		return false
 	shot["home"] = true
 	shot.struck.clear()
+	if shot.hit.has("back"):
+		shot.hit = shot.hit.duplicate()
+		shot.hit.dmg = float(shot.hit.dmg) * float(shot.hit.back)
 	shot.left = float(shot.hit.range) * 2.0
 	return true
 

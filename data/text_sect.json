@@ -136,6 +136,8 @@
 		"forge_done": "Finished",
 		"forge_level": "{grade}, {level} of {most}",
 		"forge_untempered": "Not yet tempered",
+		"forge_edge": "The edge of each weapon can be chosen at its third tempering.",
+		"forge_edge_first": "Choose an edge, for nothing",
 		"forge_grade_0": "Mortal steel",
 		"forge_grade_1": "Spirit steel",
 		"forge_grade_2": "Immortal steel",

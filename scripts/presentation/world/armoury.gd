@@ -8,21 +8,21 @@ const STEEL := Color("dfe8f2")
 const GRIP := Color("3a2b28")
 
 
-static func arm(figure: Node3D, weapon: String, glow: Color, trim: Color, realm: int, grade: int = 0) -> void:
-	var made: PartMesh = piece(weapon, glow, trim, 0.25 + 0.55 * realm, grade)
+static func arm(figure: Node3D, weapon: String, glow: Color, trim: Color, realm: int, grade: int = 0, edge: int = 0) -> void:
+	var made: PartMesh = piece(weapon, glow, trim, 0.25 + 0.55 * realm, grade, edge)
 	if made == null:
 		return
 	figure.weapons.append(figure._put("hand_r", made))
 	if weapon == "fans":
-		figure.weapons.append(figure._put("hand_l", piece(weapon, glow, trim, 0.25 + 0.55 * realm, grade)))
+		figure.weapons.append(figure._put("hand_l", piece(weapon, glow, trim, 0.25 + 0.55 * realm, grade, edge)))
 
 
-## One weapon by itself, `lit` with its owner's glow and of this grade of steel;
+## One weapon by itself, `lit` with its owner's glow and of this grade of steel and edge;
 ## null for bare hands.
-static func piece(weapon: String, glow: Color, trim: Color, lit: float, grade: int = 0) -> PartMesh:
+static func piece(weapon: String, glow: Color, trim: Color, lit: float, grade: int = 0, edge: int = 0) -> PartMesh:
 	var parts: PartMesh = _plain(weapon, glow, trim, lit)
 	if Grades.BUILT.has(weapon):
-		Grades.dress(parts, Grades.BUILT[weapon], Vector3(0, -0.05, 0), glow, grade)
+		Grades.dress(parts, Grades.BUILT[weapon], Vector3(0, -0.05, 0), glow, grade, edge)
 	return parts
 
 

@@ -15,6 +15,7 @@ signal heard(cue: String, at: Vector2, pitch: float)
 const Figure = preload("res://scripts/presentation/world/figure.gd")
 const Cultivation = preload("res://scripts/rules/cultivation.gd")
 const CompanyLook = preload("res://scripts/presentation/world/company_look.gd")
+const Edges = preload("res://scripts/rules/edges.gd")
 const TeaHouse = preload("res://scripts/presentation/world/tea_house.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 
@@ -137,7 +138,7 @@ func _put_there(who: Dictionary) -> void:
 func _body(id: String) -> Figure:
 	var info: Dictionary = Catalog.disciple(id)
 	var steps: int = int(_view.run.roster[id].temper) if _view.run.roster.has(id) else 0
-	return Figure.new(info.look, info.weapon, _view.run.realm_of(id), _view.run.grade_of(steps), Cultivation.cue(_view.run.realm_of(id), _view.run.stage_of(id)))
+	return Figure.new(info.look, info.weapon, _view.run.realm_of(id), _view.run.grade_of(steps), Cultivation.cue(_view.run.realm_of(id), _view.run.stage_of(id)), Edges.place(id, Edges.chosen(_view.run, id)))
 
 
 ## An outer disciple with the tools of the trade and the sash of the training.
