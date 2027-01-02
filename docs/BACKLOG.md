@@ -47,12 +47,6 @@ Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten 
 
 Do not change cosmetic grounds into mandatory power upgrades or add busywork. Existing halls, the training yard and tea house are the access points.
 
-### S1b — Camera clearance for grounds, gates and trees (20–30 min)
-- **Player improvement:** the same readability around the gate, plum trees, walls and built works.
-- **Change:** register relevant occluding geometry on _lay_out / finish_work, reset stale references when rebuilding; hide workers with hidden parent where necessary. Preserve pond/tea house visibility behavior.
-- **Depends / systems:** S1a; sect_view.gd, clear_view.gd, folk.gd, sect_works.gd.
-- **Acceptance / verify:** rotate around key PLACES on developed grounds; no floating worker or stump hiding master, no lost collision, no invalid references after a new work. Add check_sect_view_rebuild; capture gate and completed pond.
-
 ### S2a — Tea with Lian and Hong (20–30 min)
 - **Player improvement:** invite the two to sit together after an expedition and hear a short conversation that builds familiarity.
 - **Change:** introduce pair-keyed bond progress and last-tea battle index (save migration); first interaction at unoccupied tea house table, three authored Lian/Hong conversations in scenes.json. Seat the disciples using existing summon/folk/sit mechanisms; advance once on scene completion, restore routines. No combat effect yet.

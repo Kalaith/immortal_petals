@@ -13,31 +13,69 @@ const HEIGHTS: Array[float] = [0.9, 1.6]
 const WIDE: float = 0.22
 const WIDE_SUNK: float = 0.7
 
-## By key, each a list of {node, left, scale, low, now, shapes: [{mesh, back}]}: `scale` is
-## the node's when whole, `back` leads from the world into a mesh's own space.
+## Lines out of the six that must be cut before something is in the way: a pole
+## or the edge of a leaf is not.
+const ENOUGH: int = 3
+## Further from the court's middle than this nothing is looked at.
+const LAND: float = 46.0
+
+## By key, each a list of {node, left, many, index, place, scale, now, middle,
+## round, shapes: [{mesh, back}]}: `scale` is the node's when whole, `back` leads
+## from the world into a mesh's own space, and all of it is within `round` of
+## `middle`. A tree is one copy, `index` of `many`, at `place`, and has no node.
 var _things: Dictionary = {}
+## A key left alone for now: the master stands inside it.
+var mute: String = ""
 
 
 ## Takes up everything in `node`, already in its place, in place of what `key`
 ## named before. It sinks as one into the ground, and `left`, if there is one,
 ## is shown in its place for as long as it has.
-func add(key: String, node: Node3D, left: Node3D = null) -> void:
+func add(key: String, node: Node3D, left: Node3D = null, base := Transform3D.IDENTITY) -> void:
 	if left != null:
 		left.visible = false
 	var shapes: Array[Dictionary] = []
-	var tall: float = 0.0
+	var all := AABB()
 	for mesh: MeshInstance3D in _meshes(node):
 		var to_node: Transform3D = Transform3D.IDENTITY
 		var step: Node = mesh
 		while step != node:
 			to_node = (step as Node3D).transform * to_node
 			step = step.get_parent()
-		tall = maxf(tall, (to_node * mesh.mesh.get_aabb()).end.y)
-		shapes.append({"mesh": mesh.mesh.generate_triangle_mesh(), "back": (node.transform * to_node).affine_inverse()})
+		var there: Transform3D = base * node.transform * to_node
+		var box: AABB = there * mesh.mesh.get_aabb()
+		all = box if shapes.is_empty() else all.merge(box)
+		shapes.append({"mesh": mesh.mesh.generate_triangle_mesh(), "back": there.affine_inverse()})
+	_keep(key, {"node": node, "left": left, "scale": node.scale, "shapes": shapes}, all)
+
+
+## The same for all that stands in `root`, each thing of it by itself: a plain
+## node is only what holds the others together.
+func add_each(key: String, root: Node, base := Transform3D.IDENTITY) -> void:
+	if root is MultiMeshInstance3D:
+		_add_copies(key, root, base * root.transform)
+	elif root is MeshInstance3D:
+		add(key, root, null, base)
+	elif root is Node3D:
+		for child in root.get_children():
+			add_each(key, child, base * root.transform)
+
+
+func _add_copies(key: String, many: MultiMeshInstance3D, base: Transform3D) -> void:
+	var places: Array = many.get_meta("places", [])
+	for index in places.size():
+		var there: Transform3D = base * places[index]
+		if Vector2(there.origin.x, there.origin.z).length() < LAND:
+			_keep(key, {"node": null, "left": null, "many": many.multimesh, "index": index, "place": places[index], "shapes": [{"mesh": many.multimesh.mesh.generate_triangle_mesh(), "back": there.affine_inverse()}]}, there * many.multimesh.mesh.get_aabb())
+
+
+func _keep(key: String, one: Dictionary, box: AABB) -> void:
 	if not _things.has(key):
 		_things[key] = []
-	if not shapes.is_empty() and tall > HEIGHTS[0]:
-		_things[key].append({"node": node, "left": left, "scale": node.scale, "low": ClearView.GONE, "now": 1.0, "shapes": shapes})
+	if one.shapes.is_empty() or box.end.y < HEIGHTS[0]:
+		return
+	one.merge({"now": 1.0, "middle": box.get_center(), "round": box.size.length() * 0.5})
+	_things[key].append(one)
 
 
 ## Forgets what `key` named: it is being taken down.
@@ -56,23 +94,39 @@ func update(feet: Vector3, eye: Vector3, watched: bool, delta: float) -> void:
 	var rate: float = 1.0 - exp(-ClearView.RATE * delta)
 	for key: String in _things:
 		for one: Dictionary in _things[key]:
-			var target: float = one.low if watched and hides(one, feet, eye, WIDE if one.now >= 1.0 else WIDE_SUNK) else 1.0
+			var whole: bool = one.now >= 1.0
+			var hidden: bool = watched and key != mute and hides(one, feet, eye, WIDE if whole else WIDE_SUNK, ENOUGH if whole else 1)
+			var target: float = ClearView.GONE if hidden else 1.0
 			if one.now == target:
 				continue
 			one.now = target if absf(one.now - target) < 0.004 else lerpf(one.now, target, rate)
-			one.node.scale = one.scale * Vector3(1.0, one.now, 1.0)
-			one.node.visible = one.now > one.low
-			if one.left != null:
-				one.left.visible = one.now < 0.5
+			_show(one)
 
 
-## Whether a thing, standing whole, would come between the eye and the master.
-static func hides(one: Dictionary, feet: Vector3, eye: Vector3, wide: float) -> bool:
+static func _show(one: Dictionary) -> void:
+	if one.node == null:
+		one.many.set_instance_transform(one.index, ClearView.sunk_to(one.place, one.now, false))
+		return
+	one.node.scale = one.scale * Vector3(1.0, one.now, 1.0)
+	one.node.visible = one.now > ClearView.GONE
+	if one.left != null:
+		one.left.visible = one.now < 0.5
+
+
+## Whether a thing, standing whole, would come between the eye and the master:
+## whether it cuts `enough` of the lines.
+static func hides(one: Dictionary, feet: Vector3, eye: Vector3, wide: float, enough: int = ENOUGH) -> bool:
+	var chest: Vector3 = feet + Vector3.UP * HEIGHTS[0]
+	if Geometry3D.get_closest_point_to_segment(one.middle, eye, chest).distance_to(one.middle) > float(one.round) + 1.0:
+		return false
 	var aside: Vector3 = (feet - eye).cross(Vector3.UP).normalized() * wide
+	var cut: int = 0
 	for high in HEIGHTS:
 		for side: float in [0.0, -1.0, 1.0]:
 			if crosses(one, eye, feet + Vector3.UP * high + aside * side):
-				return true
+				cut += 1
+				if cut >= enough:
+					return true
 	return false
 
 

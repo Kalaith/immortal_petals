@@ -278,7 +278,7 @@ func check_sect_hall_clearance():
 				for tick in 50:
 					view._look(1.0 / 60.0)
 				for one: Dictionary in view.sight._things[id]:
-					var behind: bool = view.sight.crosses(one, view._eye, Vector3(view.master_at.x, 1.3, view.master_at.y))
+					var behind: bool = view.sight.hides(one, Vector3(view.master_at.x, 0.0, view.master_at.y), view._eye, 0.2)
 					sunk += 1 if one.now < 0.5 else 0
 					hidden += 1 if behind and one.node.scale.y > 0.3 else 0
 		_check("%s never hides the master" % id, hidden == 0, str(hidden))
@@ -305,3 +305,57 @@ func check_sect_hall_clearance():
 	_check("and is whole for a fixed look", view.sight.standing("lodge") == 1.0 and view._halls.lodge.visible and not view._floors.lodge.visible)
 	view.queue_free()
 	return verdict()
+
+
+## On full grounds nothing hides the master from any side, by every place there
+## is to use; a work finished meanwhile leaves nothing of the old grounds behind.
+func check_sect_view_rebuild():
+	var run: RefCounted = Run.new_game(3)
+	for land: Dictionary in Catalog.territories():
+		run.captured.append(land.id)
+	for id: String in run.buildings:
+		run.buildings[id] = 1
+	for work: Dictionary in Catalog.works():
+		if work.id != "pond":
+			run.works.append(work.id)
+	var view := SectView.new(run)
+	(Engine.get_main_loop() as SceneTree).root.add_child(view)
+	_check("no pavilion yet", not view.sight._things.has("pavilion"))
+	_look_round(view, "before")
+	var blocks: int = view._blocks.size()
+	run.works.append("pond")
+	view.finish_work("pond")
+	view.gaze = {}
+	_check("the pond's pavilion is known", view.sight._things.pavilion.size() == 1)
+	_check("nothing of the old grounds is held", view.sight._things.land.all(func(one: Dictionary) -> bool: return one.node == null or (is_instance_valid(one.node) and not one.node.is_queued_for_deletion() and view._land.is_ancestor_of(one.node))))
+	_check("and what was solid still is", view._blocks.size() > blocks - 12 and view._clear(Vector2(3.75, 23.6)).distance_to(Vector2(3.75, 24)) > 0.8)
+	_look_round(view, "after")
+	view.master_at = SectView.WORKS.pond.plot + Works.ISLET
+	for tick in 60:
+		view._look(1.0 / 60.0)
+	_check("the pavilion stands round one who is in it", view.sight.standing("pavilion") == 1.0)
+	view.queue_free()
+	return verdict()
+
+
+func _look_round(view: SectView, when: String) -> void:
+	var spots: Array = SectView.PLACES.keys().filter(func(id: String) -> bool: return id != "dice").map(func(id: String) -> Vector2: return SectView.PLACES[id][2])
+	spots.append_array([Vector2(0, 21.5), Vector2(0, -4.0), Vector2(-5, 7), Vector2(15, -13), Vector2(-14, -18)])
+	var hidden: Array = []
+	var sunk: int = 0
+	for spot: Vector2 in spots:
+		view.master_at = view._clear(spot)
+		for turn in 6:
+			view.yaw = TAU * turn / 6.0
+			view.pitch = [-0.15, -0.5][turn % 2]
+			view._eye = Vector3.INF
+			view._focus = Vector3(view.master_at.x, 1.5, view.master_at.y)
+			for tick in 45:
+				view._look(1.0 / 60.0)
+			for key: String in view.sight._things:
+				for one: Dictionary in view.sight._things[key]:
+					sunk += 1 if one.now < 0.5 else 0
+					if one.now > 0.3 and view.sight.hides(one, Vector3(view.master_at.x, 0.0, view.master_at.y), view._eye, 0.2):
+						hidden.append("%s at %s, turn %d" % [key, spot, turn])
+	_check("%s: never hidden" % when, hidden.is_empty(), str(hidden.slice(0, 4)))
+	_check("%s: things do sink" % when, sunk > 10, str(sunk))

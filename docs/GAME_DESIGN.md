@@ -155,7 +155,7 @@ Every hall raised and every work done on the grounds brings someone to look afte
 
 Each has a task with its own tool and motion, and one or more posts to do it at (`POSTS` in `scripts/presentation/sect/folk.gd`). Between stints of work they do what the disciples do: spar in pairs, train alone, sit, walk about, talk, and go down to the tea house for a cup. At the quarters' work the four outer disciples drill in time with Qin Ruo. All of them can be spoken to (`talk_<id>_<lands held>` in `data/scenes.json`). To add someone: an entry in the data, a line to say, and a post.
 
-At the sanctuary the master is never hidden either (`sect_clear.gd`). A hall between the master and the camera sinks and leaves its stone floor, its walls stay solid, and it rises again when the camera turns. A fixed look at something shows everything whole. What hides the master is asked of the shapes themselves, as the halls are open beneath and their eaves reach far past their walls. `check_sect_hall_clearance`, `capture_sect_clear.gd`.
+At the sanctuary the master is never hidden either (`sect_clear.gd`). A hall between the master and the camera sinks and leaves its stone floor, its walls stay solid, and it rises again when the camera turns. A fixed look at something shows everything whole. What hides the master is asked of the shapes themselves, as the halls are open beneath and their eaves reach far past their walls. The gate, walls, trees, keepsakes and works do the same, each by itself, and are taken up anew whenever the grounds are laid out; a pole or a leaf is too thin to count. The tea house and the roof over the pond see to themselves as before. `check_sect_hall_clearance`, `check_sect_view_rebuild`, `capture_sect_clear.gd`.
 
 ## The tea house
 

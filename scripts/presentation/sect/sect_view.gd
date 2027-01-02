@@ -111,6 +111,8 @@ var sight := SectClear.new()
 var _land: Node3D = null
 var _pond: Node3D = null
 var _tea: Node3D = null
+## What lies over the whole court, and never sinks.
+var _spread: Array[Node] = []
 ## Every chair there is: {home, at, table, rise}.
 var _seats: Array[Dictionary] = []
 ## Circles nobody walks through (x, z, radius): the grounds', and each hall's.
@@ -204,7 +206,9 @@ func _lay_out() -> void:
 	_blocks.clear()
 	_seats.clear()
 	var rounds: Array[Vector3] = [Vector3(0, 1, 9.5), Vector3(-14, 7.5, 5.0)]
+	_spread.clear()
 	var paint: ShaderMaterial = Scenery.ground(_land, "sect", rounds, PATHS, EDGE)
+	_spread.append_array(_land.get_children())
 	paint.set_shader_parameter("paved", 1.0 if run.works.has("avenue") else 0.0)
 	_build_court()
 	_build_works()
@@ -215,6 +219,22 @@ func _lay_out() -> void:
 	_blocks.append(Vector3(PLACES.grounds[0].x, PLACES.grounds[0].y, 1.1))
 	_stand(Works.striking_post(), PLACES.yard[0], PLACES.yard[1])
 	_blocks.append(Vector3(PLACES.yard[0].x, PLACES.yard[0].y, 0.6))
+	_watch_the_land()
+
+
+## Everything on the land sinks out of the camera's way but the ground itself,
+## the strings and poles that run over the whole court, and the tea house and the
+## pond's roof, which see to themselves.
+func _watch_the_land() -> void:
+	sight.forget("land")
+	sight.forget("pavilion")
+	for node in _land.get_children():
+		if node == _tea or _spread.has(node):
+			continue
+		if node == _pond:
+			sight.add("pavilion", _pond.get_node("Pavilion"), null, _pond.transform)
+		else:
+			sight.add_each("land", node)
 
 
 ## Stands something on the land.
@@ -274,11 +294,11 @@ func _build_works() -> void:
 		var at: Vector2 = WORKS[id].plot
 		match id:
 			"avenue":
-				_stand(Works.avenue(), at)
+				_spread.append(_stand(Works.avenue(), at))
 			"garden":
 				_stand(Works.garden(), at)
 			"lanterns":
-				_stand(Works.lanterns(), at)
+				_spread.append(_stand(Works.lanterns(), at))
 			"pond":
 				_pond = _stand(Works.pond(), at)
 				for index in 2:
@@ -620,6 +640,7 @@ func _look(delta: float) -> void:
 	# A cut to a talk, a glide otherwise.
 	_eye = _eye.lerp(from, 1.0 - exp(-(7.0 if not gaze.is_empty() else 14.0) * delta))
 	camera.position = _eye
+	sight.mute = "pavilion" if _pond != null and Works.on_deck(master_at - WORKS.pond.plot) else ""
 	sight.update(Vector3(master_at.x, _floor, master_at.y), _eye, gaze.is_empty(), delta)
 	TeaHouse.open_to(_tea, _tea.transform.affine_inverse() * _eye, indoors)
 	camera.look_at(at)

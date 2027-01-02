@@ -62,6 +62,8 @@ static func mesh(kind: String) -> ArrayMesh:
 static func plant(kind: String, places: Array, shadows: bool = true) -> MultiMeshInstance3D:
 	var many: MultiMeshInstance3D = Instances.build(mesh(kind), places)
 	many.material_override = Buildings.material()
+	# Kept beside the copies, which cannot be asked where they stand without a screen.
+	many.set_meta("places", places)
 	if kind in ["maple", "plum", "pine", "snow_pine", "willow", "bamboo"]:
 		# Fine twigs disappear early, especially in the unshadowed hillside woods.
 		many.lod_bias = 0.42 if shadows else 0.15

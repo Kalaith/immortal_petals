@@ -24,6 +24,7 @@ func tour() -> void:
 	for row: Array in [
 		["lodge_near", Vector2(12.4, 11), PI * 0.5], ["lodge_far", Vector2(12.4, 11), -PI * 0.5],
 		["alchemy_near", Vector2(20, -12.6), 0.0], ["alchemy_far", Vector2(20, -12.6), PI],
+		["gate", Vector2(0.6, 21.5), 0.0], ["pond", Vector2(15, -13.4), 2.4], ["plum", Vector2(0, -4.0), 0.0], ["pagoda", Vector2(-14, -18), -PI * 0.5],
 	]:
 		view.master_at = view._clear(row[1])
 		view.yaw = row[2]
