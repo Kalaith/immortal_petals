@@ -106,6 +106,8 @@ static func sect_before(land: String, leader: String, seed_value: int, plain: bo
 			run.roster[leader][key] = run.roster.lian[key]
 		run.roster[leader].dao = Catalog.disciple(leader).daos[0].id
 	if plain:
+		if weapons.is_empty():
+			weapons = _weapons(run)
 		run.training = 0
 		for id: String in run.roster:
 			run.roster[id].temper = int(weapons.get(id, 0))

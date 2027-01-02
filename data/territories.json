@@ -227,7 +227,7 @@
 			"commander": {"officer": "madam_jin", "pos": [0, -74], "name": "The Counting House", "radius": 13, "troops": 120, "archers": 5, "shields": 10}
 		},
 		{
-			"id": "nine_bend", "chapter": "two", "name": "Nine Bend Gorge", "rival": "the Swift Hoof Riders", "map": [0.62, 0.74], "theme": "gorge", "look": {"cloth": "b23a2e", "trim": "f0d9a4", "roof": "8a5a3c", "storeys": 1}, "level": 3.1,
+			"id": "nine_bend", "chapter": "two", "name": "Nine Bend Gorge", "rival": "the Swift Hoof Riders", "map": [0.62, 0.74], "theme": "gorge", "look": {"cloth": "b23a2e", "trim": "f0d9a4", "roof": "8a5a3c", "storeys": 1}, "level": 3.4,
 			"job": "pursuit", "shut": "cliff",
 			"blurb": "One road, folded nine times between cliffs. Whoever rides it can always see where they will be in a minute.",
 			"yields": "Fast horses, and news before anyone else has it",
@@ -277,7 +277,7 @@
 			"commander": {"officer": "lu_ferret", "pos": [16, -84], "name": "The Ninth Bend", "radius": 13, "troops": 120, "archers": 5}
 		},
 		{
-			"id": "salt_flats", "chapter": "two", "name": "Salt Pan Flats", "rival": "the White Scar Clan", "map": [0.3, 0.3], "theme": "salt", "look": {"cloth": "8c4630", "trim": "f0e4c8", "roof": "9c8458", "storeys": 1}, "level": 3.0,
+			"id": "salt_flats", "chapter": "two", "name": "Salt Pan Flats", "rival": "the White Scar Clan", "map": [0.3, 0.3], "theme": "salt", "look": {"cloth": "8c4630", "trim": "f0e4c8", "roof": "9c8458", "storeys": 1}, "level": 3.5,
 			"job": "escort", "shut": "cliff",
 			"blurb": "White ground to the horizon and nowhere to stand but in plain sight. An old man on the far shore road has something to say, if he lives to say it.",
 			"yields": "Salt, which every town needs",

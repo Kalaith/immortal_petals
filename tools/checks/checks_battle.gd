@@ -2,6 +2,7 @@ extends "res://addons/hatchery/testing/check_module.gd"
 ## Every territory can be won by a middling player with what she would own by
 ## then, in a few minutes, and its recruit comes home; the same seed fights the
 ## same battle; and the rules that shape a fight hold.
+const Growth = preload("res://tools/growth.gd")
 const Run = preload("res://scripts/rules/run.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
@@ -151,6 +152,9 @@ func check_defeat_lines():
 	return verdict()
 
 
+## A sect at the gates of a land for checks and captures of its parts: every
+## land before it held, and everyone in the realm asked for. For one as far
+## along as it would really be, growth.gd.
 static func sect_for(land: String, seed_value: int) -> RefCounted:
 	var run: RefCounted = Run.new_game(seed_value)
 	if land == "willow_ford":
@@ -176,7 +180,7 @@ static func sect_for(land: String, seed_value: int) -> RefCounted:
 
 
 func _play_through(land: String, leader: String, seed_value: int) -> String:
-	var run: RefCounted = sect_for(land, seed_value)
+	var run: RefCounted = Growth.sect_before(land, leader, seed_value)
 	var sim := BattleSim.new(run.battle_setup(land, leader))
 	var bot := Bot.new(seed_value)
 	# One who runs is not run after until the road is cleared, treasure and all.
