@@ -1,15 +1,23 @@
 # Rigged cast
 
-[Front](../../docs/verification/cast_front.png) · [Back](../../docs/verification/cast_back.png) · [Faces](../../docs/verification/cast_faces.png) · [Action](../../docs/verification/cast_action.png) · [Godot turnarounds](../../docs/verification/cast.mp4)
+[Front](../../docs/verification/cast_front.png) · [Back](../../docs/verification/cast_back.png) · [Faces](../../docs/verification/cast_faces.png) · [Action](../../docs/verification/cast_action.png) · [Master turntable](../../docs/verification/master_turntable.mp4) · [Earlier group reel](../../docs/verification/cast.mp4)
 
 | Character | Blender 5 source | Godot scene | Visible source triangles in guard or idle |
 | --- | --- | --- | ---: |
 | Hong Yanmei | [hong.blend](hong.blend) | [hong.tscn](../../assets/characters/hong/hong.tscn) | 233,416 |
 | Su Qinglan | [su.blend](su.blend) | [su.tscn](../../assets/characters/su/su.tscn) | 219,856 |
 | Mei Yun | [mei.blend](mei.blend) | [mei.tscn](../../assets/characters/mei/mei.tscn) | 203,152 |
-| Sect Master | [master.blend](master.blend) | [master.tscn](../../assets/characters/master/master.tscn) | 210,384 |
+| Sect Master | [master.blend](master.blend) | [master.tscn](../../assets/characters/master/master.tscn) | 236,168 |
 
-Each file starts from [Lian v09](../lian_ruoxue/PRODUCTION.md). Each character has a separate facial shape, painted eyes, costume and hair. The grey beard follows the earlier in-game Master.
+Each file starts from [Lian v09](../lian_ruoxue/PRODUCTION.md). Each character has a separate facial shape, painted eyes, costume and hair.
+
+## Sect Master
+
+[Standing views](../../docs/verification/master_studio.png) · [Portrait](../../docs/verification/master_portrait.png) · [Expressions](../../docs/verification/master_studio_faces.png) · [In motion](../../docs/verification/master_motion.png) · [At the pond](../../docs/verification/master_tea.png)
+
+[sect_master.py](sect_master.py) shapes the face and builds the hair, jade ornaments and embroidered robes. The sheathed jian follows the hips and leaves both hands free. The [Master's controller](../../assets/characters/master/master.gd) gives him his own stance, reply gesture and crooked smile. Seven drifting petals share one extra draw call.
+
+The robe follows the knees and ankles as he walks and folds over his lap when seated. These are fitted poses. Check the flare of the hem at full stride and clearance around the chair after editing the panels or scabbard.
 
 ## Editing
 
@@ -36,7 +44,17 @@ ffmpeg -y -i "$env:TEMP/petals_cast.avi" -an -vf "trim=start_frame=2:end_frame=1
 
 The reel uses the playable rigs in a review scene. The hands use fitted grips and the sleeves use secondary bones. Neither performs collision solving. Check fast swings, bent elbows and the shaft behind Hong's hand after pose edits.
 
-## Verification
+After exporting and importing `master`, render the studio sheets from his Blender file and check the game model in Godot. The sanctuary run checks his reply to Lian and sitting down and getting up at the pond.
+
+~~~powershell
+blender -b --python-exit-code 1 -P studio/cast/master_studio.py
+& $godot --path . --script res://tools/capture_master.gd -- --size=1920x1080 --sect
+& $godot --path . --script res://tools/capture_gait.gd -- --size=1920x1080 --only=master
+& $godot --path . --script res://tools/capture_master.gd --write-movie "$env:TEMP/petals_master.avi" --fixed-fps 30 --resolution 1920x1080 --disable-vsync -- --size=1920x1080 --reel
+ffmpeg -y -i "$env:TEMP/petals_master.avi" -an -vf "trim=start_frame=2:end_frame=482,setpts=PTS-STARTPTS" -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart docs/verification/master_turntable.mp4
+~~~
+
+## Earlier cast verification
 
 Godot 4.7.2 Compatibility at 1920x1080 on an RTX 4080 SUPER. The live capture_frames.gd tour sampled three seconds after each approach, with no other game run active.
 

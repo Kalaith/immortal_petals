@@ -15,7 +15,7 @@ palettes = {
     "hong": "b11d27 571828 d78423 341421 ffc35a e49b37 ff5220 241319 633035 ce6b26",
     "su": "f4f0d8 82c9ab 226657 184c47 52aaa0 e0ba69 31bb8e 38252a 70473b 31966b",
     "mei": "447966 f8e6bd a6332a 692424 eec586 d49649 de4931 301d19 6f4134 834822",
-    "master": "69727f 3f4858 313546 262932 b39260 c9a86a 766047 918b87 d6d0be 54606c"
+    "master": "fffcf3 e5e4da 366b6a 192838 a0b7be e4f0ee 74c9ae 10101c 343744 40261e"
 }
 def rgb(code):
     return tuple((v/255)**2.2 for v in bytes.fromhex(code))
@@ -28,27 +28,25 @@ for name, color in zip(materials,colors):
     mat.diffuse_color = (*color,1)
     mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*color,1)
 
+if master:
+    sys.path.insert(0, str(here))
+    import sect_master
+
+
 def tailor(o):
+    if master:
+        return sect_master.fit(o)
     part, n = o["part"], o.name
     mat = o.data.materials[0].name
-    if part == "07" or (part=="06" and n.startswith("Grip") and (master or mei)):
+    if part == "07" or (part=="06" and n.startswith("Grip") and mei):
         return False
     if part == "02":
         if mat not in materials[7:] and not (hong and n.startswith("Hair tie")):
             return False
         if n.startswith(("Flyaway","Filigree","Coiled","Behind","Silk reflection")):
             return False
-        if n.startswith("Wind") and (mei or master):
+        if n.startswith("Wind") and mei:
             return False
-    if master and (part=="01" and mat in ("Glacier","Moon silver","Pearl","Carmine","Rosewater")
-                   or n.startswith(("Plum petal","Seed pearl","Satin stitch","Sash loop","Pollen","Lash."))):
-        return False
-    if master and n.startswith("Cheek"):
-        for point in o.data.color_attributes["Tint"].data:
-            r,g,b,_ = point.color
-            point.color = (.73*r,.46*r+.1*g,.34*r+.1*b,1)
-    if master and n.startswith("Brow"):
-        o.data.materials[0] = bpy.data.materials["Midnight"]
     if su and n.startswith("Free"):
         o["set"] = "Open"
     if n.startswith("Arm"):
@@ -78,7 +76,6 @@ def tailor(o):
                 "hong": (1.04,.09,.003,.003,.002),
                 "su": (.97,-.04,-.001,.001,0),
                 "mei": (1.07,.1,-.002,-.001,.004),
-                "master": (1.09,.19,0,-.003,0)
             }[who]
             low = max(0,min(1,(1.52-z)/.08))
             v.co.x *= width+jaw*low
@@ -88,11 +85,6 @@ def tailor(o):
                 v.co.z += brow*(abs(x)/.024-1)
             if su:
                 v.co.z += .07*(z-1.53)
-            if master and n.startswith("Brow"):
-                v.co.z += 1.6*(z-1.549)
-                v.co.y -= .004
-            if master:
-                v.co.z -= .003*exp(-((z-1.53)/.015)**2)
             if mei and n.startswith("Temple"):
                 v.co.z -= .014*max(0,1-abs(x)/.07)
                 v.co.x += .005
@@ -104,13 +96,11 @@ def tailor(o):
                     1.615-(1.615-z)*(.72 if hong else .55)+(.05 if hong else 0)*(1-t))
         elif part=="04":
             t = min(1,max(0,(1-z)/.85))
-            scale, drop = (.48,.68) if hong else (.64,.96) if mei or master else (.9,1)
+            scale, drop = (.48,.68) if hong else (.64,.96) if mei else (.9,1)
             v.co = (x*(1-scale_factor(t,scale)),y*(1-scale_factor(t,scale)),
                     1-(1-z)*drop + (.11*t*exp(-(x/.13)**2) if hong and y<0 else 0))
-        elif part=="03" and (master or hong):
-            v.co.x *= 1.12 if hong else 1.24
-            if master:
-                v.co.y *= 1.12-.16*exp(-((z-1.25)/.075)**2)
+        elif part=="03" and hong:
+            v.co.x *= 1.12
         elif part=="06" and mat in materials and (hong or mei):
             v.co.y *= .65 if hong else .8
     return True
@@ -215,23 +205,7 @@ if hong:
                 grid("Laced scale",5 if rim else (3 if i%2 else 0),lamella,8,4,"Spine")
             bead("Rivet",5,((.174-.007*i)*sin(a),-(.151-.007*i)*cos(a),1.227-.037*i),(.004,)*3,"Spine")
 if master:
-    for j in range(1,17):
-        r = .018*j
-        grid("Reed band",4,lambda u,t: ((r+.001*cos(tau*t))*cos(tau*u),
-             (r+.001*cos(tau*t))*sin(tau*u),1.729-.59*r+.006*sin(9*tau*u)*r+.0012*sin(tau*t)),96,5)
-    for i in range(4):
-        def straw(u,t):
-            a = tau*u
-            r = (.005+.315*t if i==0 else [.32,.301,.123][i-1]+.006*cos(tau*t))
-            return (r*cos(a),r*sin(a),1.727-.59*r+.006*sin(9*a)*r+
-                    (.001*cos(96*a)+.001*cos(300*r) if i==0 else .007*sin(tau*t)))
-        grid("Woven reed",5 if i==0 else 3,straw,240,48 if i==0 else 10)
-    for s in (-1,1):
-        for i in range(8):
-            grid("Whisker",7 if i%3 else 8,lambda u,t: (s*(.006+.049*t+.008*cos(tau*u)),
-                 -.111+.023*t+.008*sin(tau*u),1.483-.023*t*t-.002*i),14,16)
-    grid("Silver beard",7,lambda u,t: ((.065*(1-t)**.62+.002*cos(22*pi*u))*cos(tau*u),
-         -.051-.066*t+(.045+.003*cos(30*pi*u))*(1-t)*sin(tau*u),1.47-.171*t+.012*sin(8*pi*u)*t+.028*abs(cos(tau*u))*(1-t)),96,32)
+    sect_master.dress()
 if hong or su:
     exec((here/"weapons.py").read_text())
 bpy.context.preferences.filepaths.save_version = 0

@@ -16,7 +16,7 @@ Extends the approved Lian refit to the two other adult playable disciples, the s
 | Gate Captain Rong | Golden court armour and red sash, glaive. |
 | Oracle Bai | Pale gold robe, silver long hair with pin, twin fans. |
 | Sovereign Tianque | Ivory/gold court robe, white hair and beard with crown, sword. |
-| Sect Master | Grey/gold travel robe, straw hat, grey hair, moustache and beard. |
+| Sect Master | The earlier model wore a straw hat and a grey and gold robe. See the [current rigged Master](character_production/sect_master.md) for his new design. |
 
 The modules in scripts/presentation/world/named_model.gd, named_portrait.gd and named_hands.gd reuse Lian's sectioned face, fitted curved collar, sleeve, fabric surface and five-digit anatomical helpers. Named disciples receive fuller tessellation; officers have cheaper hair/hands/limbs. The shape kits are shared, not hand-sculpted individually; their differences are authored wardrobe, silhouette, expression, scale, ornament and palette. Existing Figure hierarchy, pose controller, art FX, glow and cultivation realm effects are preserved. Hands switch to a relaxed pose when weapons are hidden. Fan leaves are contiguous pleated meshes, avoiding the old overlapping box leaves.
 

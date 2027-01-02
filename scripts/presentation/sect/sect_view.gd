@@ -29,7 +29,10 @@ const TEA_AT := Vector2(13, 32.5)
 const TEA_TURN: float = -PI * 0.5
 ## Where the land beyond the walls begins.
 const EDGE := Vector2(31, 26)
-const MASTER_LOOK: Dictionary = {"model": "master", "robe": "77808c", "trim": "c9a86a", "under": "3c424c", "sash": "3a3f48", "hair": "b9b6b2", "hair_style": "hat", "glow": "fff0c9", "eyes": "54606c", "build": "robe"}
+const MASTER_LOOK: Dictionary = {
+	"model": "master", "robe": "fffcf3", "trim": "a0b7be", "under": "192838", "sash": "366b6a",
+	"hair": "10101c", "hair_style": "topknot", "glow": "c0efe3", "eyes": "40261e", "build": "robe"
+}
 ## Where each place stands: [middle, turn, where the master stands to use it].
 const PLACES: Dictionary = {
 	"meditation": [Vector2(0, -18), 0.0, Vector2(0, -11.4)],
@@ -449,7 +452,7 @@ func dismiss(id: String) -> void:
 	folk.dismiss(id)
 
 
-func advance(delta: float, push: Vector2) -> void:
+func advance(delta: float, push: Vector2, speaking: bool = false) -> void:
 	_clock += delta
 	if seat >= 0:
 		_rested = _rested or push.length() < 0.1
@@ -465,6 +468,8 @@ func advance(delta: float, push: Vector2) -> void:
 	master.rotation.y = atan2(master_dir.x, master_dir.y)
 	if seat >= 0:
 		master.hold_chair()
+	elif speaking:
+		master.hold(Figure.Poses.TALK)
 	else:
 		master.hold_walk(push.length() * MASTER_PACE, delta, true)
 	master.advance(delta)

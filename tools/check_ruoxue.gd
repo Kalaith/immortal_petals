@@ -49,9 +49,32 @@ func exercise() -> void:
 		host.hold_chair()
 		host.advance(.016)
 		check(host.actor.action=="CHAIR" and host.actor.skeleton.get_node("Open").visible,look.model+" chair")
+		if look.model == "master":
+			test_master(host)
 		host.free()
 	print("Cast failures ",failures)
 	quit(1 if failures else 0)
+
+func test_master(body: Node3D) -> void:
+	var actor: Node3D = body.actor
+	var sk: Skeleton3D = actor.skeleton
+	check(sk.get_bone_count()==119 and actor.equipment==null,"Master rig or sheathed sword")
+	var brow := sk.find_bone("LeftBrow")
+	for i in 40:
+		body.hold(Figure.Poses.TALK)
+		body.advance(.016)
+	check(actor.action=="talk" and sk.get_node("Open").visible,"Master reply")
+	var amused := sk.get_bone_pose_position(brow).y
+	for i in 40:
+		body.hold_walk(7.0,.016,true)
+		body.advance(.016)
+	check(actor.action=="jog","Master jog")
+	var serious := sk.get_bone_pose_position(brow).y
+	for i in 40:
+		body.hold_walk(0,.016,true)
+		body.advance(.016)
+	var relaxed := sk.get_bone_pose_position(brow).y
+	check(actor.action=="relax" and amused>relaxed and relaxed>serious,"Master expressions")
 
 func test_rig(body: Node3D,info: Dictionary) -> void:
 	var actor: Node3D = body.actor

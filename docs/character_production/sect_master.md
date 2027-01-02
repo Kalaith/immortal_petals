@@ -20,7 +20,7 @@ Player character and leader of Plum Mountain Sect
 
 **Age**
 
-Unspecified in canon; keep the player identity open.
+An ancient immortal who looks about twenty-five.
 
 **Height**
 
@@ -28,7 +28,7 @@ Match the current master figure and world scale; approximately 1.7 m is a workin
 
 **Personality**
 
-Player-defined. Use restrained, attentive neutral gestures that leave dialogue interpretation open.
+He has reached the Perfection stage of Deity Transformation. A slight lift of one eyebrow and a crooked smile give away his amusement. He insists he must stay at the sect to cultivate and keep his disciples safe inside his spiritual Domain. The comfortable chair and the tea are entirely beside the point.
 
 **Visual style**
 
@@ -36,19 +36,19 @@ Stylised cultivation fantasy; retain the game’s authored proportions, silhouet
 
 **Appearance**
 
-The design keeps the master unnamed and undescribed beyond the hat. The current grey-haired, bearded figure is a visual reference for the existing model, not a fixed player identity.
+A handsome, youthful Chinese man with a slender athletic build, pale skin, a clean-shaven face and intelligent dark eyes. His slightly androgynous features soften when he smiles. Silky black hair sweeps up into a high topknot, with the rest falling down his back.
 
 **Clothing**
 
-Grey and muted gold travel robe with dark underlayers and sash. Retain the broad straw hat as the defining silhouette.
+Layered white and ivory robes with a dark inner collar, wide sleeves, silver embroidery and small sprays of plum blossom. Keep the shoulders soft and the long front panels free to move.
 
 **Accessories**
 
-Straw hat. No weapon is assigned to the sanctuary master; avoid adding a signature combat weapon.
+A white jade guan and hairpin, a jade belt with a hanging disc and a finely made jian in a lacquered sheath at his left hip. Both hands stay free.
 
 **Distinctive features**
 
-Anonymous player identity, hat silhouette and practical travelling layers. Existing grey hair, moustache and beard may guide the current-model version.
+Calm, quietly intimidating and occasionally mischievous. A faint jade rim and a few drifting petals are the only signs of his power. His cultivation is character lore and leaves the disciples’ progression unchanged.
 
 **Gameplay requirements**
 
@@ -57,12 +57,13 @@ Walk the sanctuary and road, talk to disciples and Mei, use buildings and the ma
 ## Project references
 
 - [GAME_DESIGN.md](../GAME_DESIGN.md)
-- [NAMED_CAST_ART.md](../NAMED_CAST_ART.md)
-- [named_master_front_after.png](../verification/named_master_front_after.png)
-- [named_master_back_after.png](../verification/named_master_back_after.png)
-- [tea_seated.png](../verification/tea_seated.png)
+- [Editable Blender model](../../studio/cast/master.blend) and [rebuild instructions](../../studio/cast/README.md)
+- [Full-body front, side, back and three-quarter views](../verification/master_studio.png)
+- [Relaxed, amused and serious expressions](../verification/master_studio_faces.png)
+- [In-game turnaround](../verification/master_turntable.mp4) and [expression sheet](../verification/master_expressions.png)
+- [Opening conversation](../verification/master_intro.png) and [tea at the pond](../verification/master_tea.png)
 
-Existing screenshots show the procedural Godot figures. Use them for likeness and costume direction, and identify any unseen details as interpretations. No Blender master is implied by these references.
+The earlier procedural figures in the named cast study are historical. Use the linked Blender model and Godot captures for his current appearance.
 
 Create a detailed, professionally modelled, textured, rigged and animated 3D human character for Sect Master in Immortal Petals. Work through the complete production pipeline and integrate the game-ready version into the existing Godot game.
 
@@ -136,7 +137,7 @@ Preserve editable source assets and avoid destructive changes to existing work.
 
 **Character direction**
 
-Preserve player anonymity. Use the current figure as a reference for the hat, clothing and scene scale; do not establish a name, age or fixed gender in game lore.
+Keep his personal name unknown. Match the other principal characters’ proportions and preserve his scale at the tea table.
 
 Study the supplied character references carefully.
 
@@ -179,7 +180,7 @@ Avoid relying exclusively on attractive three-quarter camera angles that may con
 
 **Character direction**
 
-Prioritise the hat and robe silhouette. Verify sightlines under the brim and clearance when seated at the tea table.
+Prioritise the topknot, long hair, flowing sleeves and layered hem. Check the drape over his knees and the angle of the sheathed jian at the tea table.
 
 Create the high-resolution master character in Blender.
 
@@ -300,7 +301,7 @@ Do not conceal poor hand construction through permanent fists, hidden hands or r
 
 **Character direction**
 
-Keep the hat removable as an authoring object and preserve its visible straw construction. Do not add a weapon or faction insignia without support in the game.
+Keep the jade headdress and pin editable. Attach the sheathed jian to the hip so his hands can gesture independently.
 
 Create a detailed hairstyle matching the character's reference and personality.
 

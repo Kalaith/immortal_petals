@@ -528,7 +528,7 @@ func _process(delta: float) -> void:
 		_run_rite(delta)
 	elif _lesson >= 0.0:
 		_run_lesson(delta)
-	view.advance(delta, push)
+	view.advance(delta, push, _speaker == "master")
 	_show_prompt()
 	if not main.scripted:
 		var want: Input.MouseMode = Input.MOUSE_MODE_CAPTURED if _walking() else Input.MOUSE_MODE_VISIBLE

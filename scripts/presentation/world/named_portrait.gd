@@ -9,7 +9,7 @@ static func build(figure: Node3D) -> void:
 	var look: Dictionary = figure.look
 	var id: String = look.model
 	var male: bool = look.has("build")
-	var older: bool = id in ["master","bell_elder","sovereign"] or look.has("old")
+	var older: bool = id in ["bell_elder","sovereign"] or look.has("old")
 	var skin := Color("dfb49b") if id in ["hong","ford_captain","ford_lord","gate_guard"] else Color("f2cfba")
 	var hair := Color(look.hair)
 	var trim := Color(look.trim)
@@ -113,9 +113,9 @@ static func _hair(parts: Parts, look: Dictionary, realm: int) -> void:
 			hat.radial_segments = 24
 			parts.add(hat,Transform3D(Basis.IDENTITY,Vector3(0,0.275,0)),trim.darkened(0.28))
 			parts.ring(Vector3(0,0.205,0),0.32,0.007,trim)
-	if id in ["master","bell_elder","bell_acolyte","sovereign","ford_lord"] or look.has("old"):
+	if id in ["bell_elder","bell_acolyte","sovereign","ford_lord"] or look.has("old"):
 		# Age and rank read through the tapered beard rather than a face recolour.
-		var length: float = 0.12 if id in ["master","bell_elder"] or look.has("old") else 0.048
+		var length: float = 0.12 if id == "bell_elder" or look.has("old") else 0.048
 		parts.tube([Vector3(0,0.052,0.086),Vector3(0,0.020,0.086),Vector3(0,-length*0.6,0.082),Vector3(0,-length,0.075)],[Vector2(0.032,0.012),Vector2(0.035,0.017),Vector2(0.021,0.014),Vector2(0.002,0.002)],hair,0,0.15,shine)
 		for side: float in [-1.0,1.0]:
 			parts.tube([Vector3(side*0.005,0.077,0.097),Vector3(side*0.022,0.072,0.093),Vector3(side*0.039,0.059,0.081)],[Vector2(0.005,0.004),Vector2(0.007,0.005),Vector2(0.001,0.001)],hair)
