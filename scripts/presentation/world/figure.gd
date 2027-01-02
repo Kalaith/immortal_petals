@@ -16,6 +16,7 @@ const Gaits = preload("res://scripts/presentation/world/gaits.gd")
 const Dances = preload("res://scripts/presentation/world/dances.gd")
 const Implements = preload("res://scripts/presentation/world/implements.gd")
 const Armoury = preload("res://scripts/presentation/world/armoury.gd")
+const WeaponGrades = preload("res://scripts/presentation/world/weapon_grades.gd")
 const FIGURE_SHADER: Shader = preload("res://scripts/presentation/shaders/figure.gdshader")
 const INK_SHADER: Shader = preload("res://scripts/presentation/shaders/figure_ink.gdshader")
 
@@ -42,6 +43,8 @@ const RIGS := {
 var actor: Node3D
 
 var weapon: String = "none"
+## The grade of steel her weapon is of (weapon_grades.gd).
+var grade: int = 0
 var look: Dictionary = {}
 var realm: int = 0
 var bones: Dictionary = {}
@@ -90,10 +93,11 @@ var _last := Vector3.INF
 var _flash: float = 0.0
 
 
-func _init(with_look: Dictionary, with_weapon: String = "none", at_realm: int = 0) -> void:
+func _init(with_look: Dictionary, with_weapon: String = "none", at_realm: int = 0, of_grade: int = 0) -> void:
 	look = with_look
 	weapon = with_weapon
 	realm = at_realm
+	grade = of_grade
 	surface = ShaderMaterial.new()
 	surface.shader = FIGURE_SHADER
 	surface.set_shader_parameter("rim", Color(look.glow) if realm > 0 else Color("fff0dc"))
@@ -159,6 +163,7 @@ func _dress() -> void:
 			actor.setup(realm)
 			if actor.equipment != null:
 				weapons.append(actor.equipment)
+				WeaponGrades.mount(self, Color(look.glow), grade)
 			if realm > 0:
 				var crown := PartMesh.new()
 				for step in 5:
@@ -181,7 +186,7 @@ func _dress() -> void:
 			_leg(side, under)
 		_skirt(robe, trim, under, sash, armoured, lit)
 	if actor == null:
-		Armoury.arm(self, weapon, Color(look.glow), trim, realm)
+		Armoury.arm(self, weapon, Color(look.glow), trim, realm, grade)
 	if realm >= 1:
 		_shawl(trim)
 	if realm >= 2:

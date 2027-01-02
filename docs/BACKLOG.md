@@ -65,12 +65,6 @@ The intended rules, prices and reasons are in GAME_DESIGN.md, "Growth across the
 - **Depends / systems:** C1-C3 (and use C4's final cues when it ships); figure/halo presentation, cultivation_panel, gains_panel/text, existing capture_grounds or targeted cultivation capture.
 - **Acceptance / verify:** visually distinguish Qi Layer 1/5/9 and later realm Early vs Perfection at 1920x1080; compare before/after same rig/camera; no per-frame heavy new geometry or repeated result notices, normal player/sister and sect appearances unchanged except intended cues. Add focused stage presentation check; leave broad combat retune to G10-G12.
 
-### G9 — Immortal steel: temperings seven to nine (20–30 min)
-- **Player improvement:** a last grade for Chapters Three and Four, and weapons that look their grade in hand.
-- **Change:** temper.max 9; three weapon looks by grade (trim and restrained glow on the existing models), in the forge, the sect and battle. Write the sums of GAME_DESIGN.md as a check that plays the stores through the lands.
-- **Depends / systems:** G1, G8; balance.json, armoury.gd, figure/weapon presentation, workshop_panel.gd, checks_chapters.gd.
-- **Acceptance / verify:** add check_growth_pace: with first wins only, the leader reaches step 9 by the thirteenth land, two sisters step 6, training rank 12, and no land pays for everything it opens. Capture the four weapons at each grade.
-
 ### G10 — Settle Chapters One and Two (20–30 min)
 - **Player improvement:** Chapter Two stays a challenge for a sect that grows, and fair for one that does not.
 - **Change:** first let the checks' sect_for and battle_spread equip a sect as the stores would allow at that land (training, tempering, stage), with a switch for an untrained one. Measure, each form as well (over several seeds: Following Thunder reaches only 2 to 9% of blows, and Lian won Crimson Gate at rank 6, seed 2, with no health left), and our soldiers against the new `grit` of theirs, then raise `level` or named officers in Lantern Market, Nine Bend, Salt Flats and Snow Crane. Chapter One's numbers change only if training spoils its order.

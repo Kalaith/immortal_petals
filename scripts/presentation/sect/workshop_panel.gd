@@ -5,12 +5,14 @@ extends "res://scripts/presentation/sect/panel.gd"
 const Armoury = preload("res://scripts/presentation/world/armoury.gd")
 const Buildings = preload("res://scripts/presentation/world/buildings.gd")
 ## The marks of a tempering, by grade of steel.
-const GRADE_COLORS: Array[Color] = [Color("ff9a4c"), Color("8fd6ff")]
+const GRADE_COLORS: Array[Color] = [Color("ff9a4c"), Color("8fd6ff"), Color("ffe08a")]
 ## How far along each weapon the page looks, and from how far away.
 const ON_THE_REST: Dictionary = {"jian": Vector2(0.45, 0.82), "glaive": Vector2(0.95, 1.05), "fans": Vector2(0.44, 1.5), "greatsabre": Vector2(0.5, 1.0)}
 
 signal raised(id: String)
 signal healed(id: String)
+## Her weapon has become a finer steel.
+signal regraded(id: String)
 
 var place: String
 
@@ -104,6 +106,8 @@ func _weapon(id: String) -> void:
 		var button: Button = Style.ui.button(Text.label("forge_temper"), func() -> void:
 			if run.temper(id):
 				main.sound.cue("clash")
+				if run.grade_of(level + 1) != run.grade_of(level):
+					regraded.emit(id)
 				_done(), true)
 		var block: String = run.temper_block(id)
 		button.disabled = not block.is_empty()
@@ -121,7 +125,7 @@ func _on_the_rest(id: String, level: int) -> Control:
 	var stage := ModelStage.new(Vector2(430, 124), 26.0)
 	stage.ambient(Color("c9b4b8"), 0.55)
 	stage.lamp(Vector3(-0.7, 0.5, 0), Color("ffd9a8"), 0.6)
-	var made: Node3D = Buildings.node(Armoury.piece(info.weapon, Color(info.look.glow), Color(info.look.trim), 0.02 + 0.07 * level), false)
+	var made: Node3D = Buildings.node(Armoury.piece(info.weapon, Color(info.look.glow), Color(info.look.trim), 0.02 + 0.045 * level, run.grade_of(level)), false)
 	made.rotation.y = PI * 0.5
 	stage.show_model(made)
 	if info.weapon == "fans":

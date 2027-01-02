@@ -296,6 +296,7 @@ func use_place(id: String) -> void:
 			page.raised.connect(func(place: String) -> void:
 				shut()
 				view.raise(place, true))
+			page.regraded.connect(view.folk.rearm)
 			page.healed.connect(func(who: String) -> void:
 				shut()
 				play_scene(who + "_joined"))

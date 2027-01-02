@@ -131,7 +131,7 @@ func portrait(id: String, across: Vector2, near: bool = false) -> Control:
 	var stage := ModelStage.new(across, 26.0)
 	stage.ambient(Color("c3c9e6"), 0.5)
 	stage.lamp(Vector3(-35, 30, 0), Color("fff0d8"), 0.58)
-	var figure := Figure.new(info.look, info.weapon, run.realm_of(id))
+	var figure := Figure.new(info.look, info.weapon, run.realm_of(id), run.grade_of(int(run.roster[id].temper)) if run.roster.has(id) else 0)
 	stage.show_model(figure)
 	if near:
 		stage.aim(Vector3(0.35, 1.62, 1.75), Vector3(0, 1.48, 0))

@@ -4,6 +4,7 @@ extends "res://addons/hatchery/testing/check_module.gd"
 const Run = preload("res://scripts/rules/run.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Chapters = preload("res://scripts/rules/chapters.gd")
+const Training = preload("res://scripts/rules/training.gd")
 const SectScreen = preload("res://scripts/presentation/sect/sect_screen.gd")
 const MapPanel = preload("res://scripts/presentation/sect/map_panel.gd")
 const SectView = preload("res://scripts/presentation/sect/sect_view.gd")
@@ -180,4 +181,57 @@ func check_realm_pace():
 		_check("%s by the twelfth, after her" % who, int(reached.get(who + " 3", 99)) <= 12 and int(reached.get(who + " 3", 99)) > int(reached.get("lian 3", 99)), str(reached))
 	_check("herbs are enough for it", short.size() <= 2, str(short))
 	take_away(made)
+	return verdict()
+
+
+## What is open to buy on the side of strength, dearest to the campaign first:
+## halls, the leader's weapon, the soldiers, her sisters' weapons, the grounds.
+## `sisters` is how often each of them is tempered: id -> times.
+func _shopping(run: RefCounted, sisters: Dictionary) -> Array:
+	var wants: Array = []
+	for hall: String in ["alchemy", "lodge", "forge", "meditation"]:
+		if not run.building_cost(hall).is_empty():
+			wants.append([run.building_cost(hall), run.build.bind(hall)])
+	if run.temper_block("lian") in ["", "cost"]:
+		wants.append([run.temper_cost("lian"), run.temper.bind("lian")])
+	if run.roster.has("hong") and Training.block(run, ["lian", "hong"]) in ["", "cost"]:
+		wants.append([Training.cost(run), Training.trade.bind(run, ["lian", "hong"])])
+	for who: String in sisters:
+		if run.roster.has(who) and int(run.roster[who].temper) < int(sisters[who]) and run.temper_block(who) in ["", "cost"]:
+			wants.append([run.temper_cost(who), run.temper.bind(who)])
+	for work: Dictionary in Catalog.works():
+		if run.work_block(work.id) in ["", "cost"]:
+			wants.append([work.cost, run.add_work.bind(work.id)])
+	return wants
+
+
+## The stores played through the lands there are, each won once and nothing
+## picked up on the way: enough for everything by the thirteenth, and never
+## enough at once for all that is open.
+func check_growth_pace():
+	var run: RefCounted = Run.new_game(3)
+	var sisters: Dictionary = {"hong": 6, "su": 6, "yulan": 2}
+	for land: Dictionary in Catalog.territories().slice(0, 13):
+		run.finish_battle({"territory": land.id, "leader": "lian", "won": true, "kos": 500, "officers": 4, "treasures": [], "recruit": str(land.get("recruit", {}).get("id", "")), "seconds": 200.0, "best_streak": 40})
+		run.herbs = maxi(run.herbs, 20)
+		var held: int = run.captured.size()
+		var bought: bool = true
+		while bought:
+			bought = false
+			for want: Array in _shopping(run, sisters):
+				if run.can_pay(want[0]) and want[1].call():
+					bought = true
+					break
+			for guest: String in run.guests.duplicate():
+				run.heal(guest)
+		# Open to her, though this sect never meant to buy it: her sisters' weapons further.
+		var left: int = _shopping(run, {"hong": 9, "su": 9, "yulan": 9}).size()
+		print("  %d lands: weapons %s, training %d, %d works; %d stones and %d iron kept, %d things still wanted" % [held, run.roster.values().map(func(one: Dictionary) -> int: return one.temper), run.training, run.works.size(), run.stones, run.iron, left])
+		if held < 13:
+			_check("the spoils of %d do not pay for all that is open" % held, left > 0)
+	_check("the leader's weapon is finished", run.roster.lian.temper == 9, str(run.roster.lian.temper))
+	_check("her sisters' are of spirit steel", run.roster.hong.temper == 6 and run.roster.su.temper == 6)
+	_check("the fourth's is begun", run.roster.yulan.temper == 2, str(run.roster.yulan.temper))
+	_check("the soldiers know all there is", run.training == 12, str(run.training))
+	_check("and the grounds are done", run.works.size() == Catalog.works().size())
 	return verdict()

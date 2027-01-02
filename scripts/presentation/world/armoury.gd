@@ -2,22 +2,31 @@ extends RefCounted
 ## The weapons, built into a figure's hands. A weapon points along the hand's
 ## +Z; poses turn the hand to aim it.
 const PartMesh = preload("res://scripts/presentation/world/part_mesh.gd")
+const Grades = preload("res://scripts/presentation/world/weapon_grades.gd")
 
 const STEEL := Color("dfe8f2")
 const GRIP := Color("3a2b28")
 
 
-static func arm(figure: Node3D, weapon: String, glow: Color, trim: Color, realm: int) -> void:
-	var made: PartMesh = piece(weapon, glow, trim, 0.25 + 0.55 * realm)
+static func arm(figure: Node3D, weapon: String, glow: Color, trim: Color, realm: int, grade: int = 0) -> void:
+	var made: PartMesh = piece(weapon, glow, trim, 0.25 + 0.55 * realm, grade)
 	if made == null:
 		return
 	figure.weapons.append(figure._put("hand_r", made))
 	if weapon == "fans":
-		figure.weapons.append(figure._put("hand_l", piece(weapon, glow, trim, 0.25 + 0.55 * realm)))
+		figure.weapons.append(figure._put("hand_l", piece(weapon, glow, trim, 0.25 + 0.55 * realm, grade)))
 
 
-## One weapon by itself, `lit` with its owner's glow; null for bare hands.
-static func piece(weapon: String, glow: Color, trim: Color, lit: float) -> PartMesh:
+## One weapon by itself, `lit` with its owner's glow and of this grade of steel;
+## null for bare hands.
+static func piece(weapon: String, glow: Color, trim: Color, lit: float, grade: int = 0) -> PartMesh:
+	var parts: PartMesh = _plain(weapon, glow, trim, lit)
+	if Grades.BUILT.has(weapon):
+		Grades.dress(parts, Grades.BUILT[weapon], Vector3(0, -0.05, 0), glow, grade)
+	return parts
+
+
+static func _plain(weapon: String, glow: Color, trim: Color, lit: float) -> PartMesh:
 	match weapon:
 		"jian":
 			return _jian(glow, trim, lit)

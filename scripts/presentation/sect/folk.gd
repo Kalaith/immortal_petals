@@ -135,7 +135,8 @@ func _put_there(who: Dictionary) -> void:
 
 func _body(id: String) -> Figure:
 	var info: Dictionary = Catalog.disciple(id)
-	return Figure.new(info.look, info.weapon, _view.run.realm_of(id))
+	var steps: int = int(_view.run.roster[id].temper) if _view.run.roster.has(id) else 0
+	return Figure.new(info.look, info.weapon, _view.run.realm_of(id), _view.run.grade_of(steps))
 
 
 ## An outer disciple with the tools of the trade and the sash of the training.
@@ -154,10 +155,17 @@ func change_sashes() -> void:
 			_changing.append(id)
 
 
+## Her weapon is of a finer steel now.
+func rearm(id: String) -> void:
+	if people.has(id) and not _changing.has(id):
+		_changing.append(id)
+
+
 func _change_one() -> void:
 	var who: Dictionary = people[_changing[0]]
 	var old: Figure = who.figure
-	var body: Figure = _outer_body(_changing.pop_front())
+	var id: String = _changing.pop_front()
+	var body: Figure = _outer_body(id) if POSTS.has(id) else _body(id)
 	body.transform = old.transform
 	add_child(body)
 	who.figure = body

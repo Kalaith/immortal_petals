@@ -329,7 +329,7 @@ func figure_of(one: Fighter) -> Figure:
 	if not _figures.has(one):
 		var look: Dictionary = one.info.look if one.team == Fighter.OURS else Catalog.look_of(one.info)
 		var weapon: String = one.info.weapon
-		var made := Figure.new(look, weapon, int(one.stats.get("realm", 0)))
+		var made := Figure.new(look, weapon, int(one.stats.get("realm", 0)), int(one.stats.get("grade", 0)))
 		made.scale = Vector3.ONE * (1.06 if one.disciple != "" else float(one.info.scale))
 		if one.team == Fighter.OURS:
 			made.carry_light()

@@ -26,9 +26,9 @@ func tour() -> void:
 	run.join("yulan")
 	run.captured.append("lantern_market")
 	run.iron = 6
-	run.roster.lian.temper = 4
-	run.roster.hong.temper = 3
-	run.roster.su.temper = 1
+	run.roster.lian.temper = 7
+	run.roster.hong.temper = 5
+	run.roster.su.temper = 9
 	main.run = run
 	main.show_sect()
 	await seconds(1.0)

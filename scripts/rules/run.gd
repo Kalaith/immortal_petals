@@ -175,7 +175,7 @@ func stats(id: String) -> Dictionary:
 	var result: Dictionary = {
 		"hp": float(base.hp) * realm_strength(id, "hp"),
 		"power": float(base.power) * realm_strength(id, "power") * temper_power(temper),
-		"speed": float(base.speed), "realm": realm_of(id),
+		"speed": float(base.speed), "realm": realm_of(id), "grade": grade_of(temper),
 		"attack_speed": 1.0, "vs_afflicted": 1.0, "element_time": 1.0, "element_power": 1.0,
 		"lifesteal": 0.0, "art_reach": 1.0, "art_cost": 0.0, "spirit_gain": 1.0,
 		"extra_bolts": 0.0, "dodge_burst": 0.0, "leaps": 0.0, "leap_power": 1.0, "charges": 0.0,
@@ -264,6 +264,12 @@ static func temper_power(steps: int) -> float:
 	for step: Variant in Balance.list("temper.power").slice(0, steps):
 		total += float(step)
 	return total
+
+
+## The grade of steel a weapon tempered `steps` times is: 0 mortal, 1 spirit,
+## 2 immortal.
+static func grade_of(steps: int) -> int:
+	return maxi(steps - 1, 0) / Balance.integer("temper.grade")
 
 
 ## How many lands must be held before her next tempering.

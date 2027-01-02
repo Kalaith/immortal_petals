@@ -62,18 +62,19 @@ func check_temper_grades():
 	_check("spirit steel waits for the fourth land", run.temper_block("lian") == "land" and run.temper_lands("lian") == 4 and not run.temper("lian") and run.iron == 984)
 	# A save from when three was all there was.
 	run = Run.from_snapshot(run.snapshot())
-	for needed: int in [4, 5, 7]:
+	for needed: int in [4, 5, 7, 9, 11, 13]:
 		run.captured = lands.slice(0, needed - 1)
 		_check("not before %d lands" % needed, run.temper_block("lian") == "land")
 		run.captured = lands.slice(0, needed)
 		var power: float = run.stats("lian").power
 		_check("tempered with %d" % needed, run.temper("lian"))
 		_check("for 5% of her base", is_equal_approx(run.stats("lian").power - power, base * 0.05))
-	_check("finer steel at its price", run.stones == 10000 - 315 and run.iron == 1000 - 37, str([run.stones, run.iron]))
+	_check("finer steel at its price", run.stones == 10000 - 660 and run.iron == 1000 - 70, str([run.stones, run.iron]))
 	run.iron = 0
 	run.join("hong")
 	_check("nor on credit", run.temper_block("hong") == "cost" and not run.temper("hong"))
-	_check("the grade is saved", Run.problems(run.snapshot()).is_empty() and Run.from_snapshot(run.snapshot()).roster.lian.temper == 6)
+	_check("the grade is saved", Run.problems(run.snapshot()).is_empty() and Run.from_snapshot(run.snapshot()).roster.lian.temper == 9 and run.temper_block("lian") == "done")
+	_check("three grades of three", range(10).map(func(steps: int) -> int: return Run.grade_of(steps)) == [0, 0, 0, 0, 1, 1, 1, 2, 2, 2])
 	return verdict()
 
 
