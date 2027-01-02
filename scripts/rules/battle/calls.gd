@@ -1,8 +1,10 @@
 extends RefCounted
 ## What the leader asks of her sisters: one runs in and casts her own technique
-## where the leader is facing, or changes places with her and leads.
+## where the leader is facing, or the one they have together (pairs.gd), or changes
+## places with her and leads.
 const Fighter = preload("res://scripts/rules/battle/fighter.gd")
 const Fronts = preload("res://scripts/rules/battle/fronts.gd")
+const Pairs = preload("res://scripts/rules/battle/pairs.gd")
 const Trooper = preload("res://scripts/rules/battle/trooper.gd")
 
 
@@ -57,7 +59,10 @@ static func answer(sim: RefCounted, one: Fighter) -> bool:
 	one.call_left = 0.0
 	one.velocity = Vector2.ZERO
 	one.dir = one.call_dir
-	sim.begin_move(one, one.info.art, "art")
+	var joint: Dictionary = Pairs.of(sim, one)
+	sim.begin_move(one, one.info.art if joint.is_empty() else joint, "art")
+	if not joint.is_empty():
+		sim.emit("joined", {"who": one, "with": sim.hero, "name": joint.name})
 	return true
 
 

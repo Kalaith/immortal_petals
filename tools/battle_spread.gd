@@ -8,6 +8,7 @@ extends SceneTree
 ## The sect is as far along as the lands before this one would bring it
 ## (growth.gd); [--plain] one that never trained, missed the treasures and has
 ## the weapons of the chapter before. These set one thing aside from that:
+##      [--close] everyone close to everyone (bonds.gd)
 ##      [--qi=200] what she has gathered, which sets the stage of her realm
 ##      [--training=3] the rank our soldiers have been trained to, [--forms=still_water,ember_charge] the forms they know
 ## [--bow] bows to every captain. [--clear] in a pursuit, takes every shelter first. [--far] takes the furthest strongholds first. [--first=1] [--count=14] the seeds to play, to share them between several runs
@@ -15,6 +16,7 @@ const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 const BattleSim = preload("res://scripts/rules/battle/battle_sim.gd")
 const Bot = preload("res://tools/battle_bot.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
+const Bonds = preload("res://scripts/rules/bonds.gd")
 const Growth = preload("res://tools/growth.gd")
 
 
@@ -44,6 +46,9 @@ func _init() -> void:
 			run.roster[leader].merge({"qi": LaunchArgs.int_value("qi"), "stage": 0}, true)
 		if LaunchArgs.has("training"):
 			run.training = LaunchArgs.int_value("training")
+		if LaunchArgs.has("close"):
+			for pair in Bonds.pairs(run):
+				run.bonds[pair] = Bonds.written(pair)
 		run.forms = Array(LaunchArgs.value("forms").split(",", false))
 		if played == 0:
 			var mine: Dictionary = run.roster[leader]

@@ -4,6 +4,7 @@ const Chapters = preload("res://scripts/rules/chapters.gd")
 const RegionMap = preload("res://scripts/presentation/sect/region_map.gd")
 const Returns = preload("res://scripts/rules/returns.gd")
 const Friends = preload("res://scripts/rules/battle/friends.gd")
+const Bonds = preload("res://scripts/rules/bonds.gd")
 const Party = preload("res://scripts/rules/party.gd")
 const Training = preload("res://scripts/rules/training.gd")
 const Holdings = preload("res://scripts/rules/battle/holdings.gd")
@@ -136,6 +137,7 @@ func _tell() -> void:
 	_side.add_child(note(Text.format("map_party_leads", {"name": lead.name, "realm": Catalog.realms()[run.realm_of(leader)].name, "style": lead.style}) if many else lead.style, Style.palette.muted, 21))
 	if many and not vows.has("alone"):
 		_offer_party()
+	_tell_joint(vows.has("alone") or info.get("job", "") == "ladder")
 	if info.get("job", "") == "ladder":
 		_side.add_child(note(Text.label("map_climbers"), Color("8fb8ff"), 21))
 	elif not climb:
@@ -162,6 +164,17 @@ func _rows() -> GridContainer:
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	return grid
+
+
+## What she and those going with her can cast together, where sisters answer.
+func _tell_joint(alone: bool) -> void:
+	var names: PackedStringArray = []
+	for id: String in Party.of(run, leader) if not alone else []:
+		var pair: String = Bonds.key(leader, id)
+		if Bonds.close(run, pair) and not Catalog.pair(pair).is_empty():
+			names.append("%s (%s)" % [Catalog.pair(pair).name, Catalog.disciple(id).short])
+	if not names.is_empty():
+		_side.add_child(note(Text.format("map_joint", {"names": ", ".join(names)}), Style.palette.good, 21))
 
 
 ## Whoever goes with the leader, when not everyone can: one more chosen takes

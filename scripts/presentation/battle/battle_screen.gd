@@ -36,6 +36,8 @@ var autopilot: RefCounted = null
 ## The rank our soldiers gain by watching this bout, or 0.
 var lesson: int = 0
 
+## The tick of the last joint technique.
+var _joined: int = -1000
 var _stilled: float = 0.0
 var _after: float = -1.0
 ## How often the one she is after has run.
@@ -256,7 +258,7 @@ func _react(event: Dictionary) -> void:
 				sound.cue("danger")
 		"release":
 			if event.who.team == Fighter.OURS and event.hit.get("element", false) and (event.who.is_hero or randf() < 0.3):
-				sound.cue(event.who.element, randf_range(0.9, 1.1), 0.0 if event.who.is_hero else -8.0)
+				sound.cue(Calls.Pairs.element(event.who, event.hit), randf_range(0.9, 1.1), 0.0 if event.who.is_hero else -8.0)
 		"hit":
 			if event.by.is_hero:
 				if event.amount > 0.0:
@@ -281,7 +283,9 @@ func _react(event: Dictionary) -> void:
 		"reaction":
 			sound.cue({"steam": "fire", "spread": "fire", "shatter": "frost", "leap": "thunder"}[event.what], {"steam": 1.7, "spread": 0.8, "shatter": 1.3, "leap": 1.4}[event.what])
 			sound.cue({"steam": "wind", "spread": "wind", "shatter": "clash", "leap": "arrow"}[event.what], 1.2)
-			_teach("reaction_" + event.what)
+			# What two cast together has its name up: the lesson waits for the next.
+			if sim.ticks - _joined > 180:
+				_teach("reaction_" + event.what)
 		"warded":
 			if event.by.is_hero:
 				sound.cue("clash", randf_range(0.75, 0.85), -2.0)
@@ -385,6 +389,10 @@ func _react(event: Dictionary) -> void:
 		"called":
 			hud.learned("call")
 			sound.shout(event.who.id, "art")
+		"joined":
+			sound.cue("gong", 1.35, -6.0)
+			_joined = sim.ticks
+			hud.announce(event.name, Text.format("battle_joined", {"one": event.who.info.short, "other": event.with.info.short}))
 		"changed":
 			sound.cue("cast", 1.25, -3.0)
 			sound.shout(event.who.id, "art")

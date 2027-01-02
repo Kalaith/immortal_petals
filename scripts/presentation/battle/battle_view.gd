@@ -15,6 +15,7 @@ const CrowdView = preload("res://scripts/presentation/battle/crowd_view.gd")
 const ClearView = preload("res://scripts/presentation/battle/clear_view.gd")
 const Warnings = preload("res://scripts/presentation/battle/warnings.gd")
 const Drums = preload("res://scripts/presentation/battle/drums.gd")
+const Pairs = preload("res://scripts/rules/battle/pairs.gd")
 const Strokes = preload("res://scripts/rules/battle/strokes.gd")
 const WaveView = preload("res://scripts/presentation/battle/wave_view.gd")
 const Drowned = preload("res://scripts/presentation/world/drowned.gd")
@@ -752,7 +753,7 @@ func take_camp(index: int) -> void:
 func _show_hit(event: Dictionary) -> void:
 	var one: Fighter = event.who
 	var hit: Dictionary = event.hit
-	var element: String = one.element if hit.get("element", false) else "none"
+	var element: String = Pairs.element(one, hit) if hit.get("element", false) else "none"
 	var reach: float = event.reach
 	match hit.shape:
 		"arc":

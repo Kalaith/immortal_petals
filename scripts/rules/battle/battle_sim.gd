@@ -486,7 +486,7 @@ func run_move(one: Fighter, rate: float) -> void:
 		elif hit.shape in ["wave", "stroke"]:
 			Waves.ring(self, one, hit)
 		else:
-			_strike(one, hit, reach)
+			Calls.Pairs.strike(self, one, hit, reach)
 			Patches.sweep(self, one, hit, reach)
 			Props.sweep(self, one, hit, reach)
 			Bells.sweep(self, one, hit, reach)

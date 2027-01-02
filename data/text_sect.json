@@ -201,6 +201,7 @@
 		"ascend_stay_note": "She comes back down and fights on as before. Heaven's Step will still be there if she changes her mind.",
 		"ending_gone": "{name} went on ahead. Her light is over the court.",
 		"map_leader": "Who leads?",
+		"map_joint": "Together with her: {names}",
 		"map_party": "Who goes with her? {count} can.",
 		"map_party_leads": "{name}, {realm}. {style}",
 		"map_depart": "Set out",

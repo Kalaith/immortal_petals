@@ -47,18 +47,6 @@ Story continuity: the Court of Still Heaven takes a tenth of the lands' qi. Ten 
 
 Do not change cosmetic grounds into mandatory power upgrades or add busywork. Existing halls, the training yard and tea house are the access points.
 
-### S2c — A joint attack for the first close pair (20–30 min)
-- **Player improvement:** close Lian and Hong produce an identifiable combined frost/fire technique on a normal sister call.
-- **Change:** data-driven pair move descriptor and named HUD cue, hook calls.gd using existing reaction and move systems. Support both directions, keep a normal call for unbonded pair; do not bypass rest, duel/front restrictions or single-call budget.
-- **Depends / systems:** S2a; run.gd setup, disciples.json, calls.gd, reactions.gd, fx.gd, text_battle.json.
-- **Acceptance / verify:** max bond changes one eligible call, works with either leading, no bond unchanged, not allowed in duel/Alone, no duplicate damage chain. Add check_pair_moves; check existing calls/reactions; one spread and one capture.
-
-### S2d — Joint techniques for the other pairs (20–30 min)
-- **Player improvement:** Su and Yulan have their own distinctive combination moves with each sister.
-- **Change:** extend data table for pairs that S2c didn't cover, derive named moves from current elements: wind gathers, thunder bridges existing marks, frost/fire stay distinctive. Reuse existing bounded VFX/element rules, display pair readiness on map selection. No new controls or combat tree.
-- **Depends / systems:** S2b2, S2c; disciples.json, calls.gd, map_panel.gd, reactions.gd, HUD.
-- **Acceptance / verify:** all unordered pairs resolve both directions without key collisions; UI shows only eligible close pair; unbonded/pair unavailable falls back to ordinary call. Expand check_pair_moves for all IDs; inspect map and one Yulan joint move; sample balance for affected leaders.
-
 ### S4a — Brew and carry a mending flask (20–30 min)
 - **Player improvement:** make a preparation choice at the alchemy pavilion; take one emergency healing flask rather than spending all herbs on pills.
 - **Change:** add priced flask inventory/selected preparation with save migration; brew in workshop_panel, choose in map_panel; consume only at expedition start through existing save path and apply once at a low-health threshold. Disable healing flask with Unhealed; no effect or consumption in practice or Heaven's Step.

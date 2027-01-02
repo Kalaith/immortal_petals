@@ -85,6 +85,9 @@ func _draw_rings() -> void:
 		var rested: float = clampf(1.0 - one.call_rest / float(sim.rules.call_rest), 0.0, 1.0)
 		_over.draw_arc(middle, ACROSS * 0.5 + 3.0, 0.0, TAU, 40, Color(0.05, 0.05, 0.09, 0.7), 8.0, true)
 		_over.draw_arc(middle, ACROSS * 0.5 + 3.0, -PI * 0.5, -PI * 0.5 + TAU * rested, 40, tone if rested >= 1.0 else Color(tone, 0.55), 4.0, true)
+		# Close to the leader: an inner ring of her element, for what they cast together.
+		if not Calls.Pairs.of(sim, one).is_empty():
+			_over.draw_arc(middle, ACROSS * 0.5 - 2.0, 0.0, TAU, 40, Color(Fx.TONES[sim.hero.element], 1.0 if rested >= 1.0 else 0.4), 3.0, true)
 		if one.state == "struck":
 			_over.draw_line(middle + Vector2(-40, 30), middle + Vector2(42, -26), Color("9fd8c0"), 15.0, true)
 			_over.draw_line(middle + Vector2(-38, 29), middle + Vector2(40, -25), Fx.TONES.ink, 10.0, true)

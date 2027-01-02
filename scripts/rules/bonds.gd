@@ -39,6 +39,11 @@ static func close(run: RefCounted, pair: String) -> bool:
 	return written(pair) > 0 and had(run, pair) >= written(pair)
 
 
+## Everyone she is close to.
+static func friends(run: RefCounted, id: String) -> Array:
+	return run.roster.keys().filter(func(other: String) -> bool: return other != id and close(run, key(id, other)))
+
+
 ## Every pair at the sect that has anything to say to each other, as they joined.
 static func pairs(run: RefCounted) -> Array[String]:
 	var found: Array[String] = []

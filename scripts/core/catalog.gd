@@ -34,6 +34,14 @@ static func disciple(id: String) -> Dictionary:
 	return data.find("disciples", "disciples", id)
 
 
+## What two disciples cast together, by the pair's name (bonds.gd), or {}.
+static func pair(id: String) -> Dictionary:
+	for entry: Dictionary in data.entries("disciples", "pairs"):
+		if entry.id == id:
+			return entry
+	return {}
+
+
 static func disciple_ids() -> Array:
 	return data.ids("disciples", "disciples")
 
@@ -158,6 +166,7 @@ static func problems() -> Array[String]:
 		if not Text.has("vow_" + vow) or not Text.has("vow_%s_note" % vow):
 			errors.append("balance.json vows: no words for " + vow)
 	_check_disciples(errors)
+	_check_pairs(errors)
 	_check_officers(errors)
 	_check_territories(errors)
 	_check_scenes(errors)
@@ -361,6 +370,23 @@ static func _check_disciples(errors: Array[String]) -> void:
 				_check_move(at, entry[key])
 		if at.list(entry, "daos", false):
 			at.at("daos").unique_ids(entry.daos)
+
+
+static func _check_pairs(errors: Array[String]) -> void:
+	var rules := DataRules.new(errors, "disciples.json")
+	rules.at("pairs").unique_ids(data.entries("disciples", "pairs"))
+	for entry: Dictionary in data.entries("disciples", "pairs"):
+		var at: RefCounted = rules.at("pairs[%s]" % entry.get("id", "?"))
+		var two: Array = Array(str(entry.id).split("+"))
+		if two.size() != 2 or two[0] >= two[1] or not two.all(func(id: String) -> bool: return disciple_ids().has(id)):
+			at.fail("id must be two disciples in the order of the alphabet, as in hong+lian")
+			continue
+		at.text(entry, "name")
+		_check_move(at, entry)
+		for hit: Dictionary in entry.hits:
+			at.one_of(hit, "of", two)
+		if not two.all(func(id: String) -> bool: return entry.hits.any(func(hit: Dictionary) -> bool: return hit.get("of") == id)):
+			at.fail("both must have a hit of their own")
 
 
 static func _check_officers(errors: Array[String]) -> void:

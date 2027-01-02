@@ -353,11 +353,11 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 	var vows: Array = Returns.allowed(self, land, wanted)
 	var sisters: Array = []
 	for id: String in Party.of(self, leader) if not vows.has("alone") else []:
-		sisters.append({"id": id, "stats": stats(id)})
+		sisters.append({"id": id, "stats": _with_friends(id)})
 	var met: String = Catalog.territory(land).get("recruit", {}).get("id", "")
 	var to_meet: bool = not met.is_empty() and not knows(met)
 	var setup: Dictionary = {
-		"territory": land, "leader": leader, "stats": stats(leader), "sisters": sisters,
+		"territory": land, "leader": leader, "stats": _with_friends(leader), "sisters": sisters,
 		"allies": company(), "friends": Friends.of(self, Catalog.territory(land)),
 		"meet": met if to_meet else "", "meet_stats": stats(met) if to_meet else {},
 		"vows": vows, "returns": Returns.waiting(self, land),
@@ -370,6 +370,13 @@ func battle_setup(land: String, leader: String, wanted: Array = []) -> Dictionar
 			everyone[id] = stats(id)
 		setup["land"] = Reflections.lay(Catalog.territory(land), leader, everyone)
 	return setup
+
+
+## Her stats, and under `close` who she has joint techniques with (pairs.gd).
+func _with_friends(id: String) -> Dictionary:
+	var result: Dictionary = stats(id)
+	result["close"] = Bonds.friends(self, id)
+	return result
 
 
 ## Her stats as they would be at `stage` of her realm, nothing else changed.
